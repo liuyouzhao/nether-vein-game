@@ -172,7 +172,7 @@
       function showBody() {
         const { body } = doll;
         showChoices("builds", namesOf(BUILDS[body.type]), body.build ?? "standard", (id) => (body.build = id));
-        showChoices("faces", namesOf(FACES), body.face ?? "western", (id) => (body.face = id));
+        showChoices("faces", namesOf(FACES), body.face ?? "face-1", (id) => (body.face = id));
         showColours("skins", SKINS, body.skin, (tint) => (body.skin = tint));
       }
       // Hair and beard are not in the list of equipment, because they are parts of the body.

@@ -94,7 +94,7 @@
         ? [{ slot, art: "body", tint: doll.body.skin }]
         : visible.filter((l) => l.slot === slot).map((l) => ({ slot, art: l.id, tint: l.tint, place: HELD_PLACE[slot]?.[facing] })),
     );
-    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "western", layers };
+    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "face-1", layers };
   }
 
   Object.assign(NV, { PaperDoll, compose });
