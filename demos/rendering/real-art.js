@@ -83,6 +83,13 @@
         const r = curve([[0, 0.002], [0.1, size0 * 0.45], [0.5, size0 * 0.82], [0.9, size0 * 0.97], [1.1, size0], [1.3, size0 * 0.98], [1.8, size0 * 0.7], [2, 0.004]], t) * h;
         return [r, r];
       }, () => ({ color: skin, shine: 0.3 }));
+      // A ball in the joint closes the back of the shoulder when the arm is in front
+      // of the chest. It is just below the skin in all other positions.
+      const middle = add(shoulder, [0, 0, -0.008 * h]), ball = size0 * 0.9 * h;
+      m.surface(12, 16, (t, angle) => {
+        const round = Math.sin(Math.PI * Math.min(0.99, Math.max(0.01, t))) * ball;
+        return { at: add(middle, [Math.cos(angle) * round, Math.sin(angle) * round, -Math.cos(Math.PI * t) * ball]), color: skin, shine: 0.3 };
+      });
       hand(m, s, skin);
       foot(m, s, skin);
     }

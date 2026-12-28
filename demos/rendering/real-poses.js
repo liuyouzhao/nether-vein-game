@@ -111,8 +111,11 @@
         [0.68, -0.5, 0.46, -0.12, 0.16, 0.13, 0.32, -0.18],
         [1, 0, 0, 0, 0, 0, 0, 0],
       ],
-      weaponHand: [[0.28, [-0.3, 0.72, 0.42]], [0.38, [0.35, 0.62, 0.55]], [0.47, [0.94, 0.34, 0.08]], [0.55, [0.88, 0.2, -0.28]], [0.68, [0.86, 0.18, -0.32]]],
-      otherHand: [[0.28, [0.42, -0.42, -0.5]], [0.5, [-0.38, -0.66, -0.55]], [0.68, [-0.36, -0.66, -0.56]]],
+      weaponHand: [[0.28, [-0.1, 0.85, 0.42]], [0.38, [0.35, 0.62, 0.55]], [0.47, [0.94, 0.34, 0.08]], [0.55, [0.88, 0.2, -0.28]], [0.68, [0.86, 0.18, -0.32]]],
+      otherHand: [[0.28, [0.42, -0.42, -0.5]], [0.5, [-0.22, -0.56, -0.74]], [0.68, [-0.2, -0.56, -0.75]]],
+      // Where the elbow of the other arm points: [time, front, right, up]. Behind
+      // the body it points up, so that the forearm hangs down.
+      otherElbow: [[0, -0.8, -0.35, -0.4], [0.28, -0.8, -0.35, -0.4], [0.5, -0.8, -0.35, 0.3], [0.68, -0.8, -0.35, 0.3], [1, -0.8, -0.35, -0.4]],
     },
     twoHandedMelee: {
       body: [
@@ -124,8 +127,9 @@
         [1, 0, 0, 0, 0, 0, 0, 0],
       ],
       // The middle of the grip, and the direction of the weapon.
-      grip: [[0.32, [0.58, 0.32, 0.2]], [0.41, [0.66, 0.2, 0.32]], [0.49, [0.8, 0.02, -0.06]], [0.57, [0.69, -0.02, -0.4]], [0.72, [0.67, -0.03, -0.44]]],
-      weapon: [[0.32, [-0.6, 0.3, 0.75]], [0.41, [0.2, 0.3, 0.93]], [0.49, [0.95, -0.1, 0.1]], [0.57, [0.65, -0.45, -0.6]], [0.72, [0.6, -0.45, -0.65]]],
+      // The hands stay one above the other, so the arms meet at the grip and never cross.
+      grip: [[0.32, [0.58, 0.32, 0.2]], [0.41, [0.66, 0.2, 0.32]], [0.49, [0.8, 0.05, -0.06]], [0.57, [0.72, -0.05, -0.28]], [0.72, [0.7, -0.05, -0.31]]],
+      weapon: [[0.32, [-0.6, 0.3, 0.75]], [0.41, [-0.3, 0.4, 0.8]], [0.49, [0.2, 0.1, -0.6]], [0.57, [0.2, 0.1, -0.6]], [0.72, [0.2, 0.1, -0.6]], [0.86, [0.1, 0.6, -0.4]]],
     },
   };
   // Half the distance between two hands on one grip, as a share of the arm.
@@ -161,6 +165,7 @@
     } else {
       out.hands[s] = place(path(blow.weaponHand, share(out.hands[s])));
       out.hands[-s] = place(path(blow.otherHand, share(out.hands[-s])));
+      out.elbows[-s] = [resting(blow.otherElbow, 1, t), resting(blow.otherElbow, 2, t) * s, resting(blow.otherElbow, 3, t)];
     }
 
     // The foot on the side of the weapon steps forward. The other one pushes.
