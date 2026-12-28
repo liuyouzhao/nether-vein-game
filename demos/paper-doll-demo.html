@@ -42,9 +42,17 @@
         <div id="body">
           <h2>Build</h2>
           <div class="row" id="builds"></div>
+          <h2>Face</h2>
+          <div class="row" id="faces"></div>
         </div>
+        <h2>Skin</h2>
+        <div class="row" id="skins"></div>
         <h2>Hairstyle</h2>
         <div class="row" id="hairstyles"></div>
+        <div id="beard">
+          <h2>Beard</h2>
+          <div class="row" id="beards"></div>
+        </div>
         <h2>Hair colour</h2>
         <div class="row" id="hair-colours"></div>
         <h2>Equipment</h2>
@@ -103,7 +111,7 @@
     <script src="rendering/real-adapter.js"></script>
     <script>
       // Only the controls of this test page.
-      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, HAIRSTYLES, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
+      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, HAIRSTYLES, BEARDS, FACES, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
       const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand", adapter: "greybox" };
       let doll = TEST_CHARACTERS.hero.create();
@@ -130,55 +138,72 @@
         $("hand").value = state.attackHand = id === "mage" ? "offHand" : "mainHand";
         doll = TEST_CHARACTERS[id].create();
         hairColour = "";
-        showBuilds();
+        showBody();
         showHair();
         showDoll();
       }
-      function showBuilds() {
-        const buttons = {}, choose = (id) => {
-          doll.body.build = id;
+      // One button for every choice: { id: name }.
+      function showChoices(box, choices, chosen, choose) {
+        const buttons = {}, press = (id) => {
+          choose(id);
           mark(buttons, id);
         };
-        $("builds").textContent = "";
-        for (const [id, b] of Object.entries(BUILDS[doll.body.type])) buttons[id] = addButton($("builds"), b.name, () => choose(id));
-        choose(doll.body.build ?? "standard");
+        $(box).textContent = "";
+        for (const [id, name] of Object.entries(choices)) buttons[id] = addButton($(box), name, () => press(id));
+        press(chosen);
       }
-      // Hair is not in the list of equipment, because it is a part of the body.
-      const NO_HAIR = "none", GREYBOX_HAIR = ["short-hair", "long-hair"];
+      // Buttons for common colours, and a picker for any colour.
+      function showColours(box, colours, chosen, choose) {
+        const buttons = {}, picker = Object.assign(document.createElement("input"), { type: "color", title: "Any colour" });
+        const press = (tint) => {
+          picker.value = tint;
+          mark(buttons, tint);
+          choose(tint);
+        };
+        $(box).textContent = "";
+        for (const [name, tint] of Object.entries(colours)) buttons[tint] = addButton($(box), name, () => press(tint));
+        // Not while the colour is being dragged: every new colour is drawn again.
+        picker.onchange = () => press(picker.value);
+        $(box).append(picker);
+        press(chosen);
+      }
+      const namesOf = (list) => Object.fromEntries(Object.entries(list).map(([id, { name }]) => [id, name]));
+      const SKINS = { Pale: "#f3d9c4", Fair: "#f0c8a2", Light: "#e8b991", Olive: "#d3a277", Tan: "#c98f67", Brown: "#96603f", "Dark Brown": "#6b432e", Deep: "#4a2f23" };
+      function showBody() {
+        const { body } = doll;
+        showChoices("builds", namesOf(BUILDS[body.type]), body.build ?? "standard", (id) => (body.build = id));
+        showChoices("faces", namesOf(FACES), body.face ?? "western", (id) => (body.face = id));
+        showColours("skins", SKINS, body.skin, (tint) => (body.skin = tint));
+      }
+      // Hair and beard are not in the list of equipment, because they are parts of the body.
+      const NONE = "none", GREYBOX_HAIR = ["short-hair", "long-hair"], BODY_LAYERS = ["hair", "beard"];
       const HAIR_COLOURS = { Black: "#1f1b1d", "Dark Brown": "#3b271d", Brown: "#5b3a26", Auburn: "#7d3b22", Red: "#b5572f", Blond: "#c9a05c", Grey: "#8b8783", White: "#d9d5cf" };
       let hairColour = "";
       function showHair() {
-        const { type } = doll.body, buttons = {}, colours = {}, own = TEST_CHARACTERS[state.character].create().worn.head.hair;
+        const { type } = doll.body, real = state.adapter === "real", own = TEST_CHARACTERS[state.character].create().worn.head.hair;
         hairColour ||= own.tint;
-        // The Greybox can only draw two Hairstyles.
-        const styles = Object.entries(HAIRSTYLES[type]).filter(([id]) => state.adapter === "real" || GREYBOX_HAIR.includes(id));
-        const picker = Object.assign(document.createElement("input"), { type: "color", title: "Any colour" });
-        const wear = (id) => {
-          if (id === NO_HAIR) doll.remove("head", "hair");
+        const wear = (layer) => (id) => {
+          if (id === NONE) doll.remove("head", layer);
           else doll.wear("head", id, hairColour);
-          mark(buttons, id);
           showLayers();
         };
-        const colour = (tint) => {
-          hairColour = picker.value = tint;
-          mark(colours, tint);
-          if (doll.worn.head.hair) wear(doll.worn.head.hair.id);
-        };
-        $("hairstyles").textContent = $("hair-colours").textContent = "";
-        for (const [id, name] of [...styles, [NO_HAIR, "None"]]) buttons[id] = addButton($("hairstyles"), name, () => wear(id));
-        for (const [name, tint] of Object.entries(HAIR_COLOURS)) colours[tint] = addButton($("hair-colours"), name, () => colour(tint));
-        // Not while the colour is being dragged: every new colour is drawn again.
-        picker.onchange = () => colour(picker.value);
-        $("hair-colours").append(picker);
-        const id = doll.worn.head.hair?.id ?? NO_HAIR;
-        wear(id in buttons ? id : own.id);
-        colour(hairColour);
+        // The Greybox can only draw two Hairstyles, and no beards.
+        const styles = Object.fromEntries(Object.entries(HAIRSTYLES[type]).filter(([id]) => real || GREYBOX_HAIR.includes(id)));
+        const hair = doll.worn.head.hair?.id ?? NONE;
+        showChoices("hairstyles", { ...styles, [NONE]: "None" }, hair === NONE || hair in styles ? hair : own.id, wear("hair"));
+        $("beard").hidden = !real || type !== "male";
+        showChoices("beards", { ...BEARDS, [NONE]: "None" }, doll.worn.head.beard?.id ?? NONE, wear("beard"));
+        // A beard has the colour of the hair.
+        showColours("hair-colours", HAIR_COLOURS, hairColour, (tint) => {
+          hairColour = tint;
+          for (const layer of BODY_LAYERS) if (doll.worn.head[layer]) wear(layer)(doll.worn.head[layer].id);
+        });
       }
       // Only the Real adapter has poses for these.
       const REAL_ONLY = ["twoHandedMelee"];
       function chooseAdapter(id) {
         state.adapter = id;
-        // The Greybox has only one Build.
+        // The Greybox has only one Build and one Face.
         $("body").hidden = id !== "real";
         for (const animation of REAL_ONLY) {
           animationButtons[animation].disabled = id !== "real";
@@ -187,7 +212,7 @@
         for (const [view, system] of Object.entries(views)) system.useAdapter(new ADAPTERS[id].create($(view)));
         showHair();
         mark(adapterButtons, id);
-        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". Only the body and the hair. Equipment is not drawn yet." : "");
+        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". Only the body, the hair and the beard. Equipment is not drawn yet." : "");
       }
       function chooseAnimation(id) {
         Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });
@@ -201,7 +226,7 @@
         const box = $("equipment");
         box.textContent = "";
         for (const [slot, { name, layers }] of Object.entries(SLOTS))
-          for (const layer of layers.filter((l) => l !== "hair").reverse()) {
+          for (const layer of layers.filter((l) => !BODY_LAYERS.includes(l)).reverse()) {
             const line = document.createElement("label");
             line.className = "slot";
             const text = document.createElement("span"), list = document.createElement("select");
@@ -243,11 +268,16 @@
         showLayers();
       }
 
-      // The Real adapter has no equipment yet, so nothing may hide the hair.
+      // The Real adapter has no equipment yet, so nothing may hide the hair and the
+      // beard. The Greybox cannot draw a beard.
       function shownDoll() {
-        if (state.adapter !== "real") return doll;
-        const bare = new PaperDoll(doll.body), hair = doll.worn.head.hair;
-        return hair ? bare.wear("head", hair.id, hair.tint) : bare;
+        const real = state.adapter === "real", shown = new PaperDoll(doll.body);
+        for (const { slot, layer, id, tint, off } of doll.layers()) {
+          if (real ? !BODY_LAYERS.includes(layer) : layer === "beard") continue;
+          shown.wear(slot, id, tint);
+          if (off) shown.setShown(slot, layer, false);
+        }
+        return shown;
       }
       function figure(extra) {
         return compose(shownDoll(), { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: state.attackHand, ...extra });
@@ -301,7 +331,7 @@
       }
 
       $("naked").onclick = () => {
-        for (const slot in SLOTS) for (const layer of SLOTS[slot].layers) if (layer !== "hair") doll.remove(slot, layer);
+        for (const slot in SLOTS) for (const layer of SLOTS[slot].layers) if (!BODY_LAYERS.includes(layer)) doll.remove(slot, layer);
         showDoll();
       };
       $("reset").onclick = () => chooseCharacter(state.character);
@@ -317,7 +347,7 @@
       $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
       $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
       chooseAdapter("greybox");
-      showBuilds();
+      showBody();
       showDoll();
       requestAnimationFrame(draw);
     </script>

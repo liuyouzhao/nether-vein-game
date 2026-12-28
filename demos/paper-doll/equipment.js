@@ -1,9 +1,10 @@
 // Equipment slots, their Layers, and the kinds of equipment. Pure data.
 ((NV) => {
   // Layers of each Equipment slot, from the inside to the outside.
-  // Hair is a replaceable part of the body, but it takes part in the head slot.
+  // Hair and beard are replaceable parts of the body, but they take part in the
+  // head slot.
   const SLOTS = {
-    head: { name: "Head", layers: ["hair", "headgear"] },
+    head: { name: "Head", layers: ["hair", "beard", "headgear"] },
     torso: { name: "Torso", layers: ["shirt", "mail", "plate", "robe"] },
     legs: { name: "Legs", layers: ["shorts", "mail", "plate"] },
     feet: { name: "Feet", layers: ["footwear"] },
@@ -26,6 +27,9 @@
     bob: kind("Bob", ["head"], "hair"),
     "hime-cut": kind("Hime cut", ["head"], "hair"),
     "pixie-cut": kind("Pixie cut", ["head"], "hair"),
+    stubble: kind("Stubble", ["head"], "beard"),
+    "side-whiskers": kind("Side whiskers", ["head"], "beard"),
+    "full-beard": kind("Full beard", ["head"], "beard"),
     "full-helmet": kind("Full helmet", ["head"], "headgear", true),
     "wizard-hat": kind("Wizard hat", ["head"], "headgear"),
     shirt: kind("Shirt", ["torso"], "shirt"),
@@ -50,5 +54,8 @@
     female: { "long-hair": "Long", ponytail: "Ponytail", bob: "Bob", "hime-cut": "Hime Cut", "pixie-cut": "Short" },
   };
 
-  Object.assign(NV, { SLOTS, EQUIPMENT, HAIRSTYLES });
+  // Only for men. A beard has the colour of the hair.
+  const BEARDS = { "full-beard": "Full Beard", stubble: "Stubble", "side-whiskers": "Side Whiskers" };
+
+  Object.assign(NV, { SLOTS, EQUIPMENT, HAIRSTYLES, BEARDS });
 })((globalThis.NV ??= {}));

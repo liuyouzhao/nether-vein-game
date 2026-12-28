@@ -8,8 +8,8 @@
 //                               between the feet, before the view is applied
 //   end()                       finishes the picture
 //
-// A figure has: facing, animation, frame, bodyType, build, scale, attackHand and
-// layers. The layers are sorted from back to front, and each one has a slot, an
+// A figure has: facing, animation, frame, bodyType, build, face, scale, attackHand
+// and layers. The layers are sorted from back to front, and each one has a slot, an
 // art name and a tint. An adapter with images can draw them one after another.
 ((NV) => {
   const METHODS = { figure: "drawFigure" };

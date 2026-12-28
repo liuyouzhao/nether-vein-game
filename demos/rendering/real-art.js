@@ -246,46 +246,68 @@
   };
   const EYE_MIDDLE = 0.285, DARK = rgb("#1d1413"), LIPS = rgb("#7d3a35"), WHITE = rgb("#ddd6cc");
 
-  function faceShapes(type, skin) {
-    const female = type === "female", jaw = JAW[type], eye = EYES[type];
+  // How a Face differs from the Western one. Most numbers are factors. width: of
+  // the face, from the chin (0) to the forehead (0.6). hump: on the bridge of the
+  // nose. mouthOut: how far the mouth comes to the front. eye: open, tilt, wide.
+  const WESTERN = { name: "Western", width: [[0, 1], [0.6, 1]], nose: 1, bridge: 1, noseWidth: 1, hump: 0, lips: 1, mouthWidth: 1, mouthOut: 0, brow: 1, eyebrow: 1, socket: 1, cheekbone: 1, eye: { open: 1, tilt: 0, wide: 1 } };
+  const FACES = {
+    western: WESTERN,
+    "middle-eastern": { ...WESTERN, name: "Middle Eastern", width: [[0, 1], [0.16, 0.96], [0.42, 0.98], [0.6, 1]], nose: 1.12, bridge: 1.3, noseWidth: 1.08, hump: 0.016, lips: 1.18, brow: 1.15, eyebrow: 1.5, socket: 1.25, cheekbone: 1.15, eye: { open: 1.12, tilt: 0.02, wide: 1.04 } },
+    asian: { ...WESTERN, name: "Asian", width: [[0, 1.05], [0.16, 1.03], [0.4, 1.06], [0.6, 1.02]], nose: 0.76, bridge: 0.4, noseWidth: 1.18, lips: 1.08, mouthWidth: 0.95, brow: 0.35, eyebrow: 0.9, socket: 0.3, cheekbone: 1.15, eye: { open: 0.84, tilt: 0.07, wide: 1.02 } },
+    african: { ...WESTERN, name: "African", width: [[0, 1.08], [0.16, 1.05], [0.4, 1.02], [0.6, 1]], nose: 0.84, bridge: 0.6, noseWidth: 1.38, lips: 1.3, mouthWidth: 1.12, mouthOut: 0.012, brow: 0.8, eyebrow: 1.05, socket: 0.75, cheekbone: 1.15, eye: { open: 1.08, tilt: 0.03, wide: 1.04 } },
+  };
+  function eyeOf(type, look) {
+    const eye = EYES[type];
+    return { ...eye, open: eye.open * look.eye.open, tilt: eye.tilt + look.eye.tilt, wide: eye.wide * look.eye.wide };
+  }
+
+  // One point on the skin of the head. t: up from the chin. angle: 0 is the front.
+  function onFace(type, look, skin, t, angle) {
+    const female = type === "female", jaw = JAW[type], eye = eyeOf(type, look), lips = jaw.lips * look.mouthWidth, a = fromFront(angle);
+    // Female lips are already fuller.
+    const full = 1 + (look.lips - 1) * (female ? 0.6 : 1);
+    const top = t > 0.6 ? Math.max(1e-6, 1 - ((t - 0.6) / 0.4) ** 2.4) ** (1 / 2.4) : 1;
+    let front = (curve(JAW.shift, t) + Math.cos(angle) * curve(JAW.depth, t) * top), side = Math.sin(angle) * curve(jaw.width, t) * curve(look.width, t) * top;
+    // The back of the head is round down to the neck.
+    front = Math.min(front, mix([front], [curve(JAW.back, t) * -Math.cos(angle) * top], step(1.9, 2.6, a))[0]);
+    const u = Math.abs(side), face = step(1.5, 1.05, a), k = female ? 0.55 : 1;
+    // The mouth is a line between two lips.
+    const mouth = 0.192 + 0.25 * u * u, inMouth = step(lips, lips * 0.65, u) * face;
+    const upperLip = bump(t, mouth + 0.012 + 0.009 * full, 0.015 * full) * inMouth, lowerLip = bump(t, mouth - 0.013 - 0.011 * full, 0.018 * full) * inMouth * step(lips, lips * 0.4, u);
+    const line = face * bump(t, mouth, 0.007) * step(lips * 1.08, lips * 0.8, u);
+    // The nose gets wider and higher to its tip.
+    const noseHigh = (curve([[0.275, 0], [0.3, 0.075], [0.33, female ? 0.098 : 0.112], [0.4, 0.075], [0.5, 0.04], [0.58, 0.022], [0.64, 0]], t) * curve([[0.34, look.nose], [0.5, look.bridge]], t) + look.hump * bump(t, 0.45, 0.06));
+    const nose = noseHigh * bump(u, 0, curve([[0.28, 0.048], [0.34, 0.042], [0.45, 0.03], [0.6, 0.036]], t) * (female ? 0.85 : 1) * look.noseWidth);
+    const wing = 0.02 * look.noseWidth ** 1.5 * bump(u, 0.05 * look.noseWidth, 0.016 * look.noseWidth) * bump(t, 0.312, 0.02), nostril = face * bump(u, 0.026 * look.noseWidth, 0.013 * look.noseWidth) * bump(t, 0.284, 0.009);
+    const browUp = 0.582 + (female ? 0.04 : 0.1) * u - 0.5 * Math.max(0, u - 0.15), brow = bump(t, browUp, 0.032) * bump(u, 0.12, 0.085);
+    const socket = face * bump(t, 0.505, 0.05) * bump(u, 0.128, 0.07);
+    const cheekbone = bump(t, 0.405, 0.045) * bump(u, 0.215, 0.055), hollow = face * bump(t, 0.27, 0.07) * bump(u, 0.2, 0.05);
+    const chin = bump(t, 0.07, 0.04) * bump(u, 0, female ? 0.055 : 0.085), underLip = bump(t, 0.13, 0.02) * bump(u, 0, 0.07);
+    front += face * (nose + wing - 0.012 * nostril + 0.03 * k * look.brow * brow - 0.05 * look.socket * socket + 0.02 * look.cheekbone * cheekbone - (female ? 0.004 : 0.022) * hollow + 0.03 * chin - 0.014 * underLip + (0.018 * upperLip + 0.022 * lowerLip) + look.mouthOut * bump(t, mouth, 0.075) * bump(u, 0, 0.13) - 0.012 * line);
+    side += Math.sign(side) * (0.012 * look.cheekbone * cheekbone - (female ? 0 : 0.012) * hollow);
+    let color = mix(skin, LIPS, Math.min(1, (upperLip + lowerLip) * (female ? 0.85 : 0.45)));
+    color = mix(color, DARK, Math.min(1, 0.75 * line + 0.7 * nostril + (female ? 0.14 : 0.2) * look.socket * socket + (female ? 0.04 : 0.16) * hollow));
+    // Eyebrows, and the shadow of a beard.
+    const hairs = bump(t, browUp + 0.004, (female ? 0.01 : 0.015) * look.eyebrow) * step(0.035, 0.06, u) * step(0.225, 0.17, u);
+    color = mix(color, DARK, Math.min(1, hairs * 1.1) * face * 0.85);
+    if (!female) color = mix(color, DARK, 0.2 * step(0.32, 0.2, t) * step(0.3, 0.7, 1 - 0.35 * a) * (1 - inMouth * bump(t, mouth, 0.04)));
+    // The eyelids lie on the eyeball, and between them the eyeball is visible.
+    const x = u - eye.side, y = t - eye.up - eye.tilt * x, away = Math.hypot(x, t - eye.up), lid = eye.radius + 0.007;
+    if (face > 0.5 && away < lid) {
+      const high = eye.open * (1 - (x / eye.wide) ** 2) * (y > 0 ? 1 : 0.75), inside = Math.abs(x) < eye.wide ? high - Math.abs(y) : -1;
+      front = Math.max(front, EYE_MIDDLE + Math.sqrt(lid * lid - away * away));
+      if (inside > 0) front = EYE_MIDDLE + Math.sqrt(Math.max(0, eye.radius ** 2 - away * away)) - 0.02;
+      color = mix(color, DARK, (y > 0 ? 0.95 : 0.45) * bump(inside, 0, female ? 0.009 : 0.007));
+    }
+    return { at: [front, side, t], color, shine: 0.22 };
+  }
+  function faceShapes(type, look, skin) {
+    const eye = eyeOf(type, look);
     return shapes((add) => {
       add(76, 88, (share, turn) => {
         // More points on the face than on the back of the head.
-        const t = curve([[0, 0], [0.1, 0.1], [0.82, 0.68], [1, 1]], share), angle = turn - 0.62 * Math.sin(turn), a = fromFront(angle);
-        const top = t > 0.6 ? Math.max(1e-6, 1 - ((t - 0.6) / 0.4) ** 2.4) ** (1 / 2.4) : 1;
-        let front = (curve(JAW.shift, t) + Math.cos(angle) * curve(JAW.depth, t) * top), side = Math.sin(angle) * curve(jaw.width, t) * top;
-        // The back of the head is round down to the neck.
-        front = Math.min(front, mix([front], [curve(JAW.back, t) * -Math.cos(angle) * top], step(1.9, 2.6, a))[0]);
-        const u = Math.abs(side), face = step(1.5, 1.05, a), k = female ? 0.55 : 1;
-        // The mouth is a line between two lips.
-        const mouth = 0.192 + 0.25 * u * u, inMouth = step(jaw.lips, jaw.lips * 0.65, u) * face;
-        const upperLip = bump(t, mouth + 0.021, 0.015) * inMouth, lowerLip = bump(t, mouth - 0.024, 0.018) * inMouth * step(jaw.lips, jaw.lips * 0.4, u);
-        const line = face * bump(t, mouth, 0.007) * step(jaw.lips * 1.08, jaw.lips * 0.8, u);
-        // The nose gets wider and higher to its tip.
-        const noseHigh = curve([[0.275, 0], [0.3, 0.075], [0.33, female ? 0.098 : 0.112], [0.4, 0.075], [0.5, 0.04], [0.58, 0.022], [0.64, 0]], t);
-        const nose = noseHigh * bump(u, 0, curve([[0.28, 0.048], [0.34, 0.042], [0.45, 0.03], [0.6, 0.036]], t) * (female ? 0.85 : 1));
-        const wing = 0.02 * bump(u, 0.05, 0.016) * bump(t, 0.312, 0.02), nostril = face * bump(u, 0.026, 0.013) * bump(t, 0.284, 0.009);
-        const browUp = 0.582 + (female ? 0.04 : 0.1) * u - 0.5 * Math.max(0, u - 0.15), brow = bump(t, browUp, 0.032) * bump(u, 0.12, 0.085);
-        const socket = face * bump(t, 0.505, 0.05) * bump(u, 0.128, 0.07);
-        const cheekbone = bump(t, 0.405, 0.045) * bump(u, 0.215, 0.055), hollow = face * bump(t, 0.27, 0.07) * bump(u, 0.2, 0.05);
-        const chin = bump(t, 0.07, 0.04) * bump(u, 0, female ? 0.055 : 0.085), underLip = bump(t, 0.13, 0.02) * bump(u, 0, 0.07);
-        front += face * (nose + wing - 0.012 * nostril + 0.03 * k * brow - 0.05 * socket + 0.02 * cheekbone - (female ? 0.004 : 0.022) * hollow + 0.03 * chin - 0.014 * underLip + 0.018 * upperLip + 0.022 * lowerLip - 0.012 * line);
-        side += Math.sign(side) * (0.012 * cheekbone - (female ? 0 : 0.012) * hollow);
-        let color = mix(skin, LIPS, Math.min(1, (upperLip + lowerLip) * (female ? 0.85 : 0.45)));
-        color = mix(color, DARK, Math.min(1, 0.75 * line + 0.7 * nostril + (female ? 0.14 : 0.2) * socket + (female ? 0.04 : 0.16) * hollow));
-        // Eyebrows, and the shadow of a beard.
-        const hairs = bump(t, browUp + 0.004, female ? 0.01 : 0.015) * step(0.035, 0.06, u) * step(0.225, 0.17, u);
-        color = mix(color, DARK, Math.min(1, hairs * 1.1) * face * 0.85);
-        if (!female) color = mix(color, DARK, 0.2 * step(0.32, 0.2, t) * step(0.3, 0.7, 1 - 0.35 * a) * (1 - inMouth * bump(t, mouth, 0.04)));
-        // The eyelids lie on the eyeball, and between them the eyeball is visible.
-        const x = u - eye.side, y = t - eye.up - eye.tilt * x, away = Math.hypot(x, t - eye.up), lid = eye.radius + 0.007;
-        if (face > 0.5 && away < lid) {
-          const high = eye.open * (1 - (x / eye.wide) ** 2) * (y > 0 ? 1 : 0.75), inside = Math.abs(x) < eye.wide ? high - Math.abs(y) : -1;
-          front = Math.max(front, EYE_MIDDLE + Math.sqrt(lid * lid - away * away));
-          if (inside > 0) front = EYE_MIDDLE + Math.sqrt(Math.max(0, eye.radius ** 2 - away * away)) - 0.02;
-          color = mix(color, DARK, (y > 0 ? 0.95 : 0.45) * bump(inside, 0, female ? 0.009 : 0.007));
-        }
-        return { at: [front, side, t], color, shine: 0.22 };
+        const t = curve([[0, 0], [0.1, 0.1], [0.82, 0.68], [1, 1]], share);
+        return onFace(type, look, skin, t, turn - 0.62 * Math.sin(turn));
       });
       for (const s of SIDES) {
         // The rings of the eyeball lie around the pupil. It looks ahead.
@@ -312,8 +334,8 @@
       const p = [at[0] + Math.cos(angle) * r + 0.008 * h * t, Math.sin(angle) * r * 0.95 * size.build.neck, at[2] + 0.085 * h * t];
       return { at: t > 0.5 ? m.nod(p) : m.lean(p), color: skin, shine: 0.25 };
     });
-    const type = m.figure.bodyType;
-    placeOnHead(m, once(["face", type, skin].join(), () => faceShapes(type, skin)));
+    const { bodyType, face } = m.figure;
+    placeOnHead(m, once(["face", bodyType, face, skin].join(), () => faceShapes(bodyType, FACES[face], skin)));
   }
 
   // ---- Hair ----
@@ -557,6 +579,74 @@
 
   const hair = (name, make) => (m, tint) => placeOnHead(m, once([name, tint].join(), () => make(rgb(tint))));
 
+  // ---- Beards ----
+  // They lie on the skin of the face, so every Face has its own shape of them.
+  // cover(t, a) is how much of the skin is covered: t up from the chin, a from the front.
+  const JAW_LINE = (t, a, high, soft = 0.025) => step(high + soft, high - soft, t) * step(1.68, 1.5, a);
+  // From below the lip over the cheeks to the hair at the ears.
+  const CHEEKS = [[0, 0.135], [0.3, 0.14], [0.5, 0.21], [0.75, 0.25], [1, 0.3], [1.25, 0.42], [1.45, 0.56]];
+  const WHISKERS = [[0, 0.1], [0.35, 0.09], [0.7, 0.12], [1, 0.2], [1.2, 0.34], [1.36, 0.56]];
+  const moustache = (t, a) => bump(t, 0.25 - 0.09 * a * a, 0.022) * step(0.62, 0.42, a);
+
+  // The short hair on the skin. It is a second skin with the colour of the hair.
+  function beardSkin(add, face, color, cover, { thick, dark }) {
+    add(44, 88, (share, turn) => {
+      const t = 0.6 * share, angle = turn - 0.62 * Math.sin(turn), a = fromFront(angle), covered = cover(t, a), p = face(t, angle);
+      const strand = 0.5 * Math.sin(angle * 83 + t * 31) + 0.5 * Math.sin(angle * 47 - t * 90);
+      const grow = covered < 0.02 ? -0.02 : 0.003 + thick * covered * (1 + 0.15 * strand);
+      return { at: grown(p.at, grow), color: mix(p.color, mix(color, [0, 0, 0], dark - 0.1 * strand), Math.min(1, covered)), shine: 0.15 };
+    });
+  }
+  // Moves a point on the face outwards, and at the chin also down.
+  function grown(at, grow) {
+    const out = unit([at[0] - curve(JAW.shift, at[2]) + 0.001, at[1], -0.35 * step(0.14, 0, at[2])]);
+    return at.map((v, i) => v + out[i] * grow);
+  }
+  // Locks that grow from the cheeks and the jaw and hang down. rows: [share of the
+  // height of the beard, number of locks]. end(a) is the position of their ends.
+  function beardLocks(add, face, color, n, rows, edge, end, width) {
+    rows.forEach(([share, count], row) => {
+      for (let i = 0; i < count; i++) {
+        const id = ++n, place = ((i + 0.5 * (row % 2)) / (count - 1)) * 2 - 1, angle = place * 1.42, a = Math.abs(angle);
+        if (a > 1.45) continue;
+        const root = grown(face(Math.max(0.015, curve(edge, a) * share), angle).at, 0.008), to = end(angle, share).map((v) => v + 0.018 * vary(id)), over = grown(mix(root, to, 0.4), 0.035);
+        lock(add, id, color, (t) => root.map((v, k) => (1 - t) ** 2 * v + 2 * (1 - t) * t * over[k] + t * t * to[k]), { width: width * (1 + 0.2 * vary(id + 3)), thick: 0.45, rings: 9 });
+      }
+    });
+  }
+
+  function stubble(add, face, color) {
+    beardSkin(add, face, color, (t, a) => {
+      const grain = 0.8 + 0.2 * Math.sin(a * 190) * Math.sin(t * 230);
+      return 0.55 * grain * Math.max(JAW_LINE(t, a, curve(CHEEKS, a) - 0.02, 0.06), 0.9 * moustache(t, a));
+    }, { thick: 0.001, dark: 0.45 });
+  }
+  function sideWhiskers(add, face, color) {
+    beardSkin(add, face, color, (t, a) => JAW_LINE(t, a, curve(WHISKERS, a)), { thick: 0.022, dark: 0.5 });
+    beardLocks(add, face, color, 900, [[0.97, 46], [0.8, 44], [0.62, 42], [0.44, 40], [0.26, 36], [0.1, 30]], WHISKERS, (angle, share) => {
+      const a = Math.abs(angle), p = grown(face(Math.max(0, curve(WHISKERS, a) * share - 0.13), angle * 0.94).at, 0.026);
+      return [p[0], p[1], p[2] - 0.05 * step(0.5, 0.1, share)];
+    }, 0.017);
+  }
+  function fullBeard(add, face, color) {
+    beardSkin(add, face, color, (t, a) => Math.max(JAW_LINE(t, a, curve(CHEEKS, a)), moustache(t, a)), { thick: 0.03, dark: 0.5 });
+    beardLocks(add, face, color, 1000, [[0.95, 27], [0.72, 25], [0.48, 23], [0.25, 19], [0.06, 15]], CHEEKS, (angle, share) => {
+      const a = Math.abs(angle), low = -0.25 + 0.2 * (a / 1.4) ** 2 + 0.2 * Math.max(0, share - 0.4);
+      return [0.1 + 0.27 * Math.cos(angle) + 0.03 * share, 0.225 * Math.sin(angle), low];
+    }, 0.036);
+    // The moustache hangs over the corners of the mouth.
+    for (const s of SIDES)
+      for (let i = 0; i < 7; i++) {
+        const id = 1100 + i + (s > 0 ? 20 : 0), x = i / 6;
+        const root = grown(face(0.262 - 0.012 * x, s * (0.03 + 0.2 * x)).at, 0.012), to = grown(face(0.215 - 0.075 * (1 - x) - 0.02 * x, s * (0.5 + 0.12 * x)).at, 0.03), over = grown(face(0.248, s * (0.3 + 0.12 * x)).at, 0.05);
+        lock(add, id, color, (t) => root.map((v, k) => (1 - t) ** 2 * v + 2 * (1 - t) * t * over[k] + t * t * to[k]), { width: 0.024, thick: 0.5, rings: 10 });
+      }
+  }
+  const beard = (name, make) => (m, tint) => {
+    const { bodyType, face, layers } = m.figure, skin = layers.find((l) => l.art === "body").tint;
+    placeOnHead(m, once([name, bodyType, face, skin, tint].join(), () => shapes((add) => make(add, (t, angle) => onFace(bodyType, FACES[face], rgb(skin), t, (angle + 2 * Math.PI) % (2 * Math.PI)), rgb(tint)))));
+  };
+
   const ART = {
     body(m, tint) {
       const skin = rgb(tint);
@@ -572,7 +662,10 @@
     bob: hair("bob", bob),
     "hime-cut": hair("hime-cut", himeCut),
     "pixie-cut": hair("pixie-cut", pixieCut),
+    stubble: beard("stubble", stubble),
+    "side-whiskers": beard("side-whiskers", sideWhiskers),
+    "full-beard": beard("full-beard", fullBeard),
   };
 
-  Object.assign(NV, { REAL_ART: ART });
+  Object.assign(NV, { REAL_ART: ART, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
 })((globalThis.NV ??= {}));

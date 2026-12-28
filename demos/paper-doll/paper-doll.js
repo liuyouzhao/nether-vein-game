@@ -5,7 +5,7 @@
   const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT } = NV;
 
   class PaperDoll {
-    // body: { type: "male" | "female", skin, build }. build is optional.
+    // body: { type: "male" | "female", skin, build, face }. build and face are optional.
     constructor(body) {
       this.body = body;
       this.worn = {}; // worn[slot][layer] = { id, tint, off }
@@ -94,7 +94,7 @@
         ? [{ slot, art: "body", tint: doll.body.skin }]
         : visible.filter((l) => l.slot === slot).map((l) => ({ slot, art: l.id, tint: l.tint, place: HELD_PLACE[slot]?.[facing] })),
     );
-    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", layers };
+    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "western", layers };
   }
 
   Object.assign(NV, { PaperDoll, compose });
