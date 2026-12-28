@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paper Doll</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #15131d; color: #ece4d6; font: 13px/1.4 Arial, sans-serif; }
+      main { display: grid; grid-template-columns: 270px minmax(420px, 1fr) 290px; gap: 14px; padding: 14px; min-height: 100vh; }
+      h1 { font: 22px Georgia, serif; color: #edc891; margin: 0 0 10px; }
+      h2 { font: 15px Georgia, serif; color: #edc891; margin: 16px 0 6px; }
+      section { background: #1f1c29; border: 1px solid #3d3747; padding: 14px; min-width: 0; }
+      button, select { font: inherit; color: inherit; background: #2c2838; border: 1px solid #51495f; padding: 5px 9px; cursor: pointer; }
+      button:hover { background: #3a3549; }
+      button.on { background: #6b4d2a; border-color: #edc891; }
+      :focus-visible { outline: 2px solid #edc891; }
+      .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+      .slot { display: grid; grid-template-columns: 74px 1fr; gap: 4px 8px; align-items: center; margin-bottom: 4px; }
+      .slot select { width: 100%; min-width: 0; }
+      .slot span { color: #a89d8f; }
+      canvas { display: block; width: 100%; cursor: pointer; background: #2b2837; }
+      #stage { height: 500px; cursor: default; }
+      #facings, #frames { margin-top: 4px; height: 160px; }
+      #frames { height: 116px; }
+      label { display: flex; gap: 8px; align-items: center; }
+      input[type="range"] { flex: 1; accent-color: #edc891; min-width: 60px; }
+      ol { margin: 0; padding-left: 22px; }
+      table { width: 100%; border-collapse: collapse; }
+      td { padding: 3px 4px; border-bottom: 1px solid #35303f; vertical-align: top; }
+      .hidden { color: #8a8094; }
+      .visible { color: #9fd8a4; }
+      .note { color: #a89d8f; margin: 8px 0 0; }
+      @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Paper Doll</h1>
+        <div class="row" id="characters"></div>
+        <h2>Equipment</h2>
+        <div id="equipment"></div>
+        <div class="row">
+          <button id="naked">Take off everything</button>
+          <button id="reset">Reset</button>
+        </div>
+        <p class="note">Outer Layers are at the top. The equipment is hard-coded and does not change attributes.</p>
+      </section>
+      <section>
+        <div class="row" id="animations"></div>
+        <canvas id="stage" style="margin-top: 10px"></canvas>
+        <div class="row" style="margin: 10px 0">
+          <button id="play"></button>
+          <button id="previous">Previous frame</button>
+          <button id="next">Next frame</button>
+          <label style="flex: 1">Frame <input id="frame" type="range" min="0" max="15" /><b id="frame-text"></b></label>
+        </div>
+        <div class="row" style="margin-bottom: 10px">
+          <label>Speed <input id="speed" type="range" min="0.1" max="1.5" step="0.1" value="1" /><b id="speed-text"></b></label>
+          <label>Attack with
+            <select id="hand"><option value="mainHand">Main hand</option><option value="offHand">Off hand</option></select>
+          </label>
+        </div>
+        <h2>8 Facings (click to choose)</h2>
+        <canvas id="facings"></canvas>
+        <h2>16 frames (click to choose)</h2>
+        <canvas id="frames"></canvas>
+      </section>
+      <section>
+        <h2 style="margin-top: 0">Layers</h2>
+        <table id="layers"></table>
+        <h2>Drawn from back to front</h2>
+        <ol id="order"></ol>
+        <p class="note" id="adapter"></p>
+      </section>
+    </main>
+
+    <!-- Paper Doll: what to draw. -->
+    <script src="paper-doll/animations.js"></script>
+    <script src="paper-doll/equipment.js"></script>
+    <script src="paper-doll/paper-doll.js"></script>
+    <script src="paper-doll/test-characters.js"></script>
+    <!-- Rendering: how to draw it. -->
+    <script src="rendering/render-system.js"></script>
+    <script src="rendering/greybox-poses.js"></script>
+    <script src="rendering/greybox-figure.js"></script>
+    <script src="rendering/greybox-art.js"></script>
+    <script src="rendering/greybox-adapter.js"></script>
+    <script>
+      // Only the controls of this test page.
+      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, RenderSystem, GreyboxAdapter, compose, frameAt } = NV;
+      const $ = (id) => document.getElementById(id);
+      const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand" };
+      let doll = TEST_CHARACTERS.hero.create();
+      const views = Object.fromEntries(["stage", "facings", "frames"].map((id) => [id, new RenderSystem(new GreyboxAdapter($(id)))]));
+
+      function addButton(parent, text, press) {
+        const b = document.createElement("button");
+        b.textContent = text;
+        b.onclick = press;
+        parent.append(b);
+        return b;
+      }
+      const mark = (buttons, chosen) => Object.entries(buttons).forEach(([k, b]) => b.classList.toggle("on", k === chosen));
+
+      const characterButtons = {}, animationButtons = {};
+      for (const [id, c] of Object.entries(TEST_CHARACTERS)) characterButtons[id] = addButton($("characters"), c.name, () => chooseCharacter(id));
+      for (const [id, a] of Object.entries(ANIMATIONS)) animationButtons[id] = addButton($("animations"), a.name, () => chooseAnimation(id));
+
+      function chooseCharacter(id) {
+        state.character = id;
+        // The mage fights with the rapier in the Off hand.
+        $("hand").value = state.attackHand = id === "mage" ? "offHand" : "mainHand";
+        doll = TEST_CHARACTERS[id].create();
+        showDoll();
+      }
+      function chooseAnimation(id) {
+        Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });
+      }
+      function chooseFrame(frame) {
+        Object.assign(state, { frame: (frame + FRAME_COUNT) % FRAME_COUNT, playing: false });
+      }
+
+      // One list for every Layer, with the outer Layers first.
+      function showEquipment() {
+        const box = $("equipment");
+        box.textContent = "";
+        for (const [slot, { name, layers }] of Object.entries(SLOTS))
+          for (const layer of [...layers].reverse()) {
+            const line = document.createElement("label");
+            line.className = "slot";
+            const text = document.createElement("span"), list = document.createElement("select");
+            text.textContent = layers.length > 1 ? name + ": " + layer : name;
+            list.add(new Option("None", ""));
+            for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer) list.add(new Option(kind.name, id));
+            const worn = doll.worn[slot][layer];
+            list.value = worn?.id ?? "";
+            list.onchange = () => {
+              if (list.value) doll.wear(slot, list.value, tintFor(slot, layer, list.value));
+              else doll.remove(slot, layer);
+              showLayers();
+            };
+            line.append(text, list);
+            box.append(line);
+          }
+      }
+      // The colour the character already uses for this item, or a neutral one.
+      function tintFor(slot, layer, id) {
+        const own = TEST_CHARACTERS[state.character].create().worn;
+        const same = own[slot][layer] ?? (id === "robe" || id === "cloak" ? own.head.headgear : null);
+        return same?.tint ?? "#8a7a66";
+      }
+      function showLayers() {
+        $("layers").textContent = "";
+        for (const l of doll.layers().reverse()) {
+          const row = $("layers").insertRow(), kind = EQUIPMENT[l.id];
+          row.insertCell().textContent = kind.name;
+          const cell = row.insertCell();
+          cell.className = l.hiddenBy ? "hidden" : "visible";
+          cell.textContent = l.hiddenBy ? "Hidden by " + EQUIPMENT[l.hiddenBy].name : "Visible";
+          row.insertCell().textContent = kind.hide_lower_layers ? "hide_lower_layers" : "";
+        }
+        shownOrder = "";
+      }
+      function showDoll() {
+        mark(characterButtons, state.character);
+        showEquipment();
+        showLayers();
+      }
+
+      function figure(extra) {
+        return compose(doll, { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: state.attackHand, ...extra });
+      }
+      // Draws figures side by side. They all go through the render system.
+      function drawRow(id, count, zoom, baseline, make) {
+        const canvas = $(id), ratio = devicePixelRatio || 1;
+        const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
+        if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
+        const cell = canvas.clientWidth / count, view = views[id];
+        view.begin({ x: 0, y: baseline * ratio, zoom: zoom * ratio });
+        for (let i = 0; i < count; i++) view.submit(make(i, { x: ((i + 0.5) * cell) / zoom, y: 0 }));
+        view.end();
+        return cell;
+      }
+      function underline(id, count, chosen) {
+        const canvas = $(id), c = canvas.getContext("2d"), w = canvas.width / count;
+        c.fillStyle = "#edc891";
+        c.fillRect(chosen * w + 4, canvas.height - 4, w - 8, 4);
+      }
+
+      let last = performance.now(), shownOrder = "";
+      function draw(now) {
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (state.playing) {
+          state.seconds += dt * state.speed;
+          // An Animation that does not loop starts again after a short break.
+          const a = ANIMATIONS[state.animation];
+          if (!a.loop && state.seconds > a.seconds + 0.6) state.seconds = 0;
+          state.frame = frameAt(state.animation, state.seconds);
+        }
+        const main = figure();
+        drawRow("stage", 1, 3.6, 355, (i, at) => ({ ...main, at }));
+        drawRow("facings", FACINGS.length, 1, 104, (facing, at) => figure({ facing, at }));
+        underline("facings", FACINGS.length, state.facing);
+        drawRow("frames", FRAME_COUNT, 0.7, 76, (frame, at) => figure({ frame, at }));
+        underline("frames", FRAME_COUNT, state.frame);
+
+        mark(animationButtons, state.animation);
+        $("play").textContent = state.playing ? "Pause" : "Play";
+        $("frame").value = state.frame;
+        $("frame-text").textContent = state.frame + 1 + " / " + FRAME_COUNT;
+        $("speed-text").textContent = state.speed.toFixed(1) + "×";
+        const order = main.layers.map((l) => (l.art === "body" ? "Body" : EQUIPMENT[l.art].name)).join("|");
+        if (order !== shownOrder) {
+          shownOrder = order;
+          $("order").replaceChildren(...order.split("|").map((t) => Object.assign(document.createElement("li"), { textContent: t })));
+        }
+        requestAnimationFrame(draw);
+      }
+
+      $("naked").onclick = () => {
+        for (const slot in SLOTS) for (const layer of SLOTS[slot].layers) if (layer !== "hair") doll.remove(slot, layer);
+        showDoll();
+      };
+      $("reset").onclick = () => chooseCharacter(state.character);
+      $("play").onclick = () => {
+        state.seconds = (state.frame / FRAME_COUNT) * ANIMATIONS[state.animation].seconds;
+        state.playing = !state.playing;
+      };
+      $("previous").onclick = () => chooseFrame(state.frame - 1);
+      $("next").onclick = () => chooseFrame(state.frame + 1);
+      $("frame").oninput = (e) => chooseFrame(+e.target.value);
+      $("speed").oninput = (e) => (state.speed = +e.target.value);
+      $("hand").onchange = (e) => (state.attackHand = e.target.value);
+      $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
+      $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
+      $("adapter").textContent = "Render adapter: Greybox";
+      showDoll();
+      requestAnimationFrame(draw);
+    </script>
+  </body>
+</html>

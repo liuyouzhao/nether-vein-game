@@ -1,0 +1,3686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no" />
+    <title>Dusk Vault</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        touch-action: none;
+      }
+      body {
+        margin: 0;
+        background: #090910;
+        color: #f6e9cf;
+        font:
+          14px Arial,
+          sans-serif;
+        overflow: hidden;
+        --gold: #eac38b;
+        --line: #816440;
+      }
+      canvas {
+        display: block;
+      }
+      #world {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--line);
+        background: linear-gradient(#2b2529, #13111b);
+        cursor: pointer;
+        transition: filter 0.12s;
+      }
+      button:hover {
+        filter: brightness(1.45);
+      }
+      button:active {
+        transform: scale(0.94);
+      }
+      button:focus-visible {
+        outline: 1px solid #fff;
+      }
+      b,
+      h1,
+      h2 {
+        font-family: Georgia, serif;
+      }
+      #hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        text-shadow: 0 2px 3px #000;
+      }
+      #hud button {
+        pointer-events: auto;
+      }
+      .panel {
+        background: linear-gradient(125deg, #201e28f7, #0e0d16f0);
+        box-shadow:
+          inset 0 0 0 3px #141119,
+          inset 0 0 0 4px #534233,
+          0 5px 24px #0009;
+        border: 1px solid #a27d4b;
+      }
+      #bars {
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        width: 274px;
+        padding: 12px 15px 15px 78px;
+      }
+      #portrait {
+        position: absolute;
+        left: 7px;
+        top: 15px;
+      }
+      #name b {
+        white-space: nowrap;
+      }
+      #name {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 7px;
+        font-size: 15px;
+        color: var(--gold);
+      }
+      small {
+        font:
+          11px Arial,
+          sans-serif;
+        letter-spacing: 1px;
+        color: #c4b6a4;
+      }
+      .meter {
+        position: relative;
+        background: #080912;
+        border: 1px solid #59494a;
+        box-shadow: 0 1px 0 #080707;
+        margin-top: 4px;
+        height: 16px;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        box-shadow:
+          inset 0 1px #ffffff55,
+          inset 0 -3px #0002;
+      }
+      .meter span {
+        position: absolute;
+        inset: 0 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #fff;
+        font: bold 11px Georgia;
+        letter-spacing: 1px;
+      }
+      #hp i {
+        background: linear-gradient(90deg, #8a2039, #d3454b);
+      }
+      #mp i {
+        background: linear-gradient(90deg, #244d8c, #4b90cc);
+      }
+      #sp i {
+        background: linear-gradient(90deg, #226758, #55a278);
+      }
+      #quest {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, #090912e6 20%, #090912e6 80%, transparent);
+        padding: 16px 64px 14px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      #quest b {
+        font-size: 22px;
+        letter-spacing: 5px;
+      }
+      #quest div {
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: #e8cb9f;
+        border-top: 1px solid #99744788;
+        padding-top: 6px;
+        margin-top: 6px;
+      }
+      #map {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        padding: 5px;
+      }
+      #map small {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--gold);
+      }
+      #actions {
+        position: absolute;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+      }
+      #skills,
+      #utility {
+        display: flex;
+        padding: 9px;
+        gap: 6px;
+      }
+      /* With many followers the row scrolls. */
+      #skills {
+        max-width: calc(100vw - 640px);
+        min-width: 252px;
+        gap: 12px;
+        overflow-x: auto;
+        pointer-events: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #816440 transparent;
+      }
+      .group {
+        display: flex;
+        gap: 5px;
+        border-bottom: 3px solid var(--who);
+        padding-bottom: 4px;
+      }
+      #actions button {
+        flex: none;
+        position: relative;
+        width: 72px;
+        height: 75px;
+        background: radial-gradient(ellipse at top, var(--t), #100f19 88%);
+        padding: 0;
+        overflow: hidden;
+      }
+      #actions .icon {
+        margin: auto;
+        width: 50px;
+        height: 50px;
+      }
+      #actions .who {
+        position: absolute;
+        right: 1px;
+        bottom: 17px;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        background: #14111e;
+        border: 1.5px solid var(--who);
+      }
+      #actions .down,
+      .member.down {
+        filter: grayscale(1) brightness(0.5);
+      }
+      #actions .poor .icon {
+        opacity: 0.35;
+      }
+      #party {
+        position: absolute;
+        left: 20px;
+        top: 140px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: calc(100vh - 335px);
+        overflow-y: auto;
+        pointer-events: auto;
+        scrollbar-width: none;
+      }
+      .member {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        width: 150px;
+        padding: 5px 9px 5px 6px;
+        border-left: 3px solid var(--who);
+        font-size: 12px;
+      }
+      .member canvas {
+        width: 34px;
+        height: 34px;
+      }
+      .member div {
+        flex: 1;
+      }
+      .member p {
+        margin: 3px 0 0;
+        height: 5px;
+        background: #080912;
+      }
+      .member p i {
+        display: block;
+        height: 100%;
+        background: #d3454b;
+      }
+      .member .m i {
+        background: #4b90cc;
+      }
+      #test {
+        position: absolute;
+        left: 20px;
+        bottom: 68px;
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 205px;
+        align-items: center;
+        gap: 5px;
+      }
+      #test button {
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      #test small {
+        display: none;
+      }
+      #tabs button {
+        padding: 5px 10px;
+        margin: 2px;
+        font-size: 12px;
+      }
+      #actions label {
+        display: block;
+        font-size: 10.5px;
+        white-space: nowrap;
+        color: #ede3d5;
+        pointer-events: none;
+      }
+      #actions em {
+        display: block;
+        position: absolute;
+        top: 1px;
+        left: 1px;
+        background: #100d17bb;
+        color: #ffdaa4;
+        font: bold 12px Georgia;
+        padding: 2px 4px;
+      }
+      #actions strong {
+        position: absolute;
+        right: 5px;
+        top: 4px;
+        color: #ffdfac;
+      }
+      #actions i {
+        position: absolute;
+        inset: auto 0 0;
+        background: #070710c9;
+        font: 16px Georgia;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      #actions button.ready {
+        border-color: #ffde81;
+        box-shadow: 0 0 12px #fdbe5166;
+      }
+      #hint,
+      #toast,
+      #target {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        white-space: nowrap;
+      }
+      #hint {
+        bottom: 142px;
+        background: linear-gradient(90deg, transparent, #080710dc 14%, #080710dc 86%, transparent);
+        padding: 6px 44px;
+        color: #e8d9c0;
+        font-size: 13px;
+      }
+      #toast {
+        top: 24%;
+        color: #ffe2a8;
+        font-size: 17px;
+        letter-spacing: 2px;
+        text-shadow:
+          0 2px 3px black,
+          0 0 9px black;
+      }
+      #target {
+        top: 100px;
+        width: 270px;
+        font-size: 15px;
+      }
+      #target .meter {
+        height: 8px;
+      }
+      #target i {
+        background: #c94945;
+      }
+      #tools {
+        position: absolute;
+        left: 20px;
+        bottom: 22px;
+        display: flex;
+        gap: 6px;
+      }
+      #tools button,
+      #audio {
+        padding: 9px 12px;
+        color: #e0c7a0;
+        font-size: 13px;
+      }
+      #audio {
+        position: absolute;
+        right: 20px;
+        bottom: 22px;
+      }
+      #veil {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #05040ac4;
+        backdrop-filter: blur(5px);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #modal {
+        position: relative;
+        width: min(94vw, 520px);
+        max-height: 94vh;
+        overflow: auto;
+        text-align: center;
+        padding: 24px;
+        touch-action: pan-y;
+      }
+      #modal * {
+        touch-action: pan-y;
+      }
+      #modal h1 {
+        margin: 5px 0 14px;
+        font-size: 25px;
+        letter-spacing: 4px;
+        color: var(--gold);
+      }
+      #modal p {
+        color: #d2c8c0;
+        line-height: 1.9;
+        font-size: 14px;
+        text-align: left;
+      }
+      #modal button {
+        padding: 9px 16px;
+        margin: 5px;
+      }
+      #modal .primary {
+        background: linear-gradient(#873c35, #4c1b21);
+        border-color: #d8a062;
+      }
+      #big {
+        width: min(100%, 53vh);
+        margin: auto;
+      }
+      #modal .x {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        border: none;
+        background: none;
+        font-size: 25px;
+        padding: 0 8px;
+      }
+      .stat {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        border-bottom: 1px solid #ffffff16;
+        padding: 6px 0;
+        font-size: 13px;
+      }
+      .stat span {
+        color: #edc891;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 20px;
+      }
+      #modal .meta {
+        color: #bb9c74;
+        letter-spacing: 3px;
+        font: 12px Georgia;
+        letter-spacing: 3px;
+      }
+      @media (max-width: 950px), (max-height: 620px) {
+        #bars,
+        #tools {
+          left: 8px;
+          transform-origin: top left;
+          scale: 0.8;
+        }
+        #map {
+          right: 8px;
+          transform-origin: top right;
+          scale: 0.78;
+        }
+        #bars,
+        #map {
+          top: 8px;
+        }
+        #actions {
+          bottom: 10px;
+          transform: translateX(-50%) scale(0.8);
+          transform-origin: bottom;
+        }
+        #hint {
+          bottom: 90px;
+          font-size: 12px;
+        }
+        #tools {
+          bottom: 10px;
+          transform-origin: bottom left;
+          flex-direction: column;
+        }
+        #party {
+          left: 8px;
+          top: 112px;
+          transform-origin: top left;
+          scale: 0.8;
+        }
+        #test {
+          left: 8px;
+          bottom: 92px;
+          flex-direction: column;
+          align-items: flex-start;
+          transform-origin: bottom left;
+          scale: 0.8;
+        }
+        #skills {
+          max-width: calc(125vw - 460px);
+        }
+        #audio {
+          right: 8px;
+          bottom: 10px;
+        }
+        #quest {
+          padding: 8px 24px;
+        }
+        #quest b {
+          font-size: 17px;
+        }
+        #target {
+          top: 68px;
+        }
+      }
+      @media (max-width: 660px), (max-height: 450px) {
+        #bars {
+          scale: 0.64;
+        }
+        #map {
+          scale: 0.58;
+        }
+        #actions {
+          transform: translateX(-50%) scale(0.68);
+        }
+        #tools button,
+        #audio {
+          font-size: 12px;
+          padding: 6px;
+        }
+        #hint {
+          bottom: 78px;
+          font-size: 11px;
+        }
+        #toast {
+          top: 27%;
+          font-size: 13px;
+        }
+        #target {
+          width: 180px;
+        }
+        #quest div {
+          font-size: 11px;
+        }
+        #quest b {
+          font-size: 14px;
+        }
+        #quest {
+          padding: 6px 12px;
+        }
+      }
+      @media (max-width: 540px) {
+        #quest {
+          top: 85px;
+          left: 10px;
+          transform: none;
+          text-align: left;
+        }
+        #quest b {
+          display: none;
+        }
+        #target {
+          top: 132px;
+        }
+        #tools {
+          bottom: 107px;
+        }
+        #audio {
+          bottom: 107px;
+        }
+        #actions {
+          transform: translateX(-50%) scale(0.64);
+        }
+        #hint {
+          padding: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <div id="hud">
+      <div class="panel" id="bars">
+        <canvas width="66" height="78" id="portrait"></canvas>
+        <div id="name"><b>Duskblade Knight</b><small>LV. 30</small></div>
+        <div id="hp" class="meter"><i></i><span></span></div>
+        <div id="mp" class="meter"><i></i><span></span></div>
+        <div id="sp" class="meter"><i></i><span></span></div>
+      </div>
+      <div id="quest">
+        <b>Dusk Vault</b>
+        <div id="goal"></div>
+      </div>
+      <button class="panel" id="map">
+        <canvas id="mini" width="180" height="162"></canvas><small>M  Map</small>
+      </button>
+      <div id="target" hidden></div>
+      <div id="toast"></div>
+      <div id="hint"></div>
+      <div id="party"></div>
+      <div id="actions"><div id="skills" class="panel"></div><div id="utility" class="panel"></div></div>
+      <div id="test">
+        <small>Test: party</small><button id="addMage">+ Mage</button><button id="addWarrior">+ Warrior</button><button id="remove">− Last</button><button id="paperDoll">Paper Doll Test</button>
+      </div>
+      <div id="tools"><button id="stats">C  Attributes</button><button id="pause">Esc  Pause</button></div>
+      <button id="audio">Sound: on</button>
+    </div>
+    <div id="veil" hidden><div id="modal" class="panel"></div></div>
+
+    <!-- Paper Doll: what to draw. -->
+    <script src="paper-doll/animations.js"></script>
+    <script src="paper-doll/equipment.js"></script>
+    <script src="paper-doll/paper-doll.js"></script>
+    <script src="paper-doll/test-characters.js"></script>
+    <!-- Rendering: how to draw it. -->
+    <script src="rendering/render-system.js"></script>
+    <script src="rendering/greybox-poses.js"></script>
+    <script src="rendering/greybox-figure.js"></script>
+    <script src="rendering/greybox-art.js"></script>
+    <script src="rendering/greybox-adapter.js"></script>
+    <!-- Temporary test panel. -->
+    <script src="ui/paper-doll-test.js"></script>
+    <script>
+      "use strict";
+      const patterns = {
+        rect: [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ],
+        oct: [
+          [-0.55, -1],
+          [0.55, -1],
+          [1, -0.55],
+          [1, 0.55],
+          [0.55, 1],
+          [-0.55, 1],
+          [-1, 0.55],
+          [-1, -0.55],
+        ],
+        cross: [
+          [-0.46, -1],
+          [0.46, -1],
+          [0.46, -0.46],
+          [1, -0.46],
+          [1, 0.46],
+          [0.46, 0.46],
+          [0.46, 1],
+          [-0.46, 1],
+          [-0.46, 0.46],
+          [-1, 0.46],
+          [-1, -0.46],
+          [-0.46, -0.46],
+        ],
+        cave: [
+          [-0.65, -1],
+          [0.1, -0.85],
+          [0.65, -1],
+          [1, -0.45],
+          [0.85, 0.15],
+          [1, 0.65],
+          [0.4, 1],
+          [-0.2, 0.88],
+          [-0.75, 1],
+          [-1, 0.45],
+          [-0.87, -0.1],
+          [-1, -0.65],
+        ],
+      };
+      function generateDungeon({
+        seed = 58219,
+        size = 7,
+        density = 35,
+        roomSize = 5,
+        corridorWidth = 2,
+        shape = "mixed",
+      } = {}) {
+        if (
+          ![4, 5, 7, 9, 12].includes(size) ||
+          !Number.isInteger(density) ||
+          density < 0 ||
+          density > 100 ||
+          ![3, 5, 7, 9].includes(roomSize) ||
+          !Number.isInteger(corridorWidth) ||
+          corridorWidth < 1 ||
+          corridorWidth > 5 ||
+          !(shape === "mixed" || Object.hasOwn(patterns, shape))
+        )
+          throw new RangeError("Invalid dungeon configuration");
+        let s = seed >>> 0;
+        const random = () => {
+          s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+        const nodes = Array.from({ length: size * size }, (_, id) => ({
+          id,
+          x: id % size,
+          y: Math.floor(id / size),
+          adj: [],
+          w: 1,
+          h: 1,
+          type: "normal",
+          shape: "rect",
+        }));
+        const visited = new Set([0]),
+          stack = [0],
+          edges = [];
+        // Randomized recursive backtracking, implemented iteratively.
+        while (stack.length) {
+          const a = stack.at(-1),
+            p = nodes[a];
+          const candidates = [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ]
+            .map(([dx, dy]) => [p.x + dx, p.y + dy])
+            .filter(([x, y]) => x >= 0 && y >= 0 && x < size && y < size)
+            .map(([x, y]) => y * size + x)
+            .filter((i) => !visited.has(i));
+          if (!candidates.length) {
+            stack.pop();
+            continue;
+          }
+          const b = candidates[Math.floor(random() * candidates.length)];
+          visited.add(b);
+          stack.push(b);
+          edges.push({ from: a, to: b, width: corridorWidth });
+          nodes[a].adj.push(b);
+          nodes[b].adj.push(a);
+        }
+        // BFS distances over the graph; farthest node is a leaf of the tree.
+        const distance = Array(size * size).fill(-1),
+          q = [0];
+        distance[0] = 0;
+        for (let i = 0; i < q.length; i++)
+          for (const b of nodes[q[i]].adj)
+            if (distance[b] === -1) {
+              distance[b] = distance[q[i]] + 1;
+              q.push(b);
+            }
+        const boss = q.reduce((a, b) => (distance[a] > distance[b] ? a : b), 0);
+        const leaves = q
+          .filter((i) => i !== 0 && i !== boss && nodes[i].adj.length === 1)
+          .sort((a, b) => distance[b] - distance[a]);
+        const treasure =
+          leaves[Math.floor(random() * Math.max(1, Math.ceil(leaves.length / 2)))] ??
+          q.find((i) => i !== 0 && i !== boss);
+        const candidates = q.filter(
+          (i) => i !== 0 && i !== boss && i !== treasure && distance[i] >= Math.max(2, distance[boss] * 0.3),
+        );
+        const portal =
+          candidates[Math.floor(random() * candidates.length)] ??
+          q.find((i) => i !== 0 && i !== boss && i !== treasure);
+        for (const p of nodes) {
+          const r = random(),
+            aspect = random(),
+            variant = random();
+          if (p.id === 0) {
+            p.type = "start";
+            p.w = p.h = Math.max(5, roomSize);
+          } else if (p.id === boss) {
+            p.type = "boss";
+            p.w = p.h = 9;
+          } else if (p.id === treasure) {
+            p.type = "treasure";
+            p.w = p.h = Math.max(5, roomSize);
+          } else if (p.id === portal) {
+            p.type = "portal";
+            p.w = p.h = Math.max(5, roomSize);
+          } else if (r < density / 100) {
+            p.type = "room";
+            p.w = roomSize;
+            p.h = aspect < 0.3 ? Math.max(3, roomSize - 2) : roomSize;
+          }
+          if (p.type !== "normal")
+            p.shape = shape === "mixed" ? Object.keys(patterns)[Math.floor(variant * 4)] : shape;
+          p.center = { x: p.x * 11 + 6.5, y: p.y * 11 + 6.5 };
+          p.polygon =
+            p.type === "normal"
+              ? []
+              : patterns[p.shape].map(([x, y]) => [p.center.x + (x * p.w) / 2, p.center.y + (y * p.h) / 2]);
+        }
+        const b = nodes[boss],
+          a = nodes[b.adj[0]];
+        return {
+          seed: seed >>> 0,
+          size,
+          density,
+          roomSize,
+          corridorWidth,
+          shape,
+          nodes,
+          edges,
+          special: {
+            start: 0,
+            boss,
+            treasure,
+            portal,
+            exit: {
+              nodeId: boss,
+              x: b.center.x + (b.x - a.x) * 3,
+              y: b.center.y + (b.y - a.y) * 3,
+              requiresBossDefeat: true,
+            },
+          },
+          bossDistance: distance[boss],
+          roomCount: nodes.filter((p) => p.type !== "normal").length,
+          worldSize: { width: size * 11 + 2, height: size * 11 + 2 },
+        };
+      }
+
+      class SpatialHash {
+        constructor(cellSize) {
+          if (!(cellSize > 0)) throw new RangeError("cellSize must be positive");
+          this.cellSize = cellSize;
+          this.buckets = new Map();
+          this.entries = new Map();
+          this.migrations = 0;
+        }
+        keyFor(x, y) {
+          return Math.floor(x / this.cellSize) + "," + Math.floor(y / this.cellSize);
+        }
+        insert(entity) {
+          if (this.entries.has(entity.id)) throw new Error("duplicate id");
+          const k = this.keyFor(entity.x, entity.y);
+          if (!this.buckets.has(k)) this.buckets.set(k, new Set());
+          this.buckets.get(k).add(entity.id);
+          this.entries.set(entity.id, { entity, key: k });
+        }
+        remove(id) {
+          const e = this.entries.get(id);
+          if (!e) return false;
+          const b = this.buckets.get(e.key);
+          b.delete(id);
+          if (!b.size) this.buckets.delete(e.key);
+          this.entries.delete(id);
+          return true;
+        }
+        move(id, x, y) {
+          const e = this.entries.get(id);
+          if (!e) return false;
+          const k = this.keyFor(x, y);
+          if (k !== e.key) {
+            const old = this.buckets.get(e.key);
+            old.delete(id);
+            if (!old.size) this.buckets.delete(e.key);
+            if (!this.buckets.has(k)) this.buckets.set(k, new Set());
+            this.buckets.get(k).add(id);
+            e.key = k;
+            this.migrations++;
+          }
+          e.entity.x = x;
+          e.entity.y = y;
+          return true;
+        }
+        candidatesInBounds(minX, minY, maxX, maxY) {
+          const candidates = [],
+            cells = [];
+          const s = this.cellSize;
+          for (let y = Math.floor(minY / s); y <= Math.floor(maxY / s); y++)
+            for (let x = Math.floor(minX / s); x <= Math.floor(maxX / s); x++) {
+              const b = this.buckets.get(x + "," + y);
+              cells.push({ x, y, count: b?.size ?? 0 });
+              if (b) for (const id of b) candidates.push(this.entries.get(id).entity);
+            }
+          return { candidates, cells };
+        }
+        queryCircle(x, y, r) {
+          if (r < 0) throw new RangeError("negative radius");
+          const { candidates, cells } = this.candidatesInBounds(x - r, y - r, x + r, y + r);
+          const results = candidates.filter((e) => (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r);
+          return { results, candidates, cells };
+        }
+        queryAABB(minX, minY, maxX, maxY) {
+          const { candidates, cells } = this.candidatesInBounds(minX, minY, maxX, maxY);
+          return {
+            results: candidates.filter((e) => e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY),
+            candidates,
+            cells,
+          };
+        }
+      }
+
+      function traceLOS(grid, cellSize, ax, ay, bx, by) {
+        const rows = grid.length,
+          cols = grid[0].length,
+          dx = bx - ax,
+          dy = by - ay;
+        const valid = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
+        let x = Math.floor(ax / cellSize),
+          y = Math.floor(ay / cellSize);
+        const sx = Math.sign(dx),
+          sy = Math.sign(dy);
+        const deltaX = sx ? cellSize / Math.abs(dx) : Infinity,
+          deltaY = sy ? cellSize / Math.abs(dy) : Infinity;
+        let tx = sx ? ((sx > 0 ? (x + 1) * cellSize : x * cellSize) - ax) / dx : Infinity,
+          ty = sy ? ((sy > 0 ? (y + 1) * cellSize : y * cellSize) - ay) / dy : Infinity;
+        const visited = [],
+          seen = new Set();
+        let blocker = null,
+          hitT = 1;
+        const boundaryX =
+          !sx &&
+          Math.abs(ax / cellSize - Math.round(ax / cellSize)) < 1e-10 &&
+          ax > 0 &&
+          ax < cols * cellSize;
+        const boundaryY =
+          !sy &&
+          Math.abs(ay / cellSize - Math.round(ay / cellSize)) < 1e-10 &&
+          ay > 0 &&
+          ay < rows * cellSize;
+        function checkOne(ix, iy, t) {
+          const k = ix + "," + iy;
+          if (!seen.has(k)) {
+            seen.add(k);
+            visited.push({ x: ix, y: iy, t });
+          }
+          if (!valid(ix, iy) || grid[iy][ix]) {
+            blocker = { x: ix, y: iy };
+            hitT = Math.max(0, Math.min(1, t));
+            return false;
+          }
+          return true;
+        }
+        function check(ix, iy, t) {
+          return (
+            checkOne(ix, iy, t) &&
+            (!boundaryX || checkOne(ix - 1, iy, t)) &&
+            (!boundaryY || checkOne(ix, iy - 1, t)) &&
+            (!(boundaryX && boundaryY) || checkOne(ix - 1, iy - 1, t))
+          );
+        }
+        if (check(x, y, 0))
+          for (let guard = 0; guard < cols + rows + 10; guard++) {
+            const t = Math.min(tx, ty);
+            if (t > 1 + 1e-10 || !Number.isFinite(t)) break;
+            if (Math.abs(tx - ty) < 1e-10) {
+              if (!check(x + sx, y, t) || !check(x, y + sy, t)) break;
+              x += sx;
+              y += sy;
+              tx += deltaX;
+              ty += deltaY;
+              if (!check(x, y, t)) break;
+            } else if (tx < ty) {
+              x += sx;
+              tx += deltaX;
+              if (!check(x, y, t)) break;
+            } else {
+              y += sy;
+              ty += deltaY;
+              if (!check(x, y, t)) break;
+            }
+          }
+        return { clear: !blocker, visited, blocker, t: hitT, x: ax + dx * hitT, y: ay + dy * hitT };
+      }
+
+      const PROBES = ["direct", "up", "right", "down", "left", "tangent1", "tangent2"];
+
+      const deg = (a) => (a * Math.PI) / 180;
+      function pointRectDistance2(x, y, r) {
+        const dx = Math.max(r.x - x, 0, x - r.x - r.w),
+          dy = Math.max(r.y - y, 0, y - r.y - r.h);
+        return dx * dx + dy * dy;
+      }
+      function pointSegmentDistance2(px, py, ax, ay, bx, by) {
+        const dx = bx - ax,
+          dy = by - ay,
+          den = dx * dx + dy * dy,
+          t = den ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / den)) : 0;
+        return (px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2;
+      }
+      function segmentIntersectsRect(ax, ay, bx, by, r) {
+        let lo = 0,
+          hi = 1;
+        for (const [a, b, min, max] of [
+          [ax, bx, r.x, r.x + r.w],
+          [ay, by, r.y, r.y + r.h],
+        ]) {
+          let d = b - a;
+          if (Math.abs(d) < 1e-10) {
+            if (a < min || a > max) return false;
+            continue;
+          }
+          let t1 = (min - a) / d,
+            t2 = (max - a) / d;
+          lo = Math.max(lo, Math.min(t1, t2));
+          hi = Math.min(hi, Math.max(t1, t2));
+          if (lo > hi) return false;
+        }
+        return true;
+      }
+      function segmentRectDistance2(ax, ay, bx, by, r) {
+        if (segmentIntersectsRect(ax, ay, bx, by, r)) return 0;
+        return Math.min(
+          pointRectDistance2(ax, ay, r),
+          pointRectDistance2(bx, by, r),
+          ...[
+            [r.x, r.y],
+            [r.x + r.w, r.y],
+            [r.x, r.y + r.h],
+            [r.x + r.w, r.y + r.h],
+          ].map(([x, y]) => pointSegmentDistance2(x, y, ax, ay, bx, by)),
+        );
+      }
+
+      // Reactive Steering v4, the same core as reactive-steering-demo.html.
+      // Rectangular obstacle steering: the obstacle's side determines the two local
+      // candidate directions. The goal distance ranks those directions, never angles
+      // relative to the previous heading. No global path search.
+      const STEER_AXES = {
+        right: {x:1,y:0,angle:0},
+        down:  {x:0,y:1,angle:Math.PI/2},
+        left:  {x:-1,y:0,angle:Math.PI},
+        up:    {x:0,y:-1,angle:-Math.PI/2}
+      };
+      function obstacleDirections(x,y,o) {
+        // A face yields its two parallel directions. A diagonal corner yields the
+        // two orthogonal directions toward the corner, each separately tested.
+        const sx = x < o.x-1e-8 ? 1 : x > o.x+o.w+1e-8 ? -1 : 0;
+        const sy = y < o.y-1e-8 ? 1 : y > o.y+o.h+1e-8 ? -1 : 0;
+        if(sx && sy) return [sx>0?'right':'left',sy>0?'down':'up'];
+        if(sx) return ['up','down'];
+        if(sy) return ['left','right'];
+        return ['right','down','left','up'];
+      }
+
+      // When the circular collision body approaches a convex corner, the forbidden
+      // region is a quarter-circle with radius equal to the collision radius. Its
+      // two supporting tangents may be clear even when both axis directions collide.
+      // Only calculate these directions for a corner (or another circular unit).
+      function cornerTangents(x,y,r,o) {
+        if (!o) return [];
+        let qx,qy,clearance;
+        if (o.shape==='circle') {
+          qx=o.cx;qy=o.cy;clearance=r+o.radius+1;
+        } else {
+          const sx=x<o.x-1e-8?-1:x>o.x+o.w+1e-8?1:0;
+          const sy=y<o.y-1e-8?-1:y>o.y+o.h+1e-8?1:0;
+          if(!sx||!sy)return [];
+          qx=sx<0?o.x:o.x+o.w;qy=sy<0?o.y:o.y+o.h;clearance=r;
+        }
+        const dx=x-qx,dy=y-qy,L=Math.hypot(dx,dy);
+        if(L<1e-8)return [];
+        const nx=dx/L,ny=dy/L;
+        // Tiny outward margin for floating-point roundoff. When already touching
+        // the corner, the actual tangent is perpendicular to the contact normal.
+        const sin=Math.min(1,(clearance+1e-4)/L);
+        const cos=Math.sqrt(Math.max(0,1-sin*sin));
+        const id=o.shape==='circle'?'unit:'+o.id:'corner:'+qx+','+qy;
+        return [1,-1].map(sign=>{
+          const ux=-nx*cos-sign*ny*sin,uy=-ny*cos+sign*nx*sin;
+          return {dir:sign>0?'tangent1':'tangent2',key:id+':'+sign,ux,uy,
+            bearing:Math.atan2(uy,ux),obstacle:o,sign};
+        });
+      }
+
+      // Exact swept circle test, with a prefix search for the first contacting
+      // rectangle when more than one rectangle intersects the same probe.
+      function firstSteeringWall(ax,ay,bx,by,r,obstacles) {
+        let hits = [];
+        for (const o of walls(ax,ay,bx,by,r)) {
+          if (segmentRectDistance2(ax,ay,bx,by,o)<r*r-1e-8) hits.push(o);
+        }
+        if (!hits.length) return null;
+        if (hits.length===1) return hits[0];
+        let best=null,bestT=Infinity;
+        for(const o of hits){
+          let lo=0,hi=1;
+          // Prefix collision is monotone; this is refinement of one swept direction,
+          // not a fan of direction probes.
+          for(let i=0;i<9;i++){
+            const mid=(lo+hi)*.5;
+            if(segmentRectDistance2(ax,ay,ax+(bx-ax)*mid,ay+(by-ay)*mid,o)<r*r-1e-8)hi=mid;
+            else lo=mid;
+          }
+          const aligned=obstacleDirections(ax,ay,o).every(k=>k==='up'||k==='down')||
+            obstacleDirections(ax,ay,o).every(k=>k==='left'||k==='right');
+          if(hi < bestT-1/512 || (Math.abs(hi-bestT)<=1/512 && aligned && !best?.aligned)){
+            best={rect:o,aligned};bestT=hi;
+          }
+        }
+        return best.rect;
+      }
+
+      class SteeringAgent {
+        constructor(scene) {
+          this.obstacles=scene.obstacles;
+          this.x=scene.start.x; this.y=scene.start.y;
+          this.target={...scene.target};
+          this.radius=11;this.speed=150;this.lookahead=35;this.arrivalRadius=.05;
+          this.dynamicClear=null;this.dynamicBlocker=null;
+          this.trackTrail=!!scene.trackTrail;
+          this.resetState();
+        }
+        resetState(){
+          this.heading=null;this.headingAxis=null;this.headingCorner=null;this.goalCheckTravel=Infinity;
+          this.checks=0;this.moves=0;this.last=null;this.blocker=null;
+          this.trail=[{x:this.x,y:this.y}];this.neutralTrail=[];
+          this.goalSample={...this.target};this.plateauGoal={...this.target};
+          this.invalidate();
+        }
+        invalidate(){
+          this.tried=new Set();this.pairs=[];this.tangentObstacles=[];this.probeIndex=-1;
+          this.state='ready';this.retry=0;this.retrying=false;
+        }
+        setTarget(x,y){
+          if(this.target.x===x&&this.target.y===y)return;
+          this.target={x,y};this.resetState();
+        }
+        place(x,y){
+          if(!canMove(x,y,x,y,this.radius,this.obstacles))return false;
+          this.x=x;this.y=y;this.resetState();return true;
+        }
+        makeCandidate(direction,step,horizon,short=false){
+          const tangent=typeof direction==='object'?direction:null;
+          const dir=tangent?tangent.dir:direction;
+          const dx=this.target.x-this.x,dy=this.target.y-this.y,d=Math.hypot(dx,dy);
+          let bearing,ux,uy;
+          if(dir==='direct'){bearing=Math.atan2(dy,dx);ux=dx/d;uy=dy/d;}
+          else if(tangent){bearing=tangent.bearing;ux=tangent.ux;uy=tangent.uy;}
+          else{const a=STEER_AXES[dir];bearing=a.angle;ux=a.x;uy=a.y;}
+          const projection=dx*ux+dy*uy;
+          let length=step;
+          let x=this.x+ux*length,y=this.y+uy*length;
+          let distance=Math.hypot(x-this.target.x,y-this.target.y);
+          // If the fixed step would overshoot the closest point on the wall tangent,
+          // try the shorter step to that point. No backward-distance move is allowed.
+          if(distance>d+1e-8&&projection>1e-6&&projection<length){
+            length=projection;x=this.x+ux*length;y=this.y+uy*length;
+            distance=Math.hypot(x-this.target.x,y-this.target.y);
+          }
+          if(!(length>1e-6)||distance>d+1e-8)return null;
+          if(distance>=d-1e-8 && this.neutralTrail.some(p=>Math.hypot(x-p.x,y-p.y)<1e-5))return null;
+          const probeLength=short?length:Math.max(length,Math.min(horizon,projection));
+          return {dir,bearing,kind:dir==='direct'?'direct':tangent?'tangent':'slide',ux,uy,x,y,distance,probeLength,length,
+            tangent,key:(tangent?tangent.key:dir)+(short?':short':'')};
+        }
+        candidates(step,horizon,short=false){
+          const candidates=[];
+          const add=c=>{
+            if(c && !candidates.some(o=>Math.abs(o.ux-c.ux)<1e-8&&Math.abs(o.uy-c.uy)<1e-8))candidates.push(c);
+          };
+          // Keep a successful wall-parallel heading until the next scheduled direct
+          // check; then re-evaluate using the new obstacle if the direct check fails.
+          const hold=this.headingAxis&&this.goalCheckTravel<horizon*.8
+            ?this.makeCandidate(this.headingAxis,step,horizon,short):null;
+          add(hold);
+          if(this.headingCorner&&this.goalCheckTravel<horizon*.8){
+            const tangent=cornerTangents(this.x,this.y,this.radius,this.headingCorner.obstacle)
+              .find(t=>t.sign===this.headingCorner.sign);
+            if(tangent)add(this.makeCandidate(tangent,step,horizon,short));
+          }
+          add(this.makeCandidate('direct',step,horizon,short));
+          for(const pair of this.pairs){
+            const options=pair.map(k=>this.makeCandidate(k,step,horizon,short)).filter(Boolean);
+            options.sort((a,b)=>{
+              const delta=a.distance-b.distance;
+              return Math.abs(delta)>1e-8?delta:a.dir===this.headingAxis?-1:b.dir===this.headingAxis?1:0;
+            });
+            for(const c of options)add(c);
+          }
+          // Preserve the wall/axis rules first. The two exact tangents are fallback
+          // candidates for the radius-expanded convex corner if those rules fail.
+          for(const o of this.tangentObstacles){
+            const pair=cornerTangents(this.x,this.y,this.radius,o)
+              .map(t=>this.makeCandidate(t,step,horizon,short)).filter(Boolean);
+            pair.sort((a,b)=>a.distance-b.distance);
+            for(const c of pair)add(c);
+          }
+          return candidates;
+        }
+        rememberBlocker(o){
+          if(!o)return;
+          this.blocker=o;
+          const pair=obstacleDirections(this.x,this.y,o);
+          if(!this.pairs.some(p=>p.length===pair.length&&p.every((v,i)=>v===pair[i])))this.pairs.push(pair);
+          if(cornerTangents(this.x,this.y,this.radius,o).length){
+            const same=v=>o.shape==='circle'?v.shape==='circle'&&v.id===o.id:
+              v.shape!=='circle'&&v.x===o.x&&v.y===o.y&&v.w===o.w&&v.h===o.h;
+            const i=this.tangentObstacles.findIndex(same);
+            if(i<0)this.tangentObstacles.push(o);
+            else this.tangentObstacles[i]=o;
+          }
+        }
+        tick(dt){
+          const d=Math.hypot(this.target.x-this.x,this.target.y-this.y);
+          if(d<=this.arrivalRadius){
+            this.state='arrived';this.tried.clear();this.pairs=[];this.tangentObstacles=[];return;
+          }
+          const step=Math.min(this.speed*dt,d);
+          if(!(step>1e-6))return;
+          const horizon=Math.max(step*2,this.radius*1.05,this.lookahead);
+          const shift=Math.hypot(this.target.x-this.goalSample.x,this.target.y-this.goalSample.y);
+          if(Math.hypot(this.target.x-this.plateauGoal.x,this.target.y-this.plateauGoal.y)>1e-7){
+            this.neutralTrail=[];this.plateauGoal={...this.target};
+          }
+          if(shift>Math.max(1,step*.5)||(shift>1e-7&&this.state==='stopped')){
+            this.goalSample={...this.target};this.invalidate();this.goalCheckTravel=Infinity;
+          }
+          if(this.state==='stopped'&&!this.retrying){
+            if(!this.dynamicClear&&!this.dynamicBlocker)return;
+            this.retry-=dt;if(this.retry>0)return;
+            this.tried.clear();this.pairs=[];this.tangentObstacles=[];this.goalCheckTravel=Infinity;this.retrying=true;
+          }
+          let full=this.candidates(step,horizon), c=full.find(p=>!this.tried.has(p.key));
+          if(!c){
+            const short=this.candidates(step,horizon,true).filter(p=>
+              full.some(q=>p.key===q.key+':short'&&q.probeLength>p.length+1e-8));
+            c=short.find(p=>!this.tried.has(p.key));
+          }
+          if(!c){
+            this.state='stopped';this.retry=.2;this.retrying=false;this.probeIndex=-1;return;
+          }
+          // Exactly one candidate direction is collision-tested in this tick.
+          const ax=this.x,ay=this.y,nx=ax+c.ux*c.probeLength,ny=ay+c.uy*c.probeLength;
+          let obstacle=firstSteeringWall(ax,ay,nx,ny,this.radius,this.obstacles);
+          let dynamic=false;
+          if(!obstacle&&this.dynamicBlocker){
+            obstacle=this.dynamicBlocker(ax,ay,nx,ny);dynamic=!!obstacle;
+          }
+          if(!obstacle&&!this.dynamicBlocker&&this.dynamicClear&&!this.dynamicClear(ax,ay,nx,ny))dynamic=true;
+          const allowed=!obstacle&&!dynamic;
+          this.checks++;this.probeIndex=PROBES.indexOf(c.dir);
+          this.last={i:this.probeIndex,dir:c.dir,bearing:c.bearing,ax,ay,nx,ny,
+            allowed,kind:c.kind,probeLength:c.probeLength,before:d,after:c.distance};
+          if(!allowed){
+            this.tried.add(c.key);
+            this.rememberBlocker(obstacle);
+            // If the wall-parallel direction is obstructed, a direct probe and the
+            // newly blocking obstacle's side candidates are tried next, while still.
+            if(this.state!=='stopped')this.state='blocked';
+            return;
+          }
+          if(c.distance>=d-1e-8){
+            if(!this.neutralTrail.length)this.neutralTrail.push({x:ax,y:ay});
+            this.neutralTrail.push({x:c.x,y:c.y});
+          }else this.neutralTrail=[];
+          this.heading=c.bearing;this.headingAxis=c.kind==='slide'?c.dir:null;
+          // Recompute static corner tangents after each accepted step; a circle
+          // blocker may move, so do not cache its contact geometry.
+          this.headingCorner=c.tangent&&c.tangent.obstacle.shape!=='circle'?c.tangent:null;
+          const testedDirect=c.dir==='direct'||[...this.tried].some(k=>k.startsWith('direct'));
+          if(testedDirect)this.goalCheckTravel=0;
+          this.goalCheckTravel+=c.length;
+          this.x=c.x;this.y=c.y;this.moves++;
+          if(this.trackTrail){
+            this.trail.push({x:this.x,y:this.y});if(this.trail.length>3000)this.trail.shift();
+          }
+          this.tried.clear();this.pairs=[];this.tangentObstacles=[];this.retry=0;this.retrying=false;
+          if(c.dir==='direct')this.blocker=null;
+          this.state=c.distance<=this.arrivalRadius?'arrived':'moving';
+        }
+      }
+
+
+      const F_RADIUS = 13,
+        P_RADIUS = 14;
+      const norm = (a) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+      function ringSlots(count, firstRadius, spacing, gapDegrees) {
+        const slots = [];
+        let ring = 0;
+        // Enforce a minimum physical gap for the leader's collision circle, including clearance.
+        const gap = Math.max(
+          deg(gapDegrees),
+          2 * Math.asin(Math.min(0.98, (P_RADIUS + F_RADIUS + 5) / firstRadius)),
+        );
+        while (slots.length < count) {
+          const r = firstRadius + ring * spacing;
+          const minAngle = 2 * Math.asin(Math.min(0.99, spacing / (2 * r)));
+          const arc = Math.PI - gap;
+          const n = Math.max(1, Math.floor(arc / minAngle) + 1);
+          const angles = Array.from({ length: n }, (_, i) =>
+            n === 1 ? Math.PI / 2 : gap / 2 + (i * arc) / (n - 1),
+          ).sort((a, b) => Math.abs(a - Math.PI / 2) - Math.abs(b - Math.PI / 2) || a - b);
+          for (const a of angles)
+            for (const b of [a, a + Math.PI])
+              if (slots.length < count) slots.push({ id: slots.length, ring, r, angle: b });
+          ring++;
+        }
+        return {
+          slots,
+          ringCount: ring,
+          gap,
+          clearWidth: 2 * firstRadius * Math.sin(gap / 2) - 2 * F_RADIUS,
+        };
+      }
+      function posOf(leader, axis, slot) {
+        return {
+          x: leader.x + Math.cos(axis + slot.angle) * slot.r,
+          y: leader.y + Math.sin(axis + slot.angle) * slot.r,
+        };
+      }
+      function inOpenGap(angle, gap) {
+        const a = Math.abs(norm(angle));
+        return a < gap / 2 - 1e-8 || Math.abs(Math.PI - a) < gap / 2 - 1e-8;
+      }
+      function separated(p, others, d) {
+        return others.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= d - 1e-6);
+      }
+      // Reserve valid original slots first. Blocked slots search only nearby legal positions outside both gaps.
+      function resolveTargets(leader, axis, formation, spacing, obstacles, enemies = []) {
+        const targets = formation.slots.map((slot) => ({
+            slot,
+            base: posOf(leader, axis, slot),
+            target: null,
+          })),
+          reserved = [];
+        const free = (p) =>
+          canMove(p.x, p.y, p.x, p.y, F_RADIUS + 1, obstacles) &&
+          separated(p, reserved, spacing) &&
+          enemies.every((e) => Math.hypot(p.x - e.x, p.y - e.y) >= F_RADIUS + e.radius + 2);
+        for (const rec of targets)
+          if (free(rec.base)) {
+            rec.target = rec.base;
+            reserved.push(rec.target);
+          }
+        for (const rec of targets)
+          if (!rec.target) {
+            for (let dr = 0; dr <= 2 && !rec.target; dr++)
+              for (const da of [0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90, 120, -120, 180]) {
+                const angle = rec.slot.angle + deg(da);
+                if (inOpenGap(angle, formation.gap)) continue;
+                const p = posOf(leader, axis, { angle, r: rec.slot.r + dr * spacing });
+                if (free(p)) {
+                  rec.target = p;
+                  reserved.push(p);
+                  break;
+                }
+              }
+          }
+        return targets;
+      }
+      // Faction collision matrix: allies never body-block one another.
+      function shouldCollide(a, b) {
+        return a !== b && !(a.faction === "ally" && b.faction === "ally");
+      }
+      // The closest unit that blocks the way, as a circular obstacle for steering.
+      // Units that already overlap may move apart.
+      function blockingUnit(unit, ax, ay, bx, by, others) {
+        let best = null,
+          bestGap = Infinity;
+        for (const o of others) {
+          if (!shouldCollide(unit, o)) continue;
+          const r = unit.radius + o.radius + 1;
+          const before = (ax - o.x) ** 2 + (ay - o.y) ** 2,
+            after = (bx - o.x) ** 2 + (by - o.y) ** 2;
+          if (before < r * r - 1e-7) {
+            if (after > before + 1e-7 && (ax - o.x) * (bx - ax) + (ay - o.y) * (by - ay) >= -1e-7) continue;
+          } else if (pointSegmentDistance2(o.x, o.y, ax, ay, bx, by) >= r * r - 1e-7) continue;
+          if (Math.sqrt(before) - r < bestGap) {
+            bestGap = Math.sqrt(before) - r;
+            best = o;
+          }
+        }
+        if (!best) return null;
+        const r = best.radius + 1;
+        return { x: best.x - r, y: best.y - r, w: 2 * r, h: 2 * r, shape: "circle", cx: best.x, cy: best.y, radius: best.radius, id: best.id };
+      }
+
+      function rayRect(ax, ay, bx, by, o, r = 0) {
+        let lo = 0,
+          hi = 1;
+        for (const [a, b, min, max] of [
+          [ax, bx, o.x - r, o.x + o.w + r],
+          [ay, by, o.y - r, o.y + o.h + r],
+        ]) {
+          const d = b - a;
+          if (Math.abs(d) < 1e-12) {
+            if (a < min || a > max) return null;
+            continue;
+          }
+          let t1 = (min - a) / d,
+            t2 = (max - a) / d;
+          lo = Math.max(lo, Math.min(t1, t2));
+          hi = Math.min(hi, Math.max(t1, t2));
+          if (lo > hi) return null;
+        }
+        return lo;
+      }
+      function rayCircle(ax, ay, bx, by, x, y, r) {
+        let vx = bx - ax,
+          vy = by - ay,
+          mx = ax - x,
+          my = ay - y;
+        let A = vx * vx + vy * vy,
+          B = 2 * (mx * vx + my * vy),
+          C = mx * mx + my * my - r * r;
+        if (C <= 0) return 0;
+        if (A < 1e-12) return null;
+        let D = B * B - 4 * A * C;
+        if (D < 0) return null;
+        let t = (-B - Math.sqrt(D)) / (2 * A);
+        return t >= 0 && t <= 1 ? t : null;
+      }
+      function firstWall(ax, ay, bx, by, r = 0) {
+        let first = null;
+        for (const wall of walls(ax, ay, bx, by, r)) {
+          const t = rayRect(ax, ay, bx, by, wall, r);
+          if (t !== null && (!first || t < first.t)) first = { t, type: "wall", object: wall };
+        }
+        return first;
+      }
+      function projectileHit(ax, ay, bx, by, r, units = []) {
+        let hit = firstWall(ax, ay, bx, by, r);
+        for (const u of units) {
+          if (u.faction === "ally") continue;
+          const t = rayCircle(ax, ay, bx, by, u.x, u.y, r + u.radius);
+          if (t !== null && (!hit || t < hit.t)) hit = { t, type: "enemy", object: u };
+        }
+        return hit;
+      }
+
+      function areaContains(area, x, y) {
+        return (
+          Math.hypot(x - area.x, y - area.y) <= area.r &&
+          area.keys.has(Math.floor(x / T) + "," + Math.floor(y / T))
+        );
+      }
+      function makeArea(x, y, r, los) {
+        const cells = areaMask(x, y, r, los);
+        return { x, y, r, los, cells, keys: new Set(cells.map((c) => c.x + "," + c.y)) };
+      }
+
+      class ParticlePool {
+        constructor() {
+          this.active = [];
+          this.free = [];
+        }
+        spawn(data) {
+          let p = this.free.pop() || {};
+          Object.assign(p, data);
+          this.active.push(p);
+          return p;
+        }
+        remove(i) {
+          const p = this.active[i];
+          this.active[i] = this.active[this.active.length - 1];
+          this.active.pop();
+          this.free.push(p);
+        }
+        clear() {
+          while (this.active.length) this.remove(this.active.length - 1);
+        }
+      }
+
+      const $ = (id) => document.getElementById(id),
+        cv = $("world"),
+        ctx = cv.getContext("2d"),
+        TAU = Math.PI * 2,
+        T = 40,
+        N = 46;
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+        dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+        ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x),
+        pos = (p, a, r) => ({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }),
+        pct = (n) => Math.round(n * 1000) / 10 + "%",
+        rnd = (a, b) => a + Math.random() * (b - a),
+        key = (p) => Math.floor(p.x / T) + "," + Math.floor(p.y / T);
+      let W,
+        H,
+        zoom,
+        grid,
+        dungeon,
+        hash,
+        units,
+        foes,
+        party,
+        hero,
+        boss,
+        total,
+        links,
+        box,
+        exit,
+        seed,
+        sim,
+        mode,
+        order,
+        focus,
+        hover,
+        held,
+        nextId,
+        formation,
+        beams,
+        spins,
+        keys = {},
+        mouse = null,
+        flash,
+        shake,
+        shots,
+        areas,
+        pops,
+        slashes,
+        ash,
+        decor,
+        tiles,
+        slotTime,
+        slots,
+        noticeTime,
+        frags,
+        clock = 0;
+      const particles = new ParticlePool();
+      const rules = {
+        minDamage: 0,
+        crit: 2,
+        capDex: 180,
+        aggro: 245,
+        vision: 425,
+        potionCD: 6,
+      };
+      function walls(ax, ay, bx, by, r) {
+        const out = [];
+        for (let y = Math.floor((Math.min(ay, by) - r) / T); y <= Math.floor((Math.max(ay, by) + r) / T); y++)
+          for (
+            let x = Math.floor((Math.min(ax, bx) - r) / T);
+            x <= Math.floor((Math.max(ax, bx) + r) / T);
+            x++
+          )
+            if (grid[y]?.[x] !== 0) out.push({ x: x * T, y: y * T, w: T, h: T });
+        return out;
+      }
+      function canMove(x, y, X, Y, r) {
+        return !walls(x, y, X, Y, r).some((o) => segmentRectDistance2(x, y, X, Y, o) < r * r - 1e-8);
+      }
+      const los = (a, b) => traceLOS(grid, T, a.x, a.y, b.x, b.y).clear,
+        near = (u, r) => hash.queryCircle(u.x, u.y, r).results;
+      function areaMask(cx, cy, r, sight) {
+        let cells = [];
+        for (let y = Math.floor((cy - r) / T); y <= (cy + r) / T; y++)
+          for (let x = Math.floor((cx - r) / T); x <= (cx + r) / T; x++) {
+            let px = (x + 0.5) * T,
+              py = (y + 0.5) * T;
+            if (
+              grid[y]?.[x] === 0 &&
+              Math.hypot(px - cx, py - cy) <= r &&
+              (!sight || los({ x: cx, y: cy }, { x: px, y: py }))
+            )
+              cells.push({ x, y, px, py });
+          }
+        return cells;
+      }
+      function buildLevel() {
+        dungeon = generateDungeon({ size: 4, roomSize: 7, corridorWidth: 3, density: 69, seed });
+        grid = Array.from({ length: N }, () => Array(N).fill(1));
+        for (let n of dungeon.nodes) {
+          n.p = { x: n.center.x * T, y: n.center.y * T };
+          if (n.id === 0 || n.type === "boss") n.shape = "oct";
+          for (let i = -4; i <= 4; i++)
+            for (let j = -4; j <= 4; j++) {
+              let a = Math.abs(i),
+                b = Math.abs(j);
+              if (
+                a <= n.w / 2 &&
+                b <= n.h / 2 &&
+                (n.shape === "oct"
+                  ? a + b <= n.w * 0.8
+                  : n.shape === "cross"
+                    ? a <= 1 || b <= 1
+                    : n.shape === "cave"
+                      ? a * a + b * b <= n.w * n.w * 0.29
+                      : true)
+              )
+                grid[n.center.y - 0.5 + j][n.center.x - 0.5 + i] = 0;
+            }
+        }
+        for (let e of dungeon.edges) {
+          let a = dungeon.nodes[e.from],
+            b = dungeon.nodes[e.to];
+          for (let i = 0; i <= 11; i++)
+            for (let u = -1; u <= 1; u++)
+              for (let v = -1; v <= 1; v++)
+                grid[a.center.y - 0.5 + i * (b.y - a.y) + u][a.center.x - 0.5 + i * (b.x - a.x) + v] = 0;
+        }
+        let s = dungeon.special;
+        links = [{ x: 180, y: 180 }, dungeon.nodes[s.portal].p];
+        exit = { x: s.exit.x * T, y: s.exit.y * T };
+        box = { ...dungeon.nodes[s.treasure].p, open: false };
+      }
+      // Additive equipment and timed effects. Rates are stored as fractions.
+      function derive(u) {
+        let { str, dex, int, w, e, b } = u,
+          v = (k) => (e[k] || 0) + (b[k] || 0),
+          rate = (k, max) => clamp((dex / rules.capDex) * max + v(k), 0, max);
+        let enc = str * 10 + v("enc"),
+          load = u.weight / Math.max(1, enc),
+          base = str * w.s + dex * w.d + int * w.i + v("pd");
+        return {
+          hp: str * 10 + v("hp"),
+          mp: int * 10 + v("mp"),
+          sp: str * 10 + v("sp"),
+          md: int * 10 + v("md"),
+          am: v("am"),
+          mr: clamp(v("mr"), 0, 1),
+          enc,
+          load,
+          lo: base + w.lo,
+          hi: base + w.hi,
+          dr: clamp((dex / 180) * 0.67 + v("dr") - 0.15 * load, 0, 0.67),
+          hr: rate("hr", 1),
+          cr: rate("cr", 0.45),
+          speed: (171 + str * 0.65 + dex * 0.85) * (1 - 0.32 * clamp(load, 0, 1)),
+          interval: w.delay / (1 + (str * w.ss + dex * w.sd + int * w.si) / 180),
+        };
+      }
+      const sword = {
+        type: "sword",
+        name: "Longsword",
+        s: 0.5,
+        d: 0.5,
+        i: 0,
+        lo: 18,
+        hi: 34,
+        p: 0.22,
+        ignore: false,
+        delay: 0.62,
+        ss: 0.3,
+        sd: 0.7,
+        si: 0,
+        reach: 65,
+      };
+      // Trial weapons. A staff also has a bolt: its ranged basic attack.
+      const staff = (name, color) => ({
+        ...sword,
+        type: "staff",
+        name,
+        s: 0.3,
+        d: 0,
+        lo: 4,
+        hi: 9,
+        p: 0,
+        delay: 1.1,
+        sd: 0,
+        si: 0.5,
+        reach: 54,
+        bolt: { color, share: 0.12, speed: 430, range: 250, radius: 4 },
+      });
+      const rapier = { ...sword, type: "rapier", name: "Rapier", s: 0.2, d: 0.5, lo: 10, hi: 18, p: 0.3, delay: 0.7, reach: 56 };
+      const staffTypes = [
+        ["Storm Staff", "#8fd4ff"],
+        ["Ember Staff", "#ff9a4a"],
+        ["Venom Staff", "#8df07a"],
+        ["Void Staff", "#cf9bff"],
+      ];
+      // The followers of the party. They have no roles or classes: "look" and the
+      // equipment below are only trial choices for this demo.
+      const loadouts = {
+        mage: (n) => ({
+          look: "mage",
+          profile: { name: n ? "Mage " + (n + 1) : "Elara", gender: "Female", background: "Apprentice" },
+          str: 16,
+          dex: 24,
+          int: 50,
+          w: staff(...staffTypes[n % staffTypes.length]),
+          off: { ...rapier },
+          weight: 24,
+          e: { am: 5, mr: 0.25, hp: 60, sp: 140, hr: 0.7 },
+          skills: ["lightning"],
+        }),
+        warrior: (n) => ({
+          look: "warrior",
+          profile: { name: n ? "Warrior " + (n + 1) : "Bram", gender: "Male", background: "Brawler" },
+          str: 48,
+          dex: 28,
+          int: 14,
+          w: { ...sword, name: "Broadsword", lo: 14, hi: 26, delay: 0.85 },
+          off: null,
+          shield: true,
+          weight: 110,
+          e: { am: 18, mr: 0.1, hr: 0.68 },
+          skills: ["whirlwind"],
+        }),
+      };
+      let roster = ["mage", "warrior"];
+      // Every skill belongs to a unit. "cast" returns an error text, or nothing on success.
+      const skillBook = {
+        fireball: {
+          name: "Fireball",
+          tint: "#963624",
+          cost: 22,
+          cd: 0.68,
+          info: "81% magic damage to the first enemy hit",
+          cast(u, aim) {
+            let p = aim || closest(u, 350);
+            if (!p || dist(u, p) < 1) return "Point at an enemy or the ground";
+            let a = ang(u, p);
+            shots.push({ x: u.x, y: u.y, a, life: 0.84, speed: 530, r: 5, owner: u, share: 0.81, fire: true });
+            stand(u, 0.25, a);
+            sound("fire");
+          },
+        },
+        blizzard: {
+          name: "Blizzard",
+          tint: "#285789",
+          cost: 55,
+          cd: 5.5,
+          info: "18% magic damage every 0.56 s for 3.15 s, and slows",
+          cast(u, aim) {
+            let p = aim || closest(u, 350) || u;
+            if (dist(u, p) > 360) p = pos(u, ang(u, p), 360);
+            if (!los(u, p)) return "Blizzard needs visible ground";
+            areas.push({ ...makeArea(p.x, p.y, 103, true), life: 3.15, tick: 0, owner: u });
+            stand(u, 0.35, dist(u, p) > 1 ? ang(u, p) : null);
+            sound("ice");
+          },
+        },
+        lightning: {
+          name: "Lightning Bolt",
+          tint: "#6a5a1e",
+          cost: 40,
+          cd: 3,
+          info: "40% magic damage at once to the first enemy in line",
+          cast(u, aim) {
+            let p = aim || closest(u, 400);
+            if (!p || dist(u, p) < 1) return "Point at an enemy or the ground";
+            let a = ang(u, p),
+              end = pos(u, a, 400),
+              hit = projectileHit(u.x, u.y, end.x, end.y, 5, near(u, 430));
+            end = pos(u, a, 400 * (hit?.t ?? 1));
+            beams.push({ x: u.x, y: u.y, X: end.x, Y: end.y, t: 0.26 });
+            burst(end, "#fff3a0", 20, 120);
+            stand(u, 0.35, a);
+            sound("zap");
+            if (hit?.type === "enemy") magic(hit.object, u.a.md * 0.4);
+          },
+        },
+        whirlwind: {
+          name: "Whirlwind",
+          tint: "#1f5d66",
+          cost: 30,
+          cd: 5,
+          info: "120% weapon damage to every enemy within reach",
+          cast(u) {
+            let all = near(u, 84).filter((o) => o.faction === "enemy" && los(u, o));
+            if (!all.length) return "No enemy is close to " + u.name;
+            u.spin = 0.45;
+            stand(u, 0.45, null, "melee", u.melee.side);
+            spins.push({ u, r: 84, t: 0.45 });
+            sound("swing");
+            for (let o of all) resolveHit(u, o, u.melee, 1.2);
+          },
+        },
+      };
+      // World octants. On screen: 0 south-east, 1 south, 2 south-west, 3 west,
+      // 4 north-west, 5 north, 6 north-east, 7 east.
+      const octant = (a) => ((Math.round((a * 4) / Math.PI) % 8) + 8) % 8;
+      function face(u, a) {
+        if (a !== null) u.dir = octant(a);
+      }
+      // Units stand still while they attack or cast.
+      function stand(u, time, a, animation = "cast", side = 1) {
+        u.act = Math.max(u.act, time);
+        u.walk = 0;
+        face(u, a);
+        play(u, animation, time, side);
+      }
+      // Starts an Animation of a party member. It is only for display.
+      function play(u, animation, seconds, side = 1) {
+        u.shown = { animation, seconds, side, from: clock };
+      }
+      // Recalculates the derived attributes and compares the two hands for melee.
+      function refresh(u) {
+        u.a = derive(u);
+        u.melee = { w: u.w, a: u.a, side: 1 };
+        if (u.off) {
+          let a = derive({ ...u, w: u.off });
+          if (a.lo + a.hi > u.a.lo + u.a.hi) u.melee = { w: u.off, a, side: -1 };
+        }
+        for (let k of ["hp", "mp", "sp"]) u[k] = Math.min(u[k] ?? Infinity, u.a[k]);
+      }
+      const ENEMY_HP_SCALE = 3;
+      function spawn(kind, p, extra) {
+        const ally = kind === "knight" || kind === "follower",
+          king = kind === "king",
+          heavy = kind === "brute";
+        let u = new SteeringAgent({ start: p, target: p, obstacles: [] });
+        Object.assign(u, {
+          kind,
+          look: kind,
+          faction: ally ? "ally" : "enemy",
+          id: nextId++,
+          radius: king ? 21 : heavy ? 15 : ally ? 13 : 10,
+          cd: 0,
+          act: 0,
+          swing: 0,
+          swingSide: 1,
+          spin: 0,
+          dir: ally ? 1 : 3,
+          walk: 0,
+          stride: 0,
+          running: false,
+          shown: null,
+          hit: 0,
+          slow: 0,
+          wind: 0,
+          lookahead: 12,
+          arrivalRadius: 2,
+          weight: 0,
+          b: {},
+          int: 0,
+          dex: 12,
+          str: 9,
+          w: { ...sword, name: "Bone Blade", s: 0.4, d: 0.1, lo: 7, hi: 15, p: 0.08, delay: 1.3, reach: 38 },
+          off: null,
+          e: { am: 5, hr: 0.79 },
+          name: "Crypt Skeleton",
+          pace: 81,
+          skills: [],
+          cds: {},
+          combat: -10,
+        });
+        if (kind === "knight")
+          Object.assign(u, {
+            profile: { name: "Duskblade Knight", gender: "Male", background: "Not decided" },
+            str: 32,
+            dex: 36,
+            int: 22,
+            w: { ...sword },
+            shield: true,
+            weight: 68,
+            e: { am: 12, mr: 0.15, hp: 40, hr: 0.66, cr: 0.09, dr: 0.04 },
+            skills: ["fireball", "blizzard"],
+            potion: 0,
+            flasks: 3,
+            fury: 0,
+          });
+        if (heavy || king)
+          Object.assign(u, {
+            name: king ? "The Ember King" : "Iron Sentinel",
+            str: king ? 138 : 22,
+            dex: 20,
+            e: { am: king ? 31 : 21, mr: king ? 0.38 : 0.23, hr: 0.8, cr: 0.06 },
+            w: {
+              ...sword,
+              type: "axe",
+              name: "Great Axe",
+              s: 0.18,
+              d: 0.1,
+              lo: king ? 24 : 16,
+              hi: king ? 39 : 25,
+              delay: king ? 1.15 : 1.45,
+              reach: king ? 64 : 50,
+            },
+            shield: true,
+            pace: king ? 88 : 65,
+            pulse: 2.5,
+          });
+        Object.assign(u, extra);
+        if (u.profile) u.name = u.profile.name;
+        // Trial value: enemies have this many times the HP of their Strength.
+        if (!ally) u.e.hp = u.str * 10 * (ENEMY_HP_SCALE - 1);
+        refresh(u);
+        u.dynamicBlocker = (x, y, X, Y) => blockingUnit(u, x, y, X, Y, near(u, Math.hypot(x - X, y - Y) + u.radius + 24));
+        hash.insert(u);
+        units.push(u);
+        (ally ? party : foes).push(u);
+        return u;
+      }
+      const followers = () => party.slice(1);
+      function newFollower(type, p) {
+        const n = party.filter((u) => u.type === type).length;
+        return spawn("follower", p, { type, ...loadouts[type](n) });
+      }
+      function setFormation() {
+        formation = ringSlots(party.length - 1, 60, 36, 50);
+        slotTime = 0;
+        slots = [];
+      }
+      // Test controls. They change the party of this map and of the next ones.
+      function addFollower(type) {
+        let u = newFollower(type, { x: hero.x, y: hero.y });
+        roster.push(type);
+        setFormation();
+        restore(u);
+        buildBar();
+        say(u.name + " joined the party");
+      }
+      function removeFollower() {
+        if (party.length < 2) return say("There is no follower to remove");
+        let u = party.pop();
+        roster.pop();
+        units.splice(units.indexOf(u), 1);
+        hash.remove(u.id);
+        setFormation();
+        buildBar();
+        say(u.name + " left the party");
+      }
+      function start(s) {
+        seed = s;
+        mode = "play";
+        $("veil").hidden = true;
+        hash = new SpatialHash(96);
+        nextId = 0;
+        units = [];
+        foes = [];
+        party = [];
+        ash = [];
+        decor = [];
+        tiles = [];
+        shots = [];
+        areas = [];
+        beams = [];
+        spins = [];
+        pops = [];
+        slashes = [];
+        particles.clear();
+        slotTime = sim = shake = flash = noticeTime = frags = 0;
+        focus = order = held = mouse = hover = null;
+        keys = {};
+        buildLevel();
+        let entry = dungeon.nodes[0].p;
+        hero = spawn("knight", entry);
+        formation = ringSlots(roster.length, 60, 36, 50);
+        // Slots inside a wall fall back to the entry. Allies may overlap.
+        roster.forEach((type, i) => {
+          let p = posOf(hero, Math.PI / 4, formation.slots[i]);
+          newFollower(type, canMove(p.x, p.y, p.x, p.y, 13) && los(hero, p) ? p : { ...entry });
+        });
+        setFormation();
+        for (let n of dungeon.nodes) {
+          if (n.type === "boss") {
+            boss = spawn("king", n.p);
+            continue;
+          }
+          if (n.type === "start" || n.type === "portal") continue;
+          if (n.type !== "normal" || n.adj.length === 1 || n.id % 2)
+            spawn(n.id % 3 === 0 || n.type === "treasure" ? "brute" : "bone", n.p);
+          if (n.type === "room" || n.type === "treasure") spawn("bone", { x: n.p.x + 40, y: n.p.y + 40 });
+        }
+        let first = dungeon.nodes[dungeon.nodes[0].adj[0]].p;
+        spawn("bone", pos(entry, ang(entry, first), 222));
+        total = foes.length;
+        buildArt();
+        buildBar();
+        hud();
+        $("toast").textContent = "";
+      }
+      function say(msg, t = 2) {
+        $("toast").textContent = msg;
+        noticeTime = t;
+      }
+      function pop(u, v, color, large = false) {
+        pops.push({ x: u.x + rnd(-7, 7), y: u.y, z: u === boss ? 90 : 62, t: 0.84, v, color, large });
+      }
+      function burst(p, color, n = 12, power = 65) {
+        for (let i = 0; i < n; i++) {
+          let a = rnd(0, TAU),
+            v = rnd(10, power);
+          particles.spawn({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v,
+            z: rnd(6, 24),
+            vz: rnd(0, 65),
+            life: rnd(0.16, 0.55),
+            color,
+          });
+        }
+      }
+      function damage(u, value, kind) {
+        if (u.hp <= 0) return;
+        let v = Math.max(rules.minDamage, Math.round(value));
+        u.hp = Math.max(0, u.hp - v);
+        u.hit = 0.14;
+        u.combat = sim;
+        if (u === hero) {
+          flash = 0.24;
+          shake = 0.1;
+          sound("hurt");
+        }
+        pop(
+          u,
+          (kind === "crit" ? "✦ " : "") + v,
+          u.faction === "ally" ? "#ff8173" : kind === "crit" ? "#ffd058" : kind === "magic" ? "#80eaff" : "#fff1d6",
+          kind === "crit",
+        );
+        burst(u, kind === "magic" ? "#65d7ff" : "#ffab72", 6);
+        if (u.hp) {
+          if (u.faction === "ally" && !u.walk && !u.act) play(u, "hit", 0.4);
+          return;
+        }
+        hash.remove(u.id);
+        if (u.faction === "ally") play(u, "death", 1);
+        if (u === hero) {
+          panel("lost");
+          return;
+        }
+        if (u.faction === "ally") {
+          burst(u, "#8fd4ff", 24, 120);
+          say(u.name + " has fallen and returns on the next map", 3);
+          return;
+        }
+        ash.push({ x: u.x, y: u.y });
+        hero.combat = sim;
+        frags++;
+        burst(u, "#fb8850", 24, 120);
+        sound("kill");
+        if (focus === u) focus = null;
+        if (frags % 5 === 0) {
+          hero.flasks++;
+          say("Found a potion");
+        }
+        if (u === boss) say("The Ember King has fallen. Defeat the remaining enemies");
+        if (frags === total) say("The vault is cleared. Press F to go to the exit", 5);
+      }
+      // One physical attack of one hand against one target.
+      function resolveHit(u, o, hand, scale = 1) {
+        let { w, a } = hand;
+        u.combat = sim;
+        if (Math.random() >= a.hr) return pop(o, "Miss", "#c4c1cb");
+        if (Math.random() < o.a.dr) return pop(o, "Dodge", "#b5eadd");
+        let crit = Math.random() < a.cr,
+          raw = rnd(a.lo, a.hi) * scale,
+          p = crit && w.ignore ? 1 : clamp(w.p * (crit ? 2 : 1), 0, 1);
+        damage(o, raw * (crit ? rules.crit : 1) - o.a.am * (1 - p), crit ? "crit" : "hit");
+      }
+      function strike(u, t) {
+        let hand = u.melee,
+          reach = hand.w.reach;
+        if (u.cd > 0 || !t?.hp || dist(u, t) > reach || !los(u, t)) return;
+        let a = ang(u, t);
+        u.cd = hand.a.interval;
+        u.swing = 0.22;
+        u.swingSide = hand.side;
+        stand(u, Math.min(0.28, u.cd * 0.6), a, "melee", hand.side);
+        slashes.push({ x: u.x, y: u.y, a, r: reach, t: 0.21, ally: u.faction === "ally" });
+        if (u === hero) sound("swing");
+        // A basic attack hits one target. Only skills hit several.
+        resolveHit(u, t, hand);
+      }
+      // Ranged basic attack of a staff in the main hand. It costs no MP.
+      function shootBolt(u, t) {
+        let b = u.w.bolt;
+        if (u.cd > 0) return;
+        let a = ang(u, t);
+        u.cd = u.a.interval;
+        u.swing = 0.22;
+        u.swingSide = 1;
+        u.combat = sim;
+        stand(u, Math.min(0.28, u.cd * 0.6), a, "shoot");
+        shots.push({ x: u.x, y: u.y, a, life: (b.range + 40) / b.speed, speed: b.speed, r: b.radius, owner: u, share: b.share, color: b.color });
+        sound("bolt");
+      }
+      // Basic attack: the staff shoots, unless the target is close enough for melee.
+      // Returns false if the target is out of range.
+      function attack(u, t) {
+        let d = dist(u, t);
+        if (d <= u.melee.w.reach) strike(u, t);
+        else if (u.w.bolt && d <= u.w.bolt.range) shootBolt(u, t);
+        else return false;
+        return true;
+      }
+      const attackRange = (u) => Math.max(u.melee.w.reach, u.w.bolt?.range ?? 0);
+      function magic(u, d) {
+        damage(u, d * (1 - u.a.mr), "magic");
+      }
+      function closest(u, r, enemy = true) {
+        let best = null,
+          d = r;
+        for (let o of near(u, r))
+          if ((o.faction === "enemy") === enemy && dist(u, o) <= d && los(u, o)) {
+            best = o;
+            d = dist(u, o);
+          }
+        return best;
+      }
+      function useSkill(u, id, aim) {
+        let s = skillBook[id];
+        if (!u.hp) return say(u.name + " has fallen", 1);
+        if (u.cds[id] > 0) return;
+        if (u.mp < s.cost) return say(u.name + " does not have enough MP", 0.8);
+        let error = s.cast(u, aim);
+        if (error) return say(error, 1);
+        u.cds[id] = s.cd;
+        u.mp -= s.cost;
+        u.combat = sim;
+      }
+      function potion() {
+        if (hero.potion > 0 || hero.flasks <= 0) return say("No potion is ready", 1);
+        if (hero.hp === hero.a.hp && hero.mp === hero.a.mp) return say("HP and MP are full", 1);
+        hero.fury = 8;
+        hero.b = { pd: 10, hr: 0.08 };
+        refresh(hero);
+        hero.flasks--;
+        hero.potion = rules.potionCD;
+        hero.hp = Math.min(hero.a.hp, hero.hp + 180);
+        hero.mp = Math.min(hero.a.mp, hero.mp + 105);
+        burst(hero, "#6cffac", 24);
+        sound("loot");
+        say("HP +180   MP +105   Battle spirit for 8 seconds", 1.5);
+      }
+      function effects(dt) {
+        for (let j = shots.length - 1; j >= 0; j--) {
+          let f = shots[j],
+            step = f.speed * dt,
+            p = pos(f, f.a, step),
+            hit = projectileHit(f.x, f.y, p.x, p.y, f.r, near(f, 50));
+          f.life -= dt;
+          Object.assign(f, pos(f, f.a, step * (hit?.t ?? 1)));
+          burst(f, f.fire ? "#ff9c40" : f.color, f.fire ? 2 : 1, 28);
+          if (hit || f.life < 0) {
+            shots.splice(j, 1);
+            burst(f, f.fire ? "#ffc156" : f.color, f.fire ? 18 : 8, f.fire ? 108 : 70);
+            if (hit?.type === "enemy") magic(hit.object, f.owner.a.md * f.share);
+          }
+        }
+        for (let a of areas) {
+          a.life -= dt;
+          a.tick -= dt;
+          if (a.tick <= 0) {
+            a.tick += 0.56;
+            for (let o of near(a, a.r))
+              if (o.faction === "enemy" && areaContains(a, o.x, o.y) && los(a, o)) {
+                o.slow = 0.84;
+                magic(o, a.owner.a.md * 0.18);
+              }
+          }
+          for (let i = 0; i < 3; i++) {
+            let c = a.cells[Math.floor(Math.random() * a.cells.length)];
+            if (!c) continue;
+            let p = { x: c.px + rnd(-18, 18), y: c.py + rnd(-18, 18) };
+            if (areaContains(a, p.x, p.y) && los(a, p))
+              particles.spawn({ ...p, vx: 0, vy: 0, z: rnd(75, 135), vz: -275, life: 0.5, color: "#99ecff" });
+          }
+        }
+        areas = areas.filter((a) => a.life > 0);
+        for (let list of [slashes, pops, beams, spins])
+          for (let j = list.length - 1; j >= 0; j--) {
+            let o = list[j];
+            o.t -= dt;
+            if (o.t < 0) list.splice(j, 1);
+          }
+        for (let i = particles.active.length - 1; i >= 0; i--) {
+          let p = particles.active[i];
+          p.life -= dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+          p.vz -= dt * 300;
+          if (p.z < 0 || p.life <= 0 || grid[Math.floor(p.y / T)]?.[Math.floor(p.x / T)] !== 0)
+            particles.remove(i);
+        }
+      }
+      function warp(u, p) {
+        u.x = p.x;
+        u.y = p.y;
+        u.target = { x: p.x, y: p.y };
+        u.resetState();
+        hash.move(u.id, u.x, u.y);
+        burst(u, "#b4b6ff", 23);
+      }
+      const fits = (u, p) => canMove(p.x, p.y, p.x, p.y, u.radius) && !u.dynamicBlocker(p.x, p.y, p.x, p.y);
+      // Puts a living follower back near the hero. It never revives anyone.
+      function restore(u, border = false) {
+        let best = null,
+          score = Infinity;
+        for (let r = 1; r <= (border ? 11 : 3); r++)
+          for (let i = 0; i < 24; i++) {
+            let p = pos(hero, (i * TAU) / 24, r * T),
+              [x, y] = screen(p);
+            if (x < 18 || y < 40 || x > W - 18 || y > H - 20 || !fits(u, p) || !los(hero, p)) continue;
+            let q = border ? Math.min(x, W - x, y, H - y) : dist(u, p);
+            if (q < score) {
+              best = p;
+              score = q;
+            }
+          }
+        if (best) warp(u, best);
+      }
+      function action() {
+        if (dist(hero, exit) < 73) return "exit";
+        if (!box.open && dist(hero, box) < 72 && los(hero, box)) return "chest";
+        if (frags === total) return "return";
+        if (links.some((p) => dist(hero, p) < 62 && los(hero, p))) return "portal";
+        return "";
+      }
+      function interact() {
+        let a = action();
+        order = focus = held = null;
+        if (a === "exit") {
+          if (frags === total) return panel("won");
+          return say("The seal holds. Enemies left: " + (total - frags));
+        }
+        if (a === "chest") {
+          box.open = true;
+          hero.w.ignore = true;
+          hero.e.pd = 16;
+          hero.e.am += 6;
+          hero.flasks += 2;
+          refresh(hero);
+          burst(box, "#ffd868", 42);
+          say("Sunder Charm: critical strikes ignore armour, damage +16, armour +6", 4);
+          sound("loot");
+          return;
+        }
+        if (a === "return" || a === "portal") {
+          let p = a === "return" ? exit : links.find((q) => dist(hero, q) > 62);
+          if (!fits(hero, p)) {
+            p = Array.from({ length: 16 }, (_, i) => pos(p, (TAU * i) / 16, 40)).find((q) => fits(hero, q));
+            if (!p) return say("The landing point is occupied");
+          }
+          warp(hero, p);
+          for (let u of followers()) if (u.hp) restore(u);
+          sound("ice");
+          if (a === "return") say("Press F to enter the next map");
+          return;
+        }
+        say("Move close to a portal, chest or exit first", 1.4);
+      }
+      function move(u, p, speed, dt, manual = false) {
+        let x = u.x,
+          y = u.y;
+        if (!p || dist(u, p) <= 2) {
+          u.walk = 0;
+          return 0;
+        }
+        if (manual) {
+          let q = pos(u, ang(u, p), speed * dt);
+          if (canMove(x, y, q.x, q.y, u.radius) && !u.dynamicBlocker(x, y, q.x, q.y)) {
+            u.x = q.x;
+            u.y = q.y;
+          }
+          u.resetState();
+        } else {
+          if (dist(u.target, p) > 65) u.resetState();
+          u.target = { x: p.x, y: p.y };
+          u.speed = speed;
+          u.tick(dt);
+        }
+        const moved = Math.hypot(u.x - x, u.y - y);
+        if (moved > 0.03) {
+          // The margin stops the facing from flickering between two directions.
+          const a = Math.atan2(u.y - y, u.x - x),
+            off = Math.abs(norm(a - (u.dir * Math.PI) / 4));
+          if (off > Math.PI / 8 + 0.12) face(u, a);
+        } else if (manual) face(u, ang(u, p));
+        if (u.state === "stopped" && moved === 0) u.walk = 0;
+        else u.walk += moved * 0.13;
+        hash.move(u.id, u.x, u.y);
+        return moved;
+      }
+      // Movement and resources that the hero and the followers share.
+      function travel(u, p, dt, wantRun, manual = false) {
+        if (u.sp <= 0) u.tired = true;
+        if (u.sp > u.a.sp * 0.24) u.tired = false;
+        const run = wantRun && !u.tired && p,
+          moved = move(u, p, u.a.speed * (run ? 1 : 0.58) * (u.slow > 0 ? 0.42 : 1), dt, manual);
+        // One turn of the walk or run Animation covers this distance.
+        u.running = Boolean(run);
+        u.stride = (u.stride + moved / (run ? 95 : 70)) % 1;
+        u.sp = clamp(u.sp + (run && moved > 1e-8 ? -24 : 39) * dt, 0, u.a.sp);
+      }
+      function recover(u, dt) {
+        u.mp = Math.min(u.a.mp, u.mp + 7.5 * dt);
+        if (sim - u.combat > 5) u.hp = Math.min(u.a.hp, u.hp + dt * 4);
+      }
+      function control(dt) {
+        let h = hero,
+          x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0),
+          y = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0),
+          manual = !!(x || y),
+          reach = h.melee.w.reach,
+          p = order;
+        if (manual) {
+          focus = order = null;
+          p = pos(h, Math.atan2(y - x, y + x), 50);
+        } else if (focus) {
+          if (!focus.hp || !los(h, focus) || dist(h, focus) > rules.vision) focus = p = null;
+          else p = dist(h, focus) > reach - 2 ? focus : null;
+        }
+        if (order && dist(h, order) < 4) order = p = null;
+        if (h.fury > 0 && (h.fury -= dt) <= 0) {
+          h.b = {};
+          refresh(h);
+        }
+        recover(h, dt);
+        if (held === "fire" && !(h.cds.fireball > 0) && h.mp >= skillBook.fireball.cost) useSkill(h, "fireball", aimPoint());
+        // Holding Space or standing still attacks. A unit never attacks while moving.
+        const swinging = keys.Space || held === "sword",
+          target = focus ? (dist(h, focus) <= reach ? focus : null) : closest(h, reach);
+        if (target && (swinging || focus || !p || (h.state === "stopped" && !manual))) {
+          strike(h, target);
+          p = null;
+        }
+        if (h.act > 0) p = null;
+        travel(h, p, dt, !(keys.ShiftLeft || keys.ShiftRight), manual && !!p);
+      }
+      function brain(u, dt) {
+        let ally = u.faction === "ally";
+        if (!u.hp) return;
+        if (ally) recover(u, dt);
+        let d = dist(hero, u);
+        if (ally) {
+          let [x, y] = screen(u);
+          if ((x < 0 || y < 0 || x > W || y > H) && d > 180) {
+            restore(u, true);
+            return;
+          }
+        } else if (d > rules.vision + 100) return;
+        if (u.act > 0) return travelIdle(u, dt);
+        // Followers fight only while they are close to the hero.
+        const leash = Math.max(150, (formation.slots.at(-1)?.r ?? 0) + 60);
+        let t = ally
+          ? d < leash
+            ? closest(u, Math.max(155, attackRange(u)))
+            : null
+          : closest(u, u === boss ? 320 : rules.aggro, false);
+        if (u === boss) {
+          if (u.wind > 0) {
+            u.wind -= dt;
+            if (u.wind <= 0) {
+              burst(u, "#ff5739", 50, 245);
+              for (let o of party) if (o.hp && dist(o, u) < 117 && los(o, u)) magic(o, 92);
+              shake = 0.15;
+              sound("hurt");
+            }
+            return;
+          }
+          if (t && (u.pulse -= dt) <= 0 && dist(u, t) < 112) {
+            u.wind = 1.18;
+            u.pulse = 5;
+            return;
+          }
+        }
+        if (t && attack(u, t)) {
+          if (t === hero) hero.combat = sim;
+          return travelIdle(u, dt);
+        }
+        if (ally) travel(u, t || slots[party.indexOf(u) - 1]?.target || hero, dt, true);
+        else if (t) move(u, t, u.pace * (u.slow > 0 ? 0.42 : 1), dt);
+        else u.walk = 0;
+      }
+      function travelIdle(u, dt) {
+        u.walk = 0;
+        if (u.faction === "ally") travel(u, null, dt, false);
+      }
+      function step(dt) {
+        sim += dt;
+        flash = Math.max(0, flash - dt);
+        shake = Math.max(0, shake - dt);
+        if ((noticeTime -= dt) <= 0) $("toast").textContent = "";
+        for (let u of units) {
+          for (let k of ["hit", "slow", "cd", "act", "swing", "spin"]) u[k] = Math.max(0, u[k] - dt);
+          for (let k in u.cds) u.cds[k] = Math.max(0, u.cds[k] - dt);
+        }
+        hero.potion = Math.max(0, hero.potion - dt);
+        control(dt);
+        effects(dt);
+        if ((slotTime -= dt) <= 0) {
+          slotTime = 0.095;
+          slots = resolveTargets(
+            hero,
+            Math.PI / 4,
+            formation,
+            34,
+            [],
+            near(hero, (formation.slots.at(-1)?.r ?? 0) + 115).filter((o) => o.faction === "enemy"),
+          );
+        }
+        for (let u of units) if (u !== hero && mode === "play") brain(u, dt);
+      }
+
+      // Isometric projection, cached masonry and dynamic depth-sorted sprites
+      let c = ctx,
+        ground,
+        front,
+        randSeed,
+        lights = [],
+        vignette;
+      const sx = (p) => p.x - p.y,
+        sy = (p) => (p.x + p.y) * 0.53,
+        screen = (p) => [W / 2 + (sx(p) - sx(hero)) * zoom, H * 0.49 + (sy(p) - sy(hero)) * zoom],
+        unproject = (x, y) => {
+          let a = (x - W / 2) / zoom,
+            b = (y - H * 0.49) / zoom / 0.53;
+          return { x: hero.x + (b + a) / 2, y: hero.y + (b - a) / 2 };
+        },
+        rand = () => {
+          randSeed = (Math.imul(1664525, randSeed) + 1013904223) >>> 0;
+          return randSeed / 4294967296;
+        };
+      function path(p) {
+        c.beginPath();
+        for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+      }
+      function poly(col, p, edge, w = 1) {
+        path(p);
+        c.closePath();
+        if (col) {
+          c.fillStyle = col;
+          c.fill();
+        }
+        if (edge) {
+          c.strokeStyle = edge;
+          c.lineWidth = w;
+          c.stroke();
+        }
+      }
+      function line(col, w, ...p) {
+        path(p);
+        c.strokeStyle = col;
+        c.lineWidth = w;
+        c.stroke();
+      }
+      function oval(x, y, r, b, col, edge, w = 1) {
+        c.beginPath();
+        c.ellipse(x, y, r, b, 0, 0, TAU);
+        if (col) {
+          c.fillStyle = col;
+          c.fill();
+        }
+        if (edge) {
+          c.lineWidth = w;
+          c.strokeStyle = edge;
+          c.stroke();
+        }
+      }
+      function glow(x, y, r, col, b = 1) {
+        c.save();
+        c.translate(x, y);
+        c.scale(1, b);
+        let g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, col);
+        g.addColorStop(1, col.slice(0, 7) + "00");
+        c.fillStyle = g;
+        c.fillRect(-r, -r, r * 2, r * 2);
+        c.restore();
+      }
+      function diamond(x, y, r, col, edge, w = 1) {
+        let h = r * 0.53;
+        poly(col, [x - r, y, x, y - h, x + r, y, x, y + h], edge, w);
+      }
+      function cube(x, y, r, h, top, L, R, border = "#13121e") {
+        let b = r * 0.53;
+        poly(L, [x - r, y, x, y + b, x, y + b - h, x - r, y - h], border);
+        poly(R, [x + r, y, x, y + b, x, y + b - h, x + r, y - h], border);
+        diamond(x, y - h, r, top, border);
+        line("#ffffff23", 1, x - r + 1, y - h, x, y + b - h - 1, x + r - 1, y - h);
+      }
+      function stone(v) {
+        return "rgb(" + [v, v + 3, v + 13].join(",") + ")";
+      }
+      function wall(o) {
+        let { X: x, Y: y, h, v } = o;
+        cube(x, y, 40, h, stone(v), stone(v - 11), stone(v - 21));
+        for (let k = 0; k < h; k += 16)
+          for (let f of [-1, 1]) {
+            let Y = y + 21 - k;
+            line("#10121ccc", 1.5, x, Y, x + 40 * f, Y - 21);
+            let l = (k / 16) % 2 ? 26 : 12;
+            line("#13121ecc", 1.3, x + l * f, Y - 0.53 * l, x + l * f, Y - 0.53 * l - 14);
+          }
+        cube(x, y - h + 5, 41, 7, stone(v + 16), stone(v + 4), stone(v - 7));
+        diamond(x, y - h - 2, 35, null, "#12132177");
+        line("#9894ac50", 1, x - 33, y - h - 2, x, y - h - 19, x + 33, y - h - 2);
+      }
+      function seal(x, y, r, col) {
+        for (let d of [1, 0.91, 0.64, 0.59]) oval(x, y, r * d, r * d * 0.53, null, col, d === 1 ? 2 : 1);
+        for (let i = 0; i < 16; i++) {
+          let a = (i * TAU) / 16,
+            m = i % 2 ? 0.73 : 0.65;
+          line(
+            col,
+            1.3,
+            x + r * m * Math.cos(a),
+            y + r * m * 0.53 * Math.sin(a),
+            x + r * 0.87 * Math.cos(a),
+            y + r * 0.87 * 0.53 * Math.sin(a),
+          );
+        }
+        for (let k = 0; k < 2; k++) {
+          let p = [];
+          for (let i = 0; i < 8; i++) {
+            let a = (i * TAU) / 8 + k * 0.7854,
+              R = r * (i % 2 ? 0.23 : 0.57);
+            p.push(x + R * Math.cos(a), y + R * 0.53 * Math.sin(a));
+          }
+          poly(null, p, col, 1.4);
+        }
+      }
+      function buildArt() {
+        randSeed = seed;
+        front = [];
+        lights = [];
+        ground = document.createElement("canvas");
+        ground.width = N * T * 2 + 160;
+        ground.height = N * T * 1.06 + 300;
+        c = ground.getContext("2d");
+        c.translate(N * T + 80, 150);
+        let solid = (x, y) => grid[y]?.[x] !== 0,
+          stones = [];
+        for (let j = 0; j < N; j++)
+          for (let y = 0; y < N; y++) {
+            let x = j,
+              p = { x: T * (x + 0.5), y: T * (y + 0.5) },
+              X = sx(p),
+              Y = sy(p);
+            if (solid(x, y)) {
+              if (![1, 0, -1].some((i) => [1, 0, -1].some((k) => !solid(x + i, y + k)))) continue;
+              let back = !solid(x + 1, y) || !solid(x, y + 1) || !solid(x + 1, y + 1),
+                h = back ? 64 : 32;
+              stones.push({ X, Y, h, v: Math.floor(rand() * 10) + 40, back });
+              if (back && rand() < 0.16 && Math.hypot(X, Y - 275) > 183) lights.push({ X, Y: Y + 9, h: 48 });
+              if (back && rand() < 0.11 && Math.hypot(X, Y - 275) > 180)
+                decor.push({ X, Y: Y + 18, kind: "banner" });
+              continue;
+            }
+            let v = 55 + Math.floor(rand() * 14);
+            diamond(X, Y, 40.8, "#1b1a28");
+            diamond(X, Y, 39, stone(v - 8));
+            diamond(X, Y - 1, 38, stone(v));
+            line("#ffffff21", 1, X - 37, Y - 1, X, Y - 21, X + 37, Y - 1);
+            for (let i = 0; i < 16; i++) {
+              let a = rand() * 34 - 17,
+                b = rand() * 34 - 17;
+              oval(
+                X + a - b,
+                Y + (a + b) * 0.53,
+                rand() * 3 + 0.3,
+                rand() + 0.3,
+                rand() > 0.4 ? "#11112224" : "#bfbacd17",
+              );
+            }
+            if (rand() < 0.17)
+              line("#22202d99", 1.4, X - 20, Y - 11, X - 7, Y - 8, X - 10, Y - 2, X + 3, Y + 2, X + 6, Y + 8);
+            if (rand() < 0.07) diamond(X, Y, 10, null, "#d8bd8335", 1.2);
+            if (solid(x - 1, y) || solid(x, y - 1) || solid(x + 1, y) || solid(x, y + 1)) {
+              diamond(X, Y, 40, "#07071936");
+              for (let i = 0; i < 6; i++) {
+                let a = rand() * 31 - 15,
+                  b = rand() * 31 - 15;
+                cube(
+                  X + a - b,
+                  Y + (a + b) * 0.53,
+                  rand() * 4 + 1,
+                  rand() * 3 + 1,
+                  "#565461",
+                  "#393445",
+                  "#292635",
+                );
+              }
+            }
+          }
+        for (let n of dungeon.nodes)
+          if (n.type !== "normal") {
+            let X = sx(n.p),
+              Y = sy(n.p);
+            seal(
+              X,
+              Y,
+              n.type === "boss" ? 130 : n.id ? 65 : 104,
+              n.type === "boss" ? "#b9504377" : "#b196676b",
+            );
+          }
+        c.globalCompositeOperation = "destination-over";
+        for (let o of stones.sort((a, b) => b.Y - a.Y))
+          if (!o.back) cube(o.X, o.Y + 106, 40, 106, "#242232", "#191825", "#11101d");
+        c.globalCompositeOperation = "source-over";
+        stones.reverse();
+        for (let o of stones) {
+          if (o.back) wall(o);
+          else front.push(o);
+        }
+        let A = dungeon.nodes[0].p;
+        for (let x of [-120, 120]) lights.push({ X: x, Y: sy(A) - 49, h: 42, stand: true });
+        for (let x of [-164, 164]) decor.push({ X: x, Y: sy(A) - 62, kind: "banner" });
+        c = ctx;
+      }
+      function torch(o) {
+        let { X: x, Y: y, h } = o;
+        oval(x, y, 19, 8, "#08071377");
+        cube(x, y, 13, 7, "#7c6b55", "#493930", "#302930");
+        cube(x, y - 7, 8, h - 16, "#827052", "#4a3832", "#251f29");
+        cube(x, y - h + 9, 15, 9, "#ffc45d", "#8b5027", "#643529");
+        let f = Math.sin(clock * 12 + x) * 4;
+        glow(x, y - h - 5, 81, "#ff8c2359");
+        glow(x, y - h - 6, 39, "#ff8629a6");
+        poly("#ff8624", [
+          x - 10,
+          y - h,
+          x - 8,
+          y - h - 15,
+          x - 3,
+          y - h - 9,
+          x + f,
+          y - h - 31,
+          x + 7,
+          y - h - 13,
+          x + 10,
+          y - h - 20,
+          x + 9,
+          y - h,
+          x,
+          y - h + 4,
+        ]);
+        oval(x, y - h - 5, 5, 10 + f * 0.7, "#fff3a7");
+        for (let i = 0; i < 5; i++)
+          oval(x + Math.sin(i * 7 + clock * 3) * 8, y - h - ((clock * 35 + i * 9) % 43), 1, 1.6, "#ffc657");
+      }
+      function banner(o) {
+        let x = o.X,
+          y = o.Y;
+        line("#211926", 5, x, y, x, y - 86);
+        line("#a88656", 1, x - 1, y, x - 1, y - 86);
+        poly("#ba9558", [x - 4, y - 82, x, y - 94, x + 4, y - 82]);
+        line("#c09b5a", 3, x - 19, y - 77, x + 19, y - 77);
+        poly(
+          "#651d34",
+          [x - 14, y - 76, x + 14, y - 76, x + 14, y - 23, x, y - 10, x - 14, y - 23],
+          "#bb8655",
+        );
+        poly("#982e42", [x - 12, y - 74, x - 4, y - 74, x - 4, y - 21, x - 12, y - 27]);
+        line("#d6ad6b", 2, x, y - 65, x, y - 28);
+        poly(null, [x, y - 59, x + 8, y - 49, x, y - 36, x - 8, y - 49], "#d6ad6b", 1.6);
+      }
+      function gate(p, end = false) {
+        let x = sx(p),
+          y = sy(p),
+          open = !end || frags === total,
+          col = end ? (open ? "#ffcf78" : "#bc514d") : "#ae81ff";
+        seal(x, y, 46, col);
+        glow(x, y - 30, 88, col + "45");
+        oval(x, y - 35, 26, 37, "#100c22ef", col, 2);
+        for (let i = 0; i < 4; i++) {
+          let t = (clock * 0.6 + i * 0.25) % 1;
+          oval(x, y - 35, 23 * t, 33 * t, null, col + ["66", "aa", "77", "44"][i], 1.3);
+        }
+        for (let i = 0; i < 9; i++) {
+          let a = (i * Math.PI) / 8;
+          cube(x + 32 * Math.cos(a), y - 27 - 39 * Math.sin(a), 9, 10, "#786981", "#463b57", "#362e47");
+        }
+        for (let f of [-1, 1]) {
+          cube(x + f * 32, y, 9, 32, "#756575", "#403c53", "#343042");
+          line(col, 2, x + f * 32, y - 4, x + f * 32, y - 25);
+        }
+        if (!open) {
+          line(col, 3, x - 14, y - 50, x + 14, y - 22);
+          line(col, 3, x + 14, y - 50, x - 14, y - 22);
+        } else
+          for (let i = 0; i < 13; i++)
+            oval(x + Math.cos(clock * 2 + i * 17) * 21, y - ((i * 5 + clock * 26) % 68), 1.4, 2, "#f4defe");
+      }
+      function chest() {
+        let x = sx(box),
+          y = sy(box);
+        glow(x, y, 57, "#ffc9634d");
+        cube(x, y, 24, 18, "#ba8548", "#95502a", "#5b3427");
+        cube(x, y - 17, 25, box.open ? 3 : 12, "#d5953d", "#aa6435", "#784328", "#e7b35e");
+        line("#efc279", 4, x, y + 10, x, y - 9);
+        if (!box.open) oval(x, y - 4, 4, 4, "#fff0a4");
+      }
+      // Placeholder of the enemies. They do not use the Paper Doll. Each enemy is a small 3D model of its parts, in
+      // pixels: f = forward, r = right, z = up. Turning the model and sorting the
+      // parts by depth gives eight real facings, so the weapon stays in its hand.
+      const looks = {
+        knight: { lit: "#f75a51" },
+        warrior: { lit: "#63d8d8" },
+        mage: { lit: "#8a74e0" },
+        bone: { cloth: "#675750", lit: "#dac9ae", metal: "#dbcbac", edge: "#e8d5b6", eyes: "#fc784b", blade: "#baa891" },
+        brute: { cloth: "#513545", lit: "#ff743e", metal: "#817579", edge: "#b7a297", eyes: "#ff621a", horns: true },
+        king: { cloth: "#a43e2c", lit: "#ff743e", metal: "#c6925c", edge: "#ffda83", eyes: "#ff621a", horns: true, crown: true },
+      };
+      const PARTY_SCALE = 1.25;
+      const dollScale = (u) => (u.look === "king" ? 1.78 : u.look === "brute" ? 1.24 : u.look === "bone" ? 1 : PARTY_SCALE);
+      // Draws at the current origin, the ground point between the feet.
+      function drawEnemy({ look, dir = 1, walk = 0, idle = 0, swing = 0, swingSide = 1, w, shield }) {
+        const L = looks[look],
+          dark = "#14111e",
+          bone = look === "bone",
+          th = (dir * Math.PI) / 4,
+          co = Math.cos(th),
+          si = Math.sin(th),
+          k = Math.SQRT1_2,
+          step = Math.sin(walk) * 5,
+          bob = -Math.abs(Math.sin(walk)) * 1.6 - Math.sin(idle) * 0.8;
+        // Depth towards the viewer, and the projection to the screen.
+        const depth = (f, r) => (f * (co + si) + r * (co - si)) * k,
+          P = (f, r, z) => [(f * (co - si) - r * (si + co)) * k, depth(f, r) * 0.53 - z],
+          flat = (...pts) => pts.flatMap((p) => P(...p)),
+          parts = [],
+          part = (d, draw) => parts.push([d, draw]);
+        // Visible part of an arc around the body axis. Angle 0 is straight ahead.
+        const arc = (rf, rr, z, from, to) => {
+          let out = [];
+          for (let i = 0; i <= 14; i++) {
+            let a = from + ((to - from) * i) / 14,
+              f = Math.cos(a) * rf,
+              r = Math.sin(a) * rr;
+            if (depth(f, r) > -0.4) out.push([f, r, z]);
+          }
+          return out;
+        };
+        const band = (col, rf, rr, z0, z1, from, to, edge) => {
+          let low = arc(rf, rr, z0, from, to);
+          if (low.length < 2) return;
+          poly(col, flat(...low, ...low.map(([f, r]) => [f, r, z1]).reverse()), edge, 1.2);
+        };
+        const stroke = (col, width, pts) => pts.length > 1 && line(col, width, ...flat(...pts));
+        // Half width of an upright oval column, seen from the viewer.
+        const half = (rf, rr) => Math.hypot(rf * (co - si), rr * (co + si)) * k;
+        const column = (col, a, b, edge = dark) => {
+          let [rf, rr, z] = a,
+            [qf, qr, y] = b,
+            top = half(rf, rr),
+            low = half(qf, qr);
+          c.beginPath();
+          c.moveTo(-top, -z);
+          c.lineTo(-low, -y);
+          c.ellipse(0, -y, low, low * 0.4, 0, Math.PI, 0, true);
+          c.lineTo(top, -z);
+          c.ellipse(0, -z, top, top * 0.35, 0, 0, Math.PI, true);
+          c.fillStyle = col;
+          c.fill();
+          if (edge) {
+            c.strokeStyle = edge;
+            c.lineWidth = 1.8;
+            c.stroke();
+          }
+        };
+
+        for (let s of [-1, 1])
+          part(depth(step * s * 0.5, 5 * s) - 4, () => {
+            line(dark, 8, ...flat([0, 5 * s, 18], [step * s, 6 * s, 2]));
+            line(bone ? "#dac9ae" : "#605669", 3.4, ...flat([0, 5 * s, 17], [step * s, 6 * s, 4]));
+            line(dark, 5, ...flat([step * s - 1, 6 * s, 2], [step * s + 4, 6 * s, 1]));
+          });
+        if (!bone)
+          part(depth(-8, 0), () => {
+            // The cape hangs behind the back.
+            let sway = Math.sin(walk * 0.5) * 2,
+              pts = [[-5, -10, 35], [-10 - Math.abs(step) * 0.4, -13 + sway, 8], [-12, -5 + sway, 5], [-11, 4 + sway, 8], [-10, 13 + sway, 5], [-5, 10, 35]];
+            poly(L.cloth, flat(...pts), dark, 1.6);
+            if (depth(-1, 0) > 0.2)
+              for (let r of [-5, 1, 6]) line(L.lit + "88", 1.4, ...flat([-7, r * 0.8, 31], [-12, r + sway, 9]));
+          });
+        part(0, () => {
+          if (bone) {
+            column("#3b3033", [4, 8, 33], [3.5, 6, 14]);
+            for (let z of [31, 27, 23]) stroke("#e8d5b6", 2, arc(5.5, 9, z, -2.6, 2.6));
+            stroke("#dac9ae", 3, [[depth(1, 0) > 0 ? 5 : -5, 0, 33], [depth(1, 0) > 0 ? 4 : -4, 0, 14]]);
+            return;
+          }
+          column("#474052", [7, 11, 34], [6, 8, 13]);
+          band(L.metal, 7, 10.6, 21, 33, -1.35, 1.35, dark);
+          band(L.metal, 7, 10.6, 24, 33, Math.PI - 1.2, Math.PI + 1.2, dark);
+          stroke(L.edge, 1.4, [[7, 0, 32], [7, 0, 21]].filter(([f]) => depth(f, 0) > 0));
+          band("#ae7940", 6.4, 8.6, 13, 16, -Math.PI, Math.PI);
+          band(L.cloth, 6.6, 9, 5, 13, -0.5, 0.5, dark);
+        });
+        if (!bone)
+          for (let s of [-1, 1])
+            part(depth(0, 13 * s) + 0.5, () => {
+              let [x, y] = P(0, 12 * s, 31);
+              oval(x, y, 6.4, 5.6, L.metal, dark, 1.6);
+              line(L.edge, 1.6, ...flat([-3, 13 * s, 34], [2, 15 * s, 33]));
+            });
+
+        // The head is always above the body, so only its own parts need sorting.
+        part(40, () => {
+          let headParts = [],
+            add = (d, draw) => headParts.push([d, draw]);
+          if (bone) {
+            add(0, () => {
+              oval(0, -41, half(8, 7.4), 7.6, "#dec9a7", dark, 1.8);
+              band("#dec9a7", 6.5, 5, 31, 37, -1, 1, dark);
+              for (let s of [-1, 1]) if (depth(Math.cos(0.5), Math.sin(0.5 * s)) > 0.15) oval(...P(7 * Math.cos(0.5), 7 * Math.sin(0.5 * s), 40), 2.3, 2.8, dark);
+              stroke(L.eyes, 1.3, arc(8, 7, 40, -0.75, 0.75));
+            });
+          } else {
+            add(0, () => {
+              column(L.metal, [7.5, 7.5, 45], [7.5, 7, 33]);
+              oval(0, -45, half(7.6, 7.6), 6, L.metal);
+              band(dark, 7.8, 7.6, 34, 42, -0.95, 0.95);
+              stroke(L.eyes, 2, arc(8.4, 8, 39, -0.6, 0.6));
+              stroke(L.edge, 1.6, arc(8, 7.8, 43, -1.5, 1.5));
+              stroke(L.edge, 1.8, [[8, 0, 48], [8.8, 0, 35]].filter(([f]) => depth(f, 0) > 0));
+              stroke(L.edge, 1.2, arc(8, 7.8, 35, Math.PI - 1.2, Math.PI + 1.2));
+            });
+            if (L.horns)
+              for (let s of [-1, 1])
+                add(depth(0, 9 * s), () => {
+                  line(dark, 7, ...flat([0, 7 * s, 43], [0, 14 * s, 46], [1, 17 * s, 57]));
+                  line(L.edge, 4.4, ...flat([0, 7 * s, 43], [0, 14 * s, 46], [1, 17 * s, 57]));
+                });
+            if (L.crown)
+              add(2, () => {
+                let ring = arc(8, 8, 47, -Math.PI, Math.PI - 0.001).sort((a, b) => P(...a)[0] - P(...b)[0]),
+                  pts = [];
+                ring.forEach(([f, r], i) => pts.push([f, r, i % 4 === 2 ? 59 : 51]));
+                poly("#f4b55e", flat(...ring, ...pts.reverse()), dark, 1.2);
+              });
+          }
+          headParts.sort((a, b) => a[0] - b[0]).forEach((p) => p[1]());
+        });
+
+        // Arms and hands. The main hand is the right one.
+        const hand = (s, item) => {
+          const active = swing > 0 && swingSide === s,
+            // 0 at the start of a swing, 1 at the end.
+            t = active ? 1 - swing : 0,
+            reach = active ? 6 : 0,
+            H = [7 + reach + (active ? 0 : step * -0.25 * s), 13.5 * s, 18];
+          const tilt = !item ? 0 : active ? -0.5 + t * 2.3 : 0.55,
+            out = active ? 0 : 0.18 * s,
+            at = (n, side = 0) => [H[0] + Math.sin(tilt) * n + Math.cos(tilt) * side, H[1] + out * n, H[2] + Math.cos(tilt) * n - Math.sin(tilt) * side];
+          // The arm sorts with its item, a little in front of the shoulder.
+          part(depth(H[0] + 3, H[1]) + 1, () => {
+            line(dark, 6, ...flat([1, 12 * s, 29], H));
+            line(L.metal, 3.6, ...flat([1, 12 * s, 29], H));
+            if (item) weapon(item, at);
+            oval(...P(...H), 2.8, 2.8, bone ? L.metal : "#5a4a50", dark, 1);
+          });
+        };
+        function weapon(item, at) {
+          if (item.type === "axe") {
+            line(dark, 5, ...flat(at(-9), at(29)));
+            line("#a07045", 2.6, ...flat(at(-9), at(29)));
+            poly("#a79c97", flat(at(29, -2), at(33, 11), at(17, 11), at(20, 0), at(17, -11), at(33, -11)), dark, 1.5);
+            line("#fa8251", 2, ...flat(at(32, 11), at(18, 11)));
+          } else {
+            line(dark, 7.4, ...flat(at(3), at(33)));
+            line(L.blade, 4.8, ...flat(at(3), at(32)));
+            line("#ffffff", 1, ...flat(at(5), at(28)));
+            line("#efb553", 3, ...flat(at(3, -5), at(3, 5)));
+            line("#8a5a35", 3, ...flat(at(-5), at(3)));
+          }
+        }
+        hand(1, w);
+        if (shield) {
+          // The plate faces the front-left. Its inside shows from behind.
+          const nf = Math.cos(-0.75), nr = Math.sin(-0.75), C = [6, -14, 19],
+            at = (s, z) => [C[0] - nr * s, C[1] + nf * s, C[2] + z],
+            front = depth(nf, nr) > 0;
+          hand(-1, null);
+          part(depth(9, -17) + 1.5, () => {
+            poly(front ? L.cloth : "#4a3a35", flat(at(-8, 8), at(0, 10), at(8, 8), at(7, -4), at(0, -12), at(-7, -4)), front ? L.edge : dark, 1.8);
+            if (front) {
+              line(L.edge, 2, ...flat(at(0, 7), at(0, -7)));
+              line(L.edge, 1.6, ...flat(at(-5, 2), at(5, 2)));
+            } else line("#9a7650", 2, ...flat(at(-5, 1), at(5, 1)));
+          });
+        } else hand(-1, null);
+
+        c.save();
+        c.lineCap = c.lineJoin = "round";
+        c.translate(0, bob);
+        parts.sort((a, b) => a[0] - b[0]);
+        // Things in front of the body and higher than the head line still go behind it.
+        for (const [, draw] of parts) draw();
+        c.restore();
+      }
+      // The party uses the Paper Doll. A member keeps its doll on the next maps, so
+      // that the choices in the test panel stay.
+      const dolls = new Map();
+      function dollOf(u) {
+        if (!dolls.has(u.name)) {
+          const doll = NV.TEST_CHARACTERS[u.look === "knight" ? "hero" : u.look].create();
+          if (u.w.bolt) doll.wear("mainHand", "staff", u.w.bolt.color);
+          dolls.set(u.name, doll);
+        }
+        return dolls.get(u.name);
+      }
+      // Chooses the Animation, Facing and frame from the state of the unit.
+      function figureOf(u) {
+        const s = u.shown,
+          progress = s ? (clock - s.from) / s.seconds : 1,
+          figure = (animation, frame, facing = u.dir) =>
+            NV.compose(dollOf(u), { animation, frame, facing, scale: PARTY_SCALE, attackHand: s?.side === -1 ? "offHand" : "mainHand" }),
+          playing = () => figure(s.animation, NV.frameAt(s.animation, progress * NV.ANIMATIONS[s.animation].seconds));
+        if (!u.hp) return playing();
+        // Whirlwind: the member turns around with the weapon stretched out.
+        if (u.spin > 0) return figure("melee", 9, (u.dir + Math.floor((0.45 - u.spin) * 36)) % 8);
+        if (u.walk > 0) return figure(u.running ? "run" : "walk", Math.floor(u.stride * NV.FRAME_COUNT));
+        if (progress < 1) return playing();
+        return figure("idle", NV.frameAt("idle", clock + u.id * 0.37));
+      }
+      const liesDown = (u) => {
+        const { animation, frame } = figureOf(u);
+        return NV.isLying(animation, frame);
+      };
+      // The render system draws one figure on its own canvas, and the result is
+      // placed in the scene. So the figure can be sorted with walls and enemies.
+      const figureCanvas = document.createElement("canvas"),
+        figureView = new NV.RenderSystem(new NV.GreyboxAdapter(figureCanvas)),
+        FIGURE_AREA = { left: 100, top: 145, width: 200, height: 215 };
+      function drawMember(u) {
+        const { a: k, e, f } = c.getTransform(),
+          x = sx(u) * k + e,
+          y = sy(u) * k + f,
+          left = Math.floor(x - FIGURE_AREA.left * k),
+          top = Math.floor(y - FIGURE_AREA.top * k),
+          width = Math.ceil(FIGURE_AREA.width * k),
+          height = Math.ceil(FIGURE_AREA.height * k);
+        if (figureCanvas.width !== width || figureCanvas.height !== height) Object.assign(figureCanvas, { width, height });
+        figureView.begin({ x: x - left, y: y - top, zoom: k });
+        figureView.submit(figureOf(u));
+        figureView.end();
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(figureCanvas, left, top);
+        c.restore();
+      }
+      function actor(u) {
+        let x = sx(u),
+          y = sy(u),
+          main = u === hero,
+          ally = u.faction === "ally",
+          king = u === boss,
+          scale = dollScale(u);
+        if (!ally) oval(x, y, 19 * scale, 8 * scale, "#05050bd1");
+        if (main || u === hover || u === focus) {
+          oval(x, y, 22 * scale, 10 * scale, null, main ? "#ffdb82" : "#ff5656", 1.6);
+          glow(x, y, 36, main ? "#ffc5624a" : "#ff444455", 0.48);
+        }
+        if (ally) drawMember(u);
+        else {
+          c.save();
+          c.translate(x, y);
+          c.scale(scale, scale);
+          drawEnemy({ ...u, swing: u.swing / 0.22, idle: clock * 3 + u.id });
+          c.restore();
+        }
+        if (u.hit > 0) glow(x, y - 26 * scale, 31, "#ffe5c79c");
+        if (u.slow > 0) glow(x, y - 6, 26, "#68dfff91");
+        if (!main && (u.hp < u.a.hp || !ally || hover === u)) {
+          let w = king ? 76 : 35,
+            Y = y - (ally ? 76 : 66) * scale - (king ? 6 : 0);
+          line("#18111c", 6, x - w / 2, Y, x + w / 2, Y);
+          line(ally ? "#6acbc8" : "#e45a53", 3, x - w / 2, Y, x - w / 2 + (w * u.hp) / u.a.hp, Y);
+        }
+      }
+      function render() {
+        c = ctx;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = "#0d0d19";
+        c.fillRect(0, 0, cv.width, cv.height);
+        c.scale(cv.width / W, cv.height / H);
+        let X = sx(hero),
+          Y = sy(hero),
+          mx = W / zoom / 2,
+          my = H / zoom / 2;
+        c.save();
+        c.translate(W / 2 + shake * rnd(-20, 20), H * 0.49 + shake * rnd(-18, 18));
+        c.scale(zoom, zoom);
+        c.translate(-X, -Y);
+        const visible = (x, y) => Math.abs(x - X) < mx + 75 && Math.abs(y - Y) < my + 145;
+        let ox = N * T + 80,
+          oy = 150;
+        for (let i = 0; i < 115; i++) {
+          let x = ((((i * 499 - X * 0.82) % 1450) + 1450) % 1450) - 725 + X,
+            y = ((((i * 247 - clock * 5 - Y * 0.88) % 920) + 920) % 920) - 460 + Y;
+          oval(x, y, 0.5 + (i % 3) * 0.27, 1, i % 5 ? "#9085ae50" : "#ffbc6377");
+        }
+        c.drawImage(
+          ground,
+          X + ox - mx - 20,
+          Y + oy - my - 35,
+          2 * mx + 40,
+          2 * my + 70,
+          X - mx - 20,
+          Y - my - 35,
+          2 * mx + 40,
+          2 * my + 70,
+        );
+        for (let p of ash) {
+          let x = sx(p),
+            y = sy(p);
+          oval(x, y, 18, 8, "#26121c91");
+          line("#9a8374", 2, x - 9, y - 5, x + 11, y + 2);
+          line("#857568", 2, x - 4, y + 6, x + 9, y - 4);
+          oval(x - 7, y - 3, 4, 3, "#988679");
+        }
+        // A dead member that lies on the ground is under everything that stands.
+        const fallen = party.filter((u) => !u.hp && visible(sx(u), sy(u))).sort((a, b) => sy(a) - sy(b));
+        for (let u of fallen) if (liesDown(u)) drawMember(u);
+        glow(X, Y - 15, 245, "#ffd59b2a", 0.77);
+        let list = [],
+          add = (y, draw) => list.push({ y, draw });
+        function prop(x, y, r, h, paint) {
+          add(y, () => {
+            c.save();
+            if (shown.some((u) => Math.abs(sx(u) - x) < r + 15 && sy(u) <= y && sy(u) > y - h - 8))
+              c.globalAlpha = 0.32;
+            paint();
+            c.restore();
+          });
+        }
+        for (let t of lights)
+          if (visible(t.X, t.Y)) {
+            glow(t.X, t.Y, 138, "#ff873d40", 0.71);
+            prop(t.X, t.Y, 15, 64, () => torch(t));
+          }
+        for (let o of decor) if (visible(o.X, o.Y)) prop(o.X, o.Y, 16, 85, () => banner(o));
+        for (let p of [...links, exit]) prop(sx(p), sy(p), 36, 76, () => gate(p, p === exit));
+        prop(sx(box), sy(box), 24, 28, chest);
+        if (order) {
+          let x = sx(order),
+            y = sy(order);
+          diamond(x, y, 15 + Math.sin(clock * 6) * 4, null, "#ffe0a5", 1.7);
+          diamond(x, y, 4, "#ffdc80");
+        }
+        for (let a of areas)
+          for (let p of a.cells) diamond(p.px - p.py, (p.px + p.py) * 0.53, 40, "#3fcbff42", "#92deff70");
+        if (boss.hp && boss.wind > 0) {
+          let x = sx(boss),
+            y = sy(boss);
+          oval(x, y, 165, 87, "#ff282835", "#ff4a39", 2);
+          oval(x, y, 165 * (1 - boss.wind / 1.18), 87 * (1 - boss.wind / 1.18), null, "#ff9565", 3);
+        }
+        let shown = units.filter(
+          (u) =>
+            u.hp &&
+            visible(sx(u), sy(u)) &&
+            (u.faction === "ally" || (dist(hero, u) < rules.vision && los(hero, u))),
+        );
+        for (let o of front)
+          if (visible(o.X, o.Y))
+            add(o.Y, () => {
+              c.save();
+              if (shown.some((u) => Math.abs(sx(u) - o.X) < 56 && Math.abs(sy(u) - o.Y) < 62))
+                c.globalAlpha = 0.32;
+              wall(o);
+              c.restore();
+            });
+        for (let u of shown) add(sy(u), () => actor(u));
+        for (let u of fallen) if (!liesDown(u)) add(sy(u), () => drawMember(u));
+        for (let a of list.sort((a, b) => a.y - b.y)) a.draw();
+        for (let f of shots) {
+          let x = sx(f),
+            y = sy(f) - 24;
+          if (f.fire) {
+            glow(x, y, 52, "#ff4b12dd");
+            oval(x, y, 11, 10, "#ff761f");
+            oval(x, y, 7, 6, "#ffed99");
+          } else {
+            let q = pos(f, f.a, -26);
+            line(f.color + "99", 4, x, y, sx(q), sy(q) - 24);
+            glow(x, y, 26, f.color + "bb");
+            oval(x, y, 5, 5, "#ffffff", f.color, 2);
+          }
+        }
+        for (let b of beams) {
+          // The jagged line changes every frame.
+          let p = [];
+          for (let i = 0; i <= 12; i++) {
+            let t = i / 12,
+              j = i % 12 ? rnd(-9, 9) : 0,
+              q = { x: b.x + (b.X - b.x) * t, y: b.y + (b.Y - b.y) * t };
+            p.push(sx(q) + j, sy(q) - 26 + j * 0.6);
+          }
+          c.save();
+          c.globalAlpha = Math.min(1, b.t * 6);
+          line("#ffd84a77", 11, ...p);
+          line("#fff6c8", 3.5, ...p);
+          c.restore();
+          glow(p.at(-2), p.at(-1), 46, "#ffe066cc");
+        }
+        for (let v of spins) {
+          let t = 1 - v.t / 0.45;
+          c.save();
+          c.translate(sx(v.u), sy(v.u) - 14);
+          c.scale(1, 0.53);
+          c.globalAlpha = 0.9 - t * 0.6;
+          for (let i = 0; i < 2; i++) {
+            c.beginPath();
+            c.arc(0, 0, v.r * 1.25 * (0.8 + i * 0.2), t * 12 + i * 3, t * 12 + i * 3 + 2.6);
+            c.strokeStyle = i ? "#c8ffff" : "#63d8d8";
+            c.lineWidth = 6;
+            c.stroke();
+          }
+          c.restore();
+        }
+        for (let p of particles.active) {
+          let x = sx(p),
+            y = sy(p) - p.z;
+          line(p.color, 2.5, x, y, x - p.vx * 0.027 + p.vy * 0.027, y + (p.vz < -200 ? -14 : 3));
+        }
+        for (let v of slashes) {
+          let x = sx(v),
+            y = sy(v) - 19;
+          c.save();
+          c.translate(x, y);
+          c.scale(1, 0.53);
+          c.globalAlpha = v.t / 0.21;
+          c.beginPath();
+          c.arc(0, 0, v.r * 1.25, v.a - 0.48, v.a + 2.05);
+          c.strokeStyle = v.ally ? "#fff1ac" : "#ff6552";
+          c.lineWidth = 5;
+          c.stroke();
+          c.restore();
+        }
+        for (let p of pops) {
+          let x = sx(p),
+            y = sy(p) - p.z - (0.84 - p.t) * 42;
+          c.save();
+          c.globalAlpha = Math.min(1, p.t * 4);
+          c.font = "bold " + (p.large ? 26 : 17) + "px Georgia,serif";
+          c.textAlign = "center";
+          c.lineWidth = 3;
+          c.strokeStyle = "#180f18";
+          c.strokeText(p.v, x, y);
+          c.fillStyle = p.color;
+          c.fillText(p.v, x, y);
+          c.restore();
+        }
+        c.restore();
+        c.fillStyle = vignette;
+        c.fillRect(0, 0, W, H);
+        if (flash > 0) {
+          c.fillStyle = "rgba(140,0,10," + flash * 0.6 + ")";
+          c.fillRect(0, 0, W, H);
+        }
+      }
+
+      function drawMap(el) {
+        c = el.getContext("2d");
+        let w = el.width,
+          h = el.height,
+          big = w > 200,
+          k = (h - 12) / (N * T * 2),
+          r = big ? 5 : 3;
+        c.clearRect(0, 0, w, h);
+        let map = (p) => [w / 2 + sx(p) * k, 6 + (p.x + p.y) * k];
+        for (let y = 0; y < N; y++)
+          for (let x = 0; x < N; x++)
+            if (!grid[y][x]) {
+              let [a, b] = map({ x: (x + 0.5) * 40, y: (y + 0.5) * 40 }),
+                d = 40 * k + 0.55;
+              poly("#5d5e69", [a - d, b, a, b - d, a + d, b, a, b + d]);
+            }
+        for (let u of foes)
+          if (u.hp) {
+            let [a, b] = map(u);
+            oval(a, b, r * 0.74, r * 0.74, "#ff8067", "#371719", 0.6);
+          }
+        for (let [p, v, col] of [
+          [box, "◆", "#ffcf69"],
+          ...[...links].map((p) => [p, "○", "#d2a3ff"]),
+          [exit, "▣", "#ffdfa0"],
+          [boss, "♛", "#ff6250"],
+        ]) {
+          if ((p === boss && !boss.hp) || (p === box && box.open)) continue;
+          let [a, b] = map(p);
+          c.font = "bold " + (big ? 19 : 13) + "px serif";
+          c.textAlign = "center";
+          c.lineWidth = 2;
+          c.strokeStyle = "#0d0b11";
+          c.strokeText(v, a, b + 4);
+          c.fillStyle = col;
+          c.fillText(v, a, b + 4);
+        }
+        let [a, b] = map(hero);
+        oval(a, b, r + 1, r + 1, "#fff3b3", "#19121d", 1);
+        oval(a, b, r + 3, r + 3, null, "#ffdf80", 1);
+        c = ctx;
+      }
+      const icons = {
+        slash() {
+          c.rotate(0.73);
+          poly("#fff4c2", [-4, 7, -4, -17, 0, -27, 4, -17, 4, 7]);
+          line("#b89668", 2, 1, -19, 1, 7);
+          line("#e6b567", 4, 0, 6, 0, 23);
+          line("#ffc15d", 3, -11, 5, 0, 9, 11, 5);
+        },
+        fireball() {
+          glow(0, 0, 25, "#ff6535aa");
+          poly("#fc641d", [-13, 12, -17, 2, -10, 8, -7, -11, -2, -4, 10, -24, 9, -6, 16, -11, 13, 9, 6, 16, -5, 18]);
+          poly("#ffce47", [-10, 10, -5, -2, -1, 5, 6, -11, 8, 9, 3, 16, -6, 15]);
+          oval(-1, 10, 5, 6, "#fff8ca");
+        },
+        blizzard() {
+          glow(0, 0, 24, "#569affb4");
+          for (let j = 0; j < 6; j++) {
+            c.rotate(TAU / 6);
+            line("#adfaff", 2, 0, 0, 0, -21);
+            line("#9ddcff", 2, -6, -15, 0, -10, 6, -15);
+            poly("#eefeff", [0, 0, -3, -5, 0, -9, 3, -5]);
+          }
+        },
+        lightning() {
+          glow(0, 0, 25, "#ffe066aa");
+          poly("#ffd84a", [5, -24, -11, 2, -2, 2, -7, 22, 12, -6, 2, -6, 9, -24], "#fff6c8", 1.4);
+        },
+        whirlwind() {
+          glow(0, 0, 25, "#52d6d6aa");
+          for (let j = 0; j < 3; j++) {
+            c.rotate(TAU / 3);
+            c.beginPath();
+            c.arc(0, 0, 17, 0, 1.5);
+            c.strokeStyle = "#bff6f6";
+            c.lineWidth = 3;
+            c.stroke();
+            poly("#eaffff", [19, -7, 22, 3, 12, 1]);
+          }
+          oval(0, 0, 5, 5, "#e3f6ff");
+        },
+        potion() {
+          oval(0, 5, 13, 13, "#81223b", "#ffc7a1", 2);
+          oval(0, 8, 10, 8, "#eb324b");
+          line("#fff2cc", 3, -8, 3, -6, 0);
+          poly("#6f3936", [-5, -7, -5, -15, 5, -15, 5, -7], "#ffcca5");
+          line("#ffb872", 5, -7, -15, 7, -15);
+          line("#fff1ac", 2, -5, 7, 5, 7);
+          line("#fff1ac", 2, 0, 2, 0, 12);
+        },
+        interact() {
+          glow(0, 0, 24, "#b297ff7f");
+          poly(null, [0, -20, 15, 0, 0, 20, -15, 0], "#e2bafa", 2);
+          poly("#ffe9a9", [0, -12, 6, 0, 0, 12, -6, 0]);
+          line("#fff4d7", 1, -19, 0, 19, 0);
+        },
+      };
+      // Draws on another canvas, with its centre as the origin.
+      function paint(el, scale, draw) {
+        c = el.getContext("2d");
+        c.clearRect(0, 0, el.width, el.height);
+        c.save();
+        c.translate(el.width / 2, el.height / 2);
+        c.scale(scale, scale);
+        draw();
+        c.restore();
+        c = ctx;
+      }
+      // Head and shoulders of a party member, facing the viewer.
+      const portraitViews = new WeakMap();
+      function portrait(el, u, scale) {
+        if (!portraitViews.has(el)) portraitViews.set(el, new NV.RenderSystem(new NV.GreyboxAdapter(el)));
+        const view = portraitViews.get(el),
+          figure = NV.compose(dollOf(u), { facing: 1, animation: "idle", frame: 0 }),
+          middle = u.look === "mage" ? 50 : 44;
+        view.begin({ x: el.width / 2, y: el.height / 2 + middle * scale, zoom: scale });
+        view.submit({ ...figure, layers: figure.layers.filter((l) => l.slot !== "mainHand" && l.slot !== "offHand") });
+        view.end();
+      }
+      // One row holds the active skills of the whole party. The colour and the small
+      // portrait show whose skill it is. The slots are rebuilt when the party changes.
+      let bar = [];
+      const skillKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+      function button(parent, { icon, name, key, tint, info, owner, press }) {
+        let el = document.createElement("button");
+        el.style.setProperty("--t", tint);
+        el.title = (owner ? owner.name + ": " : "") + name + (info ? ". " + info : "");
+        el.innerHTML =
+          '<canvas class="icon" width="100" height="100"></canvas><label></label><em></em><strong></strong><i></i>' +
+          (owner ? '<canvas class="who" width="52" height="52"></canvas>' : "");
+        el.querySelector("label").textContent = name;
+        el.querySelector("em").textContent = key || "";
+        el.querySelector("em").hidden = !key;
+        if (owner) {
+          el.style.setProperty("--who", looks[owner.look].lit);
+          portrait(el.querySelector(".who"), owner, 1.45);
+        }
+        paint(el.querySelector(".icon"), 2, icons[icon]);
+        el.onpointerdown = (e) => {
+          if (mode !== "play" || e.button !== 0) return;
+          unlock();
+          mouse = hover = null;
+          press();
+        };
+        parent.append(el);
+        return el;
+      }
+      function buildBar() {
+        $("skills").textContent = $("utility").textContent = "";
+        bar = [];
+        let n = 0;
+        for (let u of party) {
+          let group = document.createElement("div");
+          group.className = "group";
+          group.style.setProperty("--who", looks[u.look].lit);
+          $("skills").append(group);
+          if (u === hero)
+            bar.push({
+              u,
+              el: button(group, {
+                icon: "slash",
+                name: "Slash",
+                key: "Space",
+                tint: "#735535",
+                owner: u,
+                press() {
+                  held = "sword";
+                  focus = closest(hero, 245);
+                  order = null;
+                },
+              }),
+            });
+          for (let id of u.skills) {
+            let s = skillBook[id],
+              key = u === hero ? ["Q", "E"][u.skills.indexOf(id)] : skillKeys[n++];
+            bar.push({
+              u,
+              id,
+              key,
+              el: button(group, {
+                icon: id,
+                name: s.name,
+                key,
+                tint: s.tint,
+                owner: u,
+                info: s.info + ". " + s.cost + " MP",
+                press: () => useSkill(u, id, null),
+              }),
+            });
+          }
+        }
+        bar.potion = button($("utility"), { icon: "potion", name: "Potion", key: "R", tint: "#76263c", press: potion });
+        bar.interact = button($("utility"), { icon: "interact", name: "Interact", key: "F", tint: "#564174", press: interact });
+        $("party").textContent = "";
+        bar.rows = followers().map((u) => {
+          let el = document.createElement("div");
+          el.className = "member panel";
+          el.style.setProperty("--who", looks[u.look].lit);
+          el.innerHTML = '<canvas width="68" height="68"></canvas><div><span></span><p class="h"><i></i></p><p class="m"><i></i></p></div>';
+          el.querySelector("span").textContent = u.name;
+          portrait(el.querySelector("canvas"), u, 1.9);
+          $("party").append(el);
+          return { u, el };
+        });
+        portrait($("portrait"), hero, 1.9);
+        paperDollTest.refresh();
+      }
+      const paperDollTest = NV.createPaperDollTest({
+        parent: $("hud"),
+        members: () => party.map((u) => ({ name: u.name, doll: dollOf(u) })),
+        onChange: buildBar,
+      });
+      function cooldown(el, left, full) {
+        let i = el.querySelector("i");
+        i.style.height = clamp((100 * left) / full, 0, 100) + "%";
+        i.textContent = left > 0.35 ? left.toFixed(1) : "";
+      }
+      function hud() {
+        for (let k of ["hp", "mp", "sp"]) {
+          let b = $(k);
+          b.firstChild.style.width = (100 * hero[k]) / hero.a[k] + "%";
+          b.lastChild.innerHTML = "<b>" + k.toUpperCase() + "</b>" + Math.ceil(hero[k]) + " / " + hero.a[k];
+        }
+        $("goal").textContent =
+          frags === total ? "The seal is broken. Go to the exit" : "Level 1  ·  Enemies " + frags + " / " + total;
+        let a = action(),
+          msg = {
+            exit: frags === total ? "Next map" : "Check seal",
+            return: "Go to exit",
+            portal: "Teleport",
+            chest: "Open chest",
+          }[a];
+        $("hint").textContent = msg
+          ? "F  " + msg
+          : (order || focus) && hero.state === "stopped"
+            ? "Cannot get closer. Click another reachable point"
+            : hero.fury > 0
+              ? "Battle spirit: " + Math.ceil(hero.fury) + " s"
+              : sim < 16
+                ? "Left click: move or attack  ·  Right click: Fireball  ·  1–0: follower skills"
+                : hero.tired
+                  ? "Out of stamina. Walking until it recovers"
+                  : "WASD move  ·  Space slash  ·  M map";
+        for (let { u, id, el } of bar) {
+          cooldown(el, id ? u.cds[id] || 0 : u.cd, id ? skillBook[id].cd : u.a.interval);
+          el.classList.toggle("down", !u.hp);
+          el.classList.toggle("poor", !!id && u.mp < skillBook[id].cost);
+        }
+        for (let { u, el } of bar.rows) {
+          el.classList.toggle("down", !u.hp);
+          el.querySelector(".h i").style.width = (100 * u.hp) / u.a.hp + "%";
+          el.querySelector(".m i").style.width = (100 * u.mp) / u.a.mp + "%";
+        }
+        cooldown(bar.potion, hero.potion, rules.potionCD);
+        bar.potion.querySelector("strong").textContent = hero.flasks;
+        bar.interact.classList.toggle("ready", !!a);
+        bar.interact.querySelector("label").textContent = msg || "Interact";
+        let t = hover || focus || (boss.hp && dist(hero, boss) < 330 && los(hero, boss) ? boss : null);
+        $("target").hidden = !t?.hp || !los(hero, t);
+        if (!$("target").hidden)
+          $("target").innerHTML =
+            "<b>" +
+            t.name +
+            "</b>&ensp;" +
+            t.hp +
+            " / " +
+            t.a.hp +
+            '<div class="meter"><i style="width:' +
+            (100 * t.hp) / t.a.hp +
+            '%"></i></div>';
+        drawMap($("mini"));
+      }
+      const damageRange = (a) => Math.round(a.lo) + " – " + Math.round(a.hi);
+      function statsPage(u) {
+        let a = u.a,
+          off = u.off ? derive({ ...u, w: u.off }) : null,
+          rows = {
+            "Main hand": u.w.name,
+            "Off hand": u.off ? u.off.name : u.shield ? "Shield" : "Empty",
+            "Main hand melee": damageRange(a),
+            "Off hand melee": off ? damageRange(off) : "—",
+            "Staff bolt": u.w.bolt ? Math.round(a.md * u.w.bolt.share) + " magic" : "—",
+            "Used in melee": u.melee.w.name,
+            "Magic damage": a.md,
+            Armour: a.am,
+            "Magic resistance": pct(a.mr),
+            "Hit rate": pct(a.hr),
+            "Dodge rate": pct(a.dr),
+            "Critical strike rate": pct(a.cr),
+            "Weapon penetration": pct(u.w.p),
+            "Critical ignores armour": u.w.ignore ? "Yes" : "No",
+            "Carried weight": u.weight + " / " + a.enc,
+            "Running speed": (a.speed / T).toFixed(1) + " cells/s",
+            "Attack interval": a.interval.toFixed(2) + " s",
+            "HP / MP / SP": [u.hp, u.mp, u.sp].map(Math.ceil).join(" / "),
+          };
+        return (
+          "<p>" +
+          [u.profile.gender, "Background: " + u.profile.background, "Level 30 / 60"].join("  ·  ") +
+          "<br>Strength " +
+          u.str +
+          "  ·  Dexterity " +
+          u.dex +
+          "  ·  Intelligence " +
+          u.int +
+          '</p><div class="cols">' +
+          Object.entries(rows)
+            .map(([k, v]) => '<div class="stat">' + k + "<span>" + v + "</span></div>")
+            .join("") +
+          "</div><p>" +
+          u.skills
+            .map((id) => "<b>" + skillBook[id].name + "</b>: " + skillBook[id].info + ". " + skillBook[id].cost + " MP, " + skillBook[id].cd + " s cooldown.")
+            .join("<br>") +
+          "</p>"
+        );
+      }
+      let shownStats = 0;
+      function panel(v) {
+        keys = {};
+        held = null;
+        mode = v;
+        $("veil").hidden = v === "play";
+        if (v === "play") return;
+        let s = "",
+          title = "",
+          over = v === "lost" || v === "won";
+        if (v === "map") {
+          title = "Vault map";
+          s =
+            '<canvas id="big" width="448" height="448"></canvas><p style="text-align:center">● You  <span style="color:#ff8067">● Enemies  ♛ Boss</span>  <span style="color:#cda0ff">○ Portals</span>  ◆ Chest  ▣ Exit</p>';
+        } else if (v === "stats") {
+          shownStats = Math.min(shownStats, party.length - 1);
+          title = party[shownStats].name;
+          s =
+            '<div id="tabs">' +
+            party.map((u, i) => '<button data-i="' + i + '"' + (i === shownStats ? ' class="primary"' : "") + ">" + u.name + "</button>").join("") +
+            "</div>" +
+            statsPage(party[shownStats]);
+        } else if (over) {
+          title = v === "won" ? "The vault is cleared" : "The knight has fallen";
+          s =
+            '<p style="text-align:center">Enemies defeated: ' +
+            frags +
+            " / " +
+            total +
+            "  ·  " +
+            Math.floor(sim / 60) +
+            " min " +
+            Math.floor(sim % 60) +
+            " s<br>Boss " +
+            (boss.hp ? "alive" : "defeated") +
+            "  ·  Treasure " +
+            (box.open ? "found" : "not found") +
+            "<br>Fallen followers return on the next map.</p>";
+        } else {
+          title = "Paused";
+          s =
+            "<p>Defeat every enemy and The Ember King, press F to go to the exit, then press F again to finish. Leave the red circle quickly.</p><p>Left click the ground to move, or an enemy to attack it. WASD or the arrow keys move directly. Hold Shift to walk. You attack when standing still. Hold Space to stop and attack. No unit attacks while moving.</p><p>Right click or Q casts Fireball and E casts Blizzard at the pointer. Followers follow you and use basic attacks by themselves. You choose when they use their skills: press 1–0 to aim at the pointer, or click a skill to aim at the closest enemy. The colour and the small portrait show whose skill it is.</p><p>R drinks a potion, F interacts, C shows attributes and M shows the map. There is no automatic pathfinding, so click in stages around corners.</p>";
+        }
+        $("modal").innerHTML =
+          '<div class="meta">DUSK VAULT  /  ' +
+          seed +
+          "</div><h1>" +
+          title +
+          "</h1>" +
+          s +
+          (over ? "" : '<button class="x" id="close">×</button><button class="primary" id="resume">Continue</button>') +
+          (v === "won" ? '<button class="primary" id="new">Next map</button><button id="retry">Restart this map</button>' : "") +
+          (v === "pause" || v === "lost"
+            ? '<button id="retry">Restart this map</button><button id="new">New random map</button>'
+            : "");
+        if (v === "map") drawMap($("big"));
+        if (v === "stats")
+          for (let b of $("tabs").children)
+            b.onclick = () => {
+              shownStats = +b.dataset.i;
+              panel("stats");
+            };
+        if (!over) $("close").onclick = $("resume").onclick = () => panel("play");
+        if ($("new")) {
+          $("retry").onclick = () => start(seed);
+          $("new").onclick = () => start(randomSeed());
+        }
+      }
+      let soundOn = true,
+        ac;
+      function unlock() {
+        if (!soundOn || !window.AudioContext) return;
+        ac ??= new AudioContext();
+        if (ac.state === "suspended") ac.resume();
+      }
+      function sound(k) {
+        if (!soundOn || !ac) return;
+        let [f, end, len, type] = {
+          fire: [460, 60, 0.31, "sawtooth"],
+          ice: [1120, 370, 0.46, "sine"],
+          hurt: [126, 34, 0.21, "triangle"],
+          swing: [350, 58, 0.14, "triangle"],
+          loot: [480, 970, 0.26, "sine"],
+          kill: [172, 42, 0.27, "triangle"],
+          bolt: [720, 300, 0.12, "sine"],
+          zap: [1500, 90, 0.22, "sawtooth"],
+        }[k];
+        let t = ac.currentTime,
+          o = ac.createOscillator(),
+          g = ac.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(end, t + len);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.062, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(t);
+        o.stop(t + len);
+      }
+      function pick() {
+        if (!mouse) return null;
+        let best = 38,
+          target = null;
+        for (let u of foes)
+          if (u.hp && dist(u, hero) < rules.vision && los(hero, u)) {
+            let [x, y] = screen(u),
+              d = Math.hypot(mouse.x - x, mouse.y - clamp(mouse.y, y - (u === boss ? 94 : 52) * zoom, y + 5));
+            if (d < best) {
+              best = d;
+              target = u;
+            }
+          }
+        return target;
+      }
+      function aimPoint() {
+        return pick() || (mouse ? unproject(mouse.x, mouse.y) : null);
+      }
+      function pointer(e) {
+        mouse = { x: e.clientX, y: e.clientY };
+        hover = pick();
+      }
+      cv.onpointermove = pointer;
+      cv.oncontextmenu = (e) => e.preventDefault();
+      cv.onpointerdown = (e) => {
+        if (mode !== "play") return;
+        unlock();
+        pointer(e);
+        if (e.button === 2) {
+          useSkill(hero, "fireball", aimPoint());
+          held = "fire";
+          return;
+        }
+        if (e.button !== 0) return;
+        let p = unproject(mouse.x, mouse.y);
+        const sameTarget = !hover && order && dist(order,p)<1e-7;
+        focus = hover;
+        order = focus ? null : p;
+        if (!sameTarget) hero.resetState();
+        if (!focus) {
+          let object = [box, exit, ...links].find((q) => dist(q, p) < 40 && dist(q, hero) < 73);
+          if (
+            object &&
+            ((object === box && action() === "chest") ||
+              (object === exit && action() === "exit") ||
+              (links.includes(object) && action() === "portal"))
+          )
+            interact();
+        }
+      };
+      window.addEventListener("pointerup", () => (held = null));
+      const toggle = (v) => {
+        if (!["won", "lost"].includes(mode)) panel(mode === v ? "play" : v);
+      };
+      $("map").onclick = () => toggle("map");
+      $("stats").onclick = () => toggle("stats");
+      $("pause").onclick = () => toggle("pause");
+      $("audio").onclick = () => {
+        $("audio").textContent = "Sound: " + ((soundOn = !soundOn) ? "on" : "off");
+        unlock();
+      };
+      $("addMage").onclick = () => mode === "play" && addFollower("mage");
+      $("addWarrior").onclick = () => mode === "play" && addFollower("warrior");
+      $("remove").onclick = () => mode === "play" && removeFollower();
+      $("paperDoll").onclick = () => paperDollTest.toggle();
+      // Buttons keep no focus, so Space always means Slash.
+      $("hud").addEventListener("click", () => document.activeElement?.blur());
+      $("skills").onwheel = (e) => ($("skills").scrollLeft += e.deltaY + e.deltaX);
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        let k = e.code;
+        if (k === "Space" || k.startsWith("Arrow")) e.preventDefault();
+        if (e.repeat) return;
+        unlock();
+        if (k === "Escape") return toggle(mode === "play" ? "pause" : mode);
+        if (k === "KeyM" || k === "KeyC") return toggle(k === "KeyM" ? "map" : "stats");
+        if (mode !== "play") return;
+        keys[k] = true;
+        let slot = bar.find((o) => o.key && k === (o.u === hero ? "Key" : "Digit") + o.key);
+        if (slot) useSkill(slot.u, slot.id, aimPoint());
+        if (k === "KeyR") potion();
+        if (k === "KeyF") interact();
+      });
+      window.addEventListener("keyup", (e) => (keys[e.code] = false));
+      window.addEventListener("blur", () => {
+        if (mode === "play") panel("pause");
+      });
+      function resize() {
+        W = innerWidth;
+        H = innerHeight;
+        let ratio = Math.min(1.75, devicePixelRatio || 1);
+        cv.width = W * ratio;
+        cv.height = H * ratio;
+        zoom = clamp(Math.min(W / 1100, H / 680), 0.58, 1.6);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        vignette = ctx.createRadialGradient(
+          W / 2,
+          H * 0.46,
+          Math.min(W, H) * 0.21,
+          W / 2,
+          H * 0.46,
+          Math.hypot(W, H) * 0.54,
+        );
+        vignette.addColorStop(0, "#04040b00");
+        vignette.addColorStop(0.72, "#05040c54");
+        vignette.addColorStop(1, "#04020cdd");
+      }
+      function randomSeed() {
+        return 10000 + Math.floor(Math.random() * 90000);
+      }
+      let last = performance.now(),
+        acc = 0,
+        ui = 0;
+      function frame(time) {
+        let dt = Math.min(0.1, Math.max(0, (time - last) * 0.001));
+        last = time;
+        if (mode === "play") {
+          // Browsers may throttle frames, so the game runs in fixed steps.
+          acc += dt;
+          clock += dt;
+          while (acc >= 1 / 60 && mode === "play") {
+            step(1 / 60);
+            acc -= 1 / 60;
+          }
+          if ((ui -= dt) <= 0) {
+            hover = pick();
+            hud();
+            ui = 0.075;
+          }
+          render();
+        } else if (mode === "lost") {
+          // Shows the death Animation of the hero.
+          clock += dt;
+          render();
+        }
+        requestAnimationFrame(frame);
+      }
+      window.onresize = resize;
+      resize();
+      start(randomSeed());
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>

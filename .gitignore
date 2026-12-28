@@ -1,0 +1,6 @@
+# Build output
+/build/
+
+# Local files
+.DS_Store
+/.claude/settings.local.json

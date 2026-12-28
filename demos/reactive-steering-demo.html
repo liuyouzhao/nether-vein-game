@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reactive Steering Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#19212b;--line:#333e4b;--text:#e7eaf0;--muted:#a0b0c0;--teal:#54d9b1;--blue:#70a9ff;--red:#ff8379}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#223044 0,var(--bg) 62%);color:var(--text);font:14px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1220px;margin:auto;padding:26px 20px 30px}header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 18px}h1{font-size:26px;letter-spacing:-.03em;line-height:1.2;margin:0 0 5px}p{margin:0;color:var(--muted)}.tag{font-size:12px;padding:5px 9px;color:var(--teal);border:1px solid #427768;border-radius:6px;white-space:nowrap}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:14px;align-items:start}.board,.panel{border:1px solid var(--line);border-radius:13px;background:var(--panel);overflow:hidden}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:#1c2632;border-bottom:1px solid var(--line)}button,select{font:inherit;border:1px solid #465465;border-radius:7px;background:#283646;color:var(--text);padding:7px 11px;cursor:pointer}button:hover{background:#34465b}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.primary{background:var(--teal);border-color:var(--teal);color:#132821;font-weight:700}.primary:hover{background:#94efd4}.toolbar label{color:var(--muted);font-size:12px}.board canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#1d2631}.board-footer{padding:10px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}.legend{display:flex;gap:12px;flex-wrap:wrap}.dot{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:4px}.panel{padding:16px}.panel h2{font-size:14px;margin:0 0 12px}.status{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#111820;border:1px solid #374553;border-radius:9px;padding:10px;margin-bottom:16px}.status span{color:var(--muted);font-size:12px}.status strong{font-size:13px}.status strong[data-type=blocked],.status strong[data-type=stopped]{color:var(--red)}.status strong[data-type=moving]{color:var(--teal)}.status strong[data-type=arrived]{color:var(--blue)}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}.stat{background:#131b24;border:1px solid #303d4b;padding:9px;border-radius:8px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px;font-variant-numeric:tabular-nums}.control{margin:14px 0}.control label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.control output{color:var(--text);font-weight:650}input[type=range]{width:100%;accent-color:var(--teal);margin:6px 0}.checkbox{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer;min-height:28px}.checkbox input{accent-color:var(--teal)}.sequence{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}.angle{padding:6px 2px;text-align:center;border:1px solid #3a4655;border-radius:5px;font-size:11px;color:var(--muted)}.angle.current{border-color:var(--blue);color:#e4efff;background:#243d5d}.angle.last{border-color:var(--teal);color:var(--teal)}.angle.last.blocked{border-color:var(--red);color:var(--red)}.angle.skipped{text-decoration:line-through;opacity:.45}.fine{font-size:11px;line-height:1.55;color:var(--muted)}.divider{border:0;border-top:1px solid var(--line);margin:16px 0}.note{font-size:12px;color:var(--muted);margin:12px 0 0}kbd{background:#243140;border:1px solid #455263;border-radius:4px;padding:1px 4px;font:inherit;color:#d8e4f0}@media(max-width:820px){.workspace{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel .divider{display:none}.panel h2{margin-bottom:8px}.status{margin-bottom:8px}}@media(max-width:480px){main{padding:14px 10px}header{align-items:flex-start}.tag{display:none}.panel{display:block}.toolbar{gap:6px}h1{font-size:21px}}
+</style></head>
+<body>
+<main>
+<header><div><h1>Reactive Steering Lab</h1><p>Click a target to see how the unit probes directions parallel to obstacles. No step ever increases the distance to the target.</p></div><div class="tag">No global pathfinding · One probe per step</div></header>
+<div class="workspace">
+<section class="board">
+  <div class="toolbar"><label for="scene">Scene</label><select id="scene"><option value="corner">Around a wall corner</option><option value="largecorner">Large radius at a corner</option><option value="diagonal">Corner at the lower right</option><option value="wall">Facing a wall</option><option value="pillars">Pillars and walls</option><option value="u">U-shaped dead end</option><option value="maze">Complex corridors</option></select><button id="play" class="primary">Pause</button><button id="step">Single step</button><button id="reset">Reset</button><button id="clear">Clear trail</button></div>
+  <canvas id="map" width="960" height="600" aria-label="Clickable 2D obstacle movement demo" tabindex="0"></canvas>
+  <div class="board-footer"><div class="legend"><span><i class="dot" style="background:#70a9ff"></i>Unit</span><span><i class="dot" style="background:#f4cb74"></i>Target</span><span><i class="dot" style="background:#54d9b1"></i>Clear direction</span><span><i class="dot" style="background:#ff8379"></i>Rejected probe</span></div><span><kbd>Shift</kbd> + click: place the unit</span></div>
+</section>
+<aside class="panel">
+ <section><h2>Status</h2><div class="status"><span>Movement</span><strong id="status" data-type="moving">Ready</strong></div>
+ <div class="statgrid"><div class="stat"><span>Candidate direction</span><strong id="angle">—</strong></div><div class="stat"><span>Heading</span><strong id="nextAngle">0°</strong></div><div class="stat"><span>Probes</span><strong id="checks">0</strong></div><div class="stat"><span>Successful steps</span><strong id="moves">0</strong></div><div class="stat" style="grid-column:1/-1"><span>Distance to target</span><strong id="distance">—</strong></div></div>
+ <h2>Parallel directions / corner tangents</h2><div class="sequence" id="sequence"></div><div id="hint" class="fine">Probes parallel to walls, and at corners also the tangents of the round collision body. The unit moves only if the distance to the target does not increase.</div></section>
+ <hr class="divider">
+ <section><h2>Settings</h2><div class="control"><label for="speed">Speed <output id="speedVal"></output></label><input id="speed" type="range" min="40" max="300" step="10" value="150"></div>
+ <div class="control"><label for="hz">Probe rate <output id="hzVal"></output></label><input id="hz" type="range" min="5" max="60" step="5" value="30"></div>
+ <div class="control"><label for="radius">Unit radius <output id="radiusVal"></output></label><input id="radius" type="range" min="6" max="40" step="1" value="11"></div>
+ <label class="checkbox"><input id="trace" type="checkbox" checked> Show the trail</label>
+ <label class="checkbox"><input id="debug" type="checkbox" checked> Show the probe</label>
+ <div class="control"><label for="lookahead">Lookahead <output id="lookaheadVal"></output></label><input id="lookahead" type="range" min="10" max="90" step="5" value="35"></div>
+ <p class="note">If you click behind a wall or past a dead end, the unit stops when it cannot get closer. Click a reachable point to continue.</p></section>
+</aside>
+</div></main>
+<script>
+// Reusable engine. Continuous world coordinates; no graph search, raycast fan, navmesh, or path cache.
+const PROBES=['direct','up','right','down','left','tangent1','tangent2'];
+const WIDTH=960,HEIGHT=600;
+const deg=a=>a*Math.PI/180;
+const scenes={
+ largecorner:{start:{x:403,y:125},target:{x:790,y:90},obstacles:[{x:420,y:142,w:84,h:326}]},
+ corner:{start:{x:390,y:310},target:{x:790,y:90},obstacles:[{x:420,y:142,w:84,h:326}]},
+ diagonal:{start:{x:400,y:125},target:{x:620,y:210},obstacles:[{x:420,y:142,w:84,h:326}]},
+ wall:{start:{x:130,y:310},target:{x:790,y:280},obstacles:[{x:420,y:142,w:84,h:326}]},
+ pillars:{start:{x:92,y:305},target:{x:863,y:260},obstacles:[{x:218,y:98,w:100,h:97},{x:218,y:249,w:100,h:97},{x:218,y:403,w:100,h:97},{x:463,y:0,w:64,h:236},{x:463,y:363,w:64,h:237},{x:674,y:237,w:89,h:112},{x:784,y:83,w:75,h:75}]},
+ u:{start:{x:460,y:420},target:{x:460,y:92},obstacles:[{x:320,y:208,w:290,h:46},{x:320,y:254,w:46,h:225},{x:564,y:254,w:46,h:225}]},
+ maze:{start:{x:98,y:490},target:{x:865,y:99},obstacles:[{x:176,y:0,w:46,h:387},{x:176,y:387,w:252,h:46},{x:368,y:173,w:46,h:214},{x:368,y:127,w:320,h:46},{x:601,y:173,w:46,h:265},{x:601,y:438,w:359,h:46},{x:795,y:173,w:46,h:145}]}
+};
+function pointRectDistance2(x,y,r){const dx=Math.max(r.x-x,0,x-r.x-r.w),dy=Math.max(r.y-y,0,y-r.y-r.h);return dx*dx+dy*dy}
+function pointSegmentDistance2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/den)):0;return (px-ax-t*dx)**2+(py-ay-t*dy)**2}
+function segmentIntersectsRect(ax,ay,bx,by,r){let lo=0,hi=1;for(const [a,b,min,max] of [[ax,bx,r.x,r.x+r.w],[ay,by,r.y,r.y+r.h]]){let d=b-a;if(Math.abs(d)<1e-10){if(a<min||a>max)return false;continue}let t1=(min-a)/d,t2=(max-a)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));if(lo>hi)return false}return true}
+function segmentRectDistance2(ax,ay,bx,by,r){if(segmentIntersectsRect(ax,ay,bx,by,r))return 0;return Math.min(pointRectDistance2(ax,ay,r),pointRectDistance2(bx,by,r),...[ [r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h] ].map(([x,y])=>pointSegmentDistance2(x,y,ax,ay,bx,by)))}
+function canMove(x,y,nx,ny,r,obstacles){if(nx<r||ny<r||nx>WIDTH-r||ny>HEIGHT-r)return false;for(const o of obstacles)if(segmentRectDistance2(x,y,nx,ny,o)<r*r-1e-8)return false;return true}
+// Board edges behave as rectangular obstacles for steering too.
+function steeringWalls(ax,ay,bx,by,r,obstacles){
+ const m=100000;
+ return [...obstacles,{x:-m,y:-m,w:m,h:HEIGHT+2*m},{x:WIDTH,y:-m,w:m,h:HEIGHT+2*m},
+  {x:0,y:-m,w:WIDTH,h:m},{x:0,y:HEIGHT,w:WIDTH,h:m}];
+}
+// Rectangular obstacle steering: the obstacle's side determines the two local
+// candidate directions. The goal distance ranks those directions, never angles
+// relative to the previous heading. No global path search.
+const STEER_AXES = {
+  right: {x:1,y:0,angle:0,label:'right'},
+  down:  {x:0,y:1,angle:Math.PI/2,label:'down'},
+  left:  {x:-1,y:0,angle:Math.PI,label:'left'},
+  up:    {x:0,y:-1,angle:-Math.PI/2,label:'up'}
+};
+function obstacleDirections(x,y,o) {
+  // A face yields its two parallel directions. A diagonal corner yields the
+  // two orthogonal directions toward the corner, each separately tested.
+  const sx = x < o.x-1e-8 ? 1 : x > o.x+o.w+1e-8 ? -1 : 0;
+  const sy = y < o.y-1e-8 ? 1 : y > o.y+o.h+1e-8 ? -1 : 0;
+  if(sx && sy) return [sx>0?'right':'left',sy>0?'down':'up'];
+  if(sx) return ['up','down'];
+  if(sy) return ['left','right'];
+  return ['right','down','left','up'];
+}
+
+// When the circular collision body approaches a convex corner, the forbidden
+// region is a quarter-circle with radius equal to the collision radius. Its
+// two supporting tangents may be clear even when both axis directions collide.
+// Only calculate these directions for a corner (or another circular unit).
+function cornerTangents(x,y,r,o) {
+  if (!o) return [];
+  let qx,qy,clearance;
+  if (o.shape==='circle') {
+    qx=o.cx;qy=o.cy;clearance=r+o.radius+1;
+  } else {
+    const sx=x<o.x-1e-8?-1:x>o.x+o.w+1e-8?1:0;
+    const sy=y<o.y-1e-8?-1:y>o.y+o.h+1e-8?1:0;
+    if(!sx||!sy)return [];
+    qx=sx<0?o.x:o.x+o.w;qy=sy<0?o.y:o.y+o.h;clearance=r;
+  }
+  const dx=x-qx,dy=y-qy,L=Math.hypot(dx,dy);
+  if(L<1e-8)return [];
+  const nx=dx/L,ny=dy/L;
+  // Tiny outward margin for floating-point roundoff. When already touching
+  // the corner, the actual tangent is perpendicular to the contact normal.
+  const sin=Math.min(1,(clearance+1e-4)/L);
+  const cos=Math.sqrt(Math.max(0,1-sin*sin));
+  const id=o.shape==='circle'?'unit:'+o.id:'corner:'+qx+','+qy;
+  return [1,-1].map(sign=>{
+    const ux=-nx*cos-sign*ny*sin,uy=-ny*cos+sign*nx*sin;
+    return {dir:sign>0?'tangent1':'tangent2',key:id+':'+sign,ux,uy,
+      bearing:Math.atan2(uy,ux),obstacle:o,sign};
+  });
+}
+
+// Exact swept circle test, with a prefix search for the first contacting
+// rectangle when more than one rectangle intersects the same probe.
+function firstSteeringWall(ax,ay,bx,by,r,obstacles) {
+  let hits = [];
+  for (const o of steeringWalls(ax,ay,bx,by,r,obstacles)) {
+    if (segmentRectDistance2(ax,ay,bx,by,o)<r*r-1e-8) hits.push(o);
+  }
+  if (!hits.length) return null;
+  if (hits.length===1) return hits[0];
+  let best=null,bestT=Infinity;
+  for(const o of hits){
+    let lo=0,hi=1;
+    // Prefix collision is monotone; this is refinement of one swept direction,
+    // not a fan of direction probes.
+    for(let i=0;i<9;i++){
+      const mid=(lo+hi)*.5;
+      if(segmentRectDistance2(ax,ay,ax+(bx-ax)*mid,ay+(by-ay)*mid,o)<r*r-1e-8)hi=mid;
+      else lo=mid;
+    }
+    const aligned=obstacleDirections(ax,ay,o).every(k=>k==='up'||k==='down')||
+      obstacleDirections(ax,ay,o).every(k=>k==='left'||k==='right');
+    if(hi < bestT-1/512 || (Math.abs(hi-bestT)<=1/512 && aligned && !best?.aligned)){
+      best={rect:o,aligned};bestT=hi;
+    }
+  }
+  return best.rect;
+}
+
+class SteeringAgent {
+  constructor(scene) {
+    this.obstacles=scene.obstacles;
+    this.x=scene.start.x; this.y=scene.start.y;
+    this.target={...scene.target};
+    this.radius=11;this.speed=150;this.lookahead=35;this.arrivalRadius=.05;
+    this.dynamicClear=null;this.dynamicBlocker=null;
+    this.trackTrail=!!scene.trackTrail;
+    this.resetState();
+  }
+  resetState(){
+    this.heading=null;this.headingAxis=null;this.headingCorner=null;this.goalCheckTravel=Infinity;
+    this.checks=0;this.moves=0;this.last=null;this.blocker=null;
+    this.trail=[{x:this.x,y:this.y}];this.neutralTrail=[];
+    this.goalSample={...this.target};this.plateauGoal={...this.target};
+    this.invalidate();
+  }
+  invalidate(){
+    this.tried=new Set();this.pairs=[];this.tangentObstacles=[];this.probeIndex=-1;
+    this.state='ready';this.retry=0;this.retrying=false;
+  }
+  setTarget(x,y){
+    if(this.target.x===x&&this.target.y===y)return;
+    this.target={x,y};this.resetState();
+  }
+  place(x,y){
+    if(!canMove(x,y,x,y,this.radius,this.obstacles))return false;
+    this.x=x;this.y=y;this.resetState();return true;
+  }
+  makeCandidate(direction,step,horizon,short=false){
+    const tangent=typeof direction==='object'?direction:null;
+    const dir=tangent?tangent.dir:direction;
+    const dx=this.target.x-this.x,dy=this.target.y-this.y,d=Math.hypot(dx,dy);
+    let bearing,ux,uy;
+    if(dir==='direct'){bearing=Math.atan2(dy,dx);ux=dx/d;uy=dy/d;}
+    else if(tangent){bearing=tangent.bearing;ux=tangent.ux;uy=tangent.uy;}
+    else{const a=STEER_AXES[dir];bearing=a.angle;ux=a.x;uy=a.y;}
+    const projection=dx*ux+dy*uy;
+    let length=step;
+    let x=this.x+ux*length,y=this.y+uy*length;
+    let distance=Math.hypot(x-this.target.x,y-this.target.y);
+    // If the fixed step would overshoot the closest point on the wall tangent,
+    // try the shorter step to that point. No backward-distance move is allowed.
+    if(distance>d+1e-8&&projection>1e-6&&projection<length){
+      length=projection;x=this.x+ux*length;y=this.y+uy*length;
+      distance=Math.hypot(x-this.target.x,y-this.target.y);
+    }
+    if(!(length>1e-6)||distance>d+1e-8)return null;
+    if(distance>=d-1e-8 && this.neutralTrail.some(p=>Math.hypot(x-p.x,y-p.y)<1e-5))return null;
+    const probeLength=short?length:Math.max(length,Math.min(horizon,projection));
+    return {dir,bearing,kind:dir==='direct'?'direct':tangent?'tangent':'slide',ux,uy,x,y,distance,probeLength,length,
+      tangent,key:(tangent?tangent.key:dir)+(short?':short':'')};
+  }
+  candidates(step,horizon,short=false){
+    const candidates=[];
+    const add=c=>{
+      if(c && !candidates.some(o=>Math.abs(o.ux-c.ux)<1e-8&&Math.abs(o.uy-c.uy)<1e-8))candidates.push(c);
+    };
+    // Keep a successful wall-parallel heading until the next scheduled direct
+    // check; then re-evaluate using the new obstacle if the direct check fails.
+    const hold=this.headingAxis&&this.goalCheckTravel<horizon*.8
+      ?this.makeCandidate(this.headingAxis,step,horizon,short):null;
+    add(hold);
+    if(this.headingCorner&&this.goalCheckTravel<horizon*.8){
+      const tangent=cornerTangents(this.x,this.y,this.radius,this.headingCorner.obstacle)
+        .find(t=>t.sign===this.headingCorner.sign);
+      if(tangent)add(this.makeCandidate(tangent,step,horizon,short));
+    }
+    add(this.makeCandidate('direct',step,horizon,short));
+    for(const pair of this.pairs){
+      const options=pair.map(k=>this.makeCandidate(k,step,horizon,short)).filter(Boolean);
+      options.sort((a,b)=>{
+        const delta=a.distance-b.distance;
+        return Math.abs(delta)>1e-8?delta:a.dir===this.headingAxis?-1:b.dir===this.headingAxis?1:0;
+      });
+      for(const c of options)add(c);
+    }
+    // Preserve the wall/axis rules first. The two exact tangents are fallback
+    // candidates for the radius-expanded convex corner if those rules fail.
+    for(const o of this.tangentObstacles){
+      const pair=cornerTangents(this.x,this.y,this.radius,o)
+        .map(t=>this.makeCandidate(t,step,horizon,short)).filter(Boolean);
+      pair.sort((a,b)=>a.distance-b.distance);
+      for(const c of pair)add(c);
+    }
+    return candidates;
+  }
+  rememberBlocker(o){
+    if(!o)return;
+    this.blocker=o;
+    const pair=obstacleDirections(this.x,this.y,o);
+    if(!this.pairs.some(p=>p.length===pair.length&&p.every((v,i)=>v===pair[i])))this.pairs.push(pair);
+    if(cornerTangents(this.x,this.y,this.radius,o).length){
+      const same=v=>o.shape==='circle'?v.shape==='circle'&&v.id===o.id:
+        v.shape!=='circle'&&v.x===o.x&&v.y===o.y&&v.w===o.w&&v.h===o.h;
+      const i=this.tangentObstacles.findIndex(same);
+      if(i<0)this.tangentObstacles.push(o);
+      else this.tangentObstacles[i]=o;
+    }
+  }
+  tick(dt){
+    const d=Math.hypot(this.target.x-this.x,this.target.y-this.y);
+    if(d<=this.arrivalRadius){
+      this.state='arrived';this.tried.clear();this.pairs=[];this.tangentObstacles=[];return;
+    }
+    const step=Math.min(this.speed*dt,d);
+    if(!(step>1e-6))return;
+    const horizon=Math.max(step*2,this.radius*1.05,this.lookahead);
+    const shift=Math.hypot(this.target.x-this.goalSample.x,this.target.y-this.goalSample.y);
+    if(Math.hypot(this.target.x-this.plateauGoal.x,this.target.y-this.plateauGoal.y)>1e-7){
+      this.neutralTrail=[];this.plateauGoal={...this.target};
+    }
+    if(shift>Math.max(1,step*.5)||(shift>1e-7&&this.state==='stopped')){
+      this.goalSample={...this.target};this.invalidate();this.goalCheckTravel=Infinity;
+    }
+    if(this.state==='stopped'&&!this.retrying){
+      if(!this.dynamicClear&&!this.dynamicBlocker)return;
+      this.retry-=dt;if(this.retry>0)return;
+      this.tried.clear();this.pairs=[];this.tangentObstacles=[];this.goalCheckTravel=Infinity;this.retrying=true;
+    }
+    let full=this.candidates(step,horizon), c=full.find(p=>!this.tried.has(p.key));
+    if(!c){
+      const short=this.candidates(step,horizon,true).filter(p=>
+        full.some(q=>p.key===q.key+':short'&&q.probeLength>p.length+1e-8));
+      c=short.find(p=>!this.tried.has(p.key));
+    }
+    if(!c){
+      this.state='stopped';this.retry=.2;this.retrying=false;this.probeIndex=-1;return;
+    }
+    // Exactly one candidate direction is collision-tested in this tick.
+    const ax=this.x,ay=this.y,nx=ax+c.ux*c.probeLength,ny=ay+c.uy*c.probeLength;
+    let obstacle=firstSteeringWall(ax,ay,nx,ny,this.radius,this.obstacles);
+    let dynamic=false;
+    if(!obstacle&&this.dynamicBlocker){
+      obstacle=this.dynamicBlocker(ax,ay,nx,ny);dynamic=!!obstacle;
+    }
+    if(!obstacle&&!this.dynamicBlocker&&this.dynamicClear&&!this.dynamicClear(ax,ay,nx,ny))dynamic=true;
+    const allowed=!obstacle&&!dynamic;
+    this.checks++;this.probeIndex=PROBES.indexOf(c.dir);
+    this.last={i:this.probeIndex,dir:c.dir,bearing:c.bearing,ax,ay,nx,ny,
+      allowed,kind:c.kind,probeLength:c.probeLength,before:d,after:c.distance};
+    if(!allowed){
+      this.tried.add(c.key);
+      this.rememberBlocker(obstacle);
+      // If the wall-parallel direction is obstructed, a direct probe and the
+      // newly blocking obstacle's side candidates are tried next, while still.
+      if(this.state!=='stopped')this.state='blocked';
+      return;
+    }
+    if(c.distance>=d-1e-8){
+      if(!this.neutralTrail.length)this.neutralTrail.push({x:ax,y:ay});
+      this.neutralTrail.push({x:c.x,y:c.y});
+    }else this.neutralTrail=[];
+    this.heading=c.bearing;this.headingAxis=c.kind==='slide'?c.dir:null;
+    // Recompute static corner tangents after each accepted step; a circle
+    // blocker may move, so do not cache its contact geometry.
+    this.headingCorner=c.tangent&&c.tangent.obstacle.shape!=='circle'?c.tangent:null;
+    const testedDirect=c.dir==='direct'||[...this.tried].some(k=>k.startsWith('direct'));
+    if(testedDirect)this.goalCheckTravel=0;
+    this.goalCheckTravel+=c.length;
+    this.x=c.x;this.y=c.y;this.moves++;
+    if(this.trackTrail){
+      this.trail.push({x:this.x,y:this.y});if(this.trail.length>3000)this.trail.shift();
+    }
+    this.tried.clear();this.pairs=[];this.tangentObstacles=[];this.retry=0;this.retrying=false;
+    if(c.dir==='direct')this.blocker=null;
+    this.state=c.distance<=this.arrivalRadius?'arrived':'moving';
+  }
+}
+
+if(typeof module!=='undefined')module.exports={SteeringAgent,canMove,scenes,PROBES,WIDTH,HEIGHT,obstacleDirections,firstSteeringWall,cornerTangents};
+</script>
+<script>
+const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');
+let agent=new SteeringAgent({...scenes.corner,trackTrail:true}),running=true,acc=0,lastTime=performance.now(),notice='';
+function radiusCornerStart(r){return {x:420-r/Math.SQRT2-.001,y:142-r/Math.SQRT2-.001};}
+const directionLabel=d=>d==='direct'?'direct':d==='tangent1'?'tangent 1':d==='tangent2'?'tangent 2':STEER_AXES[d]?.label||'—';
+function params(){const old=[agent.speed,agent.lookahead,agent.radius,agent.hz];agent.speed=Number($('speed').value);agent.lookahead=Number($('lookahead').value);const r=Number($('radius').value);
+ if($('scene').value==='largecorner' && r!==agent.radius){
+    const start=radiusCornerStart(r);agent.x=start.x;agent.y=start.y;agent.radius=r;agent.resetState();
+    notice='Placed at the corner contact point for the new radius.';
+ }else if(canMove(agent.x,agent.y,agent.x,agent.y,r,agent.obstacles)){agent.radius=r;notice=''}else{const start=scenes[$('scene').value].start;
+      if(canMove(start.x,start.y,start.x,start.y,r,agent.obstacles)){
+        agent.x=start.x;agent.y=start.y;agent.radius=r;agent.resetState();notice='The new radius does not fit here, so the unit returned to the start.';
+      }else{$('radius').value=agent.radius;notice='There is not enough space here for a larger radius.'}}$('speedVal').value=agent.speed+' px/s';$('hzVal').value=$('hz').value+' Hz';$('radiusVal').value=agent.radius+' px';$('lookaheadVal').value=agent.lookahead+' px';agent.hz=Number($('hz').value);if(old.some((v,i)=>v!==[agent.speed,agent.lookahead,agent.radius,agent.hz][i]))agent.invalidate()}
+function reset(){const scene=$('scene').value,r=Number($('radius').value);
+    agent=new SteeringAgent({...scenes[scene],start:scene==='largecorner'?radiusCornerStart(r):scenes[scene].start,trackTrail:true});
+    notice='';if(scene==='largecorner')agent.radius=r;params();acc=0;draw();updatePanel()}
+
+function setRunning(value){running=value;$('play').textContent=running?'Pause':'Continue';acc=0}
+function updatePanel(){const names={ready:'Ready',moving:'Clear',blocked:'Trying another direction',stopped:'Stopped · No valid step',arrived:'Arrived'};$('status').textContent=names[agent.state];$('status').dataset.type=agent.state;$('angle').textContent=agent.last?directionLabel(agent.last.dir):'—';$('nextAngle').textContent=agent.heading===null||agent.state==='stopped'?'—':Math.round((agent.heading*180/Math.PI+360)%360)+'°';$('checks').textContent=agent.checks;$('moves').textContent=agent.moves;$('distance').textContent=Math.hypot(agent.target.x-agent.x,agent.target.y-agent.y).toFixed(1)+' px';
+ $('sequence').innerHTML=PROBES.map((v,i)=>'<span class="angle'+(i===agent.probeIndex?' current':'')+(agent.last?.i===i?' last'+(!agent.last.allowed?' blocked':''):'')+'">'+directionLabel(v)+'</span>').join('');
+ $('hint').textContent=notice||(agent.state==='stopped'?'No direction is safe without increasing the distance. The unit waits for a new target.':agent.last?(agent.blocker?'Obstacle candidates '+obstacleDirections(agent.x,agent.y,agent.blocker).map(directionLabel).join(' / ')+' · ':'')+'Last candidate distance '+agent.last.before.toFixed(1)+' → '+agent.last.after.toFixed(1)+' px'+(agent.last.allowed?' · Clear':' · blocked'):'Probes parallel to walls. At a corner, if both axis directions are blocked, it also probes the tangents of the round collision body.');
+}
+function line(x1,y1,x2,y2,color,width=1,dash=[]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])}
+function arrow(x,y,angle,len,color){let ex=x+Math.cos(angle)*len,ey=y+Math.sin(angle)*len;line(x,y,ex,ey,color,3);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-12*Math.cos(angle-.48),ey-12*Math.sin(angle-.48));ctx.lineTo(ex-12*Math.cos(angle+.48),ey-12*Math.sin(angle+.48));ctx.closePath();ctx.fill()}
+function circle(x,y,r,fill,stroke,width=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+function draw(){ctx.fillStyle='#1d2631';ctx.fillRect(0,0,WIDTH,HEIGHT);
+ for(let x=0;x<=WIDTH;x+=30)line(x,0,x,HEIGHT,'#ffffff08');for(let y=0;y<=HEIGHT;y+=30)line(0,y,WIDTH,y,'#ffffff08');
+ for(const o of agent.obstacles){ctx.fillStyle='#4a5867';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.strokeStyle='#78899b';ctx.lineWidth=2;ctx.strokeRect(o.x+1,o.y+1,o.w-2,o.h-2);ctx.save();ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);ctx.clip();for(let x=o.x-o.h;x<o.x+o.w;x+=15)line(x,o.y+o.h,x+o.h,o.y,'#aabed013');ctx.restore()}
+ if($('trace').checked&&agent.trail.length>1){ctx.beginPath();ctx.moveTo(agent.trail[0].x,agent.trail[0].y);for(const p of agent.trail)ctx.lineTo(p.x,p.y);ctx.lineWidth=2;ctx.strokeStyle='#54d9b199';ctx.stroke()}
+ if($('debug').checked){if(agent.blocker){const o=agent.blocker;ctx.strokeStyle='#f4cb74';ctx.lineWidth=2;ctx.strokeRect(o.x+2,o.y+2,o.w-4,o.h-4);
+ const sx=agent.x<o.x?o.x:agent.x>o.x+o.w?o.x+o.w:null,sy=agent.y<o.y?o.y:agent.y>o.y+o.h?o.y+o.h:null;
+ if(sx!==null&&sy!==null){ctx.save();ctx.setLineDash([4,3]);circle(sx,sy,agent.radius,null,'#f4cb7490',1.3);ctx.restore();}}line(agent.x,agent.y,agent.target.x,agent.target.y,'#f4cb7470',1.5,[6,7]);
+ if(agent.last){const l=agent.last;arrow(l.ax,l.ay,l.bearing,l.probeLength,l.allowed?'#54d9b1':'#ff8379');if(!l.allowed){line(l.nx-4,l.ny-4,l.nx+4,l.ny+4,'#ff8379',2);line(l.nx-4,l.ny+4,l.nx+4,l.ny-4,'#ff8379',2)}}}
+ const t=agent.target;circle(t.x,t.y,12,null,'#f4cb74',2);line(t.x-16,t.y,t.x+16,t.y,'#f4cb74',1.4);line(t.x,t.y-16,t.x,t.y+16,'#f4cb74',1.4);
+ ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#f4cb74';ctx.fillText('TARGET',t.x,Math.max(15,t.y-21));
+ circle(agent.x,agent.y,agent.radius+4,'#70a9ff19','#70a9ff60',1);circle(agent.x,agent.y,agent.radius,'#70a9ff','#dbeaff',2);circle(agent.x,agent.y,3,'#1d385b');}
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WIDTH,y=(e.clientY-r.top)/r.height*HEIGHT;notice='';if(e.shiftKey){if(!agent.place(x,y))notice='The unit cannot be placed here because it would collide.'}else agent.setTarget(x,y);draw();updatePanel()});
+$('play').addEventListener('click',()=>setRunning(!running));$('step').addEventListener('click',()=>{setRunning(false);agent.tick(1/Number($('hz').value));draw();updatePanel()});$('reset').addEventListener('click',reset);$('scene').addEventListener('change',()=>{if($('scene').value==='largecorner')$('radius').value=24;reset()});$('clear').addEventListener('click',()=>{agent.trail=[{x:agent.x,y:agent.y}];draw()});
+for(const id of ['speed','hz','radius','lookahead','trace','debug'])$(id).addEventListener('input',()=>{params();draw();updatePanel()});
+function frame(now){const elapsed=Math.min(.1,(now-lastTime)/1000);lastTime=now;if(running){acc+=elapsed;const dt=1/Number($('hz').value);let updated=false;while(acc>=dt){agent.tick(dt);acc-=dt;updated=true}if(updated){draw();updatePanel()}}requestAnimationFrame(frame)}
+params();draw();updatePanel();requestAnimationFrame(frame);
+</script></body></html>

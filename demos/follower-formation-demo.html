@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Follower Formation Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#10151b;--panel:#1b2430;--line:#354253;--text:#eef2f6;--muted:#a7b6c5;--mint:#70d6a8;--gold:#e8bc66;--blue:#77b4fa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 0,#243246 0,#10151b 65%);font:14px/1.5 system-ui,sans-serif;color:var(--text)}main{max-width:1260px;margin:auto;padding:24px 20px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}h1{font-size:26px;margin:0 0 6px;letter-spacing:-.025em}p{margin:0;color:var(--muted)}.tag{font-size:12px;color:var(--mint);border:1px solid #47755f;border-radius:6px;padding:6px 10px;white-space:nowrap}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}.mapbox,.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;border-bottom:1px solid var(--line)}button,select{background:#29384a;color:var(--text);border:1px solid #4a5b6f;border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}button:hover{background:#3c5268}.primary{background:var(--mint);color:#183329;border-color:var(--mint);font-weight:650}.primary:hover{background:#9de4c4}canvas{width:100%;height:auto;display:block;background:#1d2631;touch-action:none;cursor:crosshair}.mapfooter{color:var(--muted);padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;font-size:12px}.dot{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:5px}.panel{padding:16px}.panel h2{font-size:15px;margin:0 0 10px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px;background:#131c27;border:1px solid #364354;border-radius:8px}.stat span{font-size:11px;color:var(--muted);display:block}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}.control{margin:13px 0}.control label{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.control output{color:var(--text);font-weight:650}input[type=range]{accent-color:var(--mint);width:100%;margin:8px 0 0}.check{display:flex;align-items:center;gap:7px;color:var(--muted);margin:8px 0;font-size:12px}.check input{accent-color:var(--mint)}hr{border:0;border-top:1px solid var(--line);margin:16px 0}.fine{font-size:12px;color:var(--muted);margin-top:8px}.notice{min-height:18px;color:var(--gold);font-size:12px}.toolbar label{color:var(--muted);font-size:12px}@media(max-width:800px){.workspace{grid-template-columns:1fr}.panel{max-width:none}.tag{display:none}}@media(max-width:480px){main{padding:12px 8px}h1{font-size:21px}.toolbar{padding:8px;gap:6px}}
+</style></head><body><main>
+<header><div><h1>Follower Formation Lab</h1><p>Click the map to move the leader, and watch the followers keep an open ring formation.</p></div><span class="tag">Reactive Steering · No global pathfinding</span></header>
+<div class="workspace"><section class="mapbox"><div class="toolbar"><label for="scene">Scene</label><select id="scene"><option value="open">Open ground</option><option value="wall">Single wall</option><option value="pillars">Pillars and narrow gaps</option><option value="u">U-shaped dead end</option><option value="maze">Complex corridors</option></select><button id="play" class="primary">Pause</button><button id="step">Single step</button><button id="reset">Reset</button></div><canvas id="map" width="960" height="600" aria-label="Follower formation and local movement demo" tabindex="0"></canvas><div class="mapfooter"><span><i class="dot" style="background:#77b4fa"></i>Leader</span><span><i class="dot" style="background:#70d6a8"></i>Follower</span><span><i class="dot" style="background:#ee857d"></i>Test enemies</span><span><i class="dot" style="border:1px dashed #95cdb1"></i>Target slot</span><span><i class="dot" style="background:#e8bc66"></i>Open gap</span><span>Shift + click: place the leader</span></div></section>
+<aside class="panel"><h2>Formation</h2><div class="stats"><div class="stat"><span>Followers</span><strong id="actualCount">0</strong></div><div class="stat"><span>Rings</span><strong id="ringCount">0</strong></div><div class="stat"><span>In position</span><strong id="arrived">0</strong></div><div class="stat"><span>Gap width</span><strong id="gapWidth">0</strong></div></div><hr><h2>Settings</h2>
+<div class="control"><label for="count">Followers <output id="countVal"></output></label><input id="count" type="range" min="0" max="40" step="1" value="18"></div>
+<div class="control"><label for="radius">First ring radius <output id="radiusVal"></output></label><input id="radius" type="range" min="50" max="100" step="5" value="70"></div>
+<div class="control"><label for="spacing">Follower spacing <output id="spacingVal"></output></label><input id="spacing" type="range" min="30" max="55" step="1" value="38"></div>
+<div class="control"><label for="gap">Angle of each gap <output id="gapVal"></output></label><input id="gap" type="range" min="55" max="125" step="5" value="80"></div>
+<div class="control"><label for="speed">Leader speed <output id="speedVal"></output></label><input id="speed" type="range" min="50" max="220" step="10" value="120"></div>
+<div class="control"><label for="enemies">Test enemies <output id="enemiesVal"></output></label><input id="enemies" type="range" min="0" max="10" step="1" value="0"></div><label class="check"><input id="slots" type="checkbox" checked> Show slots and gaps</label><label class="check"><input id="labels" type="checkbox"> Show follower numbers</label><hr><div class="fine">The front and back gaps line up in every ring. Allies never collide with each other and pass through freely. Every unit still collides with walls. Enemies collide with allies and with each other. The test enemies do not move.</div><p class="notice" id="notice"></p></aside></div></main>
+<script>
+
+// Reusable engine. Continuous world coordinates; no graph search, raycast fan, navmesh, or path cache.
+const PROBES=[0,45,90,135,-45,-90,-135];
+const WIDTH=960,HEIGHT=600;
+const deg=a=>a*Math.PI/180;
+const scenes={
+ wall:{start:{x:130,y:310},target:{x:790,y:280},obstacles:[{x:420,y:142,w:84,h:326}]},
+ pillars:{start:{x:92,y:305},target:{x:863,y:260},obstacles:[{x:218,y:98,w:100,h:97},{x:218,y:249,w:100,h:97},{x:218,y:403,w:100,h:97},{x:463,y:0,w:64,h:236},{x:463,y:363,w:64,h:237},{x:674,y:237,w:89,h:112},{x:784,y:83,w:75,h:75}]},
+ u:{start:{x:460,y:420},target:{x:460,y:92},obstacles:[{x:320,y:208,w:290,h:46},{x:320,y:254,w:46,h:225},{x:564,y:254,w:46,h:225}]},
+ maze:{start:{x:98,y:490},target:{x:865,y:99},obstacles:[{x:176,y:0,w:46,h:387},{x:176,y:387,w:252,h:46},{x:368,y:173,w:46,h:214},{x:368,y:127,w:320,h:46},{x:601,y:173,w:46,h:265},{x:601,y:438,w:359,h:46},{x:795,y:173,w:46,h:145}]}
+};
+function pointRectDistance2(x,y,r){const dx=Math.max(r.x-x,0,x-r.x-r.w),dy=Math.max(r.y-y,0,y-r.y-r.h);return dx*dx+dy*dy}
+function pointSegmentDistance2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/den)):0;return (px-ax-t*dx)**2+(py-ay-t*dy)**2}
+function segmentIntersectsRect(ax,ay,bx,by,r){let lo=0,hi=1;for(const [a,b,min,max] of [[ax,bx,r.x,r.x+r.w],[ay,by,r.y,r.y+r.h]]){let d=b-a;if(Math.abs(d)<1e-10){if(a<min||a>max)return false;continue}let t1=(min-a)/d,t2=(max-a)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));if(lo>hi)return false}return true}
+function segmentRectDistance2(ax,ay,bx,by,r){if(segmentIntersectsRect(ax,ay,bx,by,r))return 0;return Math.min(pointRectDistance2(ax,ay,r),pointRectDistance2(bx,by,r),...[ [r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h] ].map(([x,y])=>pointSegmentDistance2(x,y,ax,ay,bx,by)))}
+function canMove(x,y,nx,ny,r,obstacles){if(nx<r||ny<r||nx>WIDTH-r||ny>HEIGHT-r)return false;for(const o of obstacles)if(segmentRectDistance2(x,y,nx,ny,o)<r*r-1e-8)return false;return true}
+class SteeringAgent{
+ constructor(scene){this.obstacles=scene.obstacles;this.x=scene.start.x;this.y=scene.start.y;this.target={...scene.target};this.radius=11;this.speed=150;this.lookahead=35;this.arrivalRadius=.05;this.dynamicClear=null;this.resetState()}
+ resetState(){this.probeIndex=0;this.mode='direct';this.heading=null;this.heldIndex=0;this.sinceGoalCheck=0;this.safe=null;this.checks=0;this.moves=0;this.last=null;this.state='ready';}
+ setTarget(x,y){this.target={x,y};this.resetState()}
+ place(x,y){if(!canMove(x,y,x,y,this.radius,this.obstacles))return false;this.x=x;this.y=y;this.resetState();return true}
+ moveAlong(bearing,length){
+  if(length<=1e-8)return false;
+  this.x+=Math.cos(bearing)*length;this.y+=Math.sin(bearing)*length;
+  this.moves++;
+  this.state=Math.hypot(this.target.x-this.x,this.target.y-this.y)<.05?'arrived':'moving';return true;
+ }
+ moveCached(step){
+  // This is a previously swept, collision-free segment. Valid only for unchanged static geometry and radius.
+  if(!this.safe||this.safe.remaining<=1e-8)return false;
+  const length=Math.min(step,this.safe.remaining);if(this.dynamicClear&&!this.dynamicClear(this.x,this.y,this.x+Math.cos(this.safe.bearing)*length,this.y+Math.sin(this.safe.bearing)*length)){this.safe=null;return false}this.safe.remaining-=length;
+  this.sinceGoalCheck+=length;
+  return this.moveAlong(this.safe.bearing,length);
+ }
+ tick(dt){
+  const dx=this.target.x-this.x,dy=this.target.y-this.y,d=Math.hypot(dx,dy);
+  if(d<this.arrivalRadius){this.state='arrived';return}
+  const direct=Math.atan2(dy,dx),step=Math.min(this.speed*dt,d);
+  const horizon=Math.max(step*3,this.radius*1.5,this.lookahead);
+  let i=0,bearing=direct,kind='direct';
+  if(this.mode==='hold'){
+   // Goal rechecks are tests only, never unconditional steps. While the target direction is blocked,
+   // keep the actual previously accepted heading, not an implicit 0-degree direction.
+   if(this.sinceGoalCheck>=horizon*.8&&this.safe&&this.safe.remaining>=step){kind='goalcheck'}
+   else{i=this.heldIndex;bearing=this.heading;kind='hold'}
+  }else if(this.mode==='search'){i=this.probeIndex;bearing=direct+deg(PROBES[i]);kind='search'}
+  const ax=this.x,ay=this.y,probeLength=i===0?Math.min(horizon,d):horizon;
+  const nx=ax+Math.cos(bearing)*probeLength,ny=ay+Math.sin(bearing)*probeLength;
+  // Exactly one swept-circle candidate test per tick; preview is longer than the movement step.
+  const allowed=canMove(ax,ay,nx,ny,this.radius,this.obstacles)&&(!this.dynamicClear||this.dynamicClear(ax,ay,nx,ny));
+  this.checks++;this.last={i,offset:PROBES[i],bearing,ax,ay,nx,ny,allowed,kind,cached:false,probeLength};
+  if(allowed){
+   this.heading=bearing;const length=Math.min(step,probeLength);this.safe={bearing,remaining:probeLength-length};
+   this.moveAlong(bearing,length);
+   if(i===0){this.mode='direct';this.probeIndex=0;this.heldIndex=0;this.sinceGoalCheck=0}
+   else{this.mode='hold';this.heldIndex=i;this.probeIndex=i;this.sinceGoalCheck=kind==='hold'?this.sinceGoalCheck+length:length}
+  }else{
+   this.state='blocked';
+   if(kind==='goalcheck'){this.sinceGoalCheck=0;this.probeIndex=this.heldIndex}
+   else{
+    this.mode='search';this.probeIndex=i<PROBES.length-1?i+1:0;this.sinceGoalCheck=0;
+   }
+   // Reject the candidate. Instead continue the last confirmed safe segment, if there is room.
+   // If no certified segment remains, stand still until a new candidate succeeds.
+   if(this.moveCached(step))this.last.cached=true;
+  }
+ }
+}
+// Formation and local unit separation. Each ring leaves two opposed, aligned open sectors.
+scenes.open={start:{x:430,y:300},target:{x:430,y:300},obstacles:[]};
+const F_RADIUS=10,P_RADIUS=14;
+const norm=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+function ringSlots(count,firstRadius,spacing,gapDegrees){
+ const slots=[];let ring=0;
+ // Enforce a minimum physical gap for the leader's collision circle, including clearance.
+ const gap=Math.max(deg(gapDegrees),2*Math.asin(Math.min(.98,(P_RADIUS+F_RADIUS+5)/firstRadius)));
+ while(slots.length<count){
+  const r=firstRadius+ring*spacing;
+  const minAngle=2*Math.asin(Math.min(.99,spacing/(2*r)));
+  const arc=Math.PI-gap;
+  const n=Math.max(1,Math.floor(arc/minAngle)+1);
+  const angles=Array.from({length:n},(_,i)=>n===1?Math.PI/2:gap/2+i*arc/(n-1)).sort((a,b)=>Math.abs(a-Math.PI/2)-Math.abs(b-Math.PI/2)||a-b);
+  for(const a of angles)for(const b of [a,a+Math.PI])if(slots.length<count)slots.push({id:slots.length,ring,r,angle:b});
+  ring++;
+ }
+ return {slots,ringCount:ring,gap,clearWidth:2*firstRadius*Math.sin(gap/2)-2*F_RADIUS};
+}
+function posOf(leader,axis,slot){return{x:leader.x+Math.cos(axis+slot.angle)*slot.r,y:leader.y+Math.sin(axis+slot.angle)*slot.r}}
+function inOpenGap(angle,gap){const a=Math.abs(norm(angle));return a<gap/2-1e-8||Math.abs(Math.PI-a)<gap/2-1e-8}
+function separated(p,others,d){return others.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=d-1e-6)}
+// Reserve valid original slots first. Blocked slots search only nearby legal positions outside both gaps.
+function resolveTargets(leader,axis,formation,spacing,obstacles,enemies=[]){
+ const targets=formation.slots.map(slot=>({slot,base:posOf(leader,axis,slot),target:null})),reserved=[];
+ const free=p=>canMove(p.x,p.y,p.x,p.y,F_RADIUS+1,obstacles)&&separated(p,reserved,spacing)&&enemies.every(e=>Math.hypot(p.x-e.x,p.y-e.y)>=F_RADIUS+e.radius+2);
+ for(const rec of targets)if(free(rec.base)){rec.target=rec.base;reserved.push(rec.target)}
+ for(const rec of targets)if(!rec.target){
+  for(let dr=0;dr<=2&&!rec.target;dr++)for(const da of [0,15,-15,30,-30,45,-45,60,-60,90,-90,120,-120,180]){
+   const angle=rec.slot.angle+deg(da);if(inOpenGap(angle,formation.gap))continue;
+   const p=posOf(leader,axis,{angle,r:rec.slot.r+dr*spacing});if(free(p)){rec.target=p;reserved.push(p);break}
+  }
+ }
+ return targets;
+}
+// Faction collision matrix: allies never body-block one another.
+function shouldCollide(a,b){return a!==b&&!(a.faction==="ally"&&b.faction==="ally")}
+// Circle-v-circle continuous local collision; if already overlapping, allow motion that increases separation.
+function unitClear(unit,ax,ay,bx,by,others){
+ for(const o of others){if(!shouldCollide(unit,o))continue;const r=unit.radius+o.radius+1;
+  const before=(ax-o.x)**2+(ay-o.y)**2,after=(bx-o.x)**2+(by-o.y)**2;
+  if(before<r*r-1e-7){if(after>before+1e-7&&(ax-o.x)*(bx-ax)+(ay-o.y)*(by-ay)>=-1e-7)continue;return false}
+  if(pointSegmentDistance2(o.x,o.y,ax,ay,bx,by)<r*r-1e-7)return false;
+ }
+ return true;
+}
+class FormationSimulation{
+ constructor(scene,config){this.scene=scene;this.axis=0;this.config={...config};this.leader=new SteeringAgent({...scene,target:scene.start});this.leader.radius=P_RADIUS;this.leader.faction="ally";this.leader.speed=config.speed;this.followers=[];this.enemies=[];this.rebuild(config,true)}
+ rebuild(config,reset=false){
+  this.config={...config};this.leader.speed=config.speed;this.formation=ringSlots(config.count,config.radius,config.spacing,config.gap);
+  this.targets=resolveTargets(this.leader,this.axis,this.formation,config.spacing,this.scene.obstacles,this.enemies);
+  if(reset){this.followers=[];this.enemies=[]}if(this.followers.length>config.count)this.followers.length=config.count;
+  for(let i=this.followers.length;i<config.count;i++){
+   let dest=this.targets[i].target;
+   if(!dest||!separated(dest,[this.leader,...this.followers],F_RADIUS*2+2)||this.enemies.some(e=>Math.hypot(dest.x-e.x,dest.y-e.y)<F_RADIUS+e.radius+2)){
+    dest=null;for(let r=config.radius;r<=Math.hypot(WIDTH,HEIGHT)&&!dest;r+=config.spacing)for(let j=0;j<32;j++){
+     const angle=j*2*Math.PI/32;if(inOpenGap(angle,this.formation.gap))continue;const p=posOf(this.leader,this.axis,{r,angle});
+     if(canMove(p.x,p.y,p.x,p.y,F_RADIUS,this.scene.obstacles)&&separated(p,[this.leader,...this.followers],F_RADIUS*2+4)&&this.enemies.every(e=>Math.hypot(p.x-e.x,p.y-e.y)>=F_RADIUS+e.radius+2)){dest=p;break}
+    }
+   }
+   if(!dest)break;
+   const unit=new SteeringAgent({start:dest,target:dest,obstacles:this.scene.obstacles});unit.id=i;unit.radius=F_RADIUS;unit.arrivalRadius=3;unit.lookahead=25;unit.faction="ally";this.followers.push(unit);
+  }
+  this.setEnemies(config.enemies||0);
+ }
+ setEnemies(count){
+  if(this.enemies.length>count)this.enemies.length=count;
+  const candidates=[];for(let y=70;y<=530;y+=55)for(let x=70;x<=890;x+=55)candidates.push({x,y});
+  candidates.sort((a,b)=>Math.hypot(a.x-480,a.y-300)-Math.hypot(b.x-480,b.y-300));
+  for(let i=this.enemies.length;i<count;i++){const q=candidates.find(p=>canMove(p.x,p.y,p.x,p.y,14,this.scene.obstacles)&&[this.leader,...this.followers,...this.enemies].every(u=>Math.hypot(p.x-u.x,p.y-u.y)>=14+u.radius+5));if(!q)break;this.enemies.push({id:i,x:q.x,y:q.y,radius:14,faction:"enemy"})}
+  this.targets=resolveTargets(this.leader,this.axis,this.formation,this.config.spacing,this.scene.obstacles,this.enemies);
+ }
+ click(x,y){const dx=x-this.leader.x,dy=y-this.leader.y;if(Math.hypot(dx,dy)>1)this.axis=Math.atan2(dy,dx);this.leader.setTarget(x,y)}
+ place(x,y){if(!unitClear(this.leader,x,y,x,y,this.enemies)||!this.leader.place(x,y))return false;this.leader.setTarget(x,y);this.rebuild(this.config,true);return true}
+ setMovingTarget(unit,target){
+  if(Math.hypot(target.x-unit.target.x,target.y-unit.target.y)>100)unit.setTarget(target.x,target.y);
+  else unit.target={...target};
+ }
+ tick(dt){
+  // Only hostile bodies can block allies; ally/ally queries always pass, even on the same position.
+  // Walls remain solid for everyone. Dynamic queries are also revalidated for cached movement.
+  const all=[this.leader,...this.followers,...this.enemies];
+  this.leader.dynamicClear=this.enemies.length?(ax,ay,bx,by)=>unitClear(this.leader,ax,ay,bx,by,this.enemies):null;
+  this.leader.tick(dt);
+  this.targets=resolveTargets(this.leader,this.axis,this.formation,this.config.spacing,this.scene.obstacles,this.enemies);
+  for(const f of this.followers){
+   const goal=this.targets[f.id]?.target;
+   if(!goal){f.safe=null;continue}
+   this.setMovingTarget(f,goal);
+   f.speed=Math.min(320,this.leader.speed*1.12+Math.max(0,Math.hypot(goal.x-f.x,goal.y-f.y)-30)*.55);
+   f.dynamicClear=this.enemies.length?(ax,ay,bx,by)=>unitClear(f,ax,ay,bx,by,all):null;
+   f.tick(dt);
+  }
+ }
+
+}
+if(typeof module!=='undefined')module.exports={FormationSimulation,ringSlots,resolveTargets,unitClear,shouldCollide,scenes,canMove,inOpenGap,F_RADIUS,P_RADIUS};
+
+</script>
+<script>
+const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');
+const settings=()=>({count:Number($('count').value),radius:Number($('radius').value),spacing:Number($('spacing').value),gap:Number($('gap').value),speed:Number($('speed').value),enemies:Number($('enemies').value)});
+let sim=new FormationSimulation(scenes.open,settings()),playing=true,acc=0,last=performance.now(),notice='';
+function line(x1,y1,x2,y2,color,width=1,dash=[]){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
+function circle(x,y,r,fill,stroke,width=1,dash=[]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}}
+function wedge(x,y,r,a,b){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,a,b);ctx.closePath();ctx.fillStyle='#e8bc6610';ctx.fill();line(x,y,x+Math.cos(a)*r,y+Math.sin(a)*r,'#e8bc6650',1,[4,5]);line(x,y,x+Math.cos(b)*r,y+Math.sin(b)*r,'#e8bc6650',1,[4,5])}
+function draw(){
+ ctx.fillStyle='#1d2631';ctx.fillRect(0,0,WIDTH,HEIGHT);
+ for(let x=0;x<=WIDTH;x+=30)line(x,0,x,HEIGHT,'#ffffff08');for(let y=0;y<=HEIGHT;y+=30)line(0,y,WIDTH,y,'#ffffff08');
+ for(const o of sim.scene.obstacles){ctx.fillStyle='#465664';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.strokeStyle='#7c8fa0';ctx.lineWidth=2;ctx.strokeRect(o.x+1,o.y+1,o.w-2,o.h-2);ctx.save();ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);ctx.clip();for(let x=o.x-o.h;x<o.x+o.w;x+=15)line(x,o.y+o.h,x+o.h,o.y,'#aabed012');ctx.restore()}
+ const p=sim.leader,form=sim.formation;
+ if($('slots').checked&&form.ringCount){const rmax=sim.config.radius+(form.ringCount-1)*sim.config.spacing+24;for(const a of [sim.axis,sim.axis+Math.PI])wedge(p.x,p.y,rmax,a-form.gap/2,a+form.gap/2);
+  for(let n=0;n<form.ringCount;n++){let r=sim.config.radius+n*sim.config.spacing;for(let a of [sim.axis,sim.axis+Math.PI]){ctx.beginPath();ctx.arc(p.x,p.y,r,a+form.gap/2,a+Math.PI-form.gap/2);ctx.strokeStyle='#a5bcbe55';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}}
+  for(const rec of sim.targets){if(rec.target){circle(rec.target.x,rec.target.y,F_RADIUS+2,null,'#9edeb682',1.2,[3,3]);if(Math.hypot(rec.target.x-rec.base.x,rec.target.y-rec.base.y)>1)circle(rec.base.x,rec.base.y,4,null,'#e8bc6666',1)}else circle(rec.base.x,rec.base.y,5,null,'#e8bc66aa',1.5)}
+ }
+ for(const e of sim.enemies){circle(e.x,e.y,e.radius+3,'#ee857d15','#ee857d60',1);circle(e.x,e.y,e.radius,'#ee857d','#fbd4cf',1.5);ctx.font='12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#5a2020';ctx.fillText('E',e.x,e.y)}
+ const t=p.target;if(Math.hypot(t.x-p.x,t.y-p.y)>3){circle(t.x,t.y,12,null,'#e8bc66',2);line(t.x-15,t.y,t.x+15,t.y,'#e8bc66',1);line(t.x,t.y-15,t.x,t.y+15,'#e8bc66',1)}
+ for(const f of sim.followers){circle(f.x,f.y,f.radius+2,'#70d6a811');circle(f.x,f.y,f.radius,'#70d6a8','#c9f4dc',1.1);if($('labels').checked){ctx.font='10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#13352a';ctx.fillText(f.id+1,f.x,f.y)}}
+ circle(p.x,p.y,p.radius+5,'#77b4fa25','#77b4fa70',1.2);circle(p.x,p.y,p.radius,'#77b4fa','#dcebff',2);const a=p.heading??sim.axis;ctx.beginPath();ctx.moveTo(p.x+Math.cos(a)*11,p.y+Math.sin(a)*11);ctx.lineTo(p.x+Math.cos(a+2.4)*5,p.y+Math.sin(a+2.4)*5);ctx.lineTo(p.x+Math.cos(a-2.4)*5,p.y+Math.sin(a-2.4)*5);ctx.closePath();ctx.fillStyle='#153e67';ctx.fill();
+}
+function panel(){const c=sim.config;for(const id of ['count','radius','spacing','gap','speed','enemies'])$(id+'Val').value=c[id]+(id==='count'||id==='enemies'?'':id==='gap'?'°':id==='speed'?' px/s':' px');$('actualCount').textContent=sim.followers.length;$('ringCount').textContent=sim.formation.ringCount;$('gapWidth').textContent=Math.round(sim.formation.clearWidth)+'px';$('arrived').textContent=sim.followers.filter(f=>{const p=sim.targets[f.id]?.target;return p&&Math.hypot(p.x-f.x,p.y-f.y)<5}).length;$('notice').textContent=notice||(sim.followers.length<c.count?'There is not enough safe space here for all followers.':sim.enemies.length<c.enemies?'There is not enough safe space here for all enemies.':'')}
+function reset(){sim=new FormationSimulation(scenes[$('scene').value],settings());notice='';acc=0;draw();panel()}
+function setPlaying(v){playing=v;$('play').textContent=v?'Pause':'Continue';acc=0}
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WIDTH,y=(e.clientY-r.top)/r.height*HEIGHT;notice='';if(e.shiftKey){if(!sim.place(x,y))notice='This position is blocked.'}else sim.click(x,y);draw();panel()});
+$('scene').addEventListener('change',reset);$('reset').addEventListener('click',reset);$('play').addEventListener('click',()=>setPlaying(!playing));$('step').addEventListener('click',()=>{setPlaying(false);sim.tick(1/30);draw();panel()});
+for(const id of ['count','radius','spacing','gap','speed','enemies'])$(id).addEventListener('input',()=>{sim.rebuild(settings());draw();panel()});for(const id of ['slots','labels'])$(id).addEventListener('input',draw);
+function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now;if(playing){acc+=dt;let changed=false;while(acc>=1/30){sim.tick(1/30);acc-=1/30;changed=true}if(changed){draw();panel()}}requestAnimationFrame(frame)}
+draw();panel();requestAnimationFrame(frame);
+
+</script></body></html>

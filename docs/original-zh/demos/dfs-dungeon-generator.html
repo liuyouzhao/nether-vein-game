@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DFS Dungeon Generator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171b20;color:#e6e2d9;font:14px/1.5 system-ui,sans-serif}main{max-width:850px;margin:28px auto;padding:0 18px}h1{font-size:24px;line-height:1.2;margin:0 0 18px}.controls{background:#242a31;border:1px solid #41464a;border-radius:12px;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}label{display:flex;flex-direction:column;gap:6px}input,select,button{font:inherit;accent-color:#baab8c}input[type=number],select,button{border:1px solid #62666a;border-radius:6px;padding:8px;background:#30363d;color:inherit}button{cursor:pointer;background:#bda980;color:#1b1e23;font-weight:650}.map{width:100%;display:block;background:#252b31;border:1px solid #41464a;border-radius:10px;margin:18px 0 10px}.legend{display:flex;flex-wrap:wrap;gap:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.stats{margin:16px 0;color:#d0c8b8;display:flex;gap:20px;flex-wrap:wrap}small{color:#b7b5ae} @media(max-width:520px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main><h1>DFS Dungeon Generator</h1>
+<div class="controls">
+<label>地图规模<select id="size"><option value="5">小 · 5×5</option><option value="7" selected>中 · 7×7</option><option value="9">大 · 9×9</option><option value="12">超大 · 12×12</option></select></label>
+<label>随机种子<input id="seed" type="number" min="0" max="4294967295" value="58219"></label>
+<label>房间密度 <output id="densityOut"></output><input id="density" type="range" min="0" max="100" step="5" value="35"></label>
+<label>房间尺寸 <output id="roomOut"></output><input id="roomSize" type="range" min="3" max="9" step="2" value="5"></label>
+<label>通道宽度 <output id="corridorOut"></output><input id="corridor" type="range" min="1" max="5" value="2"></label>
+<label>房间形状<select id="shape"><option value="mixed">混合</option><option value="rect">矩形</option><option value="oct">八角形</option><option value="cross">十字形</option><option value="cave">洞穴</option></select></label>
+<button id="regenerate">重新生成</button><button id="download">导出地图 JSON</button>
+</div>
+<svg id="map" class="map" role="img" aria-label="随机地下城地图"></svg>
+<div class="legend" id="legend"></div><div class="stats" id="stats"></div>
+<small>Boss 房间固定 9×9 Tile；下层入口位于 Boss 房间内，实际游戏需由 Boss 死亡事件解锁。洞穴为静态多边形轮廓；本版拓扑为连通树，无额外环路。</small>
+</main>
+<script>
+// Pure, reusable generator: integer cell coordinates + graph edges + room polygons.
+// World-space layout uses 11 tiles per coarse grid cell.
+const patterns={
+  rect:[[-1,-1],[1,-1],[1,1],[-1,1]],
+  oct:[[-.55,-1],[.55,-1],[1,-.55],[1,.55],[.55,1],[-.55,1],[-1,.55],[-1,-.55]],
+  cross:[[-.46,-1],[.46,-1],[.46,-.46],[1,-.46],[1,.46],[.46,.46],[.46,1],[-.46,1],[-.46,.46],[-1,.46],[-1,-.46],[-.46,-.46]],
+  cave:[[-.65,-1],[.1,-.85],[.65,-1],[1,-.45],[.85,.15],[1,.65],[.4,1],[-.2,.88],[-.75,1],[-1,.45],[-.87,-.1],[-1,-.65]]
+};
+function generateDungeon({seed=58219,size=7,density=35,roomSize=5,corridorWidth=2,shape='mixed'}={}){
+  if(![5,7,9,12].includes(size)||!Number.isInteger(density)||density<0||density>100||![3,5,7,9].includes(roomSize)||!Number.isInteger(corridorWidth)||corridorWidth<1||corridorWidth>5||!(shape==='mixed'||Object.hasOwn(patterns,shape)))throw new RangeError('Invalid dungeon configuration');
+  let s=seed>>>0;const random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
+  const nodes=Array.from({length:size*size},(_,id)=>({id,x:id%size,y:Math.floor(id/size),adj:[],w:1,h:1,type:'normal',shape:'rect'}));
+  const visited=new Set([0]),stack=[0],edges=[];
+  // Randomized recursive backtracking, implemented iteratively.
+  while(stack.length){
+    const a=stack.at(-1),p=nodes[a];
+    const candidates=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[p.x+dx,p.y+dy]).filter(([x,y])=>x>=0&&y>=0&&x<size&&y<size).map(([x,y])=>y*size+x).filter(i=>!visited.has(i));
+    if(!candidates.length){stack.pop();continue}
+    const b=candidates[Math.floor(random()*candidates.length)];
+    visited.add(b);stack.push(b);edges.push({from:a,to:b,width:corridorWidth});nodes[a].adj.push(b);nodes[b].adj.push(a);
+  }
+  // BFS distances over the graph; farthest node is a leaf of the tree.
+  const distance=Array(size*size).fill(-1),q=[0];distance[0]=0;
+  for(let i=0;i<q.length;i++)for(const b of nodes[q[i]].adj)if(distance[b]===-1){distance[b]=distance[q[i]]+1;q.push(b)}
+  const boss=q.reduce((a,b)=>distance[a]>distance[b]?a:b,0);
+  const leaves=q.filter(i=>i!==0&&i!==boss&&nodes[i].adj.length===1).sort((a,b)=>distance[b]-distance[a]);
+  const treasure=leaves[Math.floor(random()*Math.max(1,Math.ceil(leaves.length/2)))]??q.find(i=>i!==0&&i!==boss);
+  const candidates=q.filter(i=>i!==0&&i!==boss&&i!==treasure&&distance[i]>=Math.max(2,distance[boss]*.3));
+  const portal=candidates[Math.floor(random()*candidates.length)]??q.find(i=>i!==0&&i!==boss&&i!==treasure);
+  for(const p of nodes){
+    const r=random(),aspect=random(),variant=random();
+    if(p.id===0){p.type='start';p.w=p.h=Math.max(5,roomSize)}
+    else if(p.id===boss){p.type='boss';p.w=p.h=9}
+    else if(p.id===treasure){p.type='treasure';p.w=p.h=Math.max(5,roomSize)}
+    else if(p.id===portal){p.type='portal';p.w=p.h=Math.max(5,roomSize)}
+    else if(r<density/100){p.type='room';p.w=roomSize;p.h=aspect<.3?Math.max(3,roomSize-2):roomSize}
+    if(p.type!=='normal')p.shape=shape==='mixed'?Object.keys(patterns)[Math.floor(variant*4)]:shape;
+    p.center={x:p.x*11+6.5,y:p.y*11+6.5};
+    p.polygon=p.type==='normal'?[]:patterns[p.shape].map(([x,y])=>[p.center.x+x*p.w/2,p.center.y+y*p.h/2]);
+  }
+  const b=nodes[boss],a=nodes[b.adj[0]];
+  return {seed:seed>>>0,size,density,roomSize,corridorWidth,shape,nodes,edges,special:{start:0,boss,treasure,portal,exit:{nodeId:boss,x:b.center.x+(b.x-a.x)*3,y:b.center.y+(b.y-a.y)*3,requiresBossDefeat:true}},bossDistance:distance[boss],roomCount:nodes.filter(p=>p.type!=='normal').length,worldSize:{width:size*11+2,height:size*11+2}};
+}
+if(typeof module!=='undefined') module.exports={generateDungeon,patterns};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const color={start:'#86bfa6',boss:'#ce887e',portal:'#b4a2d5',treasure:'#dfc184',room:'#ccc3b1'};
+const markers={start:['S','#226e4a'],boss:['B','#a12e29'],portal:['P','#6f49ab'],treasure:['T','#947020']};
+const legend=[['#226e4a','入口'],['#a12e29','Boss'],['#247d83','下层入口'],['#6f49ab','传送门'],['#947020','秘宝箱'],['#ccc3b1','普通房间']];
+$('legend').innerHTML=legend.map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('');
+let current;
+function render(){
+  const cfg={seed:Number($('seed').value)>>>0,size:Number($('size').value),density:Number($('density').value),roomSize:Number($('roomSize').value),corridorWidth:Number($('corridor').value),shape:$('shape').value};
+  $('densityOut').value=cfg.density+'%';$('roomOut').value=cfg.roomSize+' × '+cfg.roomSize+' Tile';$('corridorOut').value=cfg.corridorWidth+' Tile';
+  current=generateDungeon(cfg);const {nodes,edges,special,worldSize}=current;let out=[];
+  $('map').setAttribute('viewBox','0 0 '+worldSize.width+' '+worldSize.height);
+  for(const e of edges){const a=nodes[e.from].center,b=nodes[e.to].center;out.push('<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#b4afa4" stroke-width="'+e.width+'" stroke-linecap="square"/>')}
+  for(const p of nodes){if(p.type==='normal')continue;out.push('<polygon points="'+p.polygon.map(x=>x.join(',')).join(' ')+'" fill="'+color[p.type]+'"/>');if(markers[p.type]){const [label,c]=markers[p.type];out.push('<circle cx="'+p.center.x+'" cy="'+p.center.y+'" r="1.5" fill="'+c+'"/><text x="'+p.center.x+'" y="'+(p.center.y+.6)+'" font-size="1.75" fill="white" text-anchor="middle" font-weight="bold">'+label+'</text>')}}
+  const e=special.exit;out.push('<rect x="'+(e.x-1)+'" y="'+(e.y-1)+'" width="2" height="2" rx=".25" fill="#247d83"/><text x="'+e.x+'" y="'+(e.y+.6)+'" font-size="1.5" fill="white" text-anchor="middle" font-weight="bold">E</text>');
+  $('map').innerHTML=out.join('');
+  $('stats').textContent='房间 '+current.roomCount+'　通道宽度 '+cfg.corridorWidth+' Tile　Boss 路径 '+current.bossDistance+' 段　Seed '+current.seed;
+}
+for(const id of ['seed','size','density','roomSize','corridor','shape'])$(id).addEventListener('input',render);
+$('regenerate').addEventListener('click',()=>{$('seed').value=Math.floor(Math.random()*4294967296);render()});
+$('download').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(current,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dungeon-'+current.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+render();
+</script></body></html>

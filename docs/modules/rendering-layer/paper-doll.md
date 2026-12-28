@@ -1,0 +1,76 @@
+# Paper Doll
+
+Module: Rendering Layer (Raylib)
+
+Source: [rendering-system](../../rendering-system.md) §1, §7 and §8
+
+HTML: `demos/paper-doll/`, test page `demos/paper-doll-demo.html`
+
+C++: `paper-doll`, `equipment` and `animations` in `src/rendering-layer/`, test program `paper-doll`
+
+The Paper Doll decides which Layers of a character are visible, in which order they are drawn, and which Animation, Facing and frame they show. It never draws anything itself. The result is a figure for the [Render System](render-system.md).
+
+## Equipment slots and Layers
+
+| Slot | Layers, from the outside to the inside |
+| --- | --- |
+| Head | headgear, hair |
+| Torso | robe, plate, mail, shirt |
+| Legs | plate, mail, shorts |
+| Feet | footwear |
+| Back | cloak |
+| Main hand | weapon |
+| Off hand | weapon or shield |
+
+- The body wears underwear and is always drawn.
+- Hair is a replaceable part of the body.
+
+## hide_lower_layers
+
+`hide_lower_layers` belongs to the kind of equipment. Players cannot change it. It hides every inner Layer of the same slot, never another slot or the body.
+
+- **true:** robe, mail shirt, mail leggings, full helmet
+- **false:** everything else, including the wizard hat, so the hair stays visible
+
+An item can be switched off. It is then drawn as if it was not worn, so it hides nothing.
+
+## Draw order
+
+From back to front: body, legs, feet, torso, head. The torso covers the legs, so a robe needs no special rule. The other slots depend on the Facing:
+
+| Facing | Cloak | Main hand | Off hand |
+| --- | --- | --- | --- |
+| South-east, south, south-west | Behind the body | Front | Front |
+| West | Behind the body | Arm | Front |
+| North-west | In front of the body | Behind | Front |
+| North | In front of the body | Behind | Behind |
+| North-east | In front of the body | Front | Behind |
+| East | Behind the body | Front | Arm |
+
+- **Front:** in front of the whole character.
+- **Arm:** in front of the arm that holds the item, but behind the rest of the character, because this arm is on the far side.
+- **Behind:** behind the whole character.
+- A dead character lies on its cloak in every Facing.
+
+## Animations
+
+Idle, walk, run, melee, shoot, cast, hit and death. Each has 16 frames for each of the 8 Facings. The Facings are defined in [Movement / Collision](../world-system/movement-collision.md).
+
+- Damage and movement never depend on frames.
+- All Layers use the same Animation, Facing and frame.
+- In the demo, attacks and casts last as long as the character stands still. Walking and running follow the distance moved.
+- Only a character that stands still shows that it was hit.
+
+The lengths are trial values.
+
+## Who uses it
+
+The player character and the followers, in the world and in UI portraits. Enemies do not use it. `enemy-figure` draws them.
+
+The equipment in `test-characters` is hard-coded and only changes how a character looks. The Paper Doll Test panel in the demo is temporary. It shows or hides each Layer.
+
+## Not defined
+
+- How the real equipment system chooses the art
+- Final lengths of the Animations
+- Enemies that look like players

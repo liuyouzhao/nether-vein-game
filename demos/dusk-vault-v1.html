@@ -1,0 +1,2899 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no" />
+    <title>暮影地窟 · Dusk Vault</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        touch-action: none;
+      }
+      body {
+        margin: 0;
+        background: #090910;
+        color: #f6e9cf;
+        font:
+          14px "Microsoft YaHei",
+          Arial,
+          "Noto Sans CJK SC",
+          sans-serif;
+        overflow: hidden;
+        --gold: #eac38b;
+        --line: #816440;
+      }
+      canvas {
+        display: block;
+      }
+      #world {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--line);
+        background: linear-gradient(#2b2529, #13111b);
+        cursor: pointer;
+        transition: filter 0.12s;
+      }
+      button:hover {
+        filter: brightness(1.45);
+      }
+      button:active {
+        transform: scale(0.94);
+      }
+      button:focus-visible {
+        outline: 1px solid #fff;
+      }
+      b,
+      h1,
+      h2 {
+        font-family: Georgia, "SimSun", "Songti SC", serif;
+      }
+      #hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        text-shadow: 0 2px 3px #000;
+      }
+      #hud button {
+        pointer-events: auto;
+      }
+      .panel {
+        background: linear-gradient(125deg, #201e28f7, #0e0d16f0);
+        box-shadow:
+          inset 0 0 0 3px #141119,
+          inset 0 0 0 4px #534233,
+          0 5px 24px #0009;
+        border: 1px solid #a27d4b;
+      }
+      #bars {
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        width: 274px;
+        padding: 12px 15px 15px 78px;
+      }
+      #portrait {
+        position: absolute;
+        left: 7px;
+        top: 15px;
+      }
+      #name {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 7px;
+        letter-spacing: 2px;
+        font-size: 16px;
+        color: var(--gold);
+      }
+      small {
+        font:
+          11px Arial,
+          "Noto Sans CJK SC";
+        letter-spacing: 1px;
+        color: #c4b6a4;
+      }
+      .meter {
+        position: relative;
+        background: #080912;
+        border: 1px solid #59494a;
+        box-shadow: 0 1px 0 #080707;
+        margin-top: 4px;
+        height: 16px;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        box-shadow:
+          inset 0 1px #ffffff55,
+          inset 0 -3px #0002;
+      }
+      .meter span {
+        position: absolute;
+        inset: 0 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #fff;
+        font: bold 11px Georgia;
+        letter-spacing: 1px;
+      }
+      #hp i {
+        background: linear-gradient(90deg, #8a2039, #d3454b);
+      }
+      #mp i {
+        background: linear-gradient(90deg, #244d8c, #4b90cc);
+      }
+      #sp i {
+        background: linear-gradient(90deg, #226758, #55a278);
+      }
+      #quest {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, #090912e6 20%, #090912e6 80%, transparent);
+        padding: 16px 64px 14px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      #quest b {
+        font-size: 22px;
+        letter-spacing: 5px;
+      }
+      #quest div {
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: #e8cb9f;
+        border-top: 1px solid #99744788;
+        padding-top: 6px;
+        margin-top: 6px;
+      }
+      #map {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        padding: 5px;
+      }
+      #map small {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--gold);
+      }
+      #actions {
+        position: absolute;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        padding: 9px;
+        gap: 6px;
+      }
+      #actions button {
+        position: relative;
+        width: 72px;
+        height: 75px;
+        background: radial-gradient(ellipse at top, var(--t), #100f19 88%);
+        padding: 0;
+        overflow: hidden;
+      }
+      #actions canvas {
+        margin: auto;
+        width: 50px;
+        height: 50px;
+      }
+      #actions label {
+        display: block;
+        font-size: 12px;
+        color: #ede3d5;
+        pointer-events: none;
+      }
+      #actions em {
+        display: block;
+        position: absolute;
+        top: 1px;
+        left: 1px;
+        background: #100d17bb;
+        color: #ffdaa4;
+        font: bold 12px Georgia;
+        padding: 2px 4px;
+      }
+      #actions strong {
+        position: absolute;
+        right: 5px;
+        top: 4px;
+        color: #ffdfac;
+      }
+      #actions i {
+        position: absolute;
+        inset: auto 0 0;
+        background: #070710c9;
+        font: 16px Georgia;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      #actions button.ready {
+        border-color: #ffde81;
+        box-shadow: 0 0 12px #fdbe5166;
+      }
+      #hint,
+      #toast,
+      #target {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        white-space: nowrap;
+      }
+      #hint {
+        bottom: 124px;
+        background: linear-gradient(90deg, transparent, #080710dc 14%, #080710dc 86%, transparent);
+        padding: 6px 44px;
+        color: #e8d9c0;
+        font-size: 13px;
+      }
+      #toast {
+        top: 24%;
+        color: #ffe2a8;
+        font-size: 17px;
+        letter-spacing: 2px;
+        text-shadow:
+          0 2px 3px black,
+          0 0 9px black;
+      }
+      #target {
+        top: 100px;
+        width: 270px;
+        font-size: 15px;
+      }
+      #target .meter {
+        height: 8px;
+      }
+      #target i {
+        background: #c94945;
+      }
+      #tools {
+        position: absolute;
+        left: 20px;
+        bottom: 22px;
+        display: flex;
+        gap: 6px;
+      }
+      #tools button,
+      #audio {
+        padding: 9px 12px;
+        color: #e0c7a0;
+        font-size: 13px;
+      }
+      #audio {
+        position: absolute;
+        right: 20px;
+        bottom: 22px;
+      }
+      #veil {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #05040ac4;
+        backdrop-filter: blur(5px);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #modal {
+        position: relative;
+        width: min(94vw, 520px);
+        max-height: 94vh;
+        overflow: auto;
+        text-align: center;
+        padding: 24px;
+        touch-action: pan-y;
+      }
+      #modal * {
+        touch-action: pan-y;
+      }
+      #modal h1 {
+        margin: 5px 0 14px;
+        font-size: 25px;
+        letter-spacing: 4px;
+        color: var(--gold);
+      }
+      #modal p {
+        color: #d2c8c0;
+        line-height: 1.9;
+        font-size: 14px;
+        text-align: left;
+      }
+      #modal button {
+        padding: 9px 16px;
+        margin: 5px;
+      }
+      #modal .primary {
+        background: linear-gradient(#873c35, #4c1b21);
+        border-color: #d8a062;
+      }
+      #big {
+        width: min(100%, 53vh);
+        margin: auto;
+      }
+      #modal .x {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        border: none;
+        background: none;
+        font-size: 25px;
+        padding: 0 8px;
+      }
+      .stat {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        border-bottom: 1px solid #ffffff16;
+        padding: 6px 0;
+        font-size: 13px;
+      }
+      .stat span {
+        color: #edc891;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 20px;
+      }
+      #modal .meta {
+        color: #bb9c74;
+        letter-spacing: 3px;
+        font: 12px Georgia;
+        letter-spacing: 3px;
+      }
+      @media (max-width: 950px), (max-height: 620px) {
+        #bars,
+        #tools {
+          left: 8px;
+          transform-origin: top left;
+          scale: 0.8;
+        }
+        #map {
+          right: 8px;
+          transform-origin: top right;
+          scale: 0.78;
+        }
+        #bars,
+        #map {
+          top: 8px;
+        }
+        #actions {
+          bottom: 10px;
+          transform: translateX(-50%) scale(0.8);
+          transform-origin: bottom;
+        }
+        #hint {
+          bottom: 90px;
+          font-size: 12px;
+        }
+        #tools {
+          bottom: 10px;
+          transform-origin: bottom left;
+          flex-direction: column;
+        }
+        #audio {
+          right: 8px;
+          bottom: 10px;
+        }
+        #quest {
+          padding: 8px 24px;
+        }
+        #quest b {
+          font-size: 17px;
+        }
+        #target {
+          top: 68px;
+        }
+      }
+      @media (max-width: 660px), (max-height: 450px) {
+        #bars {
+          scale: 0.64;
+        }
+        #map {
+          scale: 0.58;
+        }
+        #actions {
+          transform: translateX(-50%) scale(0.68);
+        }
+        #tools button,
+        #audio {
+          font-size: 12px;
+          padding: 6px;
+        }
+        #hint {
+          bottom: 78px;
+          font-size: 11px;
+        }
+        #toast {
+          top: 27%;
+          font-size: 13px;
+        }
+        #target {
+          width: 180px;
+        }
+        #quest div {
+          font-size: 11px;
+        }
+        #quest b {
+          font-size: 14px;
+        }
+        #quest {
+          padding: 6px 12px;
+        }
+      }
+      @media (max-width: 540px) {
+        #quest {
+          top: 85px;
+          left: 10px;
+          transform: none;
+          text-align: left;
+        }
+        #quest b {
+          display: none;
+        }
+        #target {
+          top: 132px;
+        }
+        #tools {
+          bottom: 107px;
+        }
+        #audio {
+          bottom: 107px;
+        }
+        #actions {
+          transform: translateX(-50%) scale(0.64);
+        }
+        #hint {
+          padding: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <div id="hud">
+      <div class="panel" id="bars">
+        <canvas width="66" height="78" id="portrait"></canvas>
+        <div id="name"><b>暮刃骑士</b><small>LV. 30</small></div>
+        <div id="hp" class="meter"><i></i><span></span></div>
+        <div id="mp" class="meter"><i></i><span></span></div>
+        <div id="sp" class="meter"><i></i><span></span></div>
+      </div>
+      <div id="quest">
+        <b>暮影地窟</b>
+        <div id="goal"></div>
+      </div>
+      <button class="panel" id="map">
+        <canvas id="mini" width="180" height="162"></canvas><small>M　地牢全图</small>
+      </button>
+      <div id="target" hidden></div>
+      <div id="toast"></div>
+      <div id="hint"></div>
+      <div id="actions" class="panel"></div>
+      <div id="tools"><button id="stats">C　属性</button><button id="pause">Esc　暂停</button></div>
+      <button id="audio">音效　开</button>
+    </div>
+    <div id="veil" hidden><div id="modal" class="panel"></div></div>
+
+    <script>
+      "use strict";
+      const patterns = {
+        rect: [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ],
+        oct: [
+          [-0.55, -1],
+          [0.55, -1],
+          [1, -0.55],
+          [1, 0.55],
+          [0.55, 1],
+          [-0.55, 1],
+          [-1, 0.55],
+          [-1, -0.55],
+        ],
+        cross: [
+          [-0.46, -1],
+          [0.46, -1],
+          [0.46, -0.46],
+          [1, -0.46],
+          [1, 0.46],
+          [0.46, 0.46],
+          [0.46, 1],
+          [-0.46, 1],
+          [-0.46, 0.46],
+          [-1, 0.46],
+          [-1, -0.46],
+          [-0.46, -0.46],
+        ],
+        cave: [
+          [-0.65, -1],
+          [0.1, -0.85],
+          [0.65, -1],
+          [1, -0.45],
+          [0.85, 0.15],
+          [1, 0.65],
+          [0.4, 1],
+          [-0.2, 0.88],
+          [-0.75, 1],
+          [-1, 0.45],
+          [-0.87, -0.1],
+          [-1, -0.65],
+        ],
+      };
+      function generateDungeon({
+        seed = 58219,
+        size = 7,
+        density = 35,
+        roomSize = 5,
+        corridorWidth = 2,
+        shape = "mixed",
+      } = {}) {
+        if (
+          ![4, 5, 7, 9, 12].includes(size) ||
+          !Number.isInteger(density) ||
+          density < 0 ||
+          density > 100 ||
+          ![3, 5, 7, 9].includes(roomSize) ||
+          !Number.isInteger(corridorWidth) ||
+          corridorWidth < 1 ||
+          corridorWidth > 5 ||
+          !(shape === "mixed" || Object.hasOwn(patterns, shape))
+        )
+          throw new RangeError("Invalid dungeon configuration");
+        let s = seed >>> 0;
+        const random = () => {
+          s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+        const nodes = Array.from({ length: size * size }, (_, id) => ({
+          id,
+          x: id % size,
+          y: Math.floor(id / size),
+          adj: [],
+          w: 1,
+          h: 1,
+          type: "normal",
+          shape: "rect",
+        }));
+        const visited = new Set([0]),
+          stack = [0],
+          edges = [];
+        // Randomized recursive backtracking, implemented iteratively.
+        while (stack.length) {
+          const a = stack.at(-1),
+            p = nodes[a];
+          const candidates = [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ]
+            .map(([dx, dy]) => [p.x + dx, p.y + dy])
+            .filter(([x, y]) => x >= 0 && y >= 0 && x < size && y < size)
+            .map(([x, y]) => y * size + x)
+            .filter((i) => !visited.has(i));
+          if (!candidates.length) {
+            stack.pop();
+            continue;
+          }
+          const b = candidates[Math.floor(random() * candidates.length)];
+          visited.add(b);
+          stack.push(b);
+          edges.push({ from: a, to: b, width: corridorWidth });
+          nodes[a].adj.push(b);
+          nodes[b].adj.push(a);
+        }
+        // BFS distances over the graph; farthest node is a leaf of the tree.
+        const distance = Array(size * size).fill(-1),
+          q = [0];
+        distance[0] = 0;
+        for (let i = 0; i < q.length; i++)
+          for (const b of nodes[q[i]].adj)
+            if (distance[b] === -1) {
+              distance[b] = distance[q[i]] + 1;
+              q.push(b);
+            }
+        const boss = q.reduce((a, b) => (distance[a] > distance[b] ? a : b), 0);
+        const leaves = q
+          .filter((i) => i !== 0 && i !== boss && nodes[i].adj.length === 1)
+          .sort((a, b) => distance[b] - distance[a]);
+        const treasure =
+          leaves[Math.floor(random() * Math.max(1, Math.ceil(leaves.length / 2)))] ??
+          q.find((i) => i !== 0 && i !== boss);
+        const candidates = q.filter(
+          (i) => i !== 0 && i !== boss && i !== treasure && distance[i] >= Math.max(2, distance[boss] * 0.3),
+        );
+        const portal =
+          candidates[Math.floor(random() * candidates.length)] ??
+          q.find((i) => i !== 0 && i !== boss && i !== treasure);
+        for (const p of nodes) {
+          const r = random(),
+            aspect = random(),
+            variant = random();
+          if (p.id === 0) {
+            p.type = "start";
+            p.w = p.h = Math.max(5, roomSize);
+          } else if (p.id === boss) {
+            p.type = "boss";
+            p.w = p.h = 9;
+          } else if (p.id === treasure) {
+            p.type = "treasure";
+            p.w = p.h = Math.max(5, roomSize);
+          } else if (p.id === portal) {
+            p.type = "portal";
+            p.w = p.h = Math.max(5, roomSize);
+          } else if (r < density / 100) {
+            p.type = "room";
+            p.w = roomSize;
+            p.h = aspect < 0.3 ? Math.max(3, roomSize - 2) : roomSize;
+          }
+          if (p.type !== "normal")
+            p.shape = shape === "mixed" ? Object.keys(patterns)[Math.floor(variant * 4)] : shape;
+          p.center = { x: p.x * 11 + 6.5, y: p.y * 11 + 6.5 };
+          p.polygon =
+            p.type === "normal"
+              ? []
+              : patterns[p.shape].map(([x, y]) => [p.center.x + (x * p.w) / 2, p.center.y + (y * p.h) / 2]);
+        }
+        const b = nodes[boss],
+          a = nodes[b.adj[0]];
+        return {
+          seed: seed >>> 0,
+          size,
+          density,
+          roomSize,
+          corridorWidth,
+          shape,
+          nodes,
+          edges,
+          special: {
+            start: 0,
+            boss,
+            treasure,
+            portal,
+            exit: {
+              nodeId: boss,
+              x: b.center.x + (b.x - a.x) * 3,
+              y: b.center.y + (b.y - a.y) * 3,
+              requiresBossDefeat: true,
+            },
+          },
+          bossDistance: distance[boss],
+          roomCount: nodes.filter((p) => p.type !== "normal").length,
+          worldSize: { width: size * 11 + 2, height: size * 11 + 2 },
+        };
+      }
+
+      class SpatialHash {
+        constructor(cellSize) {
+          if (!(cellSize > 0)) throw new RangeError("cellSize must be positive");
+          this.cellSize = cellSize;
+          this.buckets = new Map();
+          this.entries = new Map();
+          this.migrations = 0;
+        }
+        keyFor(x, y) {
+          return Math.floor(x / this.cellSize) + "," + Math.floor(y / this.cellSize);
+        }
+        insert(entity) {
+          if (this.entries.has(entity.id)) throw new Error("duplicate id");
+          const k = this.keyFor(entity.x, entity.y);
+          if (!this.buckets.has(k)) this.buckets.set(k, new Set());
+          this.buckets.get(k).add(entity.id);
+          this.entries.set(entity.id, { entity, key: k });
+        }
+        remove(id) {
+          const e = this.entries.get(id);
+          if (!e) return false;
+          const b = this.buckets.get(e.key);
+          b.delete(id);
+          if (!b.size) this.buckets.delete(e.key);
+          this.entries.delete(id);
+          return true;
+        }
+        move(id, x, y) {
+          const e = this.entries.get(id);
+          if (!e) return false;
+          const k = this.keyFor(x, y);
+          if (k !== e.key) {
+            const old = this.buckets.get(e.key);
+            old.delete(id);
+            if (!old.size) this.buckets.delete(e.key);
+            if (!this.buckets.has(k)) this.buckets.set(k, new Set());
+            this.buckets.get(k).add(id);
+            e.key = k;
+            this.migrations++;
+          }
+          e.entity.x = x;
+          e.entity.y = y;
+          return true;
+        }
+        candidatesInBounds(minX, minY, maxX, maxY) {
+          const candidates = [],
+            cells = [];
+          const s = this.cellSize;
+          for (let y = Math.floor(minY / s); y <= Math.floor(maxY / s); y++)
+            for (let x = Math.floor(minX / s); x <= Math.floor(maxX / s); x++) {
+              const b = this.buckets.get(x + "," + y);
+              cells.push({ x, y, count: b?.size ?? 0 });
+              if (b) for (const id of b) candidates.push(this.entries.get(id).entity);
+            }
+          return { candidates, cells };
+        }
+        queryCircle(x, y, r) {
+          if (r < 0) throw new RangeError("negative radius");
+          const { candidates, cells } = this.candidatesInBounds(x - r, y - r, x + r, y + r);
+          const results = candidates.filter((e) => (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r);
+          return { results, candidates, cells };
+        }
+        queryAABB(minX, minY, maxX, maxY) {
+          const { candidates, cells } = this.candidatesInBounds(minX, minY, maxX, maxY);
+          return {
+            results: candidates.filter((e) => e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY),
+            candidates,
+            cells,
+          };
+        }
+      }
+
+      function traceLOS(grid, cellSize, ax, ay, bx, by) {
+        const rows = grid.length,
+          cols = grid[0].length,
+          dx = bx - ax,
+          dy = by - ay;
+        const valid = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
+        let x = Math.floor(ax / cellSize),
+          y = Math.floor(ay / cellSize);
+        const sx = Math.sign(dx),
+          sy = Math.sign(dy);
+        const deltaX = sx ? cellSize / Math.abs(dx) : Infinity,
+          deltaY = sy ? cellSize / Math.abs(dy) : Infinity;
+        let tx = sx ? ((sx > 0 ? (x + 1) * cellSize : x * cellSize) - ax) / dx : Infinity,
+          ty = sy ? ((sy > 0 ? (y + 1) * cellSize : y * cellSize) - ay) / dy : Infinity;
+        const visited = [],
+          seen = new Set();
+        let blocker = null,
+          hitT = 1;
+        const boundaryX =
+          !sx &&
+          Math.abs(ax / cellSize - Math.round(ax / cellSize)) < 1e-10 &&
+          ax > 0 &&
+          ax < cols * cellSize;
+        const boundaryY =
+          !sy &&
+          Math.abs(ay / cellSize - Math.round(ay / cellSize)) < 1e-10 &&
+          ay > 0 &&
+          ay < rows * cellSize;
+        function checkOne(ix, iy, t) {
+          const k = ix + "," + iy;
+          if (!seen.has(k)) {
+            seen.add(k);
+            visited.push({ x: ix, y: iy, t });
+          }
+          if (!valid(ix, iy) || grid[iy][ix]) {
+            blocker = { x: ix, y: iy };
+            hitT = Math.max(0, Math.min(1, t));
+            return false;
+          }
+          return true;
+        }
+        function check(ix, iy, t) {
+          return (
+            checkOne(ix, iy, t) &&
+            (!boundaryX || checkOne(ix - 1, iy, t)) &&
+            (!boundaryY || checkOne(ix, iy - 1, t)) &&
+            (!(boundaryX && boundaryY) || checkOne(ix - 1, iy - 1, t))
+          );
+        }
+        if (check(x, y, 0))
+          for (let guard = 0; guard < cols + rows + 10; guard++) {
+            const t = Math.min(tx, ty);
+            if (t > 1 + 1e-10 || !Number.isFinite(t)) break;
+            if (Math.abs(tx - ty) < 1e-10) {
+              if (!check(x + sx, y, t) || !check(x, y + sy, t)) break;
+              x += sx;
+              y += sy;
+              tx += deltaX;
+              ty += deltaY;
+              if (!check(x, y, t)) break;
+            } else if (tx < ty) {
+              x += sx;
+              tx += deltaX;
+              if (!check(x, y, t)) break;
+            } else {
+              y += sy;
+              ty += deltaY;
+              if (!check(x, y, t)) break;
+            }
+          }
+        return { clear: !blocker, visited, blocker, t: hitT, x: ax + dx * hitT, y: ay + dy * hitT };
+      }
+
+      const PROBES = [0, 45, -45, 90, -90, 135, -135];
+
+      const deg = (a) => (a * Math.PI) / 180;
+      function pointRectDistance2(x, y, r) {
+        const dx = Math.max(r.x - x, 0, x - r.x - r.w),
+          dy = Math.max(r.y - y, 0, y - r.y - r.h);
+        return dx * dx + dy * dy;
+      }
+      function pointSegmentDistance2(px, py, ax, ay, bx, by) {
+        const dx = bx - ax,
+          dy = by - ay,
+          den = dx * dx + dy * dy,
+          t = den ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / den)) : 0;
+        return (px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2;
+      }
+      function segmentIntersectsRect(ax, ay, bx, by, r) {
+        let lo = 0,
+          hi = 1;
+        for (const [a, b, min, max] of [
+          [ax, bx, r.x, r.x + r.w],
+          [ay, by, r.y, r.y + r.h],
+        ]) {
+          let d = b - a;
+          if (Math.abs(d) < 1e-10) {
+            if (a < min || a > max) return false;
+            continue;
+          }
+          let t1 = (min - a) / d,
+            t2 = (max - a) / d;
+          lo = Math.max(lo, Math.min(t1, t2));
+          hi = Math.min(hi, Math.max(t1, t2));
+          if (lo > hi) return false;
+        }
+        return true;
+      }
+      function segmentRectDistance2(ax, ay, bx, by, r) {
+        if (segmentIntersectsRect(ax, ay, bx, by, r)) return 0;
+        return Math.min(
+          pointRectDistance2(ax, ay, r),
+          pointRectDistance2(bx, by, r),
+          ...[
+            [r.x, r.y],
+            [r.x + r.w, r.y],
+            [r.x, r.y + r.h],
+            [r.x + r.w, r.y + r.h],
+          ].map(([x, y]) => pointSegmentDistance2(x, y, ax, ay, bx, by)),
+        );
+      }
+
+      // Goal-monotone reactive steering. No path search or unconditional fallback movement.
+      class SteeringAgent {
+        constructor(scene) {
+          this.obstacles = scene.obstacles;
+          this.x = scene.start.x;
+          this.y = scene.start.y;
+          this.target = {...scene.target};
+          this.radius = 11;
+          this.speed = 150;
+          this.lookahead = 35;
+          this.arrivalRadius = .05;
+          this.dynamicClear = null;
+          this.trackTrail = !!scene.trackTrail;
+          this.resetState();
+        }
+        resetState() {
+          this.heading = null;
+          this.turnSign = 1;
+          this.goalCheckTravel = Infinity;
+          this.checks = 0;
+          this.moves = 0;
+          this.last = null;
+          this.trail = [{x:this.x,y:this.y}];
+          this.neutralTrail = [];
+          this.goalSample = {...this.target};
+          this.plateauGoal = {...this.target};
+          this.invalidate();
+        }
+        invalidate() {
+          this.tried = new Set();
+          this.probeIndex = -1;
+          this.state = 'ready';
+          this.retry = 0;
+          this.retrying = false;
+        }
+        setTarget(x,y) {
+          if (this.target.x === x && this.target.y === y) return;
+          this.target = {x,y};
+          this.resetState();
+        }
+        place(x,y) {
+          if (!canMove(x,y,x,y,this.radius,this.obstacles)) return false;
+          this.x = x;
+          this.y = y;
+          this.resetState();
+          return true;
+        }
+        // Use the distance at the actual next step, not the end of the lookahead ray.
+        candidates(step, horizon, shortPass = false) {
+          const dx = this.target.x-this.x, dy = this.target.y-this.y;
+          const d = Math.hypot(dx,dy), direct = Math.atan2(dy,dx);
+          const base = this.heading ?? direct;
+          const epsilon = 1e-8;
+          const list = [];
+          const directionDelta = (a,b) => Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+          const make = (bearing,offset,kind) => {
+            const ux = Math.cos(bearing), uy = Math.sin(bearing);
+            const x = this.x + ux*step, y = this.y + uy*step;
+            const distance = Math.hypot(x-this.target.x,y-this.target.y);
+            // Equal-distance displacement is legal, except for a return to a position
+            // already visited on this same equal-distance plateau.
+            if (distance > d+epsilon) return null;
+            if (distance >= d-epsilon &&
+                this.neutralTrail.some(p=>Math.hypot(x-p.x,y-p.y)<1e-5)) return null;
+            const projection = dx*ux+dy*uy;
+            const probeLength = shortPass ? step : Math.max(step,Math.min(horizon,projection));
+            return {bearing,offset,kind,x,y,distance,probeLength,length:step,key:kind+':'+offset+(shortPass?':short':'')};
+          };
+          const add = c => {
+            if (c && !list.some(o=>directionDelta(o.bearing,c.bearing)<1e-7)) list.push(c);
+          };
+          const hold = this.heading === null ? null : make(base,0,'hold');
+          // A successful detour can continue until its periodic goal-direction test.
+          // It still needs a new swept collision check and a non-worsening distance.
+          if (this.goalCheckTravel < horizon*.8) add(hold);
+          add(make(direct,0,'direct'));
+          add(hold);
+          for (const angle of [45,90,135]) {
+            const pair = [angle,-angle].map(offset=>make(base+deg(offset),offset,'turn')).filter(Boolean);
+            pair.sort((a,b)=>{
+              const delta = a.distance-b.distance;
+              return Math.abs(delta)>epsilon ? delta : (Math.sign(b.offset)-Math.sign(a.offset))*this.turnSign;
+            });
+            for (const c of pair) add(c);
+          }
+          return list;
+        }
+        tick(dt) {
+          const dx = this.target.x-this.x, dy = this.target.y-this.y, d = Math.hypot(dx,dy);
+          if (d <= this.arrivalRadius) {
+            this.state='arrived';
+            this.tried.clear();
+            return;
+          }
+          const step = Math.min(this.speed*dt,d);
+          if (!(step>1e-8)) return;
+          const horizon = Math.max(step*2,this.radius*1.05,this.lookahead);
+          const goalShift = Math.hypot(this.target.x-this.goalSample.x,this.target.y-this.goalSample.y);
+          if (Math.hypot(this.target.x-this.plateauGoal.x,this.target.y-this.plateauGoal.y)>1e-7) {
+            this.neutralTrail=[];
+            this.plateauGoal={...this.target};
+          }
+          if (goalShift>Math.max(1,step*.5) || (goalShift>1e-7 && this.state==='stopped')) {
+            this.goalSample={...this.target};
+            this.invalidate();
+            this.goalCheckTravel=Infinity;
+          }
+          if (this.state==='stopped' && !this.retrying) {
+            // The static lab sleeps until an input changes. In the game the blocker
+            // can move; periodically permit another probe cycle without moving.
+            if (!this.dynamicClear) return;
+            this.retry -= dt;
+            if (this.retry>0) return;
+            this.tried.clear();
+            this.retrying=true;
+          }
+          let list=this.candidates(step,horizon);
+          let c=list.find(p=>!this.tried.has(p.key));
+          if (!c) {
+            // The longer preview can fail even when the next step is still safe.
+            // Only after all full previews fail, try the shorter swept step.
+            const shortList=this.candidates(step,horizon,true)
+              .filter(p=>list.some(q=>Math.abs(Math.atan2(Math.sin(q.bearing-p.bearing),Math.cos(q.bearing-p.bearing)))<1e-7 && q.probeLength>step+1e-8));
+            list=list.concat(shortList);
+            c=shortList.find(p=>!this.tried.has(p.key));
+          }
+          if (!c) {
+            this.state='stopped';
+            this.retry=.2;
+            this.retrying=false;
+            this.probeIndex=-1;
+            return;
+          }
+          const ax=this.x, ay=this.y;
+          const nx=ax+Math.cos(c.bearing)*c.probeLength, ny=ay+Math.sin(c.bearing)*c.probeLength;
+          // One candidate collision query per tick. Never advance toward a rejected
+          // direction, and never execute a cached step that bypasses this distance gate.
+          const allowed=canMove(ax,ay,nx,ny,this.radius,this.obstacles) &&
+            (!this.dynamicClear || this.dynamicClear(ax,ay,nx,ny));
+          this.checks++;
+          this.probeIndex=PROBES.indexOf(c.offset);
+          this.last={i:this.probeIndex,offset:c.offset,bearing:c.bearing,ax,ay,nx,ny,
+            allowed,kind:c.kind,probeLength:c.probeLength,before:d,after:c.distance};
+          if (!allowed) {
+            this.tried.add(c.key);
+            if (this.state!=='stopped') this.state='blocked';
+            return;
+          }
+          if (c.distance >= d-1e-8) {
+            // Keep equal-distance motion, but don't permit an equal-distance cycle.
+            if (!this.neutralTrail.length) this.neutralTrail.push({x:ax,y:ay});
+            this.neutralTrail.push({x:c.x,y:c.y});
+          } else this.neutralTrail=[];
+          this.heading=c.bearing;
+          if (c.offset) this.turnSign=Math.sign(c.offset);
+          const testedDirect = c.kind==='direct' || [...this.tried].some(k=>k.startsWith('direct:'));
+          if (testedDirect) this.goalCheckTravel=0;
+          this.goalCheckTravel+=step;
+          this.x=c.x;
+          this.y=c.y;
+          this.moves++;
+          if (this.trackTrail) {
+            this.trail.push({x:this.x,y:this.y});
+            if(this.trail.length>3000) this.trail.shift();
+          }
+          this.tried.clear();
+          this.retry=0;
+          this.retrying=false;
+          this.state=c.distance<=this.arrivalRadius?'arrived':'moving';
+        }
+      }
+
+      const F_RADIUS = 10,
+        P_RADIUS = 14;
+      const norm = (a) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+      function ringSlots(count, firstRadius, spacing, gapDegrees) {
+        const slots = [];
+        let ring = 0;
+        // Enforce a minimum physical gap for the leader's collision circle, including clearance.
+        const gap = Math.max(
+          deg(gapDegrees),
+          2 * Math.asin(Math.min(0.98, (P_RADIUS + F_RADIUS + 5) / firstRadius)),
+        );
+        while (slots.length < count) {
+          const r = firstRadius + ring * spacing;
+          const minAngle = 2 * Math.asin(Math.min(0.99, spacing / (2 * r)));
+          const arc = Math.PI - gap;
+          const n = Math.max(1, Math.floor(arc / minAngle) + 1);
+          const angles = Array.from({ length: n }, (_, i) =>
+            n === 1 ? Math.PI / 2 : gap / 2 + (i * arc) / (n - 1),
+          ).sort((a, b) => Math.abs(a - Math.PI / 2) - Math.abs(b - Math.PI / 2) || a - b);
+          for (const a of angles)
+            for (const b of [a, a + Math.PI])
+              if (slots.length < count) slots.push({ id: slots.length, ring, r, angle: b });
+          ring++;
+        }
+        return {
+          slots,
+          ringCount: ring,
+          gap,
+          clearWidth: 2 * firstRadius * Math.sin(gap / 2) - 2 * F_RADIUS,
+        };
+      }
+      function posOf(leader, axis, slot) {
+        return {
+          x: leader.x + Math.cos(axis + slot.angle) * slot.r,
+          y: leader.y + Math.sin(axis + slot.angle) * slot.r,
+        };
+      }
+      function inOpenGap(angle, gap) {
+        const a = Math.abs(norm(angle));
+        return a < gap / 2 - 1e-8 || Math.abs(Math.PI - a) < gap / 2 - 1e-8;
+      }
+      function separated(p, others, d) {
+        return others.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= d - 1e-6);
+      }
+      // Reserve valid original slots first. Blocked slots search only nearby legal positions outside both gaps.
+      function resolveTargets(leader, axis, formation, spacing, obstacles, enemies = []) {
+        const targets = formation.slots.map((slot) => ({
+            slot,
+            base: posOf(leader, axis, slot),
+            target: null,
+          })),
+          reserved = [];
+        const free = (p) =>
+          canMove(p.x, p.y, p.x, p.y, F_RADIUS + 1, obstacles) &&
+          separated(p, reserved, spacing) &&
+          enemies.every((e) => Math.hypot(p.x - e.x, p.y - e.y) >= F_RADIUS + e.radius + 2);
+        for (const rec of targets)
+          if (free(rec.base)) {
+            rec.target = rec.base;
+            reserved.push(rec.target);
+          }
+        for (const rec of targets)
+          if (!rec.target) {
+            for (let dr = 0; dr <= 2 && !rec.target; dr++)
+              for (const da of [0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90, 120, -120, 180]) {
+                const angle = rec.slot.angle + deg(da);
+                if (inOpenGap(angle, formation.gap)) continue;
+                const p = posOf(leader, axis, { angle, r: rec.slot.r + dr * spacing });
+                if (free(p)) {
+                  rec.target = p;
+                  reserved.push(p);
+                  break;
+                }
+              }
+          }
+        return targets;
+      }
+      // Faction collision matrix: allies never body-block one another.
+      function shouldCollide(a, b) {
+        return a !== b && !(a.faction === "ally" && b.faction === "ally");
+      }
+      // Circle-v-circle continuous local collision; if already overlapping, allow motion that increases separation.
+      function unitClear(unit, ax, ay, bx, by, others) {
+        for (const o of others) {
+          if (!shouldCollide(unit, o)) continue;
+          const r = unit.radius + o.radius + 1;
+          const before = (ax - o.x) ** 2 + (ay - o.y) ** 2,
+            after = (bx - o.x) ** 2 + (by - o.y) ** 2;
+          if (before < r * r - 1e-7) {
+            if (after > before + 1e-7 && (ax - o.x) * (bx - ax) + (ay - o.y) * (by - ay) >= -1e-7) continue;
+            return false;
+          }
+          if (pointSegmentDistance2(o.x, o.y, ax, ay, bx, by) < r * r - 1e-7) return false;
+        }
+        return true;
+      }
+
+      function rayRect(ax, ay, bx, by, o, r = 0) {
+        let lo = 0,
+          hi = 1;
+        for (const [a, b, min, max] of [
+          [ax, bx, o.x - r, o.x + o.w + r],
+          [ay, by, o.y - r, o.y + o.h + r],
+        ]) {
+          const d = b - a;
+          if (Math.abs(d) < 1e-12) {
+            if (a < min || a > max) return null;
+            continue;
+          }
+          let t1 = (min - a) / d,
+            t2 = (max - a) / d;
+          lo = Math.max(lo, Math.min(t1, t2));
+          hi = Math.min(hi, Math.max(t1, t2));
+          if (lo > hi) return null;
+        }
+        return lo;
+      }
+      function rayCircle(ax, ay, bx, by, x, y, r) {
+        let vx = bx - ax,
+          vy = by - ay,
+          mx = ax - x,
+          my = ay - y;
+        let A = vx * vx + vy * vy,
+          B = 2 * (mx * vx + my * vy),
+          C = mx * mx + my * my - r * r;
+        if (C <= 0) return 0;
+        if (A < 1e-12) return null;
+        let D = B * B - 4 * A * C;
+        if (D < 0) return null;
+        let t = (-B - Math.sqrt(D)) / (2 * A);
+        return t >= 0 && t <= 1 ? t : null;
+      }
+      function firstWall(ax, ay, bx, by, r = 0) {
+        let first = null;
+        for (const wall of walls(ax, ay, bx, by, r)) {
+          const t = rayRect(ax, ay, bx, by, wall, r);
+          if (t !== null && (!first || t < first.t)) first = { t, type: "wall", object: wall };
+        }
+        return first;
+      }
+      function projectileHit(ax, ay, bx, by, r, units = []) {
+        let hit = firstWall(ax, ay, bx, by, r);
+        for (const u of units) {
+          if (u.faction === "ally") continue;
+          const t = rayCircle(ax, ay, bx, by, u.x, u.y, r + u.radius);
+          if (t !== null && (!hit || t < hit.t)) hit = { t, type: "enemy", object: u };
+        }
+        return hit;
+      }
+
+      function areaContains(area, x, y) {
+        return (
+          Math.hypot(x - area.x, y - area.y) <= area.r &&
+          area.keys.has(Math.floor(x / T) + "," + Math.floor(y / T))
+        );
+      }
+      function makeArea(x, y, r, los) {
+        const cells = areaMask(x, y, r, los);
+        return { x, y, r, los, cells, keys: new Set(cells.map((c) => c.x + "," + c.y)) };
+      }
+
+      class ParticlePool {
+        constructor() {
+          this.active = [];
+          this.free = [];
+        }
+        spawn(data) {
+          let p = this.free.pop() || {};
+          Object.assign(p, data);
+          this.active.push(p);
+          return p;
+        }
+        remove(i) {
+          const p = this.active[i];
+          this.active[i] = this.active[this.active.length - 1];
+          this.active.pop();
+          this.free.push(p);
+        }
+        clear() {
+          while (this.active.length) this.remove(this.active.length - 1);
+        }
+      }
+
+      const $ = (id) => document.getElementById(id),
+        cv = $("world"),
+        ctx = cv.getContext("2d"),
+        TAU = Math.PI * 2,
+        T = 40,
+        N = 46;
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+        dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+        ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x),
+        pos = (p, a, r) => ({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }),
+        pct = (n) => Math.round(n * 1000) / 10 + "%",
+        rnd = (a, b) => a + Math.random() * (b - a),
+        key = (p) => Math.floor(p.x / T) + "," + Math.floor(p.y / T);
+      let W,
+        H,
+        zoom,
+        grid,
+        dungeon,
+        hash,
+        units,
+        foes,
+        party,
+        hero,
+        boss,
+        total,
+        links,
+        box,
+        exit,
+        seed,
+        sim,
+        mode,
+        order,
+        focus,
+        hover,
+        held,
+        autoRun = true,
+        keys = {},
+        mouse = null,
+        flash,
+        shake,
+        shots,
+        areas,
+        pops,
+        slashes,
+        ash,
+        decor,
+        tiles,
+        slotTime,
+        slots,
+        noticeTime,
+        frags,
+        clock = 0;
+      const particles = new ParticlePool(),
+        formation = ringSlots(2, 55, 33, 50);
+      const rules = {
+        minDamage: 0,
+        crit: 2,
+        capDex: 180,
+        aggro: 245,
+        vision: 425,
+        fireCost: 22,
+        iceCost: 55,
+        fireCD: 0.68,
+        iceCD: 5.5,
+        potionCD: 6,
+      };
+      function walls(ax, ay, bx, by, r) {
+        const out = [];
+        for (let y = Math.floor((Math.min(ay, by) - r) / T); y <= Math.floor((Math.max(ay, by) + r) / T); y++)
+          for (
+            let x = Math.floor((Math.min(ax, bx) - r) / T);
+            x <= Math.floor((Math.max(ax, bx) + r) / T);
+            x++
+          )
+            if (grid[y]?.[x] !== 0) out.push({ x: x * T, y: y * T, w: T, h: T });
+        return out;
+      }
+      function canMove(x, y, X, Y, r) {
+        return !walls(x, y, X, Y, r).some((o) => segmentRectDistance2(x, y, X, Y, o) < r * r - 1e-8);
+      }
+      const los = (a, b) => traceLOS(grid, T, a.x, a.y, b.x, b.y).clear,
+        near = (u, r) => hash.queryCircle(u.x, u.y, r).results;
+      function areaMask(cx, cy, r, sight) {
+        let cells = [];
+        for (let y = Math.floor((cy - r) / T); y <= (cy + r) / T; y++)
+          for (let x = Math.floor((cx - r) / T); x <= (cx + r) / T; x++) {
+            let px = (x + 0.5) * T,
+              py = (y + 0.5) * T;
+            if (
+              grid[y]?.[x] === 0 &&
+              Math.hypot(px - cx, py - cy) <= r &&
+              (!sight || los({ x: cx, y: cy }, { x: px, y: py }))
+            )
+              cells.push({ x, y, px, py });
+          }
+        return cells;
+      }
+      function buildLevel() {
+        dungeon = generateDungeon({ size: 4, roomSize: 7, corridorWidth: 3, density: 69, seed });
+        grid = Array.from({ length: N }, () => Array(N).fill(1));
+        for (let n of dungeon.nodes) {
+          n.p = { x: n.center.x * T, y: n.center.y * T };
+          if (n.id === 0 || n.type === "boss") n.shape = "oct";
+          for (let i = -4; i <= 4; i++)
+            for (let j = -4; j <= 4; j++) {
+              let a = Math.abs(i),
+                b = Math.abs(j);
+              if (
+                a <= n.w / 2 &&
+                b <= n.h / 2 &&
+                (n.shape === "oct"
+                  ? a + b <= n.w * 0.8
+                  : n.shape === "cross"
+                    ? a <= 1 || b <= 1
+                    : n.shape === "cave"
+                      ? a * a + b * b <= n.w * n.w * 0.29
+                      : true)
+              )
+                grid[n.center.y - 0.5 + j][n.center.x - 0.5 + i] = 0;
+            }
+        }
+        for (let e of dungeon.edges) {
+          let a = dungeon.nodes[e.from],
+            b = dungeon.nodes[e.to];
+          for (let i = 0; i <= 11; i++)
+            for (let u = -1; u <= 1; u++)
+              for (let v = -1; v <= 1; v++)
+                grid[a.center.y - 0.5 + i * (b.y - a.y) + u][a.center.x - 0.5 + i * (b.x - a.x) + v] = 0;
+        }
+        let s = dungeon.special;
+        links = [{ x: 180, y: 180 }, dungeon.nodes[s.portal].p];
+        exit = { x: s.exit.x * T, y: s.exit.y * T };
+        box = { ...dungeon.nodes[s.treasure].p, open: false };
+      }
+      // Additive equipment and timed effects. Rates are stored as fractions.
+      function derive(u) {
+        let { str, dex, int, w, e, b } = u,
+          v = (k) => (e[k] || 0) + (b[k] || 0),
+          rate = (k, max) => clamp((dex / rules.capDex) * max + v(k), 0, max);
+        let enc = str * 10 + v("enc"),
+          load = u.weight / Math.max(1, enc),
+          base = str * w.s + dex * w.d + int * w.i + v("pd");
+        return {
+          hp: str * 10 + v("hp"),
+          mp: int * 10 + v("mp"),
+          sp: str * 10 + v("sp"),
+          md: int * 10 + v("md"),
+          am: v("am"),
+          mr: clamp(v("mr"), 0, 1),
+          enc,
+          load,
+          lo: base + w.lo,
+          hi: base + w.hi,
+          dr: clamp((dex / 180) * 0.67 + v("dr") - 0.15 * load, 0, 0.67),
+          hr: rate("hr", 1),
+          cr: rate("cr", 0.45),
+          speed: (171 + str * 0.65 + dex * 0.85) * (1 - 0.32 * clamp(load, 0, 1)),
+          interval: w.delay / (1 + (str * w.ss + dex * w.sd + int * w.si) / 180),
+        };
+      }
+      const sword = {
+        s: 0.5,
+        d: 0.5,
+        i: 0,
+        lo: 18,
+        hi: 34,
+        p: 0.22,
+        ignore: false,
+        delay: 0.62,
+        ss: 0.3,
+        sd: 0.7,
+        si: 0,
+      };
+      function spawn(kind, p) {
+        const ally = kind === "knight" || kind === "guard",
+          king = kind === "king",
+          heavy = kind === "brute";
+        let u = new SteeringAgent({ start: p, target: p, obstacles: [] });
+        Object.assign(u, {
+          kind,
+          faction: ally ? "ally" : "enemy",
+          id: units.length,
+          radius: king ? 21 : heavy ? 15 : kind === "knight" ? 13 : 10,
+          cd: 0,
+          face: 1,
+          walk: 0,
+          hit: 0,
+          slow: 0,
+          wind: 0,
+          stuck: 0,
+          lookahead: 12,
+          arrivalRadius: 2,
+          weight: 0,
+          b: {},
+          int: 0,
+          dex: 12,
+          str: 9,
+          w: { ...sword, s: 0.4, d: 0.1, lo: 7, hi: 15, p: 0.08, delay: 1.3 },
+          e: { am: 5, hr: 0.79 },
+          name: "地穴骷兵",
+          reach: 38,
+          pace: 81,
+        });
+        if (kind === "knight")
+          Object.assign(u, {
+            name: "暮刃骑士",
+            str: 32,
+            dex: 36,
+            int: 22,
+            w: { ...sword },
+            weight: 68,
+            e: { am: 12, mr: 0.15, hp: 40, hr: 0.66, cr: 0.09, dr: 0.04 },
+            reach: 65,
+            fire: 0,
+            ice: 0,
+            potion: 0,
+            flasks: 3,
+            fury: 0,
+          });
+        if (kind === "guard")
+          Object.assign(u, {
+            name: "影卫",
+            str: 20,
+            dex: 23,
+            reach: 48,
+            pace: 235,
+            e: { am: 9, hr: 0.72 },
+            w: { ...sword, lo: 1, hi: 7, delay: 1.05 },
+            revive: 0,
+          });
+        if (heavy || king)
+          Object.assign(u, {
+            name: king ? "烬冠领主" : "铁甲守卫",
+            str: king ? 138 : 22,
+            dex: 20,
+            e: { am: king ? 31 : 21, mr: king ? 0.38 : 0.23, hr: 0.8, cr: 0.06 },
+            w: {
+              ...sword,
+              s: 0.18,
+              d: 0.1,
+              lo: king ? 24 : 16,
+              hi: king ? 39 : 25,
+              delay: king ? 1.15 : 1.45,
+            },
+            pace: king ? 88 : 65,
+            reach: king ? 64 : 50,
+            pulse: 2.5,
+          });
+        u.a = derive(u);
+        u.hp = u.a.hp;
+        u.mp = u.a.mp;
+        u.sp = u.a.sp;
+        u.dynamicClear = (x, y, X, Y) =>
+          unitClear(u, x, y, X, Y, near(u, Math.hypot(x - X, y - Y) + u.radius + 24));
+        hash.insert(u);
+        units.push(u);
+        (ally ? party : foes).push(u);
+        return u;
+      }
+      function start(s) {
+        seed = s;
+        mode = "play";
+        $("veil").hidden = true;
+        hash = new SpatialHash(96);
+        units = [];
+        foes = [];
+        party = [];
+        ash = [];
+        decor = [];
+        tiles = [];
+        shots = [];
+        areas = [];
+        pops = [];
+        slashes = [];
+        particles.clear();
+        slotTime = sim = shake = flash = noticeTime = frags = 0;
+        focus = order = held = mouse = hover = null;
+        keys = {};
+        buildLevel();
+        let entry = dungeon.nodes[0].p;
+        hero = spawn("knight", entry);
+        hero.combat = -10;
+        for (let sl of formation.slots) spawn("guard", posOf(hero, Math.PI / 4, sl));
+        for (let n of dungeon.nodes) {
+          if (n.type === "boss") {
+            boss = spawn("king", n.p);
+            continue;
+          }
+          if (n.type === "start" || n.type === "portal") continue;
+          if (n.type !== "normal" || n.adj.length === 1 || n.id % 2)
+            spawn(n.id % 3 === 0 || n.type === "treasure" ? "brute" : "bone", n.p);
+          if (n.type === "room" || n.type === "treasure") spawn("bone", { x: n.p.x + 40, y: n.p.y + 40 });
+        }
+        let first = dungeon.nodes[dungeon.nodes[0].adj[0]].p;
+        spawn("bone", pos(entry, ang(entry, first), 222));
+        total = foes.length;
+        buildArt();
+        hud();
+        drawMap($("mini"));
+        $("toast").textContent = "";
+      }
+      function say(msg, t = 2) {
+        $("toast").textContent = msg;
+        noticeTime = t;
+      }
+      function pop(u, v, color, large = false) {
+        pops.push({ x: u.x + rnd(-7, 7), y: u.y, z: u === boss ? 90 : 53, t: 0.84, v, color, large });
+      }
+      function burst(p, color, n = 12, power = 65) {
+        for (let i = 0; i < n; i++) {
+          let a = rnd(0, TAU),
+            v = rnd(10, power);
+          particles.spawn({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v,
+            z: rnd(6, 24),
+            vz: rnd(0, 65),
+            life: rnd(0.16, 0.55),
+            color,
+          });
+        }
+      }
+      function damage(u, value, kind) {
+        if (u.hp <= 0) return;
+        let v = Math.max(rules.minDamage, Math.round(value));
+        u.hp = Math.max(0, u.hp - v);
+        u.hit = 0.14;
+        if (u === hero) {
+          hero.combat = sim;
+          flash = 0.24;
+          shake = 0.1;
+          sound("hurt");
+        }
+        pop(
+          u,
+          (kind === "crit" ? "✦ " : "") + v,
+          u === hero ? "#ff8173" : kind === "crit" ? "#ffd058" : kind === "magic" ? "#80eaff" : "#fff1d6",
+          kind === "crit",
+        );
+        burst(u, kind === "magic" ? "#65d7ff" : "#ffab72", 6);
+        if (u.hp) return;
+        hash.remove(u.id);
+        if (u === hero) {
+          panel("lost");
+          return;
+        }
+        if (u.faction === "ally") {
+          u.revive = 9;
+          say("影卫倒下，9 秒后归队");
+          return;
+        }
+        hero.combat = sim;
+        ash.push({ x: u.x, y: u.y });
+        frags++;
+        burst(u, "#fb8850", 24, 120);
+        sound("kill");
+        if (focus === u) focus = null;
+        if (frags % 5 === 0) {
+          hero.flasks++;
+          say("拾取生命药剂 × 1");
+        }
+        if (u === boss) say("烬冠领主已倒下 · 清理剩余敌人");
+        if (frags === total) say("地窟已肃清 · 按 F 前往出口", 5);
+      }
+      function strike(u, t) {
+        if (u.cd > 0 || !t?.hp || dist(u, t) > u.reach || !los(u, t)) return;
+        u.cd = u.a.interval;
+        u.face = t.x - u.x - (t.y - u.y) > 0 ? 1 : -1;
+        let a = ang(u, t);
+        slashes.push({ ...{ x: u.x, y: u.y }, a, r: u.reach, t: 0.21, ally: u.faction === "ally" });
+        if (u === hero) sound("swing");
+        let victims =
+          u === hero
+            ? near(u, u.reach).filter(
+                (o) => o.faction === "enemy" && los(u, o) && Math.cos(ang(u, o) - a) > 0.12,
+              )
+            : [t];
+        for (let o of victims) {
+          if (Math.random() >= u.a.hr) {
+            pop(o, "未命中", "#c4c1cb");
+            continue;
+          }
+          if (Math.random() < o.a.dr) {
+            pop(o, "闪避", "#b5eadd");
+            continue;
+          }
+          let crit = Math.random() < u.a.cr,
+            raw = rnd(u.a.lo, u.a.hi),
+            p = crit && u.w.ignore ? 1 : clamp(u.w.p * (crit ? 2 : 1), 0, 1);
+          damage(o, raw * (crit ? rules.crit : 1) - o.a.am * (1 - p), crit ? "crit" : "hit");
+        }
+      }
+      function magic(u, d) {
+        damage(u, d * (1 - u.a.mr), "magic");
+      }
+      function closest(u, r, enemy = true) {
+        let best = null,
+          d = r;
+        for (let o of near(u, r))
+          if ((o.faction === "enemy") === enemy && dist(u, o) <= d && los(u, o)) {
+            best = o;
+            d = dist(u, o);
+          }
+        return best;
+      }
+      function spell(ice, aim) {
+        let cost = ice ? rules.iceCost : rules.fireCost;
+        if (hero[ice ? "ice" : "fire"] > 0) return;
+        if (hero.mp < cost) return say("法力不足", 0.65);
+        let p = aim || closest(hero, 350) || hero;
+        if (ice) {
+          if (dist(hero, p) > 360) p = pos(hero, ang(hero, p), 360);
+          if (!los(hero, p)) return say("暴风雪需要可见的地面", 1);
+          areas.push({ ...makeArea(p.x, p.y, 103, true), life: 3.15, tick: 0 });
+          hero.ice = rules.iceCD;
+          sound("ice");
+        } else {
+          if (dist(hero, p) < 1) return say("指向敌人或地面", 1);
+          let a = ang(hero, p);
+          shots.push({ x: hero.x, y: hero.y, a, life: 0.84 });
+          hero.fire = rules.fireCD;
+          sound("fire");
+        }
+        hero.mp -= cost;
+      }
+      function potion() {
+        if (hero.potion > 0 || hero.flasks <= 0) return say("药剂暂不可用", 1);
+        if (hero.hp === hero.a.hp && hero.mp === hero.a.mp) return say("生命与法力已满", 1);
+        hero.fury = 8;
+        hero.b = { pd: 10, hr: 0.08 };
+        hero.a = derive(hero);
+        hero.flasks--;
+        hero.potion = rules.potionCD;
+        hero.hp = Math.min(hero.a.hp, hero.hp + 180);
+        hero.mp = Math.min(hero.a.mp, hero.mp + 105);
+        burst(hero, "#6cffac", 24);
+        sound("loot");
+        say("生命 +180　法力 +105　战意 8 秒", 1.5);
+      }
+      function effects(dt) {
+        for (let j = shots.length - 1; j >= 0; j--) {
+          let f = shots[j],
+            p = pos(f, f.a, 530 * dt),
+            hit = projectileHit(f.x, f.y, p.x, p.y, 5, near(f, 50));
+          f.life -= dt;
+          Object.assign(f, pos(f, f.a, 530 * dt * (hit?.t ?? 1)));
+          burst(f, "#ff9c40", 2, 28);
+          if (hit || f.life < 0) {
+            shots.splice(j, 1);
+            burst(f, "#ffc156", 18, 108);
+            if (hit?.type === "enemy") magic(hit.object, hero.a.md * 0.81);
+          }
+        }
+        for (let a of areas) {
+          a.life -= dt;
+          a.tick -= dt;
+          if (a.tick <= 0) {
+            a.tick += 0.56;
+            for (let o of near(a, a.r))
+              if (o.faction === "enemy" && areaContains(a, o.x, o.y) && los(a, o)) {
+                o.slow = 0.84;
+                magic(o, hero.a.md * 0.18);
+              }
+          }
+          for (let i = 0; i < 3; i++) {
+            let c = a.cells[Math.floor(Math.random() * a.cells.length)];
+            if (!c) continue;
+            let p = { x: c.px + rnd(-18, 18), y: c.py + rnd(-18, 18) };
+            if (areaContains(a, p.x, p.y) && los(a, p))
+              particles.spawn({ ...p, vx: 0, vy: 0, z: rnd(75, 135), vz: -275, life: 0.5, color: "#99ecff" });
+          }
+        }
+        areas = areas.filter((a) => a.life > 0);
+        for (let list of [slashes, pops])
+          for (let j = list.length - 1; j >= 0; j--) {
+            let o = list[j];
+            o.t -= dt;
+            if (o.t < 0) list.splice(j, 1);
+          }
+        for (let i = particles.active.length - 1; i >= 0; i--) {
+          let p = particles.active[i];
+          p.life -= dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+          p.vz -= dt * 300;
+          if (p.z < 0 || p.life <= 0 || grid[Math.floor(p.y / T)]?.[Math.floor(p.x / T)] !== 0)
+            particles.remove(i);
+        }
+      }
+      function warp(u, p) {
+        u.x = p.x;
+        u.y = p.y;
+        u.resetState();
+        u.stuck = 0;
+        hash.move(u.id, u.x, u.y);
+        burst(u, "#b4b6ff", 23);
+      }
+      function restore(u, border = false) {
+        let best = null,
+          score = Infinity;
+        for (let r = 1; r <= (border ? 11 : 3); r++)
+          for (let i = 0; i < 24; i++) {
+            let p = pos(hero, (i * TAU) / 24, r * T),
+              [x, y] = screen(p);
+            if (
+              x < 18 ||
+              y < 40 ||
+              x > W - 18 ||
+              y > H - 20 ||
+              !canMove(p.x, p.y, p.x, p.y, u.radius) ||
+              !u.dynamicClear(p.x, p.y, p.x, p.y) ||
+              !los(hero, p)
+            )
+              continue;
+            let q = border ? Math.min(x, W - x, y, H - y) : dist(u, p);
+            if (q < score) {
+              best = p;
+              score = q;
+            }
+          }
+        if (best) {
+          if (!u.hp) {
+            hash.insert(u);
+            u.hp = u.a.hp;
+          }
+          warp(u, best);
+        }
+      }
+      function action() {
+        if (dist(hero, exit) < 73) return "exit";
+        if (!box.open && dist(hero, box) < 72 && los(hero, box)) return "chest";
+        if (frags === total) return "return";
+        if (links.some((p) => dist(hero, p) < 62 && los(hero, p))) return "portal";
+        return "";
+      }
+      function interact() {
+        let a = action();
+        order = focus = held = null;
+        if (a === "exit") {
+          if (frags === total) return panel("won");
+          return say("封印尚在 · 剩余 " + (total - frags) + " 名敌人");
+        }
+        if (a === "chest") {
+          box.open = true;
+          hero.w.ignore = true;
+          hero.e.pd = 16;
+          hero.e.am += 6;
+          hero.flasks += 2;
+          hero.a = derive(hero);
+          burst(box, "#ffd868", 42);
+          say("获得破甲符 · 暴击无视护甲，物伤 +16，护甲 +6", 4);
+          sound("loot");
+          return;
+        }
+        if (a === "return" || a === "portal") {
+          let p = a === "return" ? exit : links.find((q) => dist(hero, q) > 62);
+          if (!hero.dynamicClear(p.x, p.y, p.x, p.y)) {
+            p = Array.from({ length: 16 }, (_, i) => pos(p, (TAU * i) / 16, 40)).find(
+              (q) => canMove(q.x, q.y, q.x, q.y, hero.radius) && hero.dynamicClear(q.x, q.y, q.x, q.y),
+            );
+            if (!p) return say("传送落点被占用");
+          }
+          warp(hero, p);
+          for (let u of party.slice(1)) if (u.hp) restore(u);
+          sound("ice");
+          if (a === "return") say("按 F 进入下层");
+          return;
+        }
+        say("靠近传送门、宝箱或出口后交互", 1.4);
+      }
+      function move(u, p, speed, dt, manual = false) {
+        let x = u.x,
+          y = u.y;
+        if (!p || dist(u, p) <= 2) {
+          u.walk = 0;
+          return;
+        }
+        if (manual) {
+          let a = ang(u, p),
+            q = pos(u, a, speed * dt);
+          if (canMove(x, y, q.x, q.y, u.radius) && u.dynamicClear(x, y, q.x, q.y)) {
+            u.x = q.x;
+            u.y = q.y;
+          }
+          u.resetState();
+        } else {
+          if (dist(u.target,p)>65) u.resetState();
+          u.target = { x: p.x, y: p.y };
+          u.speed = speed;
+          u.tick(dt);
+        }
+        let dx = u.x - x,
+          dy = u.y - y;
+        if (Math.abs(dx - dy) > 0.03) u.face = dx > dy ? 1 : -1;
+        const moved = Math.hypot(dx,dy);
+        if (u.state === "stopped" && moved === 0) u.walk=0;
+        else u.walk += moved * .13;
+        hash.move(u.id, u.x, u.y);
+        return moved;
+      }
+      function control(dt) {
+        let h = hero,
+          x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0),
+          y = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+        let manual = x || y,
+          p = order;
+        if (manual) {
+          focus = order = null;
+          p = pos(h, Math.atan2(y - x, y + x), 50);
+        } else if (focus) {
+          if (!focus.hp || !los(h, focus) || dist(h, focus) > rules.vision) {
+            focus = null;
+            p = null;
+          } else p = dist(h, focus) > h.reach - 2 ? focus : null;
+        }
+        if (order && dist(h, order) < 4) order = null;
+        if (held === "fire" && h.fire <= 0 && h.mp >= rules.fireCost) spell(false, aimPoint());
+        let run = autoRun !== !!(keys.ShiftLeft || keys.ShiftRight);
+        if (h.sp <= 0) h.tired = true;
+        if (h.sp > h.a.sp * 0.24) h.tired = false;
+        run = run && !h.tired && p;
+        const moved = move(h, p, h.a.speed * (run ? 1 : 0.58), dt, manual) || 0;
+        h.sp = clamp(h.sp + (run && moved > 1e-8 ? -24 : 39) * dt, 0, h.a.sp);
+        let t = focus && dist(h, focus) <= h.reach ? focus : closest(h, h.reach);
+        if (t && (keys.Space || held === "sword" || focus || !p || h.state === "stopped")) strike(h, t);
+        if (h.fury > 0) {
+          h.fury -= dt;
+          if (h.fury <= 0) {
+            h.b = {};
+            h.a = derive(h);
+          }
+        }
+        h.mp = Math.min(h.a.mp, h.mp + 7.5 * dt);
+        if (sim - h.combat > 5) h.hp = Math.min(h.a.hp, h.hp + dt * 4);
+      }
+      function brain(u, dt) {
+        let guard = u.faction === "ally";
+        if (!u.hp) {
+          if (guard && (u.revive -= dt) <= 0) restore(u);
+          return;
+        }
+        let d = dist(hero, u);
+        if (guard) {
+          let [x, y] = screen(u);
+          if ((x < 0 || y < 0 || x > W || y > H) && d > 180) {
+            restore(u, true);
+            return;
+          }
+        } else if (d > rules.vision + 100) return;
+        let t = guard
+          ? d < 150
+            ? closest(u, 155)
+            : null
+          : closest(u, u === boss ? 320 : rules.aggro, false);
+        if (u === boss) {
+          if (u.wind > 0) {
+            u.wind -= dt;
+            if (u.wind <= 0) {
+              burst(u, "#ff5739", 50, 245);
+              for (let o of party) if (o.hp && dist(o, u) < 117 && los(o, u)) magic(o, 92);
+              shake = 0.15;
+              sound("hurt");
+            }
+            return;
+          }
+          if (t && (u.pulse -= dt) <= 0 && dist(u, t) < 112) {
+            u.wind = 1.18;
+            u.pulse = 5;
+            return;
+          }
+        }
+        if (t && dist(u, t) <= u.reach) {
+          if (t === hero) hero.combat = sim;
+          strike(u, t);
+          u.walk = 0;
+          return;
+        }
+        if (t || guard) move(u, t || slots[u.id - 1]?.target || hero, u.pace * (u.slow > 0 ? 0.42 : 1), dt);
+        else u.walk = 0;
+      }
+      function step(dt) {
+        sim += dt;
+        flash = Math.max(0, flash - dt);
+        shake = Math.max(0, shake - dt);
+        if ((noticeTime -= dt) <= 0) $("toast").textContent = "";
+        for (let u of units) for (let k of ["hit", "slow", "cd"]) u[k] = Math.max(0, u[k] - dt);
+        for (let k of ["potion", "fire", "ice"]) hero[k] = Math.max(0, hero[k] - dt);
+        control(dt);
+        effects(dt);
+        if ((slotTime -= dt) <= 0) {
+          slotTime = 0.095;
+          slots = resolveTargets(
+            hero,
+            Math.PI / 4,
+            formation,
+            30,
+            [],
+            near(hero, 170).filter((o) => o.faction === "enemy"),
+          );
+        }
+        for (let u of units) if (u !== hero && mode === "play") brain(u, dt);
+      }
+
+      // Isometric projection, cached masonry and dynamic depth-sorted sprites
+      let c = ctx,
+        ground,
+        front,
+        randSeed,
+        lights = [],
+        vignette;
+      const sx = (p) => p.x - p.y,
+        sy = (p) => (p.x + p.y) * 0.53,
+        screen = (p) => [W / 2 + (sx(p) - sx(hero)) * zoom, H * 0.49 + (sy(p) - sy(hero)) * zoom],
+        unproject = (x, y) => {
+          let a = (x - W / 2) / zoom,
+            b = (y - H * 0.49) / zoom / 0.53;
+          return { x: hero.x + (b + a) / 2, y: hero.y + (b - a) / 2 };
+        },
+        rand = () => {
+          randSeed = (Math.imul(1664525, randSeed) + 1013904223) >>> 0;
+          return randSeed / 4294967296;
+        };
+      function path(p) {
+        c.beginPath();
+        for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+      }
+      function poly(col, p, edge, w = 1) {
+        path(p);
+        c.closePath();
+        if (col) {
+          c.fillStyle = col;
+          c.fill();
+        }
+        if (edge) {
+          c.strokeStyle = edge;
+          c.lineWidth = w;
+          c.stroke();
+        }
+      }
+      function line(col, w, ...p) {
+        path(p);
+        c.strokeStyle = col;
+        c.lineWidth = w;
+        c.stroke();
+      }
+      function oval(x, y, r, b, col, edge, w = 1) {
+        c.beginPath();
+        c.ellipse(x, y, r, b, 0, 0, TAU);
+        if (col) {
+          c.fillStyle = col;
+          c.fill();
+        }
+        if (edge) {
+          c.lineWidth = w;
+          c.strokeStyle = edge;
+          c.stroke();
+        }
+      }
+      function glow(x, y, r, col, b = 1) {
+        c.save();
+        c.translate(x, y);
+        c.scale(1, b);
+        let g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, col);
+        g.addColorStop(1, col.slice(0, 7) + "00");
+        c.fillStyle = g;
+        c.fillRect(-r, -r, r * 2, r * 2);
+        c.restore();
+      }
+      function diamond(x, y, r, col, edge, w = 1) {
+        let h = r * 0.53;
+        poly(col, [x - r, y, x, y - h, x + r, y, x, y + h], edge, w);
+      }
+      function cube(x, y, r, h, top, L, R, border = "#13121e") {
+        let b = r * 0.53;
+        poly(L, [x - r, y, x, y + b, x, y + b - h, x - r, y - h], border);
+        poly(R, [x + r, y, x, y + b, x, y + b - h, x + r, y - h], border);
+        diamond(x, y - h, r, top, border);
+        line("#ffffff23", 1, x - r + 1, y - h, x, y + b - h - 1, x + r - 1, y - h);
+      }
+      function stone(v) {
+        return "rgb(" + [v, v + 3, v + 13].join(",") + ")";
+      }
+      function wall(o) {
+        let { X: x, Y: y, h, v } = o;
+        cube(x, y, 40, h, stone(v), stone(v - 11), stone(v - 21));
+        for (let k = 0; k < h; k += 16)
+          for (let f of [-1, 1]) {
+            let Y = y + 21 - k;
+            line("#10121ccc", 1.5, x, Y, x + 40 * f, Y - 21);
+            let l = (k / 16) % 2 ? 26 : 12;
+            line("#13121ecc", 1.3, x + l * f, Y - 0.53 * l, x + l * f, Y - 0.53 * l - 14);
+          }
+        cube(x, y - h + 5, 41, 7, stone(v + 16), stone(v + 4), stone(v - 7));
+        diamond(x, y - h - 2, 35, null, "#12132177");
+        line("#9894ac50", 1, x - 33, y - h - 2, x, y - h - 19, x + 33, y - h - 2);
+      }
+      function seal(x, y, r, col) {
+        for (let d of [1, 0.91, 0.64, 0.59]) oval(x, y, r * d, r * d * 0.53, null, col, d === 1 ? 2 : 1);
+        for (let i = 0; i < 16; i++) {
+          let a = (i * TAU) / 16,
+            m = i % 2 ? 0.73 : 0.65;
+          line(
+            col,
+            1.3,
+            x + r * m * Math.cos(a),
+            y + r * m * 0.53 * Math.sin(a),
+            x + r * 0.87 * Math.cos(a),
+            y + r * 0.87 * 0.53 * Math.sin(a),
+          );
+        }
+        for (let k = 0; k < 2; k++) {
+          let p = [];
+          for (let i = 0; i < 8; i++) {
+            let a = (i * TAU) / 8 + k * 0.7854,
+              R = r * (i % 2 ? 0.23 : 0.57);
+            p.push(x + R * Math.cos(a), y + R * 0.53 * Math.sin(a));
+          }
+          poly(null, p, col, 1.4);
+        }
+      }
+      function buildArt() {
+        randSeed = seed;
+        front = [];
+        lights = [];
+        ground = document.createElement("canvas");
+        ground.width = N * T * 2 + 160;
+        ground.height = N * T * 1.06 + 300;
+        c = ground.getContext("2d");
+        c.translate(N * T + 80, 150);
+        let solid = (x, y) => grid[y]?.[x] !== 0,
+          stones = [];
+        for (let j = 0; j < N; j++)
+          for (let y = 0; y < N; y++) {
+            let x = j,
+              p = { x: T * (x + 0.5), y: T * (y + 0.5) },
+              X = sx(p),
+              Y = sy(p);
+            if (solid(x, y)) {
+              if (![1, 0, -1].some((i) => [1, 0, -1].some((k) => !solid(x + i, y + k)))) continue;
+              let back = !solid(x + 1, y) || !solid(x, y + 1) || !solid(x + 1, y + 1),
+                h = back ? 64 : 32;
+              stones.push({ X, Y, h, v: Math.floor(rand() * 10) + 40, back });
+              if (back && rand() < 0.16 && Math.hypot(X, Y - 275) > 183) lights.push({ X, Y: Y + 9, h: 48 });
+              if (back && rand() < 0.11 && Math.hypot(X, Y - 275) > 180)
+                decor.push({ X, Y: Y + 18, kind: "banner" });
+              continue;
+            }
+            let v = 55 + Math.floor(rand() * 14);
+            diamond(X, Y, 40.8, "#1b1a28");
+            diamond(X, Y, 39, stone(v - 8));
+            diamond(X, Y - 1, 38, stone(v));
+            line("#ffffff21", 1, X - 37, Y - 1, X, Y - 21, X + 37, Y - 1);
+            for (let i = 0; i < 16; i++) {
+              let a = rand() * 34 - 17,
+                b = rand() * 34 - 17;
+              oval(
+                X + a - b,
+                Y + (a + b) * 0.53,
+                rand() * 3 + 0.3,
+                rand() + 0.3,
+                rand() > 0.4 ? "#11112224" : "#bfbacd17",
+              );
+            }
+            if (rand() < 0.17)
+              line("#22202d99", 1.4, X - 20, Y - 11, X - 7, Y - 8, X - 10, Y - 2, X + 3, Y + 2, X + 6, Y + 8);
+            if (rand() < 0.07) diamond(X, Y, 10, null, "#d8bd8335", 1.2);
+            if (solid(x - 1, y) || solid(x, y - 1) || solid(x + 1, y) || solid(x, y + 1)) {
+              diamond(X, Y, 40, "#07071936");
+              for (let i = 0; i < 6; i++) {
+                let a = rand() * 31 - 15,
+                  b = rand() * 31 - 15;
+                cube(
+                  X + a - b,
+                  Y + (a + b) * 0.53,
+                  rand() * 4 + 1,
+                  rand() * 3 + 1,
+                  "#565461",
+                  "#393445",
+                  "#292635",
+                );
+              }
+            }
+          }
+        for (let n of dungeon.nodes)
+          if (n.type !== "normal") {
+            let X = sx(n.p),
+              Y = sy(n.p);
+            seal(
+              X,
+              Y,
+              n.type === "boss" ? 130 : n.id ? 65 : 104,
+              n.type === "boss" ? "#b9504377" : "#b196676b",
+            );
+          }
+        c.globalCompositeOperation = "destination-over";
+        for (let o of stones.sort((a, b) => b.Y - a.Y))
+          if (!o.back) cube(o.X, o.Y + 106, 40, 106, "#242232", "#191825", "#11101d");
+        c.globalCompositeOperation = "source-over";
+        stones.reverse();
+        for (let o of stones) {
+          if (o.back) wall(o);
+          else front.push(o);
+        }
+        let A = dungeon.nodes[0].p;
+        for (let x of [-120, 120]) lights.push({ X: x, Y: sy(A) - 49, h: 42, stand: true });
+        for (let x of [-164, 164]) decor.push({ X: x, Y: sy(A) - 62, kind: "banner" });
+        c = ctx;
+      }
+      function torch(o) {
+        let { X: x, Y: y, h } = o;
+        oval(x, y, 19, 8, "#08071377");
+        cube(x, y, 13, 7, "#7c6b55", "#493930", "#302930");
+        cube(x, y - 7, 8, h - 16, "#827052", "#4a3832", "#251f29");
+        cube(x, y - h + 9, 15, 9, "#ffc45d", "#8b5027", "#643529");
+        let f = Math.sin(clock * 12 + x) * 4;
+        glow(x, y - h - 5, 81, "#ff8c2359");
+        glow(x, y - h - 6, 39, "#ff8629a6");
+        poly("#ff8624", [
+          x - 10,
+          y - h,
+          x - 8,
+          y - h - 15,
+          x - 3,
+          y - h - 9,
+          x + f,
+          y - h - 31,
+          x + 7,
+          y - h - 13,
+          x + 10,
+          y - h - 20,
+          x + 9,
+          y - h,
+          x,
+          y - h + 4,
+        ]);
+        oval(x, y - h - 5, 5, 10 + f * 0.7, "#fff3a7");
+        for (let i = 0; i < 5; i++)
+          oval(x + Math.sin(i * 7 + clock * 3) * 8, y - h - ((clock * 35 + i * 9) % 43), 1, 1.6, "#ffc657");
+      }
+      function banner(o) {
+        let x = o.X,
+          y = o.Y;
+        line("#211926", 5, x, y, x, y - 86);
+        line("#a88656", 1, x - 1, y, x - 1, y - 86);
+        poly("#ba9558", [x - 4, y - 82, x, y - 94, x + 4, y - 82]);
+        line("#c09b5a", 3, x - 19, y - 77, x + 19, y - 77);
+        poly(
+          "#651d34",
+          [x - 14, y - 76, x + 14, y - 76, x + 14, y - 23, x, y - 10, x - 14, y - 23],
+          "#bb8655",
+        );
+        poly("#982e42", [x - 12, y - 74, x - 4, y - 74, x - 4, y - 21, x - 12, y - 27]);
+        line("#d6ad6b", 2, x, y - 65, x, y - 28);
+        poly(null, [x, y - 59, x + 8, y - 49, x, y - 36, x - 8, y - 49], "#d6ad6b", 1.6);
+      }
+      function gate(p, end = false) {
+        let x = sx(p),
+          y = sy(p),
+          open = !end || frags === total,
+          col = end ? (open ? "#ffcf78" : "#bc514d") : "#ae81ff";
+        seal(x, y, 46, col);
+        glow(x, y - 30, 88, col + "45");
+        oval(x, y - 35, 26, 37, "#100c22ef", col, 2);
+        for (let i = 0; i < 4; i++) {
+          let t = (clock * 0.6 + i * 0.25) % 1;
+          oval(x, y - 35, 23 * t, 33 * t, null, col + ["66", "aa", "77", "44"][i], 1.3);
+        }
+        for (let i = 0; i < 9; i++) {
+          let a = (i * Math.PI) / 8;
+          cube(x + 32 * Math.cos(a), y - 27 - 39 * Math.sin(a), 9, 10, "#786981", "#463b57", "#362e47");
+        }
+        for (let f of [-1, 1]) {
+          cube(x + f * 32, y, 9, 32, "#756575", "#403c53", "#343042");
+          line(col, 2, x + f * 32, y - 4, x + f * 32, y - 25);
+        }
+        if (!open) {
+          line(col, 3, x - 14, y - 50, x + 14, y - 22);
+          line(col, 3, x + 14, y - 50, x - 14, y - 22);
+        } else
+          for (let i = 0; i < 13; i++)
+            oval(x + Math.cos(clock * 2 + i * 17) * 21, y - ((i * 5 + clock * 26) % 68), 1.4, 2, "#f4defe");
+      }
+      function chest() {
+        let x = sx(box),
+          y = sy(box);
+        glow(x, y, 57, "#ffc9634d");
+        cube(x, y, 24, 18, "#ba8548", "#95502a", "#5b3427");
+        cube(x, y - 17, 25, box.open ? 3 : 12, "#d5953d", "#aa6435", "#784328", "#e7b35e");
+        line("#efc279", 4, x, y + 10, x, y - 9);
+        if (!box.open) oval(x, y - 4, 4, 4, "#fff0a4");
+      }
+      function actor(u, portrait = false) {
+        let main = u === hero,
+          g = u.kind === "guard",
+          bone = u.kind === "bone",
+          king = u === boss,
+          allied = main || g;
+        let x = portrait ? 32 : sx(u),
+          y = portrait ? 97 : sy(u),
+          scale = portrait ? 1.74 : king ? 1.78 : main ? 1.25 : g ? 0.98 : bone ? 1 : 1.24;
+        const dark = "#14111e",
+          base = main ? "#a63941" : g ? "#267383" : king ? "#a43e2c" : "#513545",
+          lit = main ? "#f75a51" : g ? "#85fff6" : "#ff743e",
+          metal = main ? "#d2c7ae" : g ? "#8db6be" : king ? "#c6925c" : "#817579",
+          edge = main ? "#ffe9aa" : g ? "#afffff" : king ? "#ffda83" : "#b7a297";
+        if (!portrait) {
+          oval(x, y, 19 * scale, 8 * scale, "#05050bd1");
+          if (main || u === hover || u === focus) {
+            oval(x, y, 22 * scale, 10 * scale, null, main ? "#ffdb82" : "#ff5656", 1.6);
+            glow(x, y, 36, main ? "#ffc5624a" : "#ff444455", 0.48);
+          }
+        }
+        c.save();
+        c.translate(x, y);
+        c.scale(u.face * scale, scale);
+        let walk = Math.sin(u.walk) * 3;
+        for (let f of [-1, 1]) {
+          line(dark, 8, f * 5, -17, f * 6 + walk * f, -2);
+          line("#605669", 3, f * 5, -16, f * 6 + walk * f, -5);
+        }
+        c.translate(0, -Math.abs(walk) * 0.7 - Math.sin(clock * 3 + u.id) * 0.8);
+        if (!bone) {
+          poly(
+            base,
+            [-9, -34, -15, -26, -20 + walk, -6, -14, -10, -14, -4, -5, -9, 7, -6, 7, -32],
+            dark,
+            1.6,
+          );
+          poly(lit, [-12, -31, -17 + walk, -10, -11, -15, -7, -31]);
+        }
+        poly(bone ? "#675750" : "#474052", [-10, -30, 0, -36, 10, -30, 7, -12, -7, -12], dark, 2);
+        if (bone) {
+          for (let i = 0; i < 3; i++) line("#e8d5b6", 2, -7, -29 + i * 4, 0, -26 + i * 4, 7, -29 + i * 4);
+          line("#dac9ae", 3, 0, -28, 0, -12);
+          poly(
+            "#dec9a7",
+            [-7, -44, 1, -47, 9, -43, 9, -35, 5, -33, 6, -30, -3, -30, -4, -34, -7, -36],
+            dark,
+            2,
+          );
+          for (let f of [-1, 1]) oval(2 + f * 4, -38, 2.6, 3, dark);
+          line("#fc784b", 1, 3, -38, 7, -39);
+        } else {
+          poly(metal, [-10, -30, 0, -32, 10, -30, 7, -20, 1, -16, -7, -21], dark);
+          poly("#66596a", [-8, -28, 1, -23, 8, -28, 6, -20, 1, -17, -6, -21]);
+          line(edge, 1.3, 1, -27, 1, -17);
+          for (let f of [-1, 1]) {
+            poly(metal, [f * 7, -34, f * 14, -33, f * 18, -25, f * 9, -23], dark, 1.7);
+            line(edge, 1.8, f * 8, -33, f * 14, -31, f * 16, -27);
+          }
+          poly(base, [-10, -34, 8, -35, 7, -30, 1, -27, -10, -31]);
+          poly(
+            g ? "#23515f" : metal,
+            [-9, -36, -8, -45, 0, -51, 8, -47, 11, -36, 4, -31, -4, -32],
+            dark,
+            1.8,
+          );
+          poly(dark, [-5, -40, 10, -42, 8, -35, 3, -32, -4, -35]);
+          line(allied ? "#92ffff" : "#ff621a", 2, -2, -38, 2, -37, 7, -39);
+          line(edge, 1.7, -8, -40, -1, -44, 9, -42);
+          line(edge, 2, 1, -49, 3, -41, 3, -34);
+          if (main) poly("#cc3746", [-1, -48, -5, -53, -14, -53, -20, -45, -12, -48, -6, -46], "#ff835e");
+          if (king || !allied)
+            for (let f of [-1, 1])
+              poly(edge, [7 * f, -43, 16 * f, -47, 18 * f, -59, 12 * f, -51, 5 * f, -49], dark);
+          if (king) poly("#f4b55e", [-8, -47, -10, -58, -4, -53, 0, -64, 5, -52, 10, -57, 8, -47]);
+          line("#ae7940", 3, -7, -14, 8, -14);
+        }
+        let swing = clamp(1 - (u.a.interval - u.cd) / 0.22, 0, 1);
+        line(bone ? "#dbcbac" : metal, 4, 10, -25, 15, -16);
+        c.save();
+        c.translate(15, -16);
+        c.rotate(0.5 + swing * 1.6);
+        line("#292131", 5, 0, 6, 0, -22);
+        line("#cf985e", 2, 0, 6, 0, -22);
+        if (g) {
+          glow(0, -23, 15, "#1bfff995");
+          diamond(0, -25, 7, "#9dffff");
+        } else if (!allied && !bone) {
+          poly("#a79c97", [-10, -31, 0, -26, 12, -32, 12, -17, 0, -21, -10, -16], dark, 1.5);
+          line("#fa8251", 2, 11, -30, 11, -18);
+        } else {
+          poly(main ? "#feeec7" : "#baa891", [-3, -4, -2, -26, 0, -34, 3, -26, 3, -4], dark);
+          line("#fffefa", 1, 1, -28, 1, -6);
+          line("#efb553", 3, -7, -5, 7, -5);
+        }
+        c.restore();
+        if (!bone) {
+          poly(base, [-18, -23, -11, -26, -4, -22, -5, -13, -11, -7, -18, -13], edge, 1.4);
+          line(edge, 2, -11, -22, -11, -12);
+          line(edge, 1.3, -15, -19, -7, -19);
+        } else line("#cbb497", 3, -9, -26, -14, -14);
+        c.restore();
+        if (portrait) return;
+        if (u.hit > 0) glow(x, y - 26 * scale, 31, "#ffe5c79c");
+        if (u.slow > 0) glow(x, y - 6, 26, "#68dfff91");
+        if (!main && (u.hp < u.a.hp || !allied || hover === u)) {
+          let w = king ? 76 : 35,
+            Y = y - 59 * scale - (king ? 12 : 0);
+          line("#18111c", 6, x - w / 2, Y, x + w / 2, Y);
+          line(g ? "#6acbc8" : "#e45a53", 3, x - w / 2, Y, x - w / 2 + (w * u.hp) / u.a.hp, Y);
+        }
+      }
+      function render() {
+        c = ctx;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = "#0d0d19";
+        c.fillRect(0, 0, cv.width, cv.height);
+        c.scale(cv.width / W, cv.height / H);
+        let X = sx(hero),
+          Y = sy(hero),
+          mx = W / zoom / 2,
+          my = H / zoom / 2;
+        c.save();
+        c.translate(W / 2 + shake * rnd(-20, 20), H * 0.49 + shake * rnd(-18, 18));
+        c.scale(zoom, zoom);
+        c.translate(-X, -Y);
+        const visible = (x, y) => Math.abs(x - X) < mx + 75 && Math.abs(y - Y) < my + 145;
+        let ox = N * T + 80,
+          oy = 150;
+        for (let i = 0; i < 115; i++) {
+          let x = ((((i * 499 - X * 0.82) % 1450) + 1450) % 1450) - 725 + X,
+            y = ((((i * 247 - clock * 5 - Y * 0.88) % 920) + 920) % 920) - 460 + Y;
+          oval(x, y, 0.5 + (i % 3) * 0.27, 1, i % 5 ? "#9085ae50" : "#ffbc6377");
+        }
+        c.drawImage(
+          ground,
+          X + ox - mx - 20,
+          Y + oy - my - 35,
+          2 * mx + 40,
+          2 * my + 70,
+          X - mx - 20,
+          Y - my - 35,
+          2 * mx + 40,
+          2 * my + 70,
+        );
+        for (let p of ash) {
+          let x = sx(p),
+            y = sy(p);
+          oval(x, y, 18, 8, "#26121c91");
+          line("#9a8374", 2, x - 9, y - 5, x + 11, y + 2);
+          line("#857568", 2, x - 4, y + 6, x + 9, y - 4);
+          oval(x - 7, y - 3, 4, 3, "#988679");
+        }
+        glow(X, Y - 15, 245, "#ffd59b2a", 0.77);
+        let list = [],
+          add = (y, draw) => list.push({ y, draw });
+        function prop(x, y, r, h, paint) {
+          add(y, () => {
+            c.save();
+            if (shown.some((u) => Math.abs(sx(u) - x) < r + 15 && sy(u) <= y && sy(u) > y - h - 8))
+              c.globalAlpha = 0.32;
+            paint();
+            c.restore();
+          });
+        }
+        for (let t of lights)
+          if (visible(t.X, t.Y)) {
+            glow(t.X, t.Y, 138, "#ff873d40", 0.71);
+            prop(t.X, t.Y, 15, 64, () => torch(t));
+          }
+        for (let o of decor) if (visible(o.X, o.Y)) prop(o.X, o.Y, 16, 85, () => banner(o));
+        for (let p of [...links, exit]) prop(sx(p), sy(p), 36, 76, () => gate(p, p === exit));
+        prop(sx(box), sy(box), 24, 28, chest);
+        if (order) {
+          let x = sx(order),
+            y = sy(order);
+          diamond(x, y, 15 + Math.sin(clock * 6) * 4, null, "#ffe0a5", 1.7);
+          diamond(x, y, 4, "#ffdc80");
+        }
+        for (let a of areas)
+          for (let p of a.cells) diamond(p.px - p.py, (p.px + p.py) * 0.53, 40, "#3fcbff42", "#92deff70");
+        if (boss.hp && boss.wind > 0) {
+          let x = sx(boss),
+            y = sy(boss);
+          oval(x, y, 165, 87, "#ff282835", "#ff4a39", 2);
+          oval(x, y, 165 * (1 - boss.wind / 1.18), 87 * (1 - boss.wind / 1.18), null, "#ff9565", 3);
+        }
+        let shown = units.filter(
+          (u) =>
+            u.hp &&
+            visible(sx(u), sy(u)) &&
+            (u.faction === "ally" || (dist(hero, u) < rules.vision && los(hero, u))),
+        );
+        for (let o of front)
+          if (visible(o.X, o.Y))
+            add(o.Y, () => {
+              c.save();
+              if (shown.some((u) => Math.abs(sx(u) - o.X) < 56 && Math.abs(sy(u) - o.Y) < 62))
+                c.globalAlpha = 0.32;
+              wall(o);
+              c.restore();
+            });
+        for (let u of shown) add(sy(u), () => actor(u));
+        for (let a of list.sort((a, b) => a.y - b.y)) a.draw();
+        for (let f of shots) {
+          let x = sx(f),
+            y = sy(f) - 19;
+          glow(x, y, 52, "#ff4b12dd");
+          oval(x, y, 11, 10, "#ff761f");
+          oval(x, y, 7, 6, "#ffed99");
+        }
+        for (let p of particles.active) {
+          let x = sx(p),
+            y = sy(p) - p.z;
+          line(p.color, 2.5, x, y, x - p.vx * 0.027 + p.vy * 0.027, y + (p.vz < -200 ? -14 : 3));
+        }
+        for (let v of slashes) {
+          let x = sx(v),
+            y = sy(v) - 19;
+          c.save();
+          c.translate(x, y);
+          c.scale(1, 0.53);
+          c.globalAlpha = v.t / 0.21;
+          c.beginPath();
+          c.arc(0, 0, v.r * 1.25, v.a - 0.48, v.a + 2.05);
+          c.strokeStyle = v.ally ? "#fff1ac" : "#ff6552";
+          c.lineWidth = 5;
+          c.stroke();
+          c.restore();
+        }
+        for (let p of pops) {
+          let x = sx(p),
+            y = sy(p) - p.z - (0.84 - p.t) * 42;
+          c.save();
+          c.globalAlpha = Math.min(1, p.t * 4);
+          c.font = "bold " + (p.large ? 26 : 17) + "px Georgia,serif";
+          c.textAlign = "center";
+          c.lineWidth = 3;
+          c.strokeStyle = "#180f18";
+          c.strokeText(p.v, x, y);
+          c.fillStyle = p.color;
+          c.fillText(p.v, x, y);
+          c.restore();
+        }
+        c.restore();
+        c.fillStyle = vignette;
+        c.fillRect(0, 0, W, H);
+        if (flash > 0) {
+          c.fillStyle = "rgba(140,0,10," + flash * 0.6 + ")";
+          c.fillRect(0, 0, W, H);
+        }
+      }
+
+      function drawMap(el) {
+        c = el.getContext("2d");
+        let w = el.width,
+          h = el.height,
+          big = w > 200,
+          k = (h - 12) / (N * T * 2),
+          r = big ? 5 : 3;
+        c.clearRect(0, 0, w, h);
+        let map = (p) => [w / 2 + sx(p) * k, 6 + (p.x + p.y) * k];
+        for (let y = 0; y < N; y++)
+          for (let x = 0; x < N; x++)
+            if (!grid[y][x]) {
+              let [a, b] = map({ x: (x + 0.5) * 40, y: (y + 0.5) * 40 }),
+                d = 40 * k + 0.55;
+              poly("#5d5e69", [a - d, b, a, b - d, a + d, b, a, b + d]);
+            }
+        for (let u of foes)
+          if (u.hp) {
+            let [a, b] = map(u);
+            oval(a, b, r * 0.74, r * 0.74, "#ff8067", "#371719", 0.6);
+          }
+        for (let [p, v, col] of [
+          [box, "◆", "#ffcf69"],
+          ...[...links].map((p) => [p, "○", "#d2a3ff"]),
+          [exit, "▣", "#ffdfa0"],
+          [boss, "♛", "#ff6250"],
+        ]) {
+          if ((p === boss && !boss.hp) || (p === box && box.open)) continue;
+          let [a, b] = map(p);
+          c.font = "bold " + (big ? 19 : 13) + "px serif";
+          c.textAlign = "center";
+          c.lineWidth = 2;
+          c.strokeStyle = "#0d0b11";
+          c.strokeText(v, a, b + 4);
+          c.fillStyle = col;
+          c.fillText(v, a, b + 4);
+        }
+        let [a, b] = map(hero);
+        oval(a, b, r + 1, r + 1, "#fff3b3", "#19121d", 1);
+        oval(a, b, r + 3, r + 3, null, "#ffdf80", 1);
+        c = ctx;
+      }
+      const skills = [
+        ["Space", "斩击", "#735535"],
+        ["Q", "火球", "#963624"],
+        ["E", "暴风雪", "#285789"],
+        ["R", "药剂", "#76263c"],
+        ["F", "交互", "#564174"],
+      ];
+      function icons() {
+        c = $("portrait").getContext("2d");
+        c.clearRect(0, 0, 66, 78);
+        poly("#281c26", [33, 0, 64, 16, 64, 58, 33, 77, 2, 58, 2, 16], "#a47d50", 1.4);
+        glow(33, 38, 35, "#c26537ab");
+        c.save();
+        c.clip();
+        actor(hero, true);
+        c.restore();
+        for (let i = 0; i < 5; i++) {
+          let b = $("a" + i);
+          c = b.querySelector("canvas").getContext("2d");
+          c.save();
+          c.scale(2, 2);
+          c.translate(25, 25);
+          if (i === 0) {
+            c.rotate(0.73);
+            poly("#fff4c2", [-4, 7, -4, -17, 0, -27, 4, -17, 4, 7]);
+            line("#b89668", 2, 1, -19, 1, 7);
+            line("#e6b567", 4, 0, 6, 0, 23);
+            line("#ffc15d", 3, -11, 5, 0, 9, 11, 5);
+          } else if (i === 1) {
+            glow(0, 0, 25, "#ff6535aa");
+            poly(
+              "#fc641d",
+              [-13, 12, -17, 2, -10, 8, -7, -11, -2, -4, 10, -24, 9, -6, 16, -11, 13, 9, 6, 16, -5, 18],
+            );
+            poly("#ffce47", [-10, 10, -5, -2, -1, 5, 6, -11, 8, 9, 3, 16, -6, 15]);
+            oval(-1, 10, 5, 6, "#fff8ca");
+          } else if (i === 2) {
+            glow(0, 0, 24, "#569affb4");
+            for (let j = 0; j < 6; j++) {
+              c.rotate(TAU / 6);
+              line("#adfaff", 2, 0, 0, 0, -21);
+              line("#9ddcff", 2, -6, -15, 0, -10, 6, -15);
+              poly("#eefeff", [0, 0, -3, -5, 0, -9, 3, -5]);
+            }
+          } else if (i === 3) {
+            oval(0, 5, 13, 13, "#81223b", "#ffc7a1", 2);
+            oval(0, 8, 10, 8, "#eb324b");
+            line("#fff2cc", 3, -8, 3, -6, 0);
+            poly("#6f3936", [-5, -7, -5, -15, 5, -15, 5, -7], "#ffcca5");
+            line("#ffb872", 5, -7, -15, 7, -15);
+            line("#fff1ac", 2, -5, 7, 5, 7);
+            line("#fff1ac", 2, 0, 2, 0, 12);
+          } else {
+            glow(0, 0, 24, "#b297ff7f");
+            poly(null, [0, -20, 15, 0, 0, 20, -15, 0], "#e2bafa", 2);
+            poly("#ffe9a9", [0, -12, 6, 0, 0, 12, -6, 0]);
+            line("#fff4d7", 1, -19, 0, 19, 0);
+          }
+          c.restore();
+        }
+        c = ctx;
+      }
+      function hud() {
+        for (let k of ["hp", "mp", "sp"]) {
+          let b = $(k);
+          b.firstChild.style.width = (100 * hero[k]) / hero.a[k] + "%";
+          b.lastChild.innerHTML = "<b>" + k.toUpperCase() + "</b>" + Math.ceil(hero[k]) + " / " + hero.a[k];
+        }
+        $("goal").textContent =
+          frags === total ? "封印解除 · 前往出口" : "第一层　·　清剿 " + frags + " / " + total;
+        let a = action(),
+          msg = {
+            exit: frags === total ? "进入下层" : "查看封印",
+            return: "前往出口",
+            portal: "传送",
+            chest: "开箱",
+          }[a];
+        $("hint").textContent = msg
+          ? "F　" + msg
+          : (order || focus) && hero.state === "stopped"
+            ? "无法继续接近 · 请点击新的可通行位置"
+            : hero.fury > 0
+            ? "战意 · 攻击强化 " + Math.ceil(hero.fury) + " 秒"
+            : sim < 16
+              ? "左键移动 / 攻击　·　右键火球　·　E 暴风雪"
+              : hero.tired
+                ? "耐力不足 · 步行恢复"
+                : "WASD 移动　·　空格斩击　·　M 全图";
+        $("a4").classList.toggle("ready", !!a);
+        $("a4").querySelector("label").textContent = msg || "交互";
+        $("a3").querySelector("strong").textContent = hero.flasks;
+        [hero.cd, hero.fire, hero.ice, hero.potion].forEach((n, i) => {
+          let el = $("a" + i).querySelector("i");
+          el.style.height = (100 * n) / [hero.a.interval, rules.fireCD, rules.iceCD, rules.potionCD][i] + "%";
+          el.textContent = n > 0.35 ? n.toFixed(1) : "";
+        });
+        let t = hover || focus || (boss.hp && dist(hero, boss) < 330 && los(hero, boss) ? boss : null);
+        $("target").hidden = !t?.hp || !los(hero, t);
+        if (!$("target").hidden)
+          $("target").innerHTML =
+            "<b>" +
+            t.name +
+            "</b>　" +
+            t.hp +
+            " / " +
+            t.a.hp +
+            '<div class="meter"><i style="width:' +
+            (100 * t.hp) / t.a.hp +
+            '%"></i></div>';
+        drawMap($("mini"));
+      }
+      function panel(v) {
+        keys = {};
+        held = null;
+        mode = v;
+        $("veil").hidden = v === "play";
+        if (v === "play") return;
+        let a = hero.a,
+          s = "",
+          title = "",
+          over = v === "lost" || v === "won";
+        if (v === "map") {
+          title = "地窟全图";
+          s =
+            '<canvas id="big" width="448" height="448"></canvas><p style="text-align:center">● 主角　<span style="color:#ff8067">● 敌人　♛ 领主</span>　<span style="color:#cda0ff">○ 传送门</span>　◆ 宝箱　▣ 出口</p>';
+        } else if (v === "stats") {
+          title = "暮刃骑士";
+          s =
+            '<p>力量 32　　敏捷 36　　智力 22　　等级 30 / 60</p><div class="cols">' +
+            Object.entries({
+              物理伤害: Math.round(a.lo) + " – " + Math.round(a.hi),
+              魔法伤害: a.md,
+              护甲: a.am,
+              魔法抗性: pct(a.mr),
+              命中率: pct(a.hr),
+              闪避率: pct(a.dr),
+              暴击率: pct(a.cr),
+              武器穿透: pct(hero.w.p),
+              负重: hero.weight + " / " + a.enc,
+              跑速: (a.speed / T).toFixed(1) + " 格/秒",
+              攻击间隔: a.interval.toFixed(2) + " 秒",
+              暴击无视护甲: hero.w.ignore ? "是" : "否",
+            })
+              .map(([k, v]) => '<div class="stat">' + k + "<span>" + v + "</span></div>")
+              .join("") +
+            "</div><p>长剑按力量和敏捷各 50% 加成，暴击双倍伤害和穿透。火球消耗 22 MP，暴风雪消耗 55 MP。法术必中，受魔抗减免。" +
+            (box.open ? "已装备破甲符。" : "寻找秘宝箱可获得破甲符。") +
+            "</p>";
+        } else if (over) {
+          title = v === "won" ? "地窟已肃清" : "骑士倒下了";
+          s =
+            '<p style="text-align:center">击杀 ' +
+            frags +
+            " / " +
+            total +
+            "　·　" +
+            Math.floor(sim / 60) +
+            " 分 " +
+            Math.floor(sim % 60) +
+            " 秒<br>领主" +
+            (boss.hp ? "存活" : "已击败") +
+            "　·　秘宝" +
+            (box.open ? "已取得" : "未取得") +
+            "</p>";
+        } else {
+          title = "游戏暂停";
+          s =
+            "<p>清掉所有敌人和烬冠领主，按 F 前往出口，再按 F 通关。红圈出现时尽快离开。两名影卫自动战斗。</p><p>左键点击地面移动，点击敌人持续追击。WASD 或方向键直接移动，Shift 切换为步行，松开恢复奔跑。站定自动近战，移动时按住空格挥剑。<br>右键或 Q 发射火球，E 在指针处降下暴风雪。R 喝药（8 秒内物伤 +10、命中 +8 个百分点），F 交互，C 属性，M 全图。点技能按钮可自动瞄准。<br>传送门双向连通。迷宫里没有自动寻路，遇到拐角请分段点击。</p>";
+        }
+        $("modal").innerHTML =
+          '<div class="meta">DUSK VAULT　 /　 ' +
+          seed +
+          "</div><h1>" +
+          title +
+          "</h1>" +
+          s +
+          (over
+            ? ""
+            : '<button class="x" id="close">×</button><button class="primary" id="resume">继续游戏</button>') +
+          (v === "pause" || over
+            ? '<button id="retry">重试本层</button><button id="new">随机新图</button>'
+            : "");
+        if (v === "map") drawMap($("big"));
+        if (!over) $("close").onclick = $("resume").onclick = () => panel("play");
+        if ($("new")) {
+          $("retry").onclick = () => start(seed);
+          $("new").onclick = () => start(randomSeed());
+        }
+      }
+      let soundOn = true,
+        ac;
+      function unlock() {
+        if (!soundOn || !window.AudioContext) return;
+        ac ??= new AudioContext();
+        if (ac.state === "suspended") ac.resume();
+      }
+      function sound(k) {
+        if (!soundOn || !ac) return;
+        let [f, end, len, type] = {
+          fire: [460, 60, 0.31, "sawtooth"],
+          ice: [1120, 370, 0.46, "sine"],
+          hurt: [126, 34, 0.21, "triangle"],
+          swing: [350, 58, 0.14, "triangle"],
+          loot: [480, 970, 0.26, "sine"],
+          kill: [172, 42, 0.27, "triangle"],
+        }[k];
+        let t = ac.currentTime,
+          o = ac.createOscillator(),
+          g = ac.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(end, t + len);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.062, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(t);
+        o.stop(t + len);
+      }
+      function pick() {
+        if (!mouse) return null;
+        let best = 38,
+          target = null;
+        for (let u of foes)
+          if (u.hp && dist(u, hero) < rules.vision && los(hero, u)) {
+            let [x, y] = screen(u),
+              d = Math.hypot(mouse.x - x, mouse.y - clamp(mouse.y, y - (u === boss ? 94 : 52) * zoom, y + 5));
+            if (d < best) {
+              best = d;
+              target = u;
+            }
+          }
+        return target;
+      }
+      function aimPoint() {
+        return pick() || (mouse ? unproject(mouse.x, mouse.y) : null);
+      }
+      function pointer(e) {
+        mouse = { x: e.clientX, y: e.clientY };
+        hover = pick();
+      }
+      cv.onpointermove = pointer;
+      cv.oncontextmenu = (e) => e.preventDefault();
+      cv.onpointerdown = (e) => {
+        if (mode !== "play") return;
+        unlock();
+        pointer(e);
+        if (e.button === 2) {
+          spell(false, aimPoint());
+          held = "fire";
+          return;
+        }
+        if (e.button !== 0) return;
+        let p = unproject(mouse.x, mouse.y);
+        const sameTarget = !hover && order && dist(order,p)<1e-7;
+        focus = hover;
+        order = focus ? null : p;
+        if (!sameTarget) hero.resetState();
+        if (!focus) {
+          let object = [box, exit, ...links].find((q) => dist(q, p) < 40 && dist(q, hero) < 73);
+          if (
+            object &&
+            ((object === box && action() === "chest") ||
+              (object === exit && action() === "exit") ||
+              (links.includes(object) && action() === "portal"))
+          )
+            interact();
+        }
+      };
+      window.addEventListener("pointerup", () => (held = null));
+      const toggle = (v) => {
+        if (!["won", "lost"].includes(mode)) panel(mode === v ? "play" : v);
+      };
+      $("map").onclick = () => toggle("map");
+      $("stats").onclick = () => toggle("stats");
+      $("pause").onclick = () => toggle("pause");
+      $("audio").onclick = () => {
+        $("audio").textContent = "音效　" + ((soundOn = !soundOn) ? "开" : "关");
+        unlock();
+      };
+      skills.forEach(([k, l, t], i) => {
+        let el = document.createElement("button");
+        el.id = "a" + i;
+        el.style.setProperty("--t", t);
+        el.innerHTML =
+          '<canvas width="100" height="100"></canvas><label>' +
+          l +
+          "</label><em>" +
+          k +
+          "</em><strong></strong><i></i>";
+        el.onpointerdown = (e) => {
+          if (mode !== "play") return;
+          unlock();
+          mouse = hover = null;
+          if (i === 0) {
+            held = "sword";
+            focus = closest(hero, 245);
+            order = null;
+          } else if (i < 3) spell(i === 2, null);
+          else if (i === 3) potion();
+          else interact();
+        };
+        $("actions").append(el);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        let k = e.code;
+        if (k === "Space" || k.startsWith("Arrow")) e.preventDefault();
+        if (e.repeat) return;
+        unlock();
+        if (k === "Escape") return toggle(mode === "play" ? "pause" : mode);
+        if (k === "KeyM" || k === "KeyC") return toggle(k === "KeyM" ? "map" : "stats");
+        if (mode !== "play") return;
+        keys[k] = true;
+        if (k === "KeyE" || k === "KeyQ") spell(k === "KeyE", aimPoint());
+        if (k === "KeyR") potion();
+        if (k === "KeyF") interact();
+      });
+      window.addEventListener("keyup", (e) => (keys[e.code] = false));
+      window.addEventListener("blur", () => {
+        if (mode === "play") panel("pause");
+      });
+      function resize() {
+        W = innerWidth;
+        H = innerHeight;
+        let ratio = Math.min(1.75, devicePixelRatio || 1);
+        cv.width = W * ratio;
+        cv.height = H * ratio;
+        zoom = clamp(Math.min(W / 1100, H / 680), 0.58, 1.6);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        vignette = ctx.createRadialGradient(
+          W / 2,
+          H * 0.46,
+          Math.min(W, H) * 0.21,
+          W / 2,
+          H * 0.46,
+          Math.hypot(W, H) * 0.54,
+        );
+        vignette.addColorStop(0, "#04040b00");
+        vignette.addColorStop(0.72, "#05040c54");
+        vignette.addColorStop(1, "#04020cdd");
+      }
+      function randomSeed() {
+        return 10000 + Math.floor(Math.random() * 90000);
+      }
+      let last = performance.now(),
+        acc = 0,
+        ui = 0;
+      function frame(time) {
+        let dt = Math.min(0.1, Math.max(0, (time - last) * 0.001));
+        last = time;
+        if (mode === "play") {
+          acc += dt;
+          clock += dt;
+          while (acc >= 1 / 60 && mode === "play") {
+            step(1 / 60);
+            acc -= 1 / 60;
+          }
+          if ((ui -= dt) <= 0) {
+            hover = pick();
+            hud();
+            ui = 0.075;
+          }
+          render();
+        }
+        requestAnimationFrame(frame);
+      }
+      window.onresize = resize;
+      resize();
+      start(randomSeed());
+      icons();
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
