@@ -2,6 +2,7 @@
 // game or a page only has to load them. Needs nothing but Node:
 //
 //   node demos/tools/make-sheets.mjs
+//   node demos/tools/make-sheets.mjs female melee    only jobs with all these words
 //
 // A sheet is one picture with one part of a character in one Animation: 8 rows for
 // the Facings and 16 columns for the frames. All cells of a sheet have the same
@@ -13,11 +14,11 @@
 // are shown. The underwear is a sheet of its own, so that it keeps its colour. The body
 // has it too, so it is never bare.
 //
-// Drawn from back to front: body, underwear, head, hair, weapons. What a part hides
+// Drawn from back to front: body, underwear, head, beard, hair, weapons. What a part hides
 // behind an earlier one is cut away here.
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker, isMainThread, parentPort } from "node:worker_threads";
@@ -26,14 +27,13 @@ import { deflateSync } from "node:zlib";
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), ".."), OUT = join(DEMOS, "sheets");
 const load = createRequire(import.meta.url);
 for (const file of ["paper-doll/animations", "paper-doll/equipment", "rendering/greybox-poses", "rendering/real-bodies", "rendering/real-poses", "rendering/real-figure", "rendering/real-art", "rendering/real-weapons", "rendering/real-painter"]) load(join(DEMOS, file + ".js"));
-const { ANIMATIONS, FACINGS, FRAME_COUNT, RealFigure, REAL_ART, REAL_PARTS, UNDERWEAR, realPainter } = globalThis.NV;
+const { ANIMATIONS, BEARDS, BUILDS, FACES, FACINGS, FRAME_COUNT, HAIRSTYLES, RealFigure, REAL_ART, REAL_PARTS, UNDERWEAR, realPainter } = globalThis.NV;
 
 // ---- What is made ----
 // Pixels per unit. A character is about 60 units high.
 const SCALE = 3.6;
 const SKIN = "#f3d9c4", HAIR = "#d9d5cf";
-// The first sample: one Build, one Face and one Hairstyle, with all weapons.
-const LOOKS = [{ type: "male", build: "standard", face: "face-1", hair: "short-hair" }];
+const TYPES = ["male", "female"], beardsOf = (type) => (type === "male" ? Object.keys(BEARDS) : []);
 
 // What the hands can hold together.
 const HELD = {
@@ -48,19 +48,30 @@ const HELD = {
 const ATTACKS = { melee: ["sword-shield", "off-hand-sword"], twoHandedMelee: ["two-handed-sword"], shoot: ["staff"], cast: ["staff"], bowShoot: ["bow"] };
 const heldIn = (animation) => ["bare", ...(ATTACKS[animation] ?? ["sword-shield", "two-handed-sword", "staff", "bow"])];
 
-// Head and hair do not depend on the weapons, so they are made only once for every
-// Animation, with the weapons that fit it best.
+// The head, the beard and the hair are the same for every Build, and they do not
+// depend on the weapons. So they are made only once for every Animation, with the
+// weapons that fit it best. Only a blow with the Off hand is different.
 function jobs() {
-  return LOOKS.flatMap((look) => Object.keys(ANIMATIONS).flatMap((animation) => {
-    const best = ATTACKS[animation]?.[0] ?? "bare";
-    return heldIn(animation).map((held) => ({ ...look, animation, held, withHead: held === best }));
-  }));
+  const list = [];
+  for (const type of TYPES)
+    for (const animation of Object.keys(ANIMATIONS)) {
+      for (const build of Object.keys(BUILDS[type])) for (const held of heldIn(animation)) list.push({ kind: "body", type, build, face: "face-1", animation, held });
+      for (const held of ATTACKS[animation] ?? ["bare"]) {
+        const pose = held === "off-hand-sword" ? animation + "-" + held : animation;
+        for (const face of Object.keys(FACES)) list.push({ kind: "head", type, build: "standard", face, animation, held, pose });
+        list.push({ kind: "hair", type, build: "standard", face: "face-1", animation, held, pose });
+      }
+    }
+  return list;
 }
 
 // ---- Models ----
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const BODY = 0, HEAD = 1, HAIR_PART = 2, WEAPON = 3;
-function figureOf({ type, build, face, hair, animation, held }, frame) {
+// Every surface has the number of its part. HAIR and BEARD have one for every kind.
+const BODY = 0, HEAD = 1, WEAPON = 10, HAIRS = 20, BEARD = 30;
+// A short Hairstyle, so that a weapon behind the head is hidden.
+const USUAL_HAIR = { male: "short-hair", female: "pixie-cut" };
+function figureOf({ kind, type, build, face, animation, held }, frame) {
   const layers = [{ slot: "body", art: "body", tint: SKIN }, ...Object.entries(HELD[held]).map(([slot, art]) => ({ slot, art }))];
   const figure = new RealFigure({ bodyType: type, build, face, animation, frame, attackHand: held === "off-hand-sword" ? "offHand" : "mainHand", layers });
   const part = (number, draw) => {
@@ -70,21 +81,59 @@ function figureOf({ type, build, face, hair, animation, held }, frame) {
   };
   part(BODY, () => REAL_PARTS.body(figure, SKIN));
   part(HEAD, () => REAL_PARTS.head(figure, SKIN));
-  part(HAIR_PART, () => REAL_ART[hair](figure, HAIR));
-  Object.entries(HELD[held]).forEach(([slot, art], i) => part(WEAPON + i, () => REAL_ART[art](figure, null, slot)));
+  if (kind === "body") {
+    part(HAIRS, () => REAL_ART[USUAL_HAIR[type]](figure, HAIR));
+    Object.entries(HELD[held]).forEach(([slot, art], i) => part(WEAPON + i, () => REAL_ART[art](figure, null, slot)));
+  } else if (kind === "hair") Object.keys(HAIRSTYLES[type]).forEach((art, i) => part(HAIRS + i, () => REAL_ART[art](figure, HAIR)));
+  else beardsOf(type).forEach((art, i) => part(BEARD + i, () => REAL_ART[art](figure, HAIR)));
   return figure;
 }
-// The numbers for the painter. paintSkin may give other colours to the body.
-function modelOf(figure, paintSkin = null) {
-  const surfaces = [], values = [];
+// A beard is painted on skin. This finds the hair without the skin: the colour of a
+// beard on black skin only comes from the hair, and the rest is the share of skin.
+function pureBeards(figure, type) {
+  const body = figure.figure.layers[0], from = figure.surfaces.length, black = [];
+  body.tint = "#000000";
+  for (const art of beardsOf(type)) REAL_ART[art](figure, HAIR);
+  body.tint = SKIN;
+  const extra = figure.surfaces.splice(from), first = figure.surfaces.findIndex((s) => s.part >= BEARD);
+  extra.forEach((s, k) => {
+    const shown = figure.surfaces[first + k].colors;
+    black.push(s.colors.map((color, i) => {
+      const skin = Math.min(1, Math.max(0, (shown[i][0] - color[0]) / rgb(SKIN)[0]));
+      return skin > 0.98 ? rgb(HAIR).map((v) => v * 0.5) : color.map((v) => Math.min(1, v / (1 - skin)));
+    }));
+  });
+  return { first, colors: black };
+}
+// The numbers for the painter.
+function modelOf(figure) {
+  const surfaces = [], count = figure.surfaces.reduce((sum, s) => sum + s.points.length, 0), values = new Float32Array(count * 10);
+  let o = 0;
   for (const { points, normals, colors, shines, rings, sides, fine, part } of figure.surfaces) {
-    surfaces.push({ start: values.length / 10, rings, sides, fine, part });
-    for (let i = 0; i < points.length; i++) {
-      const [color, shine] = part === BODY && paintSkin ? paintSkin : [colors[i], shines[i]];
-      values.push(...points[i], ...normals[i], ...color, shine);
+    surfaces.push({ start: o / 10, rings, sides, fine, part });
+    for (let i = 0; i < points.length; i++, o += 10) {
+      values.set(points[i], o);
+      values.set(normals[i], o + 3);
+      values.set(colors[i], o + 6);
+      values[o + 9] = shines[i];
     }
   }
-  return { surfaces, values: new Float32Array(values) };
+  return { surfaces, values };
+}
+// The same numbers with other colours: pick(surface, i, number of the surface) gives
+// [colour, shine], or nothing to keep them.
+function recoloured({ values }, figure, pick) {
+  const out = values.slice();
+  let o = 0;
+  figure.surfaces.forEach((s, k) => {
+    for (let i = 0; i < s.points.length; i++, o += 10) {
+      const found = pick(s, i, k);
+      if (!found) continue;
+      out.set(found[0], o + 6);
+      out[o + 9] = found[1];
+    }
+  });
+  return out;
 }
 
 // ---- Pictures ----
@@ -99,9 +148,9 @@ function trimmed({ width, height, data, left, top }) {
   for (let y = 0; y < h; y++) out.set(data.subarray(((y + y0) * width + x0) * 4, ((y + y0) * width + x1 + 1) * 4), y * w * 4);
   return { width: w, height: h, data: out, left: left + x0, top: top + y0 };
 }
-// The underwear: its own colour, and as much of it as the finished body shows. all
-// is the body with underwear, skin is without it, and cloth is only made of it.
-function underwearOf(all, skin, cloth) {
+// What lies on the skin, without the skin: underwear or a beard. all shows both, skin
+// is only skin, and cloth is only made of the other thing.
+function liftedFrom([all, skin, cloth]) {
   const data = new Uint8ClampedArray(all.data.length);
   for (let i = 0; i < data.length; i += 4) {
     let part = 0, whole = 0;
@@ -175,34 +224,41 @@ function writeSheet(name, pictures) {
 // ---- One job: all sheets of one Animation with the same things in the hands ----
 const paint = isMainThread ? null : realPainter();
 function make(job) {
-  const { type, build, face, hair, animation, held, withHead } = job, sheets = {};
-  const put = (name, facing, frame, picture) => ((sheets[name] ??= [])[facing * FRAME_COUNT + frame] = trimmed(picture));
-  const frames = [];
+  const { kind, type, build, face, animation, held, pose } = job, sheets = {}, frames = [];
   for (let frame = 0; frame < FRAME_COUNT; frame++) {
-    const figure = figureOf(job, frame), model = modelOf(figure);
+    const figure = figureOf(job, frame), model = modelOf(figure), put = (name, facing, picture) => ((sheets[name] ??= [])[facing * FRAME_COUNT + frame] = trimmed(picture));
+    const everyFacing = (draw) => FACINGS.forEach((_, facing) => draw(facing, (only, among, more) => paint(model, facing, SCALE, { only, among, ...more })));
     frames.push({ fall: Math.sin(figure.pose.fall), height: figure.size.height });
-    const skinOnly = modelOf(figure, [rgb(SKIN), 0.3]), clothOnly = modelOf(figure, [UNDERWEAR, 0.05]);
-    for (let facing = 0; facing < FACINGS.length; facing++) {
-      const show = (m, only, among, shadedBy) => paint(m, facing, SCALE, { only, among, shadedBy });
-      const body = (m) => show(m, BODY, [BODY], [BODY, HEAD]), dressed = body(model);
-      put(`body/${type}-${build}/${animation}-${held}`, facing, frame, dressed);
-      put(`underwear/${type}-${build}/${animation}-${held}`, facing, frame, underwearOf(dressed, body(skinOnly), body(clothOnly)));
-      if (withHead) {
-        put(`head/${type}-${face}/${animation}`, facing, frame, show(model, HEAD, [BODY, HEAD]));
-        put(`hair/${type}-${hair}/${animation}`, facing, frame, show(model, HAIR_PART, [BODY, HEAD, HAIR_PART]));
-      }
-      const items = Object.values(HELD[held]), all = [BODY, HEAD, HAIR_PART, ...items.map((_, i) => WEAPON + i)];
-      items.forEach((art, i) => put(`weapon/${type}-${build}/${animation}-${held}-${art}`, facing, frame, show(model, WEAPON + i, all)));
+    if (kind === "body") {
+      const only = (color, shine) => recoloured(model, figure, (s) => s.part === BODY && [color, shine]);
+      const colours = [only(rgb(SKIN), 0.3), only(UNDERWEAR, 0.05)], items = Object.values(HELD[held]), all = [BODY, HEAD, HAIRS, ...items.map((_, i) => WEAPON + i)];
+      everyFacing((facing, show) => {
+        const three = show(BODY, [BODY], { shadedBy: [BODY, HEAD], recoloured: colours });
+        put(`body/${type}-${build}/${animation}-${held}`, facing, three[0]);
+        put(`underwear/${type}-${build}/${animation}-${held}`, facing, liftedFrom(three));
+        items.forEach((art, i) => put(`weapon/${type}-${build}/${animation}-${held}-${art}`, facing, show(WEAPON + i, all)));
+      });
+    } else if (kind === "hair") {
+      everyFacing((facing, show) => Object.keys(HAIRSTYLES[type]).forEach((art, i) => put(`hair/${type}-${art}/${pose}`, facing, show(HAIRS + i, [BODY, HEAD, HAIRS + i]))));
+    } else {
+      const beards = beardsOf(type), pure = beards.length ? pureBeards(figure, type) : null, isBeard = (s) => s.part >= BEARD;
+      const colours = pure && [recoloured(model, figure, (s) => isBeard(s) && [rgb(SKIN), 0.15]), recoloured(model, figure, (s, i, k) => isBeard(s) && [pure.colors[k - pure.first][i], s.shines[i]])];
+      everyFacing((facing, show) => {
+        put(`head/${type}-${face}/${pose}`, facing, show(HEAD, [BODY, HEAD]));
+        beards.forEach((art, i) => put(`beard/${type}-${face}-${art}/${pose}`, facing, liftedFrom(show(BEARD + i, [BODY, HEAD, BEARD + i], { recoloured: colours }))));
+      });
     }
   }
-  return { sheets: Object.entries(sheets).map(([name, pictures]) => writeSheet(name, pictures)), animation, frames };
+  return { sheets: Object.entries(sheets).map(([name, pictures]) => writeSheet(name, pictures)), job, frames };
 }
 
 if (!isMainThread) parentPort.on("message", (job) => parentPort.postMessage(make(job)));
 else {
-  const started = Date.now(), list = jobs(), total = list.length, index = { scale: SCALE, skin: SKIN, hair: HAIR, animations: {}, sheets: {} };
+  const started = Date.now(), words = process.argv.slice(2), list = jobs().filter((job) => words.every((word) => Object.values(job).includes(word))), total = list.length, file = join(OUT, "index.json");
+  // With words, the other sheets stay as they are.
+  const old = words.length && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, index = { scale: SCALE, skin: SKIN, hair: HAIR, animations: {}, sheets: {}, ...old };
   let done = 0, bytes = 0;
-  rmSync(OUT, { recursive: true, force: true });
+  if (!words.length) rmSync(OUT, { recursive: true, force: true });
   await Promise.all(Array.from({ length: Math.min(total, Math.max(1, Math.min(6, availableParallelism() - 2))) }, () => new Promise((finished, failed) => {
     const worker = new Worker(fileURLToPath(import.meta.url));
     const next = () => {
@@ -211,19 +267,19 @@ else {
       finished(worker.terminate());
     };
     worker.on("error", failed);
-    worker.on("message", ({ sheets, animation, frames }) => {
-      index.animations[animation] = frames;
+    worker.on("message", ({ sheets, job: { kind, type, build, face, animation, held }, frames }) => {
+      (index.animations[type] ??= {})[animation] = frames;
       for (const { name, bytes: size, ...sheet } of sheets) {
         index.sheets[name] = sheet;
         bytes += size;
       }
-      console.log(`${++done} / ${total}  ${animation}`);
+      console.log(`${++done} / ${total}  ${kind} ${type} ${kind === "body" ? build : kind === "head" ? face : ""} ${animation} ${held}`);
       next();
     });
     next();
   })));
   const text = JSON.stringify(index);
-  writeFileSync(join(OUT, "index.json"), text);
+  writeFileSync(file, text);
   writeFileSync(join(OUT, "index.js"), `(globalThis.NV ??= {}).SHEETS = ${text};\n`);
   console.log(`${Object.keys(index.sheets).length} sheets, ${(bytes / 1e6).toFixed(1)} MB, ${((Date.now() - started) / 1000).toFixed(0)} s`);
 }

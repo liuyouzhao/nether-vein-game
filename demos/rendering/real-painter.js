@@ -89,7 +89,15 @@
         for (let c = 0; c < 7; c++) data[at * SIZE + c] = u * points[p + 3 + c] + v * points[q + 3 + c] + w * points[r + 3 + c];
         data[at * SIZE + 7] = fines[at];
       }
-      return { depth, data, parts };
+      // The colours and the shine of the same surfaces in other colours.
+      const recolour = (values) => {
+        for (let at = 0; at < n; at++) {
+          if (depth[at] === EMPTY) continue;
+          const p = corners[at * 3], q = corners[at * 3 + 1], r = corners[at * 3 + 2], v = shares[at * 2], w = shares[at * 2 + 1], u = 1 - v - w;
+          for (let c = 3; c < 7; c++) data[at * SIZE + c] = u * values[p + 3 + c] + v * values[q + 3 + c] + w * values[r + 3 + c];
+        }
+      };
+      return { depth, data, parts, recolour };
     }
 
     // The 25 pixels around a pixel, up to this distance: [right, down, right, ...].
@@ -194,9 +202,10 @@
 
     const AROUND = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 2.4) * (0.35 + 0.07 * i), Math.sin(i * 2.4) * (0.35 + 0.07 * i)]);
     const cornersAround = (reach) => Int32Array.from(AROUND.flatMap(([i, j]) => [Math.floor(i * reach), Math.floor(j * reach)]));
-    function light(pixels, width, height, scale, only, cover = pixels.depth) {
-      const { depth, data, parts } = pixels, normals = soften(pixels, width, height, scale, only);
-      const shade = shadows(pixels, width, height, scale, only, cover), color = new Float32Array(depth.length * 3);
+    // The part of the light that does not depend on colours.
+    const shapeOf = (pixels, width, height, scale, only, cover) => ({ normals: soften(pixels, width, height, scale, only), shade: shadows(pixels, width, height, scale, only, cover) });
+    function light(pixels, { normals, shade }, width, height, scale, only, cover) {
+      const { depth, data, parts } = pixels, color = new Float32Array(depth.length * 3);
       // Corners get less light from around. Between fingers they are smaller.
       const FINE = 0.32, wide = cornersAround(2.6 * scale), narrow = cornersAround(2.6 * FINE * scale);
       for (let y = 0; y < height; y++)
@@ -237,38 +246,62 @@
     //
     // For one part of a figure, every surface has the number of its part. only is
     // the part to paint, among are the parts that can cover it, and shadedBy are the
-    // parts that throw a shadow on it.
-    return function paint(model, facing, scale, { only = null, among = [], shadedBy = among } = {}) {
+    // parts that throw a shadow on it. recoloured are the numbers of the same model in
+    // other colours. Then the result is a list, with the picture of the model first.
+    return function paint(model, facing, scale, { only = null, among = [], shadedBy = among, recoloured = null } = {}) {
       // Small pictures are calculated twice as large, for smooth edges.
       const smooth = scale > 5 ? 1 : 2, shape = project(model, facing, scale * smooth), { box } = shape;
+      if (only !== null) {
+        // Only the place of this part, and as much around it as can throw a shadow on it.
+        const AROUND_PART = 8 * scale * smooth, { points } = shape;
+        Object.assign(box, { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 });
+        for (const { start, rings, sides, part } of model.surfaces) {
+          if (part !== only) continue;
+          for (let o = start * NUMBERS, end = o + (rings + 1) * sides * NUMBERS; o < end; o += NUMBERS) {
+            box.left = Math.min(box.left, points[o] - AROUND_PART);
+            box.right = Math.max(box.right, points[o] + AROUND_PART);
+            box.top = Math.min(box.top, points[o + 1] - AROUND_PART);
+            box.bottom = Math.max(box.bottom, points[o + 1] + AROUND_PART);
+          }
+        }
+      }
       box.left = (Math.floor(box.left / smooth) - 1) * smooth;
       box.top = (Math.floor(box.top / smooth) - 1) * smooth;
       const w = Math.ceil((box.right - box.left) / smooth) + 1, h = Math.ceil((box.bottom - box.top) / smooth) + 1, width = w * smooth;
       const one = only !== null, depicted = (list) => (one ? model.surfaces.filter((s) => list.includes(s.part)) : model.surfaces);
       const pixels = rasterize(depicted(among), shape, width, h * smooth, one);
       const cover = shadedBy === among ? pixels.depth : rasterize(depicted(shadedBy), shape, width, h * smooth).depth;
-      const color = light(pixels, width, h * smooth, scale * smooth, only, cover);
-      const data = new Uint8ClampedArray(w * h * 4);
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++) {
-          let count = 0, r = 0, g = 0, b = 0;
-          for (let j = 0; j < smooth; j++)
-            for (let i = 0; i < smooth; i++) {
-              const at = (y * smooth + j) * width + x * smooth + i;
-              if (pixels.depth[at] === EMPTY || (one && pixels.parts[at] !== only)) continue;
-              count++;
-              r += color[at * 3];
-              g += color[at * 3 + 1];
-              b += color[at * 3 + 2];
-            }
-          if (!count) continue;
-          const o = (y * w + x) * 4;
-          data[o] = (r / count) * 255;
-          data[o + 1] = (g / count) * 255;
-          data[o + 2] = (b / count) * 255;
-          data[o + 3] = (count / smooth ** 2) * 255;
-        }
-      return { width: w, height: h, data, left: box.left / smooth, top: box.top / smooth };
+      const lit = shapeOf(pixels, width, h * smooth, scale * smooth, only, cover);
+      const picture = () => finish(light(pixels, lit, width, h * smooth, scale * smooth, only, cover));
+      if (!recoloured) return picture();
+      return [null, ...recoloured].map((values) => {
+        if (values) pixels.recolour(values);
+        return picture();
+      });
+
+      function finish(color) {
+        const data = new Uint8ClampedArray(w * h * 4);
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            let count = 0, r = 0, g = 0, b = 0;
+            for (let j = 0; j < smooth; j++)
+              for (let i = 0; i < smooth; i++) {
+                const at = (y * smooth + j) * width + x * smooth + i;
+                if (pixels.depth[at] === EMPTY || (one && pixels.parts[at] !== only)) continue;
+                count++;
+                r += color[at * 3];
+                g += color[at * 3 + 1];
+                b += color[at * 3 + 2];
+              }
+            if (!count) continue;
+            const o = (y * w + x) * 4;
+            data[o] = (r / count) * 255;
+            data[o + 1] = (g / count) * 255;
+            data[o + 2] = (b / count) * 255;
+            data[o + 3] = (count / smooth ** 2) * 255;
+          }
+        return { width: w, height: h, data, left: box.left / smooth, top: box.top / smooth };
+      }
     };
   }
 

@@ -4,8 +4,8 @@
 //
 // It can only show what there are sheets for. Everything else is not drawn.
 ((NV) => {
-  const { FRAME_COUNT } = NV;
-  const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 1500;
+  const { EQUIPMENT, FRAME_COUNT } = NV;
+  const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 3000;
 
   // ---- Which sheets a figure needs ----
   // What the hands hold together, as in the names of the sheets.
@@ -19,8 +19,12 @@
   function sheetsOf(figure) {
     const { bodyType: type, build, face, animation, layers } = figure, held = heldBy(figure), pose = animation + "-" + held;
     const layer = (slot) => layers.filter((l) => l.slot === slot), skin = layer("body")[0]?.tint;
-    const list = [{ name: `body/${type}-${build}/${pose}`, tint: skin, light: "skin" }, { name: `underwear/${type}-${build}/${pose}` }, { name: `head/${type}-${face}/${animation}`, tint: skin, light: "skin" }];
-    for (const { art, tint } of layer("head")) list.push({ name: `hair/${type}-${art}/${animation}`, tint, light: "hair" });
+    // Only a blow with the Off hand has its own pictures of the head.
+    const nod = `head/${type}-${face}/${pose}` in NV.SHEETS.sheets ? pose : animation;
+    const list = [{ name: `body/${type}-${build}/${pose}`, tint: skin, light: "skin" }, { name: `underwear/${type}-${build}/${pose}` }, { name: `head/${type}-${face}/${nod}`, tint: skin, light: "skin" }];
+    const onHead = (kind) => layer("head").filter(({ art }) => EQUIPMENT[art].layer === kind);
+    for (const { art, tint } of onHead("beard")) list.push({ name: `beard/${type}-${face}-${art}/${nod}`, tint, light: "hair" });
+    for (const { art, tint } of onHead("hair")) list.push({ name: `hair/${type}-${art}/${nod}`, tint, light: "hair" });
     for (const slot of ["mainHand", "offHand"]) for (const { art } of layer(slot)) list.push({ name: `weapon/${type}-${build}/${pose}-${art}`, art });
     return list.filter(({ name }) => name in NV.SHEETS.sheets);
   }
@@ -28,7 +32,7 @@
   // ---- Loading ----
   // Unpacked sheets are large. So only a few are kept, and the others are loaded from
   // their files again. The one that was not wanted for the longest time goes first.
-  const MAX_SHEETS = 12, loaded = new Map();
+  const MAX_SHEETS = 30, loaded = new Map();
   async function load(name) {
     const image = new Image();
     image.src = NV.SHEETS_FOLDER + name + ".png";
@@ -100,9 +104,9 @@
       this.ctx.imageSmoothingQuality = "high";
     }
     drawFigure(figure, x, y) {
-      const { ctx, view } = this, { facing, frame, animation } = figure, zoom = view.zoom * figure.scale, k = zoom / NV.SHEETS.scale;
+      const { ctx, view } = this, { facing, frame, animation, bodyType } = figure, zoom = view.zoom * figure.scale, k = zoom / NV.SHEETS.scale;
       const X = Math.round(view.x + x * view.zoom), Y = Math.round(view.y + y * view.zoom), at = facing * FRAME_COUNT + frame;
-      this.shadow(figure, X, Y, zoom, NV.SHEETS.animations[animation][frame]);
+      this.shadow(figure, X, Y, zoom, NV.SHEETS.animations[bodyType][animation][frame]);
       for (const { name, tint, light } of sheetsOf(figure)) {
         const corner = NV.SHEETS.sheets[name].at[at], picture = corner && cell(name, tint, light, facing, frame);
         if (picture) ctx.drawImage(picture, X + corner[0] * k, Y + corner[1] * k, picture.width * k, picture.height * k);
