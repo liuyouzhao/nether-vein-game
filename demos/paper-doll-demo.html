@@ -48,6 +48,7 @@
         <p class="note">Outer Layers are at the top. The equipment is hard-coded and does not change attributes.</p>
       </section>
       <section>
+        <div class="row" id="adapters" style="margin-bottom: 10px"><span>Render adapter</span></div>
         <div class="row" id="animations"></div>
         <canvas id="stage" style="margin-top: 10px"></canvas>
         <div class="row" style="margin: 10px 0">
@@ -87,12 +88,17 @@
     <script src="rendering/greybox-figure.js"></script>
     <script src="rendering/greybox-art.js"></script>
     <script src="rendering/greybox-adapter.js"></script>
+    <script src="rendering/real-poses.js"></script>
+    <script src="rendering/real-figure.js"></script>
+    <script src="rendering/real-art.js"></script>
+    <script src="rendering/real-adapter.js"></script>
     <script>
       // Only the controls of this test page.
-      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, RenderSystem, GreyboxAdapter, compose, frameAt } = NV;
+      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
-      const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand" };
+      const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand", adapter: "greybox" };
       let doll = TEST_CHARACTERS.hero.create();
+      const ADAPTERS = { greybox: { name: "Greybox", create: GreyboxAdapter }, real: { name: "Real", create: RealAdapter } };
       const views = Object.fromEntries(["stage", "facings", "frames"].map((id) => [id, new RenderSystem(new GreyboxAdapter($(id)))]));
 
       function addButton(parent, text, press) {
@@ -104,7 +110,8 @@
       }
       const mark = (buttons, chosen) => Object.entries(buttons).forEach(([k, b]) => b.classList.toggle("on", k === chosen));
 
-      const characterButtons = {}, animationButtons = {};
+      const characterButtons = {}, animationButtons = {}, adapterButtons = {};
+      for (const [id, a] of Object.entries(ADAPTERS)) adapterButtons[id] = addButton($("adapters"), a.name, () => chooseAdapter(id));
       for (const [id, c] of Object.entries(TEST_CHARACTERS)) characterButtons[id] = addButton($("characters"), c.name, () => chooseCharacter(id));
       for (const [id, a] of Object.entries(ANIMATIONS)) animationButtons[id] = addButton($("animations"), a.name, () => chooseAnimation(id));
 
@@ -114,6 +121,12 @@
         $("hand").value = state.attackHand = id === "mage" ? "offHand" : "mainHand";
         doll = TEST_CHARACTERS[id].create();
         showDoll();
+      }
+      function chooseAdapter(id) {
+        state.adapter = id;
+        for (const [view, system] of Object.entries(views)) system.useAdapter(new ADAPTERS[id].create($(view)));
+        mark(adapterButtons, id);
+        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". Only the body and the hair. Equipment is not drawn yet." : "");
       }
       function chooseAnimation(id) {
         Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });
@@ -169,8 +182,14 @@
         showLayers();
       }
 
+      // The Real adapter has no equipment yet, so nothing may hide the hair.
+      function shownDoll() {
+        if (state.adapter !== "real") return doll;
+        const bare = new PaperDoll(doll.body), hair = doll.worn.head.hair;
+        return hair ? bare.wear("head", hair.id, hair.tint) : bare;
+      }
       function figure(extra) {
-        return compose(doll, { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: state.attackHand, ...extra });
+        return compose(shownDoll(), { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: state.attackHand, ...extra });
       }
       // Draws figures side by side. They all go through the render system.
       function drawRow(id, count, zoom, baseline, make) {
@@ -236,7 +255,7 @@
       $("hand").onchange = (e) => (state.attackHand = e.target.value);
       $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
       $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
-      $("adapter").textContent = "Render adapter: Greybox";
+      chooseAdapter("greybox");
       showDoll();
       requestAnimationFrame(draw);
     </script>

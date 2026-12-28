@@ -1,0 +1,134 @@
+// The Real figure: a skeleton, and curved surfaces around it. How each art
+// looks is in real-art.js, and light and pixels are in real-adapter.js.
+((NV) => {
+  const TAU = Math.PI * 2;
+
+  // Smooth curve through [t, value] keys.
+  function curve(keys, t) {
+    if (t <= keys[0][0]) return keys[0][1];
+    let i = 0;
+    while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+    const [a, from] = keys[i], [b, to] = keys[i + 1];
+    if (t >= b) return to;
+    const slope = (k) => {
+      const before = keys[Math.max(0, k - 1)], after = keys[Math.min(keys.length - 1, k + 1)];
+      return (after[1] - before[1]) / (after[0] - before[0]);
+    };
+    const w = b - a, x = (t - a) / w, x2 = x * x, x3 = x2 * x;
+    return (2 * x3 - 3 * x2 + 1) * from + (x3 - 2 * x2 + x) * w * slope(i) + (3 * x2 - 2 * x3) * to + (x3 - x2) * w * slope(i + 1);
+  }
+  // A soft bump around a centre, and a soft step between two values.
+  const bump = (x, centre, width) => Math.exp(-(((x - centre) / width) ** 2));
+  const step = (from, to, x) => {
+    const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const sub = (a, b) => add(a, b, -1);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => {
+    const l = Math.hypot(...a) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  };
+
+  // The middle joint of a limb. bend is the direction in which it points.
+  function middleJoint(a, b, first, second, bend) {
+    const d = sub(b, a), n = unit(d);
+    const length = Math.min(Math.hypot(...d), first + second - 0.01);
+    const along = (first * first - second * second + length * length) / (2 * length);
+    const side = Math.sqrt(Math.max(0, first * first - along * along));
+    const out = unit(add(bend, n, -dot(bend, n)));
+    return { joint: add(add(a, n, along), out, side), end: add(a, n, length) };
+  }
+
+  class RealFigure {
+    constructor(figure) {
+      this.figure = figure;
+      this.female = figure.bodyType === "female";
+      this.size = NV.realMeasure(figure.bodyType);
+      this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size);
+      this.surfaces = [];
+      this.buildSkeleton();
+    }
+
+    buildSkeleton() {
+      const { size, pose } = this;
+      this.legs = {};
+      this.arms = {};
+      for (const s of [1, -1]) {
+        const hip = [0, size.hipWidth * s, size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
+        const leg = middleJoint(hip, foot, size.thigh, size.shin, [1, 0.12 * s, 0]);
+        this.legs[s] = { hip, knee: leg.joint, ankle: leg.end };
+        const shoulder = this.lean([0, size.shoulderWidth * s, size.shoulder]), hand = this.lean(pose.hands[s]);
+        const arm = middleJoint(shoulder, hand, size.upperArm, size.forearm, [-0.8, 0.35 * s, -0.4]);
+        this.arms[s] = { shoulder, elbow: arm.joint, wrist: arm.end };
+      }
+    }
+
+    // ---- Positions ----
+    // Upper body: leans at the hip and follows its height.
+    lean([f, r, z]) {
+      const { lean, drop, lift } = this.pose, { hip } = this.size, h = z - hip;
+      return [f * Math.cos(lean) + h * Math.sin(lean), r, hip + h * Math.cos(lean) - f * Math.sin(lean) - drop + lift];
+    }
+    // Head: also nods at the neck.
+    nod([f, r, z]) {
+      const { nod } = this.pose, { neck } = this.size, h = z - neck;
+      return this.lean([f * Math.cos(nod) + h * Math.sin(nod), r, neck + h * Math.cos(nod) - f * Math.sin(nod)]);
+    }
+    // The whole figure falls on its back when it dies.
+    fall([f, r, z]) {
+      const a = this.pose.fall;
+      return a ? [f * Math.cos(a) - z * Math.sin(a), r, Math.max(0.3, z * Math.cos(a) + f * Math.sin(a) + 4 * Math.sin(a))] : [f, r, z];
+    }
+
+    // ---- Surfaces ----
+    // A closed tube. point(t, angle) gives { at, color, shine }, with t from 0
+    // to 1 along the tube. Its first and last ring should be very small.
+    surface(rings, sides, point) {
+      const points = [], colors = [], shines = [], normals = [];
+      for (let i = 0; i <= rings; i++)
+        for (let k = 0; k < sides; k++) {
+          const { at, color, shine = 0 } = point(i / rings, (k * TAU) / sides);
+          points.push(this.fall(at));
+          colors.push(color);
+          shines.push(shine);
+        }
+      const index = (i, k) => i * sides + ((k + sides) % sides);
+      let outside = 0;
+      for (let i = 0; i <= rings; i++) {
+        let centre = [0, 0, 0];
+        for (let k = 0; k < sides; k++) centre = add(centre, points[index(i, k)], 1 / sides);
+        for (let k = 0; k < sides; k++) {
+          const along = sub(points[index(Math.min(rings, i + 1), k)], points[index(Math.max(0, i - 1), k)]);
+          const around = sub(points[index(i, k + 1)], points[index(i, k - 1)]);
+          const n = unit(cross(around, along));
+          normals.push(n);
+          outside += dot(n, sub(points[index(i, k)], centre));
+        }
+      }
+      if (outside < 0) for (const n of normals) for (const axis of [0, 1, 2]) n[axis] = -n[axis];
+      this.surfaces.push({ points, normals, colors, shines, rings, sides });
+    }
+    // A limb over a middle joint. radius(t) gives [to the front, to the side],
+    // and t is 1 at the joint and 2 at the end. The joint is a little round.
+    limb([a, b, c], front, radius, look, sides = 16) {
+      const ROUND = 0.22, first = sub(b, a), second = sub(c, b);
+      const centre = (t) => {
+        if (Math.abs(t - 1) >= ROUND) return t < 1 ? add(a, first, t) : add(b, second, t - 1);
+        const from = add(b, first, -ROUND), to = add(b, second, ROUND), x = (t - 1 + ROUND) / (2 * ROUND);
+        return add(add(add([0, 0, 0], from, (1 - x) ** 2), b, 2 * x * (1 - x)), to, x * x);
+      };
+      this.surface(28, sides, (share, angle) => {
+        const t = share * 2, bent = step(1 - ROUND, 1 + ROUND, t);
+        const along = unit(add(add([0, 0, 0], unit(first), 1 - bent), unit(second), bent));
+        const u = unit(add(front, along, -dot(front, along))), v = cross(along, u), [rf, rs] = radius(t, angle);
+        return { at: add(add(centre(t), u, Math.cos(angle) * rf), v, Math.sin(angle) * rs), ...look(t, angle) };
+      });
+    }
+  }
+
+  Object.assign(NV, { RealFigure, realMath: { curve, bump, step, add, sub, unit, cross, dot } });
+})((globalThis.NV ??= {}));
