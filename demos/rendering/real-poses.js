@@ -93,13 +93,44 @@
     }
   }
 
+  // How far a hand is closed: 0 is flat and 1 is a fist.
+  const RELAXED = 0.25;
+  function gripOf(animation, frame, attacks) {
+    const t = frame / (NV.FRAME_COUNT - 1), hold = (value) => {
+      // Closes before the blow and opens again after it.
+      const k = Math.min(1, t / 0.2, (1 - t) / 0.15);
+      return RELAXED + (value - RELAXED) * k * k * (3 - 2 * k);
+    };
+    switch (animation) {
+      case "run": return 0.7;
+      case "melee": case "shoot": return hold(attacks ? 1 : 0.55);
+      case "cast": return hold(1);
+      case "hit": return hold(0.65);
+      case "death": return RELAXED * (1 - 0.6 * Math.min(1, t / 0.8));
+      default: return RELAXED;
+    }
+  }
+  // A walking foot lands on its heel and leaves the ground with its toes.
+  function walkingToes(loop, s) {
+    const a = loop * 2 * Math.PI + (s > 0 ? 0 : Math.PI), near = (at, width) => Math.exp((Math.cos(a - at) - 1) / width);
+    return 0.62 * near(1.55 * Math.PI, 0.16) - 0.3 * near(0.42 * Math.PI, 0.1);
+  }
+  // The lowest height of the ankle at which the ball and the heel of a turned
+  // foot do not go into the ground.
+  const BALL = 0.068, HEEL = 0.03;
+  function overGround(down, size) {
+    const front = down > 0 ? BALL * Math.sin(Math.min(1.5, down)) : HEEL * Math.sin(Math.min(1.5, -down));
+    return front * size.height + size.ankle * Math.cos(down);
+  }
+
   function pose(animation, frame, attackSide, size) {
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
     // Longer legs show a bent knee more, so breathing moves the hip less.
-    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, lying: 0 };
+    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, lying: 0 };
     for (const s of [1, -1]) {
-      out.toes[s] = { out: 0, down: 0 };
+      out.toes[s] = { out: 0, down: animation === "walk" ? walkingToes(frame / NV.FRAME_COUNT, s) : 0 };
+      out.grip[s] = gripOf(animation, frame, s === attackSide);
       const [f, r, z] = p.feet[s], hand = p.hands[s];
       out.feet[s] = [f * leg, (r / FROM.stance) * size.hipWidth * 1.15, z * leg + size.ankle];
       // Empty hands hang down. The Animation moves them from there.
@@ -111,6 +142,14 @@
       ];
     }
     if (animation === "run") run(out, frame / NV.FRAME_COUNT, size);
+    if (animation !== "death")
+      for (const s of [1, -1]) {
+        const { down } = out.toes[s], lowest = overGround(down, size), high = out.feet[s][2] + out.lift;
+        out.feet[s][2] += Math.max(0, lowest - high);
+        // The toes stay flat while the ball of the foot is on the ground.
+        const near = Math.min(1, Math.max(0, 1 - (high - lowest) / (0.05 * size.height)));
+        out.toes[s].bend = Math.max(0, down) * near;
+      }
     if (animation === "death") lieDown(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     return out;
   }

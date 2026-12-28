@@ -50,6 +50,7 @@
       this.size = NV.realMeasure(figure.bodyType);
       this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size);
       this.surfaces = [];
+      this.fine = false;
       this.buildSkeleton();
     }
 
@@ -88,7 +89,8 @@
 
     // ---- Surfaces ----
     // A closed tube. point(t, angle) gives { at, color, shine }, with t from 0
-    // to 1 along the tube. Its first and last ring should be very small.
+    // to 1 along the tube. Its first and last ring should be very small. Between
+    // surfaces made with fine = true, edges stay visible, as between fingers.
     surface(rings, sides, point) {
       const points = [], colors = [], shines = [], normals = [];
       for (let i = 0; i <= rings; i++)
@@ -112,18 +114,18 @@
         }
       }
       if (outside < 0) for (const n of normals) for (const axis of [0, 1, 2]) n[axis] = -n[axis];
-      this.surfaces.push({ points, normals, colors, shines, rings, sides });
+      this.surfaces.push({ points, normals, colors, shines, rings, sides, fine: this.fine });
     }
     // A limb over a middle joint. radius(t) gives [to the front, to the side],
     // and t is 1 at the joint and 2 at the end. The joint is a little round.
-    limb([a, b, c], front, radius, look, sides = 16) {
+    limb([a, b, c], front, radius, look, sides = 16, rings = 28) {
       const ROUND = 0.22, first = sub(b, a), second = sub(c, b);
       const centre = (t) => {
         if (Math.abs(t - 1) >= ROUND) return t < 1 ? add(a, first, t) : add(b, second, t - 1);
         const from = add(b, first, -ROUND), to = add(b, second, ROUND), x = (t - 1 + ROUND) / (2 * ROUND);
         return add(add(add([0, 0, 0], from, (1 - x) ** 2), b, 2 * x * (1 - x)), to, x * x);
       };
-      this.surface(28, sides, (share, angle) => {
+      this.surface(rings, sides, (share, angle) => {
         const t = share * 2, bent = step(1 - ROUND, 1 + ROUND, t);
         const along = unit(add(add([0, 0, 0], unit(first), 1 - bent), unit(second), bent));
         const u = unit(add(front, along, -dot(front, along))), v = cross(along, u), [rf, rs] = radius(t, angle);

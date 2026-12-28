@@ -1,7 +1,7 @@
 // How the Real adapter draws each art. Every entry adds its surfaces to a
 // RealFigure. Now there are only the body and the hair. Equipment comes later.
 ((NV) => {
-  const { curve, bump, step, add, sub, unit, cross } = NV.realMath;
+  const { curve, bump, step, add, sub, unit, cross, dot } = NV.realMath;
   const SIDES = [1, -1];
 
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -26,12 +26,12 @@
   // the middle joint and 2 the end.
   const LIMBS = {
     male: {
-      arm: [[0, 0.004], [0.06, 0.026], [0.25, 0.033], [0.6, 0.032], [1, 0.023], [1.25, 0.027], [1.7, 0.019], [2, 0.0155]],
-      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.05], [0.75, 0.041], [1, 0.034], [1.3, 0.036], [1.7, 0.023], [1.9, 0.02], [2, 0.021]],
+      arm: [[0, 0.004], [0.06, 0.026], [0.25, 0.033], [0.6, 0.032], [1, 0.023], [1.25, 0.027], [1.7, 0.019], [1.9, 0.0158], [2, 0.013]],
+      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.05], [0.75, 0.041], [1, 0.034], [1.3, 0.036], [1.7, 0.023], [1.88, 0.0195], [1.96, 0.0175], [2, 0.012]],
     },
     female: {
-      arm: [[0, 0.004], [0.06, 0.022], [0.25, 0.025], [0.6, 0.022], [1, 0.018], [1.25, 0.02], [1.7, 0.0145], [2, 0.012]],
-      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.049], [0.75, 0.036], [1, 0.028], [1.3, 0.03], [1.7, 0.019], [1.9, 0.0165], [2, 0.018]],
+      arm: [[0, 0.004], [0.06, 0.022], [0.25, 0.025], [0.6, 0.022], [1, 0.018], [1.25, 0.02], [1.7, 0.0145], [1.9, 0.0122], [2, 0.01]],
+      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.049], [0.75, 0.036], [1, 0.028], [1.3, 0.03], [1.7, 0.019], [1.88, 0.016], [1.96, 0.0145], [2, 0.01]],
     },
   };
 
@@ -67,7 +67,7 @@
     for (const s of SIDES) {
       const { hip, knee, ankle } = m.legs[s], { shoulder, elbow, wrist } = m.arms[s];
       const short = female ? 0.22 : 0.42;
-      m.limb([hip, knee, add(ankle, [0, 0, -0.016 * h])], [1, 0, 0], (t, angle) => {
+      m.limb([hip, knee, add(ankle, unit(sub(ankle, knee)), 0.012 * h)], [1, 0, 0], (t, angle) => {
         const r = curve(shape.leg, t) * h, back = Math.max(0, -Math.cos(angle));
         const calf = 0.012 * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
         const cloth = t < short ? 0.004 * h : 0;
@@ -87,33 +87,81 @@
       foot(m, s, skin);
     }
   }
-  // Simple shapes for now. Hands and feet are a step of their own.
+  // All sizes of hands and feet are shares of the body height.
   function hand(m, s, skin) {
-    const { elbow, wrist } = m.arms[s], h = m.size.height, along = unit(sub(wrist, elbow)), length = h * 0.075;
-    const start = add(wrist, along, -0.02 * h), tip = add(wrist, along, length), k = m.female ? 0.8 : 1;
-    // The palm of a lying body is flat on the ground.
-    const wide = unit(mix([1, 0, 0], cross([1, 0, 0], along).map((v) => v * -s), m.pose.lying));
-    m.limb([start, add(wrist, along, length / 2), tip], wide, (t) => {
-      const r = Math.sqrt(Math.max(0.001, 1 - ((t - 0.85) / 1.16) ** 2));
-      const near = 1 - step(0, 0.7, t);
-      return [(0.021 * r - 0.001 * near) * h * k, (0.012 * r + 0.006 * near) * h * k];
-    }, () => ({ color: skin, shine: 0.3 }), 12);
+    const { elbow, wrist } = m.arms[s], h = m.size.height * (m.female ? 0.88 : 1), slim = m.female ? 0.86 : 1, grip = m.pose.grip[s];
+    // along points to the fingers, palm out of the palm, and thumb to the thumb.
+    const along = unit(sub(wrist, elbow)), wanted = mix([0, -s, 0], [-1, 0, 0], m.pose.lying);
+    const palm = unit(add(wanted, along, -dot(wanted, along))), thumb = cross(palm, along).map((v) => v * s);
+    const at = (x, y, z) => add(add(add(wrist, along, x * h), thumb, y * h * slim), palm, z * h);
+    const look = () => ({ color: skin, shine: 0.25 });
+    m.surface(14, 16, (t, angle) => {
+      const side = Math.sin(angle), wide = curve([[0, 0.002], [0.08, 0.0148], [0.35, 0.0175], [0.75, 0.0225], [0.93, 0.0205], [1, 0.003]], t);
+      const thick = curve([[0, 0.002], [0.08, 0.0145], [0.35, 0.0128], [0.8, 0.0095], [0.93, 0.0075], [1, 0.002]], t);
+      // The ball of the thumb.
+      const ball = 0.006 * bump(t, 0.42, 0.18) * Math.max(0, side) * Math.max(0, Math.cos(angle) + 0.4);
+      return { at: at(-0.012 + 0.066 * t, side * (wide + ball * 0.6), Math.cos(angle) * thick + ball), ...look() };
+    });
+    // From the forefinger to the little finger: place across the palm and length.
+    const FINGERS = [[0.0155, 0.044, 0], [0.0052, 0.049, 0.002], [-0.0052, 0.045, 0.001], [-0.015, 0.036, -0.003]];
+    m.fine = true;
+    FINGERS.forEach(([y, length, x], i) => {
+      const first = 0.12 + grip * 1.35 + i * 0.05 * (1 - grip), second = first + 0.18 + grip * 1.55, spread = y * 0.25 * (1 - grip);
+      const start = [0.046 + x, y, 0], joint = [start[0] + Math.cos(first) * length * 0.5, y + spread, Math.sin(first) * length * 0.5];
+      const tip = [joint[0] + Math.cos(second) * length * 0.5, y + spread * 1.6, joint[2] + Math.sin(second) * length * 0.5];
+      const r = (i === 3 ? 0.0046 : 0.0054) * h * slim;
+      m.limb([at(...start), at(...joint), at(...tip)], thumb, (t) => {
+        const k = t > 1.75 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.75) / 0.25) ** 2)) * 0.83 : (1 - 0.1 * t) * (0.6 + 0.4 * step(0, 0.3, t));
+        return [r * k, r * k];
+      }, look, 8, 12);
+    });
+    // The thumb lies beside the palm, and in front of the fingers of a fist.
+    const base = [0.008, 0.013, 0.004], joint = mix([0.032, 0.029, 0.009], [0.033, 0.021, 0.02], grip), tip = mix([0.054, 0.032, 0.013], [0.043, 0.002, 0.029], grip);
+    m.limb([at(...base), at(...joint), at(...tip)], thumb, (t) => {
+      const k = t > 1.7 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.7) / 0.3) ** 2)) : 1.15 - 0.15 * t;
+      return [0.0064 * h * slim * k, 0.0064 * h * slim * k];
+    }, look, 8, 12);
+    m.fine = false;
   }
   function foot(m, s, skin) {
-    const [f, r, z] = m.legs[s].ankle, h = m.size.height, k = m.female ? 0.88 : 1, { out, down } = m.pose.toes[s];
-    // Turns a position around the ankle: first the toes down, then to the outside.
-    const turn = ([x, y, up]) => {
-      const front = x * Math.cos(down) + up * Math.sin(down), high = up * Math.cos(down) - x * Math.sin(down);
-      return [f + front * Math.cos(out) - y * s * Math.sin(out), r + y * Math.cos(out) + front * s * Math.sin(out), z + high];
+    const [f, r, z] = m.legs[s].ankle, h = m.size.height, k = m.female ? 0.9 : 1, slim = m.female ? 0.86 : 1, { out, down, bend = 0 } = m.pose.toes[s];
+    const BALL = 0.068;
+    // Positions are from the ankle: front, outside, up from the sole. The toes
+    // bend at the ball. Then the foot turns around the ankle, first down and
+    // then to the outside.
+    const at = (front, side, up) => {
+      let x = front * k, y = side * slim, high = up;
+      if (x > BALL && bend) {
+        const more = x - BALL;
+        [x, high] = [BALL + more * Math.cos(bend) - high * Math.sin(bend), high * Math.cos(bend) + more * Math.sin(bend)];
+      }
+      high -= m.size.ankle / h;
+      const a = (x * Math.cos(down) + high * Math.sin(down)) * h, b = (high * Math.cos(down) - x * Math.sin(down)) * h;
+      return [f + a * Math.cos(out) - y * h * s * Math.sin(out), r + (y * h * Math.cos(out) + a * Math.sin(out)) * s, z + b];
     };
-    m.surface(16, 14, (t, angle) => {
-      const round = Math.sqrt(Math.max(0.001, 1 - (2 * t - 1) ** 4)), high = (0.042 - 0.026 * t) * h * round;
-      return {
-        at: turn([(-0.032 + 0.135 * t) * h * k, (0.02 + 0.006 * bump(t, 0.7, 0.2)) * h * k * round * Math.sin(angle) + t * 0.01 * h * s, Math.max(0, high * (0.5 + 0.5 * Math.cos(angle))) - m.size.ankle]),
-        color: skin,
-        shine: 0.25,
-      };
+    const look = () => ({ color: skin, shine: 0.22 });
+    // Heel, arch and ball. side is 1 on the outside and -1 on the inside.
+    m.surface(26, 20, (t, angle) => {
+      const side = Math.sin(angle), up = Math.cos(angle);
+      const wide = curve([[0, 0.0155], [0.25, 0.0165], [0.5, 0.017], [0.8, 0.023], [1, 0.021]], t);
+      const top = curve([[0, 0.034], [0.1, 0.042], [0.22, 0.05], [0.4, 0.046], [0.6, 0.031], [0.85, 0.0165], [1, 0.011]], t);
+      const arch = 0.012 * bump(t, 0.5, 0.17) * step(0.5, -0.8, side);
+      // Both ends are round.
+      const end = Math.min(1, t / 0.13, (1 - t) / 0.07), round = Math.sqrt(Math.max(0.0004, 1 - (1 - end) ** 2));
+      const height = up > 0 ? 0.45 * top + 0.55 * top * up : 0.45 * top * (1 + up) ** 0.6 + arch * -up, middle = 0.4 * top;
+      return { at: at(-0.036 + 0.122 * t, side * wide * round * (up > 0 ? 1 - 0.25 * up * (1 - t) : 1) + 0.004 * t, middle + (height - middle) * round), ...look() };
     });
+    // From the big toe to the little toe: place, front end and thickness.
+    const TOES = [[-0.0125, 0.116, 0.0088], [0.0005, 0.114, 0.0062], [0.0092, 0.109, 0.0058], [0.0165, 0.103, 0.0053], [0.0225, 0.096, 0.005]];
+    m.fine = true;
+    for (const [side, end, r] of TOES) {
+      const start = at(end - 0.034, side * 0.72, r * 1.1), joint = at(end - 0.015, side, r + 0.0015), tip = at(end, side * 0.98, r * 0.85);
+      m.limb([start, joint, tip], [0, 0, 1], (t) => {
+        const j = t > 1.5 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.5) / 0.5) ** 2)) : 0.45 + 0.55 * step(0, 0.8, t);
+        return [r * 0.9 * j * h, r * j * h * slim];
+      }, look, 8, 10);
+    }
+    m.fine = false;
   }
 
   // The head, from the chin (0) to the top (1), as shares of the head height:

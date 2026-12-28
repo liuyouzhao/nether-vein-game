@@ -33,10 +33,12 @@
     return { surfaces, box };
   }
 
-  // For every pixel: depth, direction, colour and shine of the closest surface.
+  // For every pixel: depth, and direction (3), colour (3), shine and fine of the
+  // closest surface.
+  const SIZE = 8;
   function rasterize({ surfaces, box }, width, height) {
-    const n = width * height, depth = new Float32Array(n).fill(-1e9), data = new Float32Array(n * 7);
-    for (const { points, normals, colors, shines, rings, sides } of surfaces) {
+    const n = width * height, depth = new Float32Array(n).fill(-1e9), data = new Float32Array(n * SIZE);
+    for (const { points, normals, colors, shines, rings, sides, fine } of surfaces) {
       const triangle = (i, j, k) => {
         const p = points[i], q = points[j], r = points[k];
         const px = p[0] - box.left, py = p[1] - box.top, qx = q[0] - box.left, qy = q[1] - box.top, rx = r[0] - box.left, ry = r[1] - box.top;
@@ -53,12 +55,13 @@
             const d = u * p[2] + v * q[2] + w * r[2], at = y * width + x;
             if (d <= depth[at]) continue;
             depth[at] = d;
-            const o = at * 7;
+            const o = at * SIZE;
             for (let c = 0; c < 3; c++) {
               data[o + c] = u * A[c] + v * B[c] + w * C[c];
               data[o + 3 + c] = u * ca[c] + v * cb[c] + w * cc[c];
             }
             data[o + 6] = u * shines[i] + v * shines[j] + w * shines[k];
+            data[o + 7] = fine ? 1 : 0;
           }
       };
       for (let i = 0; i < rings; i++)
@@ -73,22 +76,24 @@
 
   // Directions are averaged with their neighbours, so that a limb flows into the
   // body without a hard edge.
-  function soften({ depth, data }, width, height, reach) {
+  function soften({ depth, data }, width, height, scale) {
     const out = new Float32Array(depth.length * 3);
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
         const at = y * width + x;
         if (depth[at] < -1e8) continue;
+        // Fingers and toes are small, so there only a little.
+        const fine = data[at * SIZE + 7], reach = Math.max(1, scale * (fine ? 0.1 : 0.45)), near = fine ? 0.18 : 0.9;
         let a = 0, b = 0, c = 0;
         for (let j = -2; j <= 2; j++)
           for (let i = -2; i <= 2; i++) {
             const X = x + Math.round((i * reach) / 2), Y = y + Math.round((j * reach) / 2);
             if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
             const o = Y * width + X;
-            if (Math.abs(depth[o] - depth[at]) > 0.9) continue;
-            a += data[o * 7];
-            b += data[o * 7 + 1];
-            c += data[o * 7 + 2];
+            if (Math.abs(depth[o] - depth[at]) > near) continue;
+            a += data[o * SIZE];
+            b += data[o * SIZE + 1];
+            c += data[o * SIZE + 2];
           }
         const l = Math.hypot(a, b, c) || 1;
         out[at * 3] = a / l;
@@ -98,31 +103,59 @@
     return out;
   }
 
-  const AROUND = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 2.4) * (0.35 + 0.07 * i), Math.sin(i * 2.4) * (0.35 + 0.07 * i)]);
-  function light({ depth, data }, width, height, scale) {
-    const normals = soften({ depth, data }, width, height, Math.max(1, scale * 0.45));
-    const color = new Float32Array(depth.length * 3);
+  // How much of the light from the upper left is blocked by other parts of the
+  // body. Neighbours are averaged, so that the edge of a shadow is smooth.
+  function shadows({ depth }, width, height, scale) {
     const read = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -1e9 : depth[(y | 0) * width + (x | 0)]);
     // One step towards the light, on the picture and in depth.
     const stepX = LIGHT[0], stepY = LIGHT[1] * FLATTEN - LIGHT[2], stepDepth = LIGHT[1] * TILT + LIGHT[2] * FLATTEN;
+    const hard = new Float32Array(depth.length), soft = new Float32Array(depth.length);
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
         const at = y * width + x, d = depth[at];
         if (d < -1e8) continue;
-        const nx = normals[at * 3], ny = normals[at * 3 + 1], nz = normals[at * 3 + 2], o = at * 7;
-        // Corners get less light from around.
+        for (let i = 1; i <= 14; i++) {
+          const l = i * 0.5, over = read(x + stepX * l * scale, y + stepY * l * scale) - (d + stepDepth * l);
+          if (over < 6) hard[at] = Math.max(hard[at], Math.min(1, Math.max(0, over - 0.25) / 0.9) * (1 - i / 22));
+        }
+      }
+    const reach = Math.max(1, scale * 0.55);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const at = y * width + x, d = depth[at];
+        if (d < -1e8) continue;
+        let sum = 0, count = 0;
+        for (let j = -2; j <= 2; j++)
+          for (let i = -2; i <= 2; i++) {
+            const X = x + Math.round((i * reach) / 2), Y = y + Math.round((j * reach) / 2);
+            if (X < 0 || Y < 0 || X >= width || Y >= height || Math.abs(depth[Y * width + X] - d) > 0.9) continue;
+            sum += hard[Y * width + X];
+            count++;
+          }
+        soft[at] = sum / count;
+      }
+    return soft;
+  }
+
+  const AROUND = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 2.4) * (0.35 + 0.07 * i), Math.sin(i * 2.4) * (0.35 + 0.07 * i)]);
+  function light({ depth, data }, width, height, scale) {
+    const normals = soften({ depth, data }, width, height, scale);
+    const shade = shadows({ depth }, width, height, scale), color = new Float32Array(depth.length * 3);
+    const read = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -1e9 : depth[(y | 0) * width + (x | 0)]);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const at = y * width + x, d = depth[at];
+        if (d < -1e8) continue;
+        const nx = normals[at * 3], ny = normals[at * 3 + 1], nz = normals[at * 3 + 2], o = at * SIZE;
+        // Corners get less light from around. Between fingers they are smaller.
+        const size = data[o + 7] ? 0.32 : 1;
         let closed = 0;
         for (const [i, j] of AROUND) {
-          const over = read(x + i * 2.6 * scale, y + j * 2.6 * scale) - d - 0.25;
+          const over = (read(x + i * 2.6 * size * scale, y + j * 2.6 * size * scale) - d) / size - 0.25;
           if (over > 0 && over < 6) closed += Math.min(1, over / 1.4);
         }
         const open = 1 - 0.75 * (closed / AROUND.length);
-        // Shadow of other parts of the body.
-        let shadow = 0;
-        for (let i = 1; i <= 14; i++) {
-          const l = i * 0.5, over = read(x + stepX * l * scale, y + stepY * l * scale) - (d + stepDepth * l);
-          if (over < 6) shadow = Math.max(shadow, Math.min(1, Math.max(0, over - 0.25) / 0.9) * (1 - i / 22));
-        }
+        const shadow = shade[at];
         const facing = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2], lit = Math.max(0, facing * 0.92 + 0.08) * (1 - 0.8 * shadow);
         const eye = Math.max(0, ny * EYE[1] + nz * EYE[2]);
         const rim = Math.max(0, nx * BACK_LIGHT[0] + ny * BACK_LIGHT[1] + nz * BACK_LIGHT[2] + 0.25) * (1 - eye) ** 2;
