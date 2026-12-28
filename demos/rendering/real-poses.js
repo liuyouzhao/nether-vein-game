@@ -93,6 +93,92 @@
     }
   }
 
+  // Blows with a weapon in the right hand. For the left hand they are mirrored.
+  // Times are shares of the Animation, so a blow can be played at any speed: the
+  // body winds up, the hip leads, the arms follow, the blow stops for a moment
+  // when it hits, and then the body slowly stands up again.
+  // Body keys: [time, twist to the right, lean to the front, lean to the right,
+  // hip to the front, hip down, front foot, back foot]. Lengths are shares of the leg.
+  // Hands: positions from the middle of the shoulders [front, right, up] as
+  // shares of the arm length, where the shoulder is at about 0.35.
+  const BLOWS = {
+    melee: {
+      body: [
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0.28, 0.7, -0.14, 0.16, -0.1, 0.07, -0.2, 0.04],
+        [0.44, -0.4, 0.36, -0.06, 0.13, 0.11, 0.32, -0.16],
+        [0.54, -0.52, 0.48, -0.12, 0.17, 0.14, 0.32, -0.18],
+        [0.68, -0.5, 0.46, -0.12, 0.16, 0.13, 0.32, -0.18],
+        [1, 0, 0, 0, 0, 0, 0, 0],
+      ],
+      weaponHand: [[0.28, [-0.3, 0.72, 0.42]], [0.38, [0.35, 0.62, 0.55]], [0.47, [0.94, 0.34, 0.08]], [0.55, [0.88, 0.2, -0.28]], [0.68, [0.86, 0.18, -0.32]]],
+      otherHand: [[0.28, [0.42, -0.42, -0.5]], [0.5, [-0.38, -0.66, -0.55]], [0.68, [-0.36, -0.66, -0.56]]],
+    },
+    twoHandedMelee: {
+      body: [
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0.32, 0.95, -0.16, 0.2, -0.14, 0.12, -0.22, 0.08],
+        [0.46, -0.45, 0.46, -0.06, 0.18, 0.18, 0.42, -0.22],
+        [0.56, -0.58, 0.62, -0.16, 0.22, 0.23, 0.42, -0.24],
+        [0.72, -0.56, 0.6, -0.16, 0.21, 0.22, 0.42, -0.24],
+        [1, 0, 0, 0, 0, 0, 0, 0],
+      ],
+      // The middle of the grip, and the direction of the weapon.
+      grip: [[0.32, [0.58, 0.32, 0.2]], [0.41, [0.66, 0.2, 0.32]], [0.49, [0.8, 0.02, -0.06]], [0.57, [0.69, -0.02, -0.4]], [0.72, [0.67, -0.03, -0.44]]],
+      weapon: [[0.32, [-0.6, 0.3, 0.75]], [0.41, [0.2, 0.3, 0.93]], [0.49, [0.95, -0.1, 0.1]], [0.57, [0.65, -0.45, -0.6]], [0.72, [0.6, -0.45, -0.65]]],
+    },
+  };
+  // Half the distance between two hands on one grip, as a share of the arm.
+  const GRIP = 0.1;
+
+  // Value between keys that comes to rest at every key.
+  function resting(keys, column, t) {
+    let i = 0;
+    while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+    const from = keys[i], to = keys[i + 1], x = Math.min(1, Math.max(0, (t - from[0]) / (to[0] - from[0])));
+    return from[column] + (to[column] - from[column]) * x * x * (3 - 2 * x);
+  }
+  function strike(out, blow, t, s, size) {
+    const leg = size.thigh + size.shin, reach = size.upperArm + size.forearm;
+    const [twist, lean, side, front, down, near, far] = [1, 2, 3, 4, 5, 6, 7].map((column) => resting(blow.body, column, t));
+    Object.assign(out, { twist: twist * s, lean, side: side * s, nod: -0.55 * lean, sway: 6 * lean, shift: [front * leg, 0], drop: down * leg });
+
+    // A hand starts and ends where it hangs at rest, and swings smoothly between.
+    const path = (keys, rest) => [0, 1, 2].map((axis) => NV.realMath.curve([[0, rest[axis]], ...keys.map(([time, p]) => [time, p[axis]]), [1, rest[axis]]], t));
+    const place = ([f, r, z]) => [f * reach, r * reach * s, size.shoulder + z * reach];
+    const share = ([f, r, z]) => [f / reach, (r * s) / reach, (z - size.shoulder) / reach];
+    if (blow.grip) {
+      // Both hands take the grip before the swing and let go of it at the end.
+      const middle = path(blow.grip, [0.45, 0.1, -0.6]), way = NV.realMath.unit(path(blow.weapon, [0.5, 0.2, 0.8]));
+      const x = Math.min(1, t / 0.2, (1 - t) / 0.2), held = x * x * (3 - 2 * x);
+      for (const hand of [1, -1]) {
+        const rest = share(out.hands[s * hand]);
+        out.hands[s * hand] = place(rest.map((v, i) => v + (middle[i] + way[i] * GRIP * hand - v) * held));
+        // Both arms are in front of the chest, so the elbows point down and out.
+        const down = hand > 0 ? [-0.4, 0.8 * s, -0.5] : [0.35, -0.45 * s, -0.8];
+        out.elbows[s * hand] = out.elbows[s * hand].map((v, i) => v + (down[i] - v) * held);
+      }
+    } else {
+      out.hands[s] = place(path(blow.weaponHand, share(out.hands[s])));
+      out.hands[-s] = place(path(blow.otherHand, share(out.hands[-s])));
+    }
+
+    // The foot on the side of the weapon steps forward. The other one pushes.
+    const step = Math.max(0, Math.sin((Math.PI * (t - 0.28)) / 0.18)) * (t > 0.28 && t < 0.46 ? 1 : 0);
+    const back = Math.max(0, Math.sin((Math.PI * (t - 0.72)) / 0.28)) * (t > 0.72 ? 1 : 0);
+    out.feet[s] = [near * leg, size.hipWidth * 1.35 * s, size.ankle + (0.07 * step + 0.04 * back) * leg];
+    out.feet[-s] = [far * leg, size.hipWidth * -1.35 * s, size.ankle];
+    out.toes[-s] = { out: 0, down: Math.max(0, front) * 2.6 };
+  }
+  // The hip sinks as far as needed, so that both feet reach their places.
+  function reachGround(out, size) {
+    const longest = (size.thigh + size.shin) * 0.985;
+    for (const s of [1, -1]) {
+      const [f, r, z] = out.feet[s], away = Math.hypot(f - out.shift[0], r - size.hipWidth * s - out.shift[1]);
+      out.drop = Math.max(out.drop, size.hip - z - Math.sqrt(Math.max(0, longest ** 2 - away ** 2)));
+    }
+  }
+
   // How far a hand is closed: 0 is flat and 1 is a fist.
   const RELAXED = 0.25;
   function gripOf(animation, frame, attacks) {
@@ -104,7 +190,7 @@
     switch (animation) {
       case "run": return 0.7;
       case "melee": case "shoot": return hold(attacks ? 1 : 0.55);
-      case "cast": return hold(1);
+      case "cast": case "twoHandedMelee": return hold(1);
       case "hit": return hold(0.65);
       case "death": return RELAXED * (1 - 0.6 * Math.min(1, t / 0.8));
       default: return RELAXED;
@@ -127,9 +213,10 @@
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
     // Longer legs show a bent knee more, so breathing moves the hip less.
-    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, lying: 0 };
+    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, elbows: {}, lying: 0, twist: 0, side: 0, shift: [0, 0] };
     for (const s of [1, -1]) {
       out.toes[s] = { out: 0, down: animation === "walk" ? walkingToes(frame / NV.FRAME_COUNT, s) : 0 };
+      out.elbows[s] = [-0.8, 0.35 * s, -0.4]; // Where the elbow points.
       out.grip[s] = gripOf(animation, frame, s === attackSide);
       const [f, r, z] = p.feet[s], hand = p.hands[s];
       out.feet[s] = [f * leg, (r / FROM.stance) * size.hipWidth * 1.15, z * leg + size.ankle];
@@ -141,6 +228,8 @@
         size.shoulder - reach * 0.96 + (hand[2] - FROM.hand[2]) * arm,
       ];
     }
+    const blow = BLOWS[animation];
+    if (blow) strike(out, blow, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     if (animation === "run") run(out, frame / NV.FRAME_COUNT, size);
     if (animation !== "death")
       for (const s of [1, -1]) {
@@ -150,6 +239,7 @@
         const near = Math.min(1, Math.max(0, 1 - (high - lowest) / (0.05 * size.height)));
         out.toes[s].bend = Math.max(0, down) * near;
       }
+    if (blow) reachGround(out, size);
     if (animation === "death") lieDown(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     return out;
   }

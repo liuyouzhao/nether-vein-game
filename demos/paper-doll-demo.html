@@ -122,8 +122,14 @@
         doll = TEST_CHARACTERS[id].create();
         showDoll();
       }
+      // Only the Real adapter has poses for these.
+      const REAL_ONLY = ["twoHandedMelee"];
       function chooseAdapter(id) {
         state.adapter = id;
+        for (const animation of REAL_ONLY) {
+          animationButtons[animation].disabled = id !== "real";
+          if (id !== "real" && state.animation === animation) chooseAnimation("melee");
+        }
         for (const [view, system] of Object.entries(views)) system.useAdapter(new ADAPTERS[id].create($(view)));
         mark(adapterButtons, id);
         $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". Only the body and the hair. Equipment is not drawn yet." : "");

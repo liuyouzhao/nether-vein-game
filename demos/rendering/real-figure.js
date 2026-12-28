@@ -33,6 +33,9 @@
     return [a[0] / l, a[1] / l, a[2] / l];
   };
 
+  // Turns a position to the right, around the vertical axis.
+  const turn = ([f, r, z], angle) => (angle ? [f * Math.cos(angle) - r * Math.sin(angle), r * Math.cos(angle) + f * Math.sin(angle), z] : [f, r, z]);
+
   // The middle joint of a limb. bend is the direction in which it points.
   function middleJoint(a, b, first, second, bend) {
     const d = sub(b, a), n = unit(d);
@@ -61,24 +64,28 @@
       this.legs = {};
       this.arms = {};
       for (const s of [1, -1]) {
-        const hip = [0, size.hipWidth * s, size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
+        const hip = [pose.shift[0], size.hipWidth * s + pose.shift[1], size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
         const leg = middleJoint(hip, foot, size.thigh, size.shin, bend([1, 0.12 * s, 0], [0.1, s, 0]));
         this.legs[s] = { hip, knee: leg.joint, ankle: leg.end };
-        const shoulder = this.lean([0, size.shoulderWidth * s, size.shoulder]), hand = this.lean(pose.hands[s]);
-        const arm = middleJoint(shoulder, hand, size.upperArm, size.forearm, bend([-0.8, 0.35 * s, -0.4], [-0.45, 0.75 * s, -0.5]));
+        const shoulder = this.lean([0, size.shoulderWidth * s, size.shoulder]), hand = this.lean(pose.hands[s], 1);
+        const arm = middleJoint(shoulder, hand, size.upperArm, size.forearm, bend(turn(pose.elbows[s], pose.twist), [-0.45, 0.75 * s, -0.5]));
         this.arms[s] = { shoulder, elbow: arm.joint, wrist: arm.end };
       }
     }
 
     // ---- Positions ----
-    // Upper body: leans at the hip and follows its height.
-    lean([f, r, z]) {
-      const { lean, drop, lift } = this.pose, { hip } = this.size, h = z - hip;
-      return [f * Math.cos(lean) + h * Math.sin(lean), r, hip + h * Math.cos(lean) - f * Math.sin(lean) - drop + lift];
+    // Upper body: turns around the spine, leans to the side and to the front at
+    // the hip, and moves with the hip. turned is the share of the turn: 0 at the
+    // hip and 1 at the shoulders. The hands always turn with the shoulders.
+    lean([f, r, z], turned = step(0.1, 0.9, (z - this.size.hip) / (this.size.shoulder - this.size.hip))) {
+      const { lean, side, twist, shift, drop, lift } = this.pose, { hip } = this.size;
+      const [front, right] = turn([f, r, 0], twist * turned), h = z - hip;
+      const across = right * Math.cos(side) + h * Math.sin(side), up = h * Math.cos(side) - right * Math.sin(side);
+      return [front * Math.cos(lean) + up * Math.sin(lean) + shift[0], across + shift[1], hip + up * Math.cos(lean) - front * Math.sin(lean) - drop + lift];
     }
-    // Head: also nods at the neck.
-    nod([f, r, z]) {
-      const { nod } = this.pose, { neck } = this.size, h = z - neck;
+    // Head: also nods at the neck, and looks ahead while the shoulders turn.
+    nod(p) {
+      const { nod, twist } = this.pose, { neck } = this.size, [f, r, z] = turn(p, twist * -0.75), h = z - neck;
       return this.lean([f * Math.cos(nod) + h * Math.sin(nod), r, neck + h * Math.cos(nod) - f * Math.sin(nod)]);
     }
     // The whole figure falls on its back when it dies.

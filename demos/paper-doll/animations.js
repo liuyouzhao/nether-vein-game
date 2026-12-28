@@ -13,6 +13,7 @@
     walk: { name: "Walk", seconds: 0.95, loop: true },
     run: { name: "Run", seconds: 0.64, loop: true },
     melee: { name: "Melee", seconds: 0.55, loop: false },
+    twoHandedMelee: { name: "Two-Handed Melee", seconds: 0.55, loop: false },
     shoot: { name: "Shoot", seconds: 0.55, loop: false },
     cast: { name: "Cast", seconds: 0.7, loop: false },
     hit: { name: "Hit", seconds: 0.4, loop: false },
