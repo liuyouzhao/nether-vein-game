@@ -5,7 +5,7 @@
 // It can only show what there are sheets for. Everything else is not drawn.
 ((NV) => {
   const { FRAME_COUNT } = NV;
-  const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 4000;
+  const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 1500;
 
   // ---- Which sheets a figure needs ----
   // What the hands hold together, as in the names of the sheets.
@@ -26,32 +26,25 @@
   }
 
   // ---- Loading ----
-  // The files are small, but unpacked sheets are large. So all files can be loaded at
-  // once, and only the sheets of the next Animation are unpacked before it starts.
-  const images = new Map();
-  function load(name) {
-    if (!images.has(name)) {
-      const image = new Image();
-      const ready = new Promise((done, failed) => Object.assign(image, { onload: () => done(image), onerror: () => failed(new Error("No sheet: " + name)) }));
-      image.src = NV.SHEETS_FOLDER + name + ".png";
-      images.set(name, { image, ready });
-    }
-    return images.get(name).ready;
+  // Unpacked sheets are large. So only a few are kept, and the others are loaded from
+  // their files again. The one that was not wanted for the longest time goes first.
+  const MAX_SHEETS = 12, loaded = new Map();
+  async function load(name) {
+    const image = new Image();
+    image.src = NV.SHEETS_FOLDER + name + ".png";
+    await image.decode();
+    return createImageBitmap(image);
   }
-  // Unpacked sheets. The one that was not wanted for the longest time is dropped first.
-  const MAX_UNPACKED = 16, unpacked = new Map();
-  async function unpackOne(name) {
-    const sheet = unpacked.get(name) ?? (await createImageBitmap(await load(name)));
-    unpacked.delete(name);
-    unpacked.set(name, sheet);
-    if (unpacked.size > MAX_UNPACKED) unpacked.delete(unpacked.keys().next().value);
+  function want(name) {
+    const sheet = loaded.get(name) ?? { bitmap: null };
+    sheet.ready ??= load(name).then((bitmap) => (sheet.bitmap = bitmap));
+    loaded.delete(name);
+    loaded.set(name, sheet);
+    if (loaded.size > MAX_SHEETS) loaded.delete(loaded.keys().next().value);
+    return sheet;
   }
-  const unpack = (figure) => Promise.all(sheetsOf(figure).map(({ name }) => unpackOne(name)));
-  // progress({ done, total }) is called after every sheet.
-  async function loadAll(names, progress = () => {}) {
-    let done = 0;
-    await Promise.all(names.map((name) => load(name).then(() => progress({ done: ++done, total: names.length }))));
-  }
+  // Ready when all sheets of the Animation of this figure are loaded.
+  const loadSheets = (figure) => Promise.all(sheetsOf(figure).map(({ name }) => want(name).ready));
 
   // ---- Tint ----
   // Skin and hair are painted in a light colour. A tint is multiplied, so it is the
@@ -75,11 +68,8 @@
       cells.set(key, canvas);
       return canvas;
     }
-    const image = unpacked.get(name), { width, height } = NV.SHEETS.sheets[name];
-    if (!image) {
-      unpackOne(name);
-      return null;
-    }
+    const image = want(name).bitmap, { width, height } = NV.SHEETS.sheets[name];
+    if (!image) return null;
     canvas = Object.assign(document.createElement("canvas"), { width, height });
     const c = canvas.getContext("2d"), draw = () => c.drawImage(image, frame * width, facing * height, width, height, 0, 0, width, height);
     draw();
@@ -135,5 +125,5 @@
     end() {}
   }
 
-  Object.assign(NV, { SheetAdapter, sheetsOf, loadSheets: loadAll, unpackSheets: unpack, SHEETS_FOLDER: "sheets/" });
+  Object.assign(NV, { SheetAdapter, sheetsOf, loadSheets, SHEETS_FOLDER: "sheets/" });
 })((globalThis.NV ??= {}));

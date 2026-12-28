@@ -29,18 +29,13 @@
       #cell { position: absolute; width: 6.25%; height: 12.5%; outline: 1px solid #edc891; }
       #loading { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; gap: 14px; background: #0d0b12; text-align: center; }
       #loading h1 { font-size: 30px; margin: 0; }
-      #loading p { margin: 0; color: #a89d8f; font-variant-numeric: tabular-nums; }
-      progress { appearance: none; display: block; width: min(420px, 80vw); height: 10px; border: 1px solid #51495f; background: #1f1c29; }
-      progress::-webkit-progress-bar { background: #1f1c29; }
-      progress::-webkit-progress-value { background: #7a3328; }
-      progress::-moz-progress-bar { background: #7a3328; }
+      #loading p { margin: 0; color: #a89d8f; }
       @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
     <div id="loading">
       <h1>Paper Doll Viewer</h1>
-      <progress max="1" value="0"></progress>
       <p role="status">Loading sheets</p>
     </div>
     <main>
@@ -83,7 +78,7 @@
     <script src="rendering/sheet-adapter.js"></script>
     <script src="sheets/index.js"></script>
     <script>
-      const { ANIMATIONS, FACINGS, FRAME_COUNT, PaperDoll, RenderSystem, SheetAdapter, sheetsOf, loadSheets, unpackSheets, compose, frameAt } = NV;
+      const { ANIMATIONS, FACINGS, FRAME_COUNT, PaperDoll, RenderSystem, SheetAdapter, sheetsOf, loadSheets, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
       const SKINS = { Pale: "#f3d9c4", Fair: "#f0c8a2", Light: "#e8b991", Olive: "#d3a277", Tan: "#c98f67", Brown: "#96603f", "Dark Brown": "#6b432e", Deep: "#4a2f23" };
       const HAIR_COLOURS = { Black: "#1f1b1d", "Dark Brown": "#3b271d", Brown: "#5b3a26", Auburn: "#7d3b22", Red: "#b5572f", Blond: "#c9a05c", Grey: "#8b8783", White: "#d9d5cf" };
@@ -112,12 +107,12 @@
         return buttons;
       }
       const possible = (animation) => (ATTACKS[animation] ? [...ATTACKS[animation], "None"] : CARRIED);
-      // The new Animation starts when its sheets are unpacked. Only the last choice counts.
+      // The new Animation starts when its sheets are loaded. Only the last choice counts.
       let wanted = 0;
       async function change(next) {
         const mine = ++wanted, all = { ...state, ...next };
         if (!possible(all.animation).includes(all.weapons)) all.weapons = possible(all.animation)[0];
-        await unpackSheets(figure({}, all));
+        await loadSheets(figure({}, all));
         if (mine !== wanted) return;
         Object.assign(state, { animation: all.animation, weapons: all.weapons });
         if (next.animation) Object.assign(state, { seconds: 0, frame: 0, playing: true });
@@ -209,17 +204,15 @@
       $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
 
       const message = (text) => (document.querySelector("#loading p").textContent = text);
-      if (!NV.SHEETS) message("There are no sheets yet. Run: node demos/tools/make-sheets.mjs");
+      const HELP = "Run: node demos/tools/make-sheets.mjs";
+      if (!NV.SHEETS) message("There are no sheets yet. " + HELP);
       else
-        loadSheets(Object.keys(NV.SHEETS.sheets), ({ done, total }) => {
-          document.querySelector("#loading progress").value = done / total;
-          message(`Loading sheets  ${done} / ${total}`);
-        }).then(() => change({})).then(
+        change({}).then(
           () => {
             $("loading").hidden = true;
             requestAnimationFrame(draw);
           },
-          () => message("A sheet could not be loaded. Run: node demos/tools/make-sheets.mjs"),
+          () => message("A sheet could not be loaded. " + HELP),
         );
     </script>
   </body>
