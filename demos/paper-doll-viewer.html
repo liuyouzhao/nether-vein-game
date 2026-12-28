@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paper Doll Viewer</title>
+    <style>
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; background: #15131d; color: #ece4d6; font: 13px/1.4 Arial, sans-serif; }
+      main { display: grid; grid-template-columns: 270px minmax(420px, 1fr); gap: 14px; padding: 14px; min-height: 100vh; align-items: start; }
+      h1 { font: 22px Georgia, serif; color: #edc891; margin: 0 0 10px; }
+      h2 { font: 15px Georgia, serif; color: #edc891; margin: 16px 0 6px; }
+      section { background: #1f1c29; border: 1px solid #3d3747; padding: 14px; min-width: 0; }
+      button { font: inherit; color: inherit; background: #2c2838; border: 1px solid #51495f; padding: 5px 9px; cursor: pointer; }
+      button:hover { background: #3a3549; }
+      button.on { background: #6b4d2a; border-color: #edc891; }
+      :focus-visible { outline: 2px solid #edc891; }
+      .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+      canvas { display: block; width: 100%; background: #2b2837; }
+      #stage { height: 500px; margin-top: 10px; }
+      #facings { height: 160px; cursor: pointer; }
+      #frames { height: 116px; cursor: pointer; }
+      label { display: flex; gap: 8px; align-items: center; }
+      input[type="range"] { flex: 1; accent-color: #edc891; min-width: 60px; }
+      .note { color: #a89d8f; margin: 8px 0 0; }
+      #sheet { position: relative; background: #2b2837; margin-top: 6px; }
+      #sheet img { display: block; width: 100%; }
+      #cell { position: absolute; width: 6.25%; height: 12.5%; outline: 1px solid #edc891; }
+      #loading { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; gap: 14px; background: #0d0b12; text-align: center; }
+      #loading h1 { font-size: 30px; margin: 0; }
+      #loading p { margin: 0; color: #a89d8f; font-variant-numeric: tabular-nums; }
+      progress { appearance: none; display: block; width: min(420px, 80vw); height: 10px; border: 1px solid #51495f; background: #1f1c29; }
+      progress::-webkit-progress-bar { background: #1f1c29; }
+      progress::-webkit-progress-value { background: #7a3328; }
+      progress::-moz-progress-bar { background: #7a3328; }
+      @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div id="loading">
+      <h1>Paper Doll Viewer</h1>
+      <progress max="1" value="0"></progress>
+      <p role="status">Loading sheets</p>
+    </div>
+    <main>
+      <section>
+        <h1>Paper Doll Viewer</h1>
+        <p class="note">Everything here is shown from finished sheets. This sample has one Build, one Face and one Hairstyle.</p>
+        <h2>Skin</h2>
+        <div class="row" id="skins"></div>
+        <h2>Hair colour</h2>
+        <div class="row" id="hair-colours"></div>
+        <h2>Weapons</h2>
+        <div class="row" id="weapons"></div>
+        <p class="note">An attack can only be shown with its own weapons, or without any.</p>
+      </section>
+      <section>
+        <div class="row" id="animations"></div>
+        <canvas id="stage"></canvas>
+        <div class="row" style="margin: 10px 0">
+          <button id="play"></button>
+          <button id="previous">Previous frame</button>
+          <button id="next">Next frame</button>
+          <label style="flex: 1">Frame <input id="frame" type="range" min="0" max="15" /><b id="frame-text"></b></label>
+          <label>Speed <input id="speed" type="range" min="0.1" max="1.5" step="0.1" value="1" /><b id="speed-text"></b></label>
+        </div>
+        <h2>8 Facings (click to choose)</h2>
+        <canvas id="facings"></canvas>
+        <h2>16 frames (click to choose)</h2>
+        <canvas id="frames"></canvas>
+        <h2>Sheets of this Animation</h2>
+        <div class="row" id="parts"></div>
+        <div id="sheet"><img alt="The chosen sheet" /><div id="cell"></div></div>
+        <p class="note" id="sheet-text"></p>
+      </section>
+    </main>
+
+    <script src="paper-doll/animations.js"></script>
+    <script src="paper-doll/equipment.js"></script>
+    <script src="paper-doll/paper-doll.js"></script>
+    <script src="rendering/render-system.js"></script>
+    <script src="rendering/sheet-adapter.js"></script>
+    <script src="sheets/index.js"></script>
+    <script>
+      const { ANIMATIONS, FACINGS, FRAME_COUNT, PaperDoll, RenderSystem, SheetAdapter, sheetsOf, loadSheets, unpackSheets, compose, frameAt } = NV;
+      const $ = (id) => document.getElementById(id);
+      const SKINS = { Pale: "#f3d9c4", Fair: "#f0c8a2", Light: "#e8b991", Olive: "#d3a277", Tan: "#c98f67", Brown: "#96603f", "Dark Brown": "#6b432e", Deep: "#4a2f23" };
+      const HAIR_COLOURS = { Black: "#1f1b1d", "Dark Brown": "#3b271d", Brown: "#5b3a26", Auburn: "#7d3b22", Red: "#b5572f", Blond: "#c9a05c", Grey: "#8b8783", White: "#d9d5cf" };
+      const WEAPONS = {
+        "Short Sword + Shield": { mainHand: "sword", offHand: "shield" },
+        "Two-Handed Sword": { mainHand: "two-handed-sword" },
+        Staff: { mainHand: "staff" },
+        Bow: { offHand: "bow" },
+        "Short Sword (Off hand)": { offHand: "sword" },
+        None: {},
+      };
+      const ATTACKS = { melee: ["Short Sword + Shield", "Short Sword (Off hand)"], twoHandedMelee: ["Two-Handed Sword"], shoot: ["Staff"], cast: ["Staff"], bowShoot: ["Bow"] };
+      const CARRIED = Object.keys(WEAPONS).filter((name) => name !== "Short Sword (Off hand)");
+      const state = { skin: SKINS.Light, hair: HAIR_COLOURS.Brown, weapons: "Short Sword + Shield", animation: "idle", facing: 1, frame: 0, seconds: 0, playing: true, speed: 1, part: 0 };
+      const views = Object.fromEntries(["stage", "facings", "frames"].map((id) => [id, new RenderSystem(new SheetAdapter($(id)))]));
+
+      // Buttons for { name: value }. The chosen one is marked in every picture.
+      const groups = [];
+      function addButtons(box, choices, key, choose = (value) => (state[key] = value)) {
+        const buttons = Object.entries(choices).map(([name, value]) => {
+          const b = Object.assign(document.createElement("button"), { textContent: name, onclick: () => choose(value) });
+          $(box).append(b);
+          return [b, value];
+        });
+        groups.push(() => buttons.forEach(([b, value]) => b.classList.toggle("on", state[key] === value)));
+        return buttons;
+      }
+      const possible = (animation) => (ATTACKS[animation] ? [...ATTACKS[animation], "None"] : CARRIED);
+      // The new Animation starts when its sheets are unpacked. Only the last choice counts.
+      let wanted = 0;
+      async function change(next) {
+        const mine = ++wanted, all = { ...state, ...next };
+        if (!possible(all.animation).includes(all.weapons)) all.weapons = possible(all.animation)[0];
+        await unpackSheets(figure({}, all));
+        if (mine !== wanted) return;
+        Object.assign(state, { animation: all.animation, weapons: all.weapons });
+        if (next.animation) Object.assign(state, { seconds: 0, frame: 0, playing: true });
+      }
+      function chooseFrame(frame) {
+        Object.assign(state, { frame: (frame + FRAME_COUNT) % FRAME_COUNT, playing: false });
+      }
+      addButtons("skins", SKINS, "skin");
+      addButtons("hair-colours", HAIR_COLOURS, "hair");
+      const weaponButtons = addButtons("weapons", Object.fromEntries(Object.keys(WEAPONS).map((name) => [name, name])), "weapons", (weapons) => change({ weapons }));
+      addButtons("animations", Object.fromEntries(Object.entries(ANIMATIONS).map(([id, { name }]) => [name, id])), "animation", (animation) => change({ animation }));
+
+      function figure(extra = {}, { skin, hair, weapons, facing, animation, frame } = state) {
+        const doll = new PaperDoll({ type: "male", skin }).wear("head", "short-hair", hair);
+        for (const [hand, id] of Object.entries(WEAPONS[weapons])) doll.wear(hand, id);
+        return compose(doll, { facing, animation, frame, ...extra });
+      }
+      function drawRow(id, count, zoom, baseline, make) {
+        const canvas = $(id), ratio = devicePixelRatio || 1;
+        const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
+        if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
+        const cell = canvas.clientWidth / count, view = views[id];
+        view.begin({ x: 0, y: baseline * ratio, zoom: zoom * ratio });
+        for (let i = 0; i < count; i++) view.submit(make(i, { x: ((i + 0.5) * cell) / zoom, y: 0 }));
+        view.end();
+      }
+      function underline(id, count, chosen) {
+        const canvas = $(id), c = canvas.getContext("2d"), w = canvas.width / count;
+        c.fillStyle = "#edc891";
+        c.fillRect(chosen * w + 4, canvas.height - 4, w - 8, 4);
+      }
+      // The picture file of one part, with a frame around the current cell.
+      let shownSheets = "", shownFile = "";
+      function showSheet(sheets) {
+        const names = sheets.map((s) => s.name), key = names.join();
+        if (key !== shownSheets) {
+          shownSheets = key;
+          state.part = Math.min(state.part, names.length - 1);
+          $("parts").replaceChildren(...names.map((name, i) => {
+            const [part, , file] = name.split("/"), text = part[0].toUpperCase() + part.slice(1) + (part === "weapon" ? ": " + NV.EQUIPMENT[sheets[i].art].name : "");
+            return Object.assign(document.createElement("button"), { textContent: text, title: file, onclick: () => (state.part = i) });
+          }));
+        }
+        const name = names[state.part], { width, height } = NV.SHEETS.sheets[name];
+        [...$("parts").children].forEach((b, i) => b.classList.toggle("on", i === state.part));
+        if (name !== shownFile) {
+          shownFile = name;
+          document.querySelector("#sheet img").src = NV.SHEETS_FOLDER + name + ".png";
+          $("sheet-text").textContent = `sheets/${name}.png, ${width * FRAME_COUNT} x ${height * FACINGS.length}. Rows are Facings, columns are frames.`;
+        }
+        Object.assign($("cell").style, { left: state.frame * 6.25 + "%", top: state.facing * 12.5 + "%" });
+      }
+
+      let last = performance.now();
+      function draw(now) {
+        const dt = Math.min(0.1, (now - last) / 1000), { loop, seconds } = ANIMATIONS[state.animation];
+        last = now;
+        if (state.playing) {
+          state.seconds += dt * state.speed;
+          // An Animation that does not loop starts again after a short break.
+          if (!loop && state.seconds > seconds + 0.6) state.seconds = 0;
+          state.frame = frameAt(state.animation, state.seconds);
+        }
+        const main = figure();
+        drawRow("stage", 1, 3.6, 355, (i, at) => ({ ...main, at }));
+        drawRow("facings", FACINGS.length, 1, 104, (facing, at) => figure({ facing, at }));
+        underline("facings", FACINGS.length, state.facing);
+        drawRow("frames", FRAME_COUNT, 0.7, 76, (frame, at) => figure({ frame, at }));
+        underline("frames", FRAME_COUNT, state.frame);
+        showSheet(sheetsOf(main));
+
+        groups.forEach((mark) => mark());
+        weaponButtons.forEach(([b, name]) => (b.disabled = !possible(state.animation).includes(name)));
+        $("play").textContent = state.playing ? "Pause" : "Play";
+        $("frame").value = state.frame;
+        $("frame-text").textContent = state.frame + 1 + " / " + FRAME_COUNT;
+        $("speed-text").textContent = state.speed.toFixed(1) + "×";
+        requestAnimationFrame(draw);
+      }
+      $("play").onclick = () => {
+        state.seconds = (state.frame / FRAME_COUNT) * ANIMATIONS[state.animation].seconds;
+        state.playing = !state.playing;
+      };
+      $("previous").onclick = () => chooseFrame(state.frame - 1);
+      $("next").onclick = () => chooseFrame(state.frame + 1);
+      $("frame").oninput = (e) => chooseFrame(+e.target.value);
+      $("speed").oninput = (e) => (state.speed = +e.target.value);
+      $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
+      $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
+
+      const message = (text) => (document.querySelector("#loading p").textContent = text);
+      if (!NV.SHEETS) message("There are no sheets yet. Run: node demos/tools/make-sheets.mjs");
+      else
+        loadSheets(Object.keys(NV.SHEETS.sheets), ({ done, total }) => {
+          document.querySelector("#loading progress").value = done / total;
+          message(`Loading sheets  ${done} / ${total}`);
+        }).then(() => change({})).then(
+          () => {
+            $("loading").hidden = true;
+            requestAnimationFrame(draw);
+          },
+          () => message("A sheet could not be loaded. Run: node demos/tools/make-sheets.mjs"),
+        );
+    </script>
+  </body>
+</html>

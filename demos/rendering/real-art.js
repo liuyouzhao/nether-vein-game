@@ -334,7 +334,7 @@
       }
     });
   }
-  function head(m, skin) {
+  function neck(m, skin) {
     const { size } = m, h = size.height, thick = m.female ? 0.024 : 0.034;
     m.surface(12, 20, (t, angle) => {
       const at = [0.004 * h, 0, size.neck - 0.035 * h], r = (t === 0 || t === 1 ? 0.002 : thick * (1 + 0.4 * Math.abs(Math.sin(angle)) * step(0.62, 0.1, t))) * h;
@@ -342,6 +342,8 @@
       const p = [at[0] + Math.cos(angle) * r + 0.008 * h * t, Math.sin(angle) * r * 0.95 * size.build.neck, at[2] + 0.085 * h * t];
       return { at: t > 0.5 ? m.nod(p) : m.lean(p), color: skin, shine: 0.25 };
     });
+  }
+  function head(m, skin) {
     const { bodyType, face } = m.figure;
     placeOnHead(m, once(["face", bodyType, face, skin].join(), () => faceShapes(bodyType, FACES[face], skin)));
   }
@@ -655,12 +657,20 @@
     placeOnHead(m, once([name, bodyType, face, skin, tint].join(), () => shapes((add) => make(add, (t, angle) => onFace(bodyType, FACES[face], rgb(skin), t, (angle + 2 * Math.PI) % (2 * Math.PI)), rgb(tint)))));
   };
 
-  const ART = {
+  // The body in two parts, because they are separate pictures in the sheets.
+  const PARTS = {
     body(m, tint) {
       const skin = rgb(tint);
       trunk(m, skin);
       limbs(m, skin);
-      head(m, skin);
+      neck(m, skin);
+    },
+    head: (m, tint) => head(m, rgb(tint)),
+  };
+  const ART = {
+    body(m, tint) {
+      PARTS.body(m, tint);
+      PARTS.head(m, tint);
     },
     "short-hair": hair("short-hair", shortHair),
     "medium-hair": hair("medium-hair", mediumHair),
@@ -675,5 +685,5 @@
     "full-beard": beard("full-beard", fullBeard),
   };
 
-  Object.assign(NV, { REAL_ART: ART, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
+  Object.assign(NV, { REAL_ART: ART, REAL_PARTS: PARTS, UNDERWEAR: CLOTH, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
 })((globalThis.NV ??= {}));

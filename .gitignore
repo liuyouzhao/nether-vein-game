@@ -4,3 +4,6 @@
 # Local files
 .DS_Store
 /.claude/settings.local.json
+
+# Made by demos/tools/make-sheets.mjs
+/demos/sheets/

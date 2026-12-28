@@ -1,5 +1,6 @@
 // Calculates the pixels of a figure for the Real adapter, with one light from the
 // upper left, a cold light from behind, and soft shadows.
+// It can also calculate only one part of a figure, without what other parts cover.
 //
 // realPainter() uses nothing from outside. So the adapter can give its text to
 // background threads, also when the page was opened as a local file.
@@ -40,8 +41,10 @@
     // For every pixel: depth, and direction (3), colour (3), shine and fine of the
     // closest surface. First only the closest triangle of every pixel is found.
     const SIZE = 8, EMPTY = -1e9;
-    function rasterize(surfaces, { points, box }, width, height) {
+    function rasterize(surfaces, { points, box }, width, height, named = false) {
       const n = width * height, depth = new Float32Array(n).fill(EMPTY), data = new Float32Array(n * SIZE);
+      const parts = named ? new Uint8Array(n) : null;
+      let part = 0;
       const corners = new Int32Array(n * 3), shares = new Float32Array(n * 2), fines = new Uint8Array(n);
       const triangle = (p, q, r, fine) => {
         const px = points[p] - box.left, qx = points[q] - box.left, rx = points[r] - box.left;
@@ -61,6 +64,7 @@
             const d = u * dp + v * dq + w * dr, at = y * width + x;
             if (d <= depth[at]) continue;
             depth[at] = d;
+            if (parts) parts[at] = part;
             corners[at * 3] = p;
             corners[at * 3 + 1] = q;
             corners[at * 3 + 2] = r;
@@ -69,13 +73,15 @@
             fines[at] = fine;
           }
       };
-      for (const { start, rings, sides, fine } of surfaces)
+      for (const { start, rings, sides, fine, part: name = 0 } of surfaces) {
+        part = name;
         for (let i = 0; i < rings; i++)
           for (let k = 0; k < sides; k++) {
             const first = start + i * sides, a = (first + k) * NUMBERS, b = (first + ((k + 1) % sides)) * NUMBERS, c = a + sides * NUMBERS, d = b + sides * NUMBERS;
             triangle(a, b, c, fine ? 1 : 0);
             triangle(b, d, c, fine ? 1 : 0);
           }
+      }
       for (let at = 0; at < n; at++) {
         if (depth[at] === EMPTY) continue;
         const p = corners[at * 3], q = corners[at * 3 + 1], r = corners[at * 3 + 2], v = shares[at * 2], w = shares[at * 2 + 1], u = 1 - v - w;
@@ -83,7 +89,7 @@
         for (let c = 0; c < 7; c++) data[at * SIZE + c] = u * points[p + 3 + c] + v * points[q + 3 + c] + w * points[r + 3 + c];
         data[at * SIZE + 7] = fines[at];
       }
-      return { depth, data };
+      return { depth, data, parts };
     }
 
     // The 25 pixels around a pixel, up to this distance: [right, down, right, ...].
@@ -99,14 +105,15 @@
 
     // Directions are averaged with their neighbours, so that a limb flows into the
     // body without a hard edge.
-    function soften({ depth, data }, width, height, scale) {
+    // With only, just the pixels of this part are calculated.
+    function soften({ depth, data, parts }, width, height, scale, only) {
       const out = new Float32Array(depth.length * 3);
       // Fingers and toes are small, so there only a little.
       const wide = neighbours(Math.max(1, scale * 0.45)), narrow = neighbours(Math.max(1, scale * 0.1));
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d === EMPTY) continue;
+          if (d === EMPTY || (parts && parts[at] !== only)) continue;
           const fine = data[at * SIZE + 7], around = fine ? narrow : wide, near = fine ? 0.18 : 0.9;
           let a = 0, b = 0, c = 0;
           for (let i = 0; i < 50; i += 2) {
@@ -129,7 +136,8 @@
     // How much of the light from the upper left is blocked by other parts of the
     // body. Neighbours are averaged, so that the edge of a shadow is smooth.
     const STEPS = 14;
-    function shadows({ depth }, width, height, scale) {
+    // cover is the depth of everything that throws a shadow.
+    function shadows({ depth, parts }, width, height, scale, only, cover) {
       // The way towards the light, on the picture and in depth.
       const stepX = LIGHT[0], stepY = LIGHT[1] * FLATTEN - LIGHT[2], stepDepth = LIGHT[1] * TILT + LIGHT[2] * FLATTEN;
       const right = new Int32Array(STEPS + 1), down = new Int32Array(STEPS + 1);
@@ -148,7 +156,7 @@
             // Later steps can only block less.
             if (weight <= most) break;
             if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
-            const over = depth[Y * width + X] - (d + stepDepth * i * 0.5);
+            const over = cover[Y * width + X] - (d + stepDepth * i * 0.5);
             if (over > 0.25 && over < 6) most = Math.max(most, Math.min(1, (over - 0.25) / 0.9) * weight);
           }
           hard[at] = most;
@@ -157,7 +165,7 @@
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d === EMPTY) continue;
+          if (d === EMPTY || (parts && parts[at] !== only)) continue;
           let sum = 0, count = 0;
           for (let i = 0; i < 50; i += 2) {
             const X = x + around[i], Y = y + around[i + 1];
@@ -186,22 +194,22 @@
 
     const AROUND = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 2.4) * (0.35 + 0.07 * i), Math.sin(i * 2.4) * (0.35 + 0.07 * i)]);
     const cornersAround = (reach) => Int32Array.from(AROUND.flatMap(([i, j]) => [Math.floor(i * reach), Math.floor(j * reach)]));
-    function light({ depth, data }, width, height, scale) {
-      const normals = soften({ depth, data }, width, height, scale);
-      const shade = shadows({ depth }, width, height, scale), color = new Float32Array(depth.length * 3);
+    function light(pixels, width, height, scale, only, cover = pixels.depth) {
+      const { depth, data, parts } = pixels, normals = soften(pixels, width, height, scale, only);
+      const shade = shadows(pixels, width, height, scale, only, cover), color = new Float32Array(depth.length * 3);
       // Corners get less light from around. Between fingers they are smaller.
       const FINE = 0.32, wide = cornersAround(2.6 * scale), narrow = cornersAround(2.6 * FINE * scale);
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d === EMPTY) continue;
+          if (d === EMPTY || (parts && parts[at] !== only)) continue;
           const nx = normals[at * 3], ny = normals[at * 3 + 1], nz = normals[at * 3 + 2], o = at * SIZE;
           const size = data[o + 7] ? FINE : 1, around = data[o + 7] ? narrow : wide;
           let closed = 0;
           for (let i = 0; i < 20; i += 2) {
             const X = x + around[i], Y = y + around[i + 1];
             if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
-            const over = (depth[Y * width + X] - d) / size - 0.25;
+            const over = (cover[Y * width + X] - d) / size - 0.25;
             if (over > 0 && over < 6) closed += Math.min(1, over / 1.4);
           }
           const open = 1 - 0.75 * (closed / AROUND.length);
@@ -226,13 +234,20 @@
 
     // A picture with this many pixels per unit: { width, height, data, left, top }.
     // left and top: from the ground point between the feet to its upper left corner.
-    return function paint(model, facing, scale) {
+    //
+    // For one part of a figure, every surface has the number of its part. only is
+    // the part to paint, among are the parts that can cover it, and shadedBy are the
+    // parts that throw a shadow on it.
+    return function paint(model, facing, scale, { only = null, among = [], shadedBy = among } = {}) {
       // Small pictures are calculated twice as large, for smooth edges.
       const smooth = scale > 5 ? 1 : 2, shape = project(model, facing, scale * smooth), { box } = shape;
       box.left = (Math.floor(box.left / smooth) - 1) * smooth;
       box.top = (Math.floor(box.top / smooth) - 1) * smooth;
       const w = Math.ceil((box.right - box.left) / smooth) + 1, h = Math.ceil((box.bottom - box.top) / smooth) + 1, width = w * smooth;
-      const pixels = rasterize(model.surfaces, shape, width, h * smooth), color = light(pixels, width, h * smooth, scale * smooth);
+      const one = only !== null, depicted = (list) => (one ? model.surfaces.filter((s) => list.includes(s.part)) : model.surfaces);
+      const pixels = rasterize(depicted(among), shape, width, h * smooth, one);
+      const cover = shadedBy === among ? pixels.depth : rasterize(depicted(shadedBy), shape, width, h * smooth).depth;
+      const color = light(pixels, width, h * smooth, scale * smooth, only, cover);
       const data = new Uint8ClampedArray(w * h * 4);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -240,7 +255,7 @@
           for (let j = 0; j < smooth; j++)
             for (let i = 0; i < smooth; i++) {
               const at = (y * smooth + j) * width + x * smooth + i;
-              if (pixels.depth[at] === EMPTY) continue;
+              if (pixels.depth[at] === EMPTY || (one && pixels.parts[at] !== only)) continue;
               count++;
               r += color[at * 3];
               g += color[at * 3 + 1];
