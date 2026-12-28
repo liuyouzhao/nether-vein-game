@@ -108,6 +108,7 @@
     <script src="rendering/real-poses.js"></script>
     <script src="rendering/real-figure.js"></script>
     <script src="rendering/real-art.js"></script>
+    <script src="rendering/real-painter.js"></script>
     <script src="rendering/real-adapter.js"></script>
     <script>
       // Only the controls of this test page.
@@ -289,7 +290,7 @@
         if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
         const cell = canvas.clientWidth / count, view = views[id];
         view.begin({ x: 0, y: baseline * ratio, zoom: zoom * ratio });
-        for (let i = 0; i < count; i++) view.submit(make(i, { x: ((i + 0.5) * cell) / zoom, y: 0 }));
+        for (let i = 0; i < count; i++) view.submit({ ...make(i, { x: ((i + 0.5) * cell) / zoom, y: 0 }), id: i });
         view.end();
         return cell;
       }
