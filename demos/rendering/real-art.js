@@ -1,7 +1,7 @@
 // How the Real adapter draws each art. Every entry adds its surfaces to a
 // RealFigure. Now there are only the body and the hair. Equipment comes later.
 ((NV) => {
-  const { curve, bump, step, add, sub, unit, cross, dot } = NV.realMath;
+  const { curve, bump, step, add, sub, unit, cross, dot } = NV.realMath, move = add;
   const SIDES = [1, -1];
 
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -14,8 +14,8 @@
   const trunkEnds = ({ hip, neck, height }) => [hip - 0.05 * height, neck + 0.012 * height];
   // Half depth and half width of the trunk at a share of its height, for one angle.
   function trunkSection({ size, female }, t, angle) {
-    const { trunk: shape, trunkUnit: w, build } = size, a = fromFront(angle);
-    let out = underwear(female, t) ? 0.02 : 0;
+    const { trunk: shape, build } = size, a = fromFront(angle);
+    let w = size.trunkUnit, out = underwear(female, t) ? 0.02 : 0;
     if (female) out += 0.27 * bump(t, 0.64, t > 0.64 ? 0.1 : 0.08) * bump(a, 0.5, 0.42) - 0.05 * bump(a, Math.PI, 0.25) * step(0.2, 0.4, t);
     else {
       const k = build.muscle;
@@ -27,6 +27,8 @@
     }
     out += (female ? 0.16 : 0.08) * bump(t, 0.14, 0.09) * bump(a, 2.6, 0.45);
     out -= 0.07 * bump(a, Math.PI, 0.16) * step(0.12, 0.3, t) * (1 - step(0.85, 0.95, t));
+    // The upper end disappears in the neck.
+    w *= 1 - 0.3 * step(0.94, 1, t);
     return [(curve(shape.depth, t) + out) * w * curve(build.trunkDepth, t), (curve(shape.width, t) + out * 0.6) * w * curve(build.trunkWidth, t)];
   }
   // Underwear is part of the body.
@@ -197,6 +199,16 @@
     });
     return list;
   }
+  // Loose hair lies on the chest and the back of every Build, not inside.
+  function outsideTrunk(m, [f, r, z], amount) {
+    const [low, high] = trunkEnds(m.size), t = (z - low) / (high - low);
+    if (t > 1) return f;
+    const [depth, width] = trunkSection(m, t, f > 0 ? 0.4 : Math.PI), across = Math.abs(r) / (width + 0.5);
+    const least = across < 1 ? (depth + 0.5) * Math.sqrt(1 - across * across) : 0;
+    // Soft, so that a lock keeps its thickness.
+    const soft = 0.6, outside = least + soft * Math.log(1 + Math.exp((Math.abs(f) - least) / soft));
+    return f + (Math.sign(f) * outside - f) * amount * Math.min(1, least);
+  }
   function placeOnHead(m, list) {
     const { height, head } = m.size, chin = height - head;
     for (const { rings, sides, points, fine } of list) {
@@ -204,6 +216,7 @@
       m.surface(rings, sides, (t, angle) => {
         const { at, color, shine, loose = 0 } = points[Math.round(t * rings) * sides + Math.round((angle / (2 * Math.PI)) * sides)];
         const p = [at[0] * head - m.pose.sway * 0.1 * loose * loose, at[1] * head, chin + at[2] * head];
+        if (loose > 0.3) p[0] = outsideTrunk(m, p, step(0.3, 0.7, loose));
         return { at: loose <= 0 ? m.nod(p) : loose >= 1 ? m.lean(p) : mix(m.nod(p), m.lean(p), loose), color, shine };
       });
     }
@@ -224,6 +237,7 @@
     male: { width: [[0, 0.03], [0.03, 0.115], [0.08, 0.175], [0.16, 0.24], [0.28, 0.285], [0.42, 0.312], [0.6, 0.335]], lips: 0.1 },
     female: { width: [[0, 0.02], [0.03, 0.08], [0.08, 0.145], [0.16, 0.212], [0.28, 0.27], [0.42, 0.304], [0.6, 0.322]], lips: 0.085 },
     depth: [[0, 0.03], [0.03, 0.1], [0.08, 0.17], [0.16, 0.25], [0.28, 0.31], [0.42, 0.37], [0.6, 0.42]],
+    back: [[0, 0.2], [0.08, 0.1], [0.16, -0.14], [0.28, -0.28], [0.36, -0.35], [0.46, -0.4], [0.6, -0.42]],
     shift: [[0, 0.24], [0.08, 0.2], [0.16, 0.14], [0.28, 0.09], [0.42, 0.04], [0.6, 0]],
   };
   const EYES = {
@@ -238,20 +252,22 @@
       add(76, 88, (share, turn) => {
         // More points on the face than on the back of the head.
         const t = curve([[0, 0], [0.1, 0.1], [0.82, 0.68], [1, 1]], share), angle = turn - 0.62 * Math.sin(turn), a = fromFront(angle);
-        const top = t > 0.6 ? Math.max(0.001, 1 - ((t - 0.6) / 0.4) ** 2.4) ** (1 / 2.4) : 1;
+        const top = t > 0.6 ? Math.max(1e-6, 1 - ((t - 0.6) / 0.4) ** 2.4) ** (1 / 2.4) : 1;
         let front = (curve(JAW.shift, t) + Math.cos(angle) * curve(JAW.depth, t) * top), side = Math.sin(angle) * curve(jaw.width, t) * top;
+        // The back of the head is round down to the neck.
+        front = Math.min(front, mix([front], [curve(JAW.back, t) * -Math.cos(angle) * top], step(1.9, 2.6, a))[0]);
         const u = Math.abs(side), face = step(1.5, 1.05, a), k = female ? 0.55 : 1;
         // The mouth is a line between two lips.
-        const mouth = 0.192 + 0.25 * u * u, inMouth = step(jaw.lips, jaw.lips * 0.65, u);
+        const mouth = 0.192 + 0.25 * u * u, inMouth = step(jaw.lips, jaw.lips * 0.65, u) * face;
         const upperLip = bump(t, mouth + 0.021, 0.015) * inMouth, lowerLip = bump(t, mouth - 0.024, 0.018) * inMouth * step(jaw.lips, jaw.lips * 0.4, u);
-        const line = bump(t, mouth, 0.007) * step(jaw.lips * 1.08, jaw.lips * 0.8, u);
+        const line = face * bump(t, mouth, 0.007) * step(jaw.lips * 1.08, jaw.lips * 0.8, u);
         // The nose gets wider and higher to its tip.
         const noseHigh = curve([[0.275, 0], [0.3, 0.075], [0.33, female ? 0.098 : 0.112], [0.4, 0.075], [0.5, 0.04], [0.58, 0.022], [0.64, 0]], t);
         const nose = noseHigh * bump(u, 0, curve([[0.28, 0.048], [0.34, 0.042], [0.45, 0.03], [0.6, 0.036]], t) * (female ? 0.85 : 1));
-        const wing = 0.02 * bump(u, 0.05, 0.016) * bump(t, 0.312, 0.02), nostril = bump(u, 0.026, 0.013) * bump(t, 0.284, 0.009);
+        const wing = 0.02 * bump(u, 0.05, 0.016) * bump(t, 0.312, 0.02), nostril = face * bump(u, 0.026, 0.013) * bump(t, 0.284, 0.009);
         const browUp = 0.582 + (female ? 0.04 : 0.1) * u - 0.5 * Math.max(0, u - 0.15), brow = bump(t, browUp, 0.032) * bump(u, 0.12, 0.085);
-        const socket = bump(t, 0.505, 0.05) * bump(u, 0.128, 0.07);
-        const cheekbone = bump(t, 0.405, 0.045) * bump(u, 0.215, 0.055), hollow = bump(t, 0.27, 0.07) * bump(u, 0.2, 0.05);
+        const socket = face * bump(t, 0.505, 0.05) * bump(u, 0.128, 0.07);
+        const cheekbone = bump(t, 0.405, 0.045) * bump(u, 0.215, 0.055), hollow = face * bump(t, 0.27, 0.07) * bump(u, 0.2, 0.05);
         const chin = bump(t, 0.07, 0.04) * bump(u, 0, female ? 0.055 : 0.085), underLip = bump(t, 0.13, 0.02) * bump(u, 0, 0.07);
         front += face * (nose + wing - 0.012 * nostril + 0.03 * k * brow - 0.05 * socket + 0.02 * cheekbone - (female ? 0.004 : 0.022) * hollow + 0.03 * chin - 0.014 * underLip + 0.018 * upperLip + 0.022 * lowerLip - 0.012 * line);
         side += Math.sign(side) * (0.012 * cheekbone - (female ? 0 : 0.012) * hollow);
@@ -283,7 +299,7 @@
           const up = 2 * t - 1, round = Math.sqrt(Math.max(0.0004, 1 - up * up)), wide = (0.05 + 0.014 * up) * round;
           const c = Math.cos(angle), out = Math.sin(angle), hollow = out > 0 ? bump(c, 0.15, 0.5) * bump(up, -0.05, 0.5) : 0;
           const f = -0.015 - 0.03 * up + c * wide, high = 0.42 + 0.1 * up;
-          return { at: [f, s * (0.318 + 0.022 * out * round + 0.03 * (0.5 - 0.5 * c) + 0.008 * up - 0.02 * hollow), high], color: mix(skin, DARK, 0.3 * hollow), shine: 0.2 };
+          return { at: [f, s * (0.318 + 0.022 * out * round + 0.03 * (0.5 - 0.5 * c) * round + 0.008 * up - 0.02 * hollow), high], color: mix(skin, DARK, 0.3 * hollow), shine: 0.2 };
         });
       }
     });
@@ -307,13 +323,14 @@
     return 2 * (x - Math.floor(x)) - 1;
   };
   // A lock of hair: flat, thickest in the middle of its way, and pointed at its
-  // end. path(t) gives a position, and loose(t) is as in shapes.
-  function lock(add, n, color, path, { width, thick = 0.4, rings = 12, wider = () => 1, loose = () => 0 }) {
+  // end, or cut straight with blunt. path(t) gives a position, and loose(t) is as
+  // in shapes.
+  function lock(add, n, color, path, { width, thick = 0.4, rings = 12, wider = () => 1, loose = () => 0, blunt = false }) {
     const shade = 0.3 + 0.16 * vary(n + 0.5);
     add(rings, 6, (t, angle) => {
       const at = path(t), along = unit(sub(path(Math.min(1, t + 0.02)), path(Math.max(0, t - 0.02))));
       const middle = [0, 0, Math.min(SKULL.middle, at[2])], out = sub(at, middle), away = unit(sub(out, along.map((v) => v * dot(out, along))));
-      const across = cross(along, away), w = width * wider(t) * Math.max(0.03, Math.min(1, 0.5 + t * 3) * (1 - t ** 2.5) ** 0.8);
+      const across = cross(along, away), w = width * wider(t) * Math.max(0.03, Math.min(1, 0.5 + t * 3) * (blunt ? 1 - step(0.97, 1, t) : (1 - t ** 2.5) ** 0.8));
       const x = Math.cos(angle) * w, y = Math.sin(angle) * w * thick;
       // Darker at the root and in the gaps between the locks.
       const dark = shade + 0.25 * step(0.25, 0, t) + 0.22 * Math.abs(Math.cos(angle)) ** 3;
@@ -355,10 +372,36 @@
     });
   }
 
+  // A lock that lies on the skull from the parting on, and then falls freely.
+  // s: side. a: where it leaves the skull, as an angle from the front. start: where
+  // it begins on the parting, from the forehead (0.7) to the back of the head (2.5).
+  // end: [front, side] and low: the height of its end. free: the share of its way
+  // on the skull. uneven: how much the ends differ. drop: how steeply it ends.
+  function fallingLock(add, id, color, { s, a, start, end, low, parting = 0, free = 0.36, uneven = 1, drop = 0.7 }, options) {
+    const root = [Math.cos(start), 0, Math.sin(start)], down = [Math.cos(a) * 0.93, Math.sin(a) * s, -0.36], lift = 0.034 + 0.012 * vary(id + 10);
+    const corner = onSkull(down, lift + 0.01), before = onSkull(mix(root, down, 0.94), lift + 0.01), speed = sub(corner, before).map((v) => (v / 0.06) * ((1 - free) / free) * 0.55);
+    const wave = 0.03 * vary(id + 30) * uneven, aim = [end[0] + 0.05 * vary(id + 50) * uneven, (end[1] + 0.05 * vary(id + 70) * uneven) * s, low + 0.14 * vary(id + 90) * uneven];
+    lock(add, id, color, (t) => {
+      if (t < free) {
+        const x = t / free;
+        return onSkull(mix([root[0], parting, root[2]], down, x), lift + 0.02 * Math.sin(Math.PI * x));
+      }
+      const x = (t - free) / (1 - free), x2 = x * x, x3 = x2 * x;
+      const p = corner.map((v, i) => (2 * x3 - 3 * x2 + 1) * v + (x3 - 2 * x2 + x) * speed[i] * 0.5 + (3 * x2 - 2 * x3) * aim[i] + (x3 - x2) * (i === 2 ? -drop : 0));
+      return [p[0], p[1] + wave * Math.sin(x * 7 + id) * x, p[2]];
+    }, { rings: 22, thick: 0.5, wider: (t) => 0.62 + 0.38 * step(free, 0.75, t), loose: (t) => step(free + 0.12, 0.8, t), ...options });
+  }
+  // A lock that lies on the skull between two directions.
+  function lyingLock(add, id, color, from, to, options, lift = 0.036) {
+    lock(add, id, color, (t) => onSkull(mix(from, to, t), 0.014 + lift * Math.sin(Math.PI * Math.min(1, 0.1 + t * 0.85)) + 0.006 * vary(id + 80)), { thick: 0.34, ...options });
+  }
+  // A direction from the middle of the skull: a from the front, and up.
+  const direction = (a, up) => [Math.cos(a) * Math.cos(up), Math.sin(a) * Math.cos(up), Math.sin(up)];
+
   // Parted on one side. It covers the ears and falls over the shoulders and the back.
   function longHair(color) {
     return shapes((add) => {
-      const PARTING = 0.07, FREE = 0.36;
+      const PARTING = 0.07;
       underHair(add, color, 0.03, (a) => curve([[0, 0.8], [0.5, 0.86], [0.9, 1.15], [1.2, 1.75], [1.45, 2.3], [2, 2.45], [Math.PI, 2.5]], a));
       // The mass of hair on the back.
       add(24, 32, (t, angle) => {
@@ -367,22 +410,7 @@
         return { at: [curve([[0, -0.12], [0.35, -0.22], [0.6, -0.4], [1, -0.47]], t) + Math.cos(angle) * (depth + 0.015 * strand), Math.sin(angle) * width, 0.6 - 1.55 * t], color: mix(color, [0, 0, 0], 0.5 - 0.14 * strand), shine: 0.12, loose: step(0.2, 0.6, t) };
       });
       let n = 0;
-      const fall = (s, a, start, end, low, options) => {
-        n++;
-        // First from the parting around the skull, and then down to its end.
-        const id = n, root = [Math.cos(start), 0, Math.sin(start)], down = [Math.cos(a) * 0.93, Math.sin(a) * s, -0.36], lift = 0.034 + 0.012 * vary(id + 10);
-        const corner = onSkull(down, lift + 0.01), before = onSkull(mix(root, down, 0.94), lift + 0.01), speed = sub(corner, before).map((v) => (v / 0.06) * ((1 - FREE) / FREE) * 0.55);
-        const wave = 0.03 * vary(id + 30), aim = [end[0] + 0.05 * vary(id + 50), (end[1] + 0.05 * vary(id + 70)) * s, low + 0.14 * vary(id + 90)];
-        lock(add, id, color, (t) => {
-          if (t < FREE) {
-            const x = t / FREE, p = onSkull(mix([root[0], PARTING, root[2]], down, x), lift + 0.02 * Math.sin(Math.PI * x));
-            return p;
-          }
-          const x = (t - FREE) / (1 - FREE), x2 = x * x, x3 = x2 * x;
-          const p = corner.map((v, i) => (2 * x3 - 3 * x2 + 1) * v + (x3 - 2 * x2 + x) * speed[i] * 0.5 + (3 * x2 - 2 * x3) * aim[i] + (x3 - x2) * (i === 2 ? -0.7 : 0));
-          return [p[0], p[1] + wave * Math.sin(x * 7 + id) * x, p[2]];
-        }, { rings: 22, thick: 0.5, wider: (t) => 0.62 + 0.38 * step(FREE, 0.75, t), loose: (t) => step(FREE + 0.12, 0.8, t), ...options });
-      };
+      const fall = (s, a, start, end, low, options) => fallingLock(add, ++n, color, { s, a, start, end, low, parting: PARTING }, options);
       for (const s of SIDES) {
         // In front of the shoulders.
         [[0.98, 0.75], [1.07, 0.88], [1.16, 1.02], [1.25, 1.16], [1.34, 1.3], [1.42, 1.4]].forEach(([a, start], i) => fall(s, a, start, [0.48 - 0.025 * i, 0.2 + 0.04 * i], -1.12 + 0.05 * i, { width: 0.075 }));
@@ -393,6 +421,140 @@
       }
     });
   }
+  // Combed to a tie high at the back of the head, from where it falls.
+  function ponytail(color) {
+    return shapes((add) => {
+      underHair(add, color, 0.02, (a) => curve([[0, 0.8], [0.5, 0.82], [0.85, 1], [1.15, 1.4], [1.35, 1.7], [1.6, 1.72], [2, 2.2], [Math.PI, 2.35]], a));
+      const tie = direction(Math.PI, 0.42), knot = onSkull(tie, 0.045);
+      let n = 300;
+      for (const s of SIDES) {
+        for (let i = 0; i < 20; i++) {
+          const a = (i + 0.5) * (Math.PI / 20), edge = curve([[0, 0.74], [0.5, 0.7], [0.85, 0.5], [1.2, 0.18], [1.6, -0.1], [2.1, -0.55], [Math.PI, -0.72]], a);
+          lyingLock(add, ++n, color, direction(a * s, edge + 0.04 * vary(n)), move(tie, [0, 0.08 * Math.sin(a) * s, 0.05 * Math.cos(a)]), { width: 0.055, rings: 14, blunt: true }, 0.022);
+        }
+        // One thin lock in front of each ear.
+        lock(add, ++n, color, (t) => move(onSkull(direction(1.12 * s, 0.28 - 0.62 * Math.min(t, 0.6)), 0.03), [0.03 * t, 0.02 * s * Math.sin(5 * t), -0.36 * step(0.35, 1, t)]), { width: 0.022, rings: 14 });
+      }
+      // The band.
+      add(8, 14, (t, angle) => {
+        const r = 0.075 * Math.sqrt(Math.max(0.01, 1 - (2 * t - 1) ** 4)), out = 0.07 * (t - 0.4);
+        return { at: [knot[0] - out * 0.9 - Math.sin(angle) * r * 0.4, Math.cos(angle) * r, knot[2] + out * 0.4 + Math.sin(angle) * r * 0.9], color: DARK, shine: 0.15 };
+      });
+      for (let i = 0; i < 22; i++) {
+        const turn = i * 2.4, r = Math.sqrt(i / 22), x = Math.cos(turn) * r, y = Math.sin(turn) * r, id = ++n;
+        const aim = [-0.66 + 0.07 * x, 0.15 * y, -0.95 - 0.12 * (1 - r) + 0.14 * vary(id)];
+        lock(add, id, color, (t) => {
+          // Up and back from the band, and then down.
+          const k = 1 - t, one = [knot[0] - 0.03 + 0.02 * x, 0.045 * y, knot[2] + 0.04 * x], two = [knot[0] - 0.42 + 0.05 * x, 0.12 * y, knot[2] + 0.2 + 0.08 * x], three = [knot[0] - 0.2 + 0.1 * x, 0.24 * y, 0.05];
+          return one.map((v, j) => k ** 3 * v + 3 * k * k * t * two[j] + 3 * k * t * t * three[j] + t ** 3 * aim[j]);
+        }, { width: 0.06, thick: 0.55, rings: 20, loose: (t) => step(0.45, 0.95, t) });
+      }
+    });
+  }
+
+  // Parted in the middle, to the chin, and bent inwards at its ends.
+  function bob(color) {
+    return shapes((add) => {
+      underHair(add, color, 0.03, (a) => curve([[0, 0.76], [0.5, 0.84], [0.9, 1.15], [1.2, 1.75], [1.45, 2.3], [2, 2.5], [Math.PI, 2.55]], a));
+      let n = 400;
+      for (const s of SIDES)
+        [[0.84, 19, 0, 0.066], [0.95, 14, 0.07, 0.07]].forEach(([from, count, inside, width]) => {
+          for (let i = 0; i < count; i++) {
+            const a = from + ((Math.PI - from) * i) / (count - 1), round = 0.4 - inside;
+            const end = [Math.cos(a) * round * 0.95 + (a < 1.3 ? 0.07 : -0.03), Math.sin(a) * round];
+            fallingLock(add, ++n, color, { s, a, start: 0.72 + (i / (count - 1)) * 1.7, end, low: 0.03 + 0.05 * step(1.2, 2.6, a) + inside * 0.6, parting: 0.02 * s, free: 0.5, uneven: 0.14, drop: 0.35 }, { width, blunt: true, loose: () => 0, rings: 18 });
+          }
+        });
+    });
+  }
+
+  // A straight fringe, and straight hair that is cut just above the shoulders.
+  function himeCut(color) {
+    return shapes((add) => {
+      underHair(add, color, 0.03, (a) => curve([[0, 1.2], [0.6, 1.2], [0.95, 1.4], [1.2, 1.85], [1.45, 2.3], [2, 2.5], [Math.PI, 2.55]], a));
+      let n = 500;
+      for (const s of SIDES)
+        [[0.92, 16, 0, 0.07], [1, 13, 0.07, 0.07]].forEach(([from, count, inside, width]) => {
+          for (let i = 0; i < count; i++) {
+            const a = from + ((Math.PI - from) * i) / (count - 1), round = 0.4 - inside;
+            fallingLock(add, ++n, color, { s, a, start: 0.95 + (i / (count - 1)) * 1.45, end: [Math.cos(a) * round + (a < 1.4 ? 0.03 : -0.04), Math.sin(a) * round * 1.02], low: -0.33, free: 0.42, uneven: 0.12, drop: 0.7 }, { width, blunt: true, loose: (t) => 0.3 * step(0.6, 1, t) });
+          }
+        });
+      for (let i = 0; i < 17; i++) {
+        const place = (i / 16) * 2 - 1;
+        lyingLock(add, ++n, color, direction(place * 0.5, 1.22), direction(place * 0.98, 0.055 + 0.012 * vary(n)), { width: 0.052, rings: 16, blunt: true, thick: 0.4 }, 0.04);
+      }
+    });
+  }
+
+  // Short and layered, swept from a parting at the side over the forehead.
+  function pixieCut(color) {
+    return shapes((add) => {
+      underHair(add, color, 0.026, (a) => curve([[0, 0.8], [0.5, 0.86], [0.85, 1.1], [1.1, 1.6], [1.3, 1.95], [1.55, 1.75], [2, 2.25], [Math.PI, 2.5]], a));
+      let n = 600;
+      const PARTING = -0.13;
+      // From the parting down both sides. The first locks are the front ones.
+      for (const s of SIDES)
+        [[1, 0.052, 0.045], [0.62, 0.05, 0.07]].forEach(([share, width, lift], row) => {
+          for (let i = 0; i < 15; i++) {
+            const id = ++n, back = (i + row * 0.5) / 15, start = 0.98 + 1.35 * back, a = 0.88 + 2.2 * back;
+            const low = curve([[0.88, 0.02], [1.15, -0.12], [1.5, -0.12], [2.1, -0.62], [Math.PI, -0.85]], a) + 0.09 * vary(id);
+            const from = [Math.cos(start), PARTING, Math.sin(start)], to = direction((a + 0.12 * vary(id + 7)) * s, low);
+            lyingLock(add, id, color, from, mix(from, to, share + 0.1 * vary(id + 9)), { width: width + 0.008 * vary(id + 5), rings: 16 }, lift);
+          }
+        });
+      // The fringe goes from the parting across the forehead to the other side.
+      for (let i = 0; i < 8; i++) {
+        const id = ++n, x = i / 7, from = direction(-0.36 + 0.2 * x, 1.02 + 0.16 * x), end = direction(0.3 + 0.85 * x, 0.32 - 0.34 * x + 0.08 * vary(id));
+        lock(add, id, color, (t) => {
+          const arch = Math.sin(Math.PI * t);
+          return onSkull(move(mix(from, end, t), [0, 0.1 * arch, 0.14 * arch]), 0.03 + 0.055 * arch + 0.006 * vary(id + 3));
+        }, { width: 0.062 - 0.014 * (1 - x), rings: 18, thick: 0.34 });
+      }
+    });
+  }
+
+  // To the jaw, pushed back from the forehead, and untidy.
+  function mediumHair(color) {
+    return shapes((add) => {
+      underHair(add, color, 0.03, (a) => curve([[0, 0.8], [0.5, 0.82], [0.9, 1.1], [1.2, 1.7], [1.45, 2.2], [2, 2.45], [Math.PI, 2.5]], a));
+      let n = 700;
+      for (const s of SIDES)
+        [[1.02, 13, 0], [1.2, 11, 0.06]].forEach(([from, count, inside]) => {
+          for (let i = 0; i < count; i++) {
+            const a = from + ((Math.PI - from) * i) / (count - 1), round = 0.42 - inside;
+            fallingLock(add, ++n, color, { s, a, start: 0.74 + (i / (count - 1)) * 1.6, end: [Math.cos(a) * round - 0.05, Math.sin(a) * round], low: 0.1 - 0.16 * step(1.2, 2.4, a), parting: 0.1, free: 0.46, uneven: 0.9, drop: 0.4 }, { width: 0.068, loose: () => 0, rings: 18 });
+          }
+        });
+      // Two locks fall on the forehead.
+      lock(add, ++n, color, (t) => onSkull(direction(0.18 + 0.5 * t * t, 1.05 - 0.95 * t), 0.035 + 0.05 * Math.sin(Math.PI * t)), { width: 0.032 });
+      lock(add, ++n, color, (t) => onSkull(direction(-0.1 - 0.62 * t * t, 1.05 - 0.88 * t), 0.035 + 0.045 * Math.sin(Math.PI * t)), { width: 0.028 });
+    });
+  }
+
+  // Long, heavy and uneven, combed back behind the shoulders.
+  function wildHair(color) {
+    return shapes((add) => {
+      underHair(add, color, 0.03, (a) => curve([[0, 0.8], [0.5, 0.82], [0.9, 1.05], [1.2, 1.6], [1.45, 2.2], [2, 2.45], [Math.PI, 2.5]], a));
+      // The mass of hair on the back.
+      add(20, 28, (t, angle) => {
+        const strand = Math.sin(angle * 13 + t * 5) * 0.6 + Math.sin(angle * 23 - t * 7) * 0.4;
+        const depth = curve([[0, 0.02], [0.12, 0.2], [0.45, 0.13], [0.8, 0.07], [1, 0.01]], t), width = curve([[0, 0.02], [0.12, 0.28], [0.5, 0.36], [1, 0.3]], t);
+        return { at: [curve([[0, -0.12], [0.35, -0.24], [0.6, -0.44], [1, -0.6]], t) + Math.cos(angle) * (depth + 0.02 * strand), Math.sin(angle) * width, 0.6 - 1.4 * t], color: mix(color, [0, 0, 0], 0.55 - 0.14 * strand), shine: 0.12, loose: step(0.25, 0.65, t) };
+      });
+      let n = 800;
+      for (const s of SIDES) {
+        for (let i = 0; i < 13; i++) {
+          const a = 1.08 + i * 0.165, back = step(1.1, 1.9, a);
+          fallingLock(add, ++n, color, { s, a, start: 0.76 + i * 0.13, end: [-0.42 - 0.3 * back, 0.5 - 0.035 * i], low: -0.72 - 0.35 * back, parting: 0.05, uneven: 1.7 }, { width: 0.078 });
+        }
+        for (let i = 0; i < 6; i++) fallingLock(add, ++n, color, { s, a: 2 + i * 0.2, start: 1.9 + i * 0.08, end: [-0.78, 0.38 - i * 0.065], low: -1.02, parting: 0.05, uneven: 1.8 }, { width: 0.085 });
+        // One lock in front of each shoulder.
+        fallingLock(add, ++n, color, { s, a: 1.02, start: 0.78, end: [0.4, 0.4], low: -0.45, uneven: 1 }, { width: 0.05 });
+      }
+    });
+  }
+
   const hair = (name, make) => (m, tint) => placeOnHead(m, once([name, tint].join(), () => make(rgb(tint))));
 
   const ART = {
@@ -403,7 +565,13 @@
       head(m, skin);
     },
     "short-hair": hair("short-hair", shortHair),
+    "medium-hair": hair("medium-hair", mediumHair),
+    "wild-hair": hair("wild-hair", wildHair),
     "long-hair": hair("long-hair", longHair),
+    ponytail: hair("ponytail", ponytail),
+    bob: hair("bob", bob),
+    "hime-cut": hair("hime-cut", himeCut),
+    "pixie-cut": hair("pixie-cut", pixieCut),
   };
 
   Object.assign(NV, { REAL_ART: ART });

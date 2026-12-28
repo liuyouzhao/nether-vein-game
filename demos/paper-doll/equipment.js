@@ -19,6 +19,13 @@
   const EQUIPMENT = {
     "short-hair": kind("Short hair", ["head"], "hair"),
     "long-hair": kind("Long hair", ["head"], "hair"),
+    // Only the Real adapter draws these.
+    "medium-hair": kind("Medium hair", ["head"], "hair"),
+    "wild-hair": kind("Wild hair", ["head"], "hair"),
+    ponytail: kind("Ponytail", ["head"], "hair"),
+    bob: kind("Bob", ["head"], "hair"),
+    "hime-cut": kind("Hime cut", ["head"], "hair"),
+    "pixie-cut": kind("Pixie cut", ["head"], "hair"),
     "full-helmet": kind("Full helmet", ["head"], "headgear", true),
     "wizard-hat": kind("Wizard hat", ["head"], "headgear"),
     shirt: kind("Shirt", ["torso"], "shirt"),
@@ -37,5 +44,11 @@
     shield: kind("Shield", ["offHand"], "held"),
   };
 
-  Object.assign(NV, { SLOTS, EQUIPMENT });
+  // The Hairstyles that a player can choose for each body type.
+  const HAIRSTYLES = {
+    male: { "short-hair": "Short", "medium-hair": "Medium", "wild-hair": "Long" },
+    female: { "long-hair": "Long", ponytail: "Ponytail", bob: "Bob", "hime-cut": "Hime Cut", "pixie-cut": "Short" },
+  };
+
+  Object.assign(NV, { SLOTS, EQUIPMENT, HAIRSTYLES });
 })((globalThis.NV ??= {}));

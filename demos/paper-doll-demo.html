@@ -43,6 +43,10 @@
           <h2>Build</h2>
           <div class="row" id="builds"></div>
         </div>
+        <h2>Hairstyle</h2>
+        <div class="row" id="hairstyles"></div>
+        <h2>Hair colour</h2>
+        <div class="row" id="hair-colours"></div>
         <h2>Equipment</h2>
         <div id="equipment"></div>
         <div class="row">
@@ -99,7 +103,7 @@
     <script src="rendering/real-adapter.js"></script>
     <script>
       // Only the controls of this test page.
-      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
+      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, HAIRSTYLES, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
       const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand", adapter: "greybox" };
       let doll = TEST_CHARACTERS.hero.create();
@@ -125,7 +129,9 @@
         // The mage fights with the rapier in the Off hand.
         $("hand").value = state.attackHand = id === "mage" ? "offHand" : "mainHand";
         doll = TEST_CHARACTERS[id].create();
+        hairColour = "";
         showBuilds();
+        showHair();
         showDoll();
       }
       function showBuilds() {
@@ -136,6 +142,37 @@
         $("builds").textContent = "";
         for (const [id, b] of Object.entries(BUILDS[doll.body.type])) buttons[id] = addButton($("builds"), b.name, () => choose(id));
         choose(doll.body.build ?? "standard");
+      }
+      // Hair is not in the list of equipment, because it is a part of the body.
+      const NO_HAIR = "none", GREYBOX_HAIR = ["short-hair", "long-hair"];
+      const HAIR_COLOURS = { Black: "#1f1b1d", "Dark Brown": "#3b271d", Brown: "#5b3a26", Auburn: "#7d3b22", Red: "#b5572f", Blond: "#c9a05c", Grey: "#8b8783", White: "#d9d5cf" };
+      let hairColour = "";
+      function showHair() {
+        const { type } = doll.body, buttons = {}, colours = {}, own = TEST_CHARACTERS[state.character].create().worn.head.hair;
+        hairColour ||= own.tint;
+        // The Greybox can only draw two Hairstyles.
+        const styles = Object.entries(HAIRSTYLES[type]).filter(([id]) => state.adapter === "real" || GREYBOX_HAIR.includes(id));
+        const picker = Object.assign(document.createElement("input"), { type: "color", title: "Any colour" });
+        const wear = (id) => {
+          if (id === NO_HAIR) doll.remove("head", "hair");
+          else doll.wear("head", id, hairColour);
+          mark(buttons, id);
+          showLayers();
+        };
+        const colour = (tint) => {
+          hairColour = picker.value = tint;
+          mark(colours, tint);
+          if (doll.worn.head.hair) wear(doll.worn.head.hair.id);
+        };
+        $("hairstyles").textContent = $("hair-colours").textContent = "";
+        for (const [id, name] of [...styles, [NO_HAIR, "None"]]) buttons[id] = addButton($("hairstyles"), name, () => wear(id));
+        for (const [name, tint] of Object.entries(HAIR_COLOURS)) colours[tint] = addButton($("hair-colours"), name, () => colour(tint));
+        // Not while the colour is being dragged: every new colour is drawn again.
+        picker.onchange = () => colour(picker.value);
+        $("hair-colours").append(picker);
+        const id = doll.worn.head.hair?.id ?? NO_HAIR;
+        wear(id in buttons ? id : own.id);
+        colour(hairColour);
       }
       // Only the Real adapter has poses for these.
       const REAL_ONLY = ["twoHandedMelee"];
@@ -148,6 +185,7 @@
           if (id !== "real" && state.animation === animation) chooseAnimation("melee");
         }
         for (const [view, system] of Object.entries(views)) system.useAdapter(new ADAPTERS[id].create($(view)));
+        showHair();
         mark(adapterButtons, id);
         $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". Only the body and the hair. Equipment is not drawn yet." : "");
       }
@@ -163,11 +201,11 @@
         const box = $("equipment");
         box.textContent = "";
         for (const [slot, { name, layers }] of Object.entries(SLOTS))
-          for (const layer of [...layers].reverse()) {
+          for (const layer of layers.filter((l) => l !== "hair").reverse()) {
             const line = document.createElement("label");
             line.className = "slot";
             const text = document.createElement("span"), list = document.createElement("select");
-            text.textContent = layers.length > 1 ? name + ": " + layer : name;
+            text.textContent = layers.length > 1 && slot !== "head" ? name + ": " + layer : name;
             list.add(new Option("None", ""));
             for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer) list.add(new Option(kind.name, id));
             const worn = doll.worn[slot][layer];
