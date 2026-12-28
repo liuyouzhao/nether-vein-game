@@ -1,0 +1,93 @@
+// Bodies of the Real figure: the proportions of each body type, and its Builds.
+// A Build changes how wide and how strong a body is, but never its height.
+((NV) => {
+  // Heights are shares of the whole height, and widths are half widths.
+  // legShare is the height of the hip joint. The crotch is a little lower.
+  const BODIES = {
+    male: { height: 60, heads: 7.5, legShare: 0.51, shoulder: 0.8, shoulderWidth: 0.121, hipWidth: 0.049, neck: 0.85 },
+    female: { height: 57, heads: 7.5, legShare: 0.515, shoulder: 0.8, shoulderWidth: 0.083, hipWidth: 0.05, neck: 0.85 },
+  };
+  const ANKLE = 0.04, UPPER_ARM = 0.186, FOREARM = 0.15;
+
+  // Shapes of the trunk, from the crotch (0) to the neck (1): half depth and half
+  // width, as shares of the shoulder width.
+  const TRUNK = {
+    male: {
+      depth: [[0, 0.05], [0.05, 0.4], [0.17, 0.55], [0.38, 0.46], [0.56, 0.57], [0.68, 0.62], [0.8, 0.52], [0.9, 0.37], [1, 0.27]],
+      width: [[0, 0.05], [0.05, 0.62], [0.17, 0.78], [0.38, 0.64], [0.56, 0.86], [0.68, 1], [0.78, 1.04], [0.86, 0.96], [0.91, 0.72], [0.95, 0.45], [1, 0.29]],
+    },
+    female: {
+      depth: [[0, 0.05], [0.05, 0.52], [0.17, 0.62], [0.42, 0.47], [0.58, 0.58], [0.68, 0.62], [0.8, 0.49], [0.9, 0.35], [1, 0.27]],
+      width: [[0, 0.05], [0.05, 0.94], [0.17, 1.2], [0.42, 0.7], [0.58, 0.86], [0.68, 0.97], [0.78, 1], [0.86, 0.92], [0.91, 0.66], [0.95, 0.42], [1, 0.29]],
+    },
+  };
+  // Radius of the limbs, as shares of the body height. 0 is the upper joint, 1
+  // the middle joint and 2 the end.
+  const LIMBS = {
+    male: {
+      arm: [[0, 0.004], [0.06, 0.026], [0.25, 0.033], [0.6, 0.032], [1, 0.023], [1.25, 0.027], [1.7, 0.019], [1.9, 0.0158], [2, 0.013]],
+      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.05], [0.75, 0.041], [1, 0.034], [1.3, 0.036], [1.7, 0.023], [1.88, 0.0195], [1.96, 0.0175], [2, 0.012]],
+    },
+    female: {
+      arm: [[0, 0.004], [0.06, 0.022], [0.25, 0.025], [0.6, 0.022], [1, 0.018], [1.25, 0.02], [1.7, 0.0145], [1.9, 0.0122], [2, 0.01]],
+      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.049], [0.75, 0.036], [1, 0.028], [1.3, 0.03], [1.7, 0.019], [1.88, 0.016], [1.96, 0.0145], [2, 0.01]],
+    },
+  };
+
+  // What a Build changes, compared with the standard one. Numbers are factors.
+  // trunkWidth and trunkDepth: [share of the trunk height, factor]. arm and leg:
+  // [place on the limb, factor], where 0 is the upper joint, 1 the middle joint
+  // and 2 the end. chest is not a factor: it is how much further the chest comes
+  // to the front, as a share of the height. The lower bodies of all male Builds are the same.
+  const STANDARD = {
+    name: "Standard", shoulderWidth: 1, hipWidth: 1, neck: 1, shoulder: 1, muscle: 1, chest: 0, calf: 1,
+    trunkWidth: [[0, 1], [1, 1]], trunkDepth: [[0, 1], [1, 1]], arm: [[0, 1], [2, 1]], leg: [[0, 1], [2, 1]],
+  };
+  const BUILDS = {
+    male: {
+      standard: STANDARD,
+      slim: {
+        ...STANDARD, name: "Slim", shoulderWidth: 0.9, neck: 0.9, shoulder: 0.82, muscle: 0.5,
+        trunkWidth: [[0, 1], [0.2, 1], [0.38, 0.93], [0.68, 0.88], [1, 0.9]], trunkDepth: [[0, 1], [0.2, 1], [0.38, 0.9], [0.68, 0.84], [0.88, 0.97], [1, 1]],
+        arm: [[0, 0.82], [0.6, 0.78], [1, 0.87], [1.7, 0.92], [2, 1]],
+      },
+      strong: {
+        ...STANDARD, name: "Strong", shoulderWidth: 1.17, neck: 1.28, shoulder: 1.26, muscle: 1.7, chest: 0.03,
+        trunkWidth: [[0, 1], [0.2, 1.01], [0.38, 1.08], [0.56, 1.17], [0.68, 1.19], [0.86, 1.18], [1, 1.25]], trunkDepth: [[0, 1], [0.2, 1.02], [0.38, 1.08], [0.68, 1.16], [0.86, 1.12], [1, 1]],
+        arm: [[0, 1.25], [0.5, 1.4], [1, 1.2], [1.3, 1.32], [1.7, 1.18], [2, 1.05]],
+      },
+    },
+    female: {
+      standard: STANDARD,
+      athletic: {
+        ...STANDARD, name: "Athletic", shoulderWidth: 1.08, hipWidth: 1.03, neck: 1.08, shoulder: 1.15, muscle: 1, calf: 1.4,
+        trunkWidth: [[0, 1.03], [0.42, 1.06], [0.68, 1.08], [1, 1.08]], trunkDepth: [[0, 1.02], [0.42, 1.04], [1, 1.05]],
+        arm: [[0, 1.14], [0.5, 1.2], [1, 1.1], [1.3, 1.16], [2, 1.03]], leg: [[0, 1.05], [0.35, 1.11], [1, 1.08], [1.3, 1.13], [2, 1.03]],
+      },
+      powerful: {
+        ...STANDARD, name: "Powerful", hipWidth: 1.24, calf: 2.6,
+        trunkWidth: [[0, 1.2], [0.17, 1.17], [0.3, 1.08], [0.42, 1], [1, 1]], trunkDepth: [[0, 1.14], [0.17, 1.14], [0.42, 1], [1, 1]],
+        leg: [[0, 1.2], [0.35, 1.36], [0.75, 1.36], [1, 1.2], [1.3, 1.42], [1.7, 1.22], [2, 1.08]],
+      },
+    },
+  };
+
+  // Everything about one body: lengths in pixels, shapes, and the Build.
+  function body(type, build = "standard") {
+    const b = BODIES[type], change = BUILDS[type]?.[build], h = b?.height;
+    if (!change) throw new Error("Unknown build: " + type + " " + build);
+    const hip = b.legShare * h, ankle = ANKLE * h;
+    // A leg is a little longer than the way down, so the knee is never locked.
+    const leg = (hip - ankle) * 1.004;
+    return {
+      height: h, hip, ankle, head: h / b.heads,
+      shoulder: b.shoulder * h, neck: b.neck * h,
+      shoulderWidth: b.shoulderWidth * change.shoulderWidth * h, hipWidth: b.hipWidth * change.hipWidth * h,
+      thigh: leg * 0.51, shin: leg * 0.49, upperArm: UPPER_ARM * h, forearm: FOREARM * h,
+      // The trunk is measured in the shoulder width of the standard Build.
+      trunkUnit: b.shoulderWidth * h, trunk: TRUNK[type], limbs: LIMBS[type], build: change,
+    };
+  }
+
+  Object.assign(NV, { BUILDS, realBody: body });
+})((globalThis.NV ??= {}));

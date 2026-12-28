@@ -39,6 +39,10 @@
       <section>
         <h1>Paper Doll</h1>
         <div class="row" id="characters"></div>
+        <div id="body">
+          <h2>Build</h2>
+          <div class="row" id="builds"></div>
+        </div>
         <h2>Equipment</h2>
         <div id="equipment"></div>
         <div class="row">
@@ -88,13 +92,14 @@
     <script src="rendering/greybox-figure.js"></script>
     <script src="rendering/greybox-art.js"></script>
     <script src="rendering/greybox-adapter.js"></script>
+    <script src="rendering/real-bodies.js"></script>
     <script src="rendering/real-poses.js"></script>
     <script src="rendering/real-figure.js"></script>
     <script src="rendering/real-art.js"></script>
     <script src="rendering/real-adapter.js"></script>
     <script>
       // Only the controls of this test page.
-      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
+      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
       const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand", adapter: "greybox" };
       let doll = TEST_CHARACTERS.hero.create();
@@ -120,12 +125,24 @@
         // The mage fights with the rapier in the Off hand.
         $("hand").value = state.attackHand = id === "mage" ? "offHand" : "mainHand";
         doll = TEST_CHARACTERS[id].create();
+        showBuilds();
         showDoll();
+      }
+      function showBuilds() {
+        const buttons = {}, choose = (id) => {
+          doll.body.build = id;
+          mark(buttons, id);
+        };
+        $("builds").textContent = "";
+        for (const [id, b] of Object.entries(BUILDS[doll.body.type])) buttons[id] = addButton($("builds"), b.name, () => choose(id));
+        choose(doll.body.build ?? "standard");
       }
       // Only the Real adapter has poses for these.
       const REAL_ONLY = ["twoHandedMelee"];
       function chooseAdapter(id) {
         state.adapter = id;
+        // The Greybox has only one Build.
+        $("body").hidden = id !== "real";
         for (const animation of REAL_ONLY) {
           animationButtons[animation].disabled = id !== "real";
           if (id !== "real" && state.animation === animation) chooseAnimation("melee");
@@ -262,6 +279,7 @@
       $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
       $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
       chooseAdapter("greybox");
+      showBuilds();
       showDoll();
       requestAnimationFrame(draw);
     </script>

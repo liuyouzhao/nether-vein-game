@@ -10,33 +10,8 @@
   // An angle around the body as the distance from the front: 0 front, PI back.
   const fromFront = (angle) => (angle > Math.PI ? 2 * Math.PI - angle : angle);
 
-  // Shapes of the trunk, from the crotch (0) to the neck (1): half depth and half
-  // width, as shares of the shoulder width.
-  const TRUNK = {
-    male: {
-      depth: [[0, 0.05], [0.05, 0.4], [0.17, 0.55], [0.38, 0.46], [0.56, 0.57], [0.68, 0.62], [0.8, 0.52], [0.9, 0.37], [1, 0.27]],
-      width: [[0, 0.05], [0.05, 0.62], [0.17, 0.78], [0.38, 0.64], [0.56, 0.86], [0.68, 1], [0.78, 1.04], [0.86, 0.96], [0.91, 0.72], [0.95, 0.45], [1, 0.29]],
-    },
-    female: {
-      depth: [[0, 0.05], [0.05, 0.52], [0.17, 0.62], [0.42, 0.47], [0.58, 0.58], [0.68, 0.62], [0.8, 0.49], [0.9, 0.35], [1, 0.27]],
-      width: [[0, 0.05], [0.05, 0.94], [0.17, 1.2], [0.42, 0.7], [0.58, 0.86], [0.68, 0.97], [0.78, 1], [0.86, 0.92], [0.91, 0.66], [0.95, 0.42], [1, 0.29]],
-    },
-  };
-  // Radius of the limbs, as shares of the body height. 0 is the upper joint, 1
-  // the middle joint and 2 the end.
-  const LIMBS = {
-    male: {
-      arm: [[0, 0.004], [0.06, 0.026], [0.25, 0.033], [0.6, 0.032], [1, 0.023], [1.25, 0.027], [1.7, 0.019], [1.9, 0.0158], [2, 0.013]],
-      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.05], [0.75, 0.041], [1, 0.034], [1.3, 0.036], [1.7, 0.023], [1.88, 0.0195], [1.96, 0.0175], [2, 0.012]],
-    },
-    female: {
-      arm: [[0, 0.004], [0.06, 0.022], [0.25, 0.025], [0.6, 0.022], [1, 0.018], [1.25, 0.02], [1.7, 0.0145], [1.9, 0.0122], [2, 0.01]],
-      leg: [[0, 0.01], [0.1, 0.044], [0.35, 0.049], [0.75, 0.036], [1, 0.028], [1.3, 0.03], [1.7, 0.019], [1.88, 0.016], [1.96, 0.0145], [2, 0.01]],
-    },
-  };
-
   function trunk(m, skin) {
-    const { size, female } = m, shape = TRUNK[m.figure.bodyType], w = size.shoulderWidth;
+    const { size, female } = m, shape = size.trunk, { build } = size, w = size.trunkUnit;
     const low = size.hip - 0.05 * size.height, high = size.neck + 0.012 * size.height;
     m.surface(44, 36, (t, angle) => {
       const a = fromFront(angle);
@@ -45,15 +20,16 @@
       let out = cloth ? 0.02 : 0;
       if (female) out += 0.27 * bump(t, 0.64, t > 0.64 ? 0.1 : 0.08) * bump(a, 0.5, 0.42) - 0.05 * bump(a, Math.PI, 0.25) * step(0.2, 0.4, t);
       else {
-        out += 0.12 * bump(t, 0.68, 0.085) * bump(a, 0.55, 0.42);
-        out -= 0.07 * bump(a, 0, 0.12) * step(0.25, 0.4, t) * (1 - step(0.74, 0.84, t));
-        out -= 0.05 * bump(a, 0.7, 0.13) * bump(t, 0.42, 0.12);
-        out -= 0.035 * bump(a, 0.28, 0.3) * (bump(t, 0.36, 0.018) + bump(t, 0.45, 0.018) + bump(t, 0.545, 0.022));
-        out += 0.05 * bump(t, 0.7, 0.1) * bump(a, 2.45, 0.3);
+        const k = build.muscle;
+        out += 0.12 * k * bump(t, 0.68, 0.085) * bump(a, 0.55, 0.42);
+        out -= 0.07 * k * bump(a, 0, 0.12) * step(0.25, 0.4, t) * (1 - step(0.74, 0.84, t));
+        out -= 0.05 * k * bump(a, 0.7, 0.13) * bump(t, 0.42, 0.12);
+        out -= 0.035 * k * bump(a, 0.28, 0.3) * (bump(t, 0.36, 0.018) + bump(t, 0.45, 0.018) + bump(t, 0.545, 0.022));
+        out += 0.05 * k * bump(t, 0.7, 0.1) * bump(a, 2.45, 0.3);
       }
       out += (female ? 0.16 : 0.08) * bump(t, 0.14, 0.09) * bump(a, 2.6, 0.45);
       out -= 0.07 * bump(a, Math.PI, 0.16) * step(0.12, 0.3, t) * (1 - step(0.85, 0.95, t));
-      const depth = (curve(shape.depth, t) + out) * w, width = (curve(shape.width, t) + out * 0.6) * w;
+      const depth = (curve(shape.depth, t) + out) * w * curve(build.trunkDepth, t), width = (curve(shape.width, t) + out * 0.6) * w * curve(build.trunkWidth, t);
       return {
         at: m.lean([Math.cos(angle) * depth, Math.sin(angle) * width, low + (high - low) * t]),
         color: cloth ? CLOTH : skin,
@@ -63,22 +39,22 @@
   }
 
   function limbs(m, skin) {
-    const { size, female } = m, shape = LIMBS[m.figure.bodyType], h = size.height;
+    const { size, female } = m, shape = size.limbs, { build } = size, h = size.height;
     for (const s of SIDES) {
       const { hip, knee, ankle } = m.legs[s], { shoulder, elbow, wrist } = m.arms[s];
       const short = female ? 0.22 : 0.42;
       m.limb([hip, knee, add(ankle, unit(sub(ankle, knee)), 0.012 * h)], [1, 0, 0], (t, angle) => {
-        const r = curve(shape.leg, t) * h, back = Math.max(0, -Math.cos(angle));
-        const calf = 0.012 * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
+        const r = curve(shape.leg, t) * curve(build.leg, t) * h, back = Math.max(0, -Math.cos(angle));
+        const calf = (female ? 0.0155 : 0.012) * build.calf * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
         const cloth = t < short ? 0.004 * h : 0;
         return [r + calf + cap + cloth, r * 0.94 + cloth];
       }, (t) => ({ color: t < short ? CLOTH : skin, shine: t < short ? 0.05 : 0.3 }));
       m.limb([shoulder, elbow, wrist], [1, 0, 0], (t, angle) => {
-        const r = curve(shape.arm, t) * h, muscle = (female ? 0.002 : 0.006) * h * bump(t, 0.55, 0.2) * Math.abs(Math.cos(angle));
+        const r = curve(shape.arm, t) * curve(build.arm, t) * h, muscle = (female ? 0.002 : 0.006) * build.muscle * h * bump(t, 0.55, 0.2) * Math.abs(Math.cos(angle));
         return [r + muscle, r];
       }, () => ({ color: skin, shine: 0.3 }));
       // The shoulder muscle starts inside the chest, so the arm grows out of it.
-      const inside = m.lean([0, size.shoulderWidth * 0.3 * s, size.shoulder - 0.014 * h]), size0 = female ? 0.025 : 0.036;
+      const inside = m.lean([0, size.shoulderWidth * 0.3 * s, size.shoulder - 0.014 * h]), size0 = (female ? 0.025 : 0.036) * build.shoulder;
       m.limb([inside, add(shoulder, [0, 0, -0.012 * h]), add(shoulder, sub(elbow, shoulder), 0.62)], [1, 0, 0], (t) => {
         const r = curve([[0, 0.002], [0.1, size0 * 0.45], [0.5, size0 * 0.82], [0.9, size0 * 0.97], [1.1, size0], [1.3, size0 * 0.98], [1.8, size0 * 0.7], [2, 0.004]], t) * h;
         return [r, r];
@@ -285,7 +261,8 @@
     const { size } = m, h = size.height, thick = m.female ? 0.024 : 0.034;
     m.surface(12, 20, (t, angle) => {
       const at = [0.004 * h, 0, size.neck - 0.035 * h], r = (t === 0 || t === 1 ? 0.002 : thick * (1 + 0.4 * Math.abs(Math.sin(angle)) * step(0.62, 0.1, t))) * h;
-      const p = [at[0] + Math.cos(angle) * r + 0.008 * h * t, Math.sin(angle) * r * 0.95, at[2] + 0.085 * h * t];
+      // A strong neck is wider, but not deeper, so that it stays behind the chin.
+      const p = [at[0] + Math.cos(angle) * r + 0.008 * h * t, Math.sin(angle) * r * 0.95 * size.build.neck, at[2] + 0.085 * h * t];
       return { at: t > 0.5 ? m.nod(p) : m.lean(p), color: skin, shine: 0.25 };
     });
     const type = m.figure.bodyType;

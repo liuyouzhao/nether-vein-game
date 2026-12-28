@@ -1,28 +1,7 @@
-// Proportions and poses of the Real figure. The timing of every Animation comes
+// Poses of the Real figure. The proportions are in real-bodies.js. The timing of every Animation comes
 // from the Greybox poses. Here it is moved to a body with other proportions.
 // Positions are as in the Greybox: f forward, r to the right, z up.
 ((NV) => {
-  // Heights are shares of the whole height, and widths are half widths.
-  // legShare is the height of the hip joint. The crotch is a little lower.
-  const BODIES = {
-    male: { height: 60, heads: 7.5, legShare: 0.51, shoulder: 0.8, shoulderWidth: 0.121, hipWidth: 0.049, neck: 0.85 },
-    female: { height: 57, heads: 7.5, legShare: 0.515, shoulder: 0.8, shoulderWidth: 0.083, hipWidth: 0.05, neck: 0.85 },
-  };
-  const ANKLE = 0.04, UPPER_ARM = 0.186, FOREARM = 0.15;
-
-  // Lengths of one body, in pixels.
-  function measure(type) {
-    const b = BODIES[type], h = b.height, hip = b.legShare * h, ankle = ANKLE * h;
-    // A leg is a little longer than the way down, so the knee is never locked.
-    const leg = (hip - ankle) * 1.004;
-    return {
-      height: h, hip, ankle, head: h / b.heads,
-      shoulder: b.shoulder * h, neck: b.neck * h,
-      shoulderWidth: b.shoulderWidth * h, hipWidth: b.hipWidth * h,
-      thigh: leg * 0.51, shin: leg * 0.49, upperArm: UPPER_ARM * h, forearm: FOREARM * h,
-    };
-  }
-
   // The Greybox body that the poses were made for.
   const FROM = { hip: 21, arm: 17.8, hand: [4, 12, 21], stance: 4.8 };
 
@@ -154,6 +133,8 @@
     if (blow.grip) {
       // Both hands take the grip before the swing and let go of it at the end.
       const middle = path(blow.grip, [0.45, 0.1, -0.6]), way = NV.realMath.unit(path(blow.weapon, [0.5, 0.2, 0.8]));
+      // Hands that are close to the body stay in front of a deeper chest.
+      middle[0] += ((size.build.chest * size.height) / reach) * Math.min(1, Math.max(0, (0.75 - middle[0]) / 0.15));
       const x = Math.min(1, t / 0.2, (1 - t) / 0.2), held = x * x * (3 - 2 * x);
       for (const hand of [1, -1]) {
         const rest = share(out.hands[s * hand]);
@@ -249,5 +230,5 @@
     return out;
   }
 
-  Object.assign(NV, { realMeasure: measure, realPose: pose });
+  Object.assign(NV, { realPose: pose });
 })((globalThis.NV ??= {}));

@@ -50,7 +50,7 @@
     constructor(figure) {
       this.figure = figure;
       this.female = figure.bodyType === "female";
-      this.size = NV.realMeasure(figure.bodyType);
+      this.size = NV.realBody(figure.bodyType, figure.build);
       this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size);
       this.surfaces = [];
       this.fine = false;

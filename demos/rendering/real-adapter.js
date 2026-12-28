@@ -208,9 +208,9 @@
   const pictures = new Map();
   let cachedPixels = 0;
   function pictureOf(figure, scale) {
-    const { facing, animation, frame, attackHand, bodyType } = figure;
+    const { facing, animation, frame, attackHand, bodyType, build } = figure;
     const layers = figure.layers.filter((l) => REAL_ART[l.art]).map((l) => l.art + l.tint);
-    const key = [scale.toFixed(3), facing, animation, frame, attackHand, bodyType, ...layers].join();
+    const key = [scale.toFixed(3), facing, animation, frame, attackHand, bodyType, build, ...layers].join();
     const found = pictures.get(key) ?? paint(figure, scale);
     if (pictures.has(key)) pictures.delete(key);
     else cachedPixels += found.canvas.width * found.canvas.height;
