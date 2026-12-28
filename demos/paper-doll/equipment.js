@@ -42,7 +42,11 @@
     boots: kind("Boots", ["feet"], "footwear"),
     shoes: kind("Shoes", ["feet"], "footwear"),
     cloak: kind("Cloak", ["back"], "cloak"),
-    sword: kind("Sword", HANDS, "held"),
+    sword: kind("Short Sword", HANDS, "held"),
+    // Only the Real adapter draws these two. The Off hand helps with the sword
+    // while it strikes, and the Main hand draws the bow.
+    "two-handed-sword": kind("Two-Handed Sword", ["mainHand"], "held"),
+    bow: kind("Bow", ["offHand"], "held"),
     rapier: kind("Rapier", HANDS, "held"),
     staff: kind("Staff", ["mainHand"], "held"),
     shield: kind("Shield", ["offHand"], "held"),

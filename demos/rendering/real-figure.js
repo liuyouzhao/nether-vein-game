@@ -51,7 +51,10 @@
       this.figure = figure;
       this.female = figure.bodyType === "female";
       this.size = NV.realBody(figure.bodyType, figure.build);
-      this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size);
+      // What each hand holds. Side 1 is right.
+      this.held = {};
+      for (const { slot, art } of figure.layers) if (slot === "mainHand" || slot === "offHand") this.held[slot === "mainHand" ? 1 : -1] = art;
+      this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size, this.held);
       this.surfaces = [];
       this.fine = false;
       this.buildSkeleton();
@@ -63,13 +66,78 @@
       const bend = (standing, lying) => standing.map((v, i) => v + (lying[i] - v) * pose.lying);
       this.legs = {};
       this.arms = {};
+      this.palms = {};
       for (const s of [1, -1]) {
         const hip = [pose.shift[0], size.hipWidth * s + pose.shift[1], size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
         const leg = middleJoint(hip, foot, size.thigh, size.shin, bend([1, 0.12 * s, 0], [0.1, s, 0]));
         this.legs[s] = { hip, knee: leg.joint, ankle: leg.end };
-        const shoulder = this.lean([0, size.shoulderWidth * s, size.shoulder]), hand = this.lean(pose.hands[s], 1);
-        const arm = middleJoint(shoulder, hand, size.upperArm, size.forearm, bend(turn(pose.elbows[s], pose.twist), [-0.45, 0.75 * s, -0.5]));
-        this.arms[s] = { shoulder, elbow: arm.joint, wrist: arm.end };
+        this.reachFor(s, this.lean(pose.hands[s], 1), bend(turn(pose.elbows[s], pose.twist), [-0.45, 0.75 * s, -0.5]));
+      }
+      this.takeWithBothHands();
+      this.keepOverGround();
+    }
+    // Places an arm and its hand, with the wrist at a position.
+    reachFor(s, wrist, bend) {
+      const { size } = this, shoulder = this.lean([0, size.shoulderWidth * s, size.shoulder]);
+      const arm = middleJoint(shoulder, wrist, size.upperArm, size.forearm, bend);
+      this.arms[s] = { shoulder, elbow: arm.joint, wrist: arm.end, bend };
+      this.palms[s] = this.palmOf(s);
+    }
+
+    // ---- Hands ----
+    // A hand: along points to the fingers, palm out of the palm, and thumb to the
+    // thumb. A hand that holds something also has way, the direction of the thing,
+    // and grip, the middle of the fist.
+    palmOf(s) {
+      const { pose, held } = this, { elbow, wrist } = this.arms[s], forearm = unit(sub(wrist, elbow));
+      const key = pose.ways[s], both = s < 0 && held[1] === "two-handed-sword" ? pose.bothHands : 0;
+      let along = forearm, thumb, palm, way = null;
+      if (held[s] && held[s] !== "shield") {
+        way = this.restingWay(forearm, s);
+        if (key) way = unit(add(add([0, 0, 0], way, 1 - key.share), this.direction(key.way), key.share));
+      } else if (both > 0.5) way = this.palms[1].way;
+      if (way) {
+        // The wrist bends, so that the thing lies across the fist as far as possible.
+        const wanted = unit(add(forearm, way, -dot(forearm, way))), MOST = 0.75;
+        const angle = Math.acos(Math.min(1, Math.max(-1, dot(forearm, wanted)))), part = Math.min(1, MOST / Math.max(angle, 1e-6));
+        along = unit(add(add([0, 0, 0], forearm, 1 - part), wanted, part));
+        thumb = unit(add(way, along, -dot(way, along)));
+        palm = cross(along, thumb).map((v) => v * s);
+      } else {
+        const inside = [-pose.lying, -s * (1 - pose.lying), 0];
+        palm = unit(add(inside, along, -dot(inside, along)));
+        thumb = cross(palm, along).map((v) => v * s);
+      }
+      const h = this.size.height * (this.female ? 0.88 : 1);
+      return { along, palm, thumb, way, grip: add(add(wrist, along, 0.035 * h), palm, 0.0145 * h) };
+    }
+    // A direction in the space of the shoulders.
+    direction(way) {
+      return unit(sub(this.lean(way, 1), this.lean([0, 0, 0], 1)));
+    }
+    // Where a thing points if the Animation does not say it: to the front of the
+    // forearm and a little down. On the ground it lies beside the arm.
+    restingWay(forearm, s) {
+      const { lying } = this.pose, [f, , z] = forearm, front = unit([-z, 0.2 * s, f]), way = unit(add(front, forearm, 0.6));
+      return unit(way.map((v, i) => v + ([0.03, 0.75 * s, -0.65][i] - v) * lying));
+    }
+    // The left hand takes the grip of a two-handed sword below the right one.
+    takeWithBothHands() {
+      const share = this.pose.bothHands;
+      if (this.held[1] !== "two-handed-sword" || !share) return;
+      const { way, grip } = this.palms[1], target = add(grip, way, -0.062 * this.size.height), free = this.arms[-1].wrist, { bend } = this.arms[-1];
+      // The arm turns the hand, so the place of the wrist is found step by step.
+      for (let i = 0; i < 6; i++) {
+        const wrist = add(this.arms[-1].wrist, sub(target, this.palms[-1].grip));
+        this.reachFor(-1, share < 1 ? add(free, sub(wrist, free), share) : wrist, bend);
+      }
+    }
+    // The lower end of a staff never goes into the ground.
+    keepOverGround() {
+      if (this.held[1] !== "staff" || this.pose.fall) return;
+      for (let i = 0; i < 3; i++) {
+        const { way, grip } = this.palms[1], { wrist, bend } = this.arms[1], deep = 0.4 - (grip[2] - NV.STAFF_BELOW * way[2]);
+        if (deep > 0) this.reachFor(1, add(wrist, [0, 0, deep]), bend);
       }
     }
 

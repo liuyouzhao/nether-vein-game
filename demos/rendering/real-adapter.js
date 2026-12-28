@@ -2,7 +2,8 @@
 // painted in background threads, so that the page never waits for a picture. Until
 // a picture is ready, it shows the closest one that is. See real-painter.js.
 //
-// Art that it does not know yet is not drawn. See real-art.js.
+// Art that it does not know yet is not drawn. See real-art.js and
+// real-weapons.js.
 //
 // A figure may have an id. It says which character this is, so that a character
 // with a new look keeps its old look until the new one is ready.
@@ -16,7 +17,7 @@
   // They are the same for every Facing and every size.
   function modelOf(figure) {
     const model = new RealFigure(figure);
-    for (const layer of figure.layers) REAL_ART[layer.art]?.(model, layer.tint);
+    for (const layer of figure.layers) REAL_ART[layer.art]?.(model, layer.tint, layer.slot);
     const surfaces = [], values = new Float32Array(model.surfaces.reduce((sum, s) => sum + s.points.length, 0) * 10);
     let o = 0;
     for (const { points, normals, colors, shines, rings, sides, fine } of model.surfaces) {
@@ -66,7 +67,7 @@
   // A series is one Animation of one look in one size. It has a picture for every
   // Facing and frame.
   function seriesOf({ animation, attackHand, bodyType, build, face, layers }, scale) {
-    const pose = [animation, attackHand, bodyType, build, face, ...layers.filter((l) => REAL_ART[l.art]).map((l) => l.art + l.tint)].join();
+    const pose = [animation, attackHand, bodyType, build, face, ...layers.filter((l) => REAL_ART[l.art]).map((l) => l.slot + l.art + l.tint)].join();
     return { pose, name: scale.toFixed(3) + "," + pose };
   }
   const keyOf = (series, facing, frame) => [series.name, facing, frame].join();

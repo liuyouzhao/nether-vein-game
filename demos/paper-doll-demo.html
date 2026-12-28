@@ -108,15 +108,16 @@
     <script src="rendering/real-poses.js"></script>
     <script src="rendering/real-figure.js"></script>
     <script src="rendering/real-art.js"></script>
+    <script src="rendering/real-weapons.js"></script>
     <script src="rendering/real-painter.js"></script>
     <script src="rendering/real-adapter.js"></script>
     <script>
       // Only the controls of this test page.
-      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, HAIRSTYLES, BEARDS, FACES, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, compose, frameAt } = NV;
+      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, HAIRSTYLES, BEARDS, FACES, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, GREYBOX_ART, REAL_ART, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
       const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand", adapter: "greybox" };
       let doll = TEST_CHARACTERS.hero.create();
-      const ADAPTERS = { greybox: { name: "Greybox", create: GreyboxAdapter }, real: { name: "Real", create: RealAdapter } };
+      const ADAPTERS = { greybox: { name: "Greybox", create: GreyboxAdapter, art: GREYBOX_ART }, real: { name: "Real", create: RealAdapter, art: REAL_ART } };
       const views = Object.fromEntries(["stage", "facings", "frames"].map((id) => [id, new RenderSystem(new GreyboxAdapter($(id)))]));
 
       function addButton(parent, text, press) {
@@ -141,7 +142,7 @@
         hairColour = "";
         showBody();
         showHair();
-        showDoll();
+        takeWeapons();
       }
       // One button for every choice: { id: name }.
       function showChoices(box, choices, chosen, choose) {
@@ -202,6 +203,40 @@
       }
       // Only the Real adapter has poses for these.
       const REAL_ONLY = ["twoHandedMelee", "bowShoot"];
+      // The Real adapter has its own weapons for every kind of attack.
+      const WEAPONS = {
+        melee: { mainHand: "sword", offHand: "shield" },
+        twoHandedMelee: { mainHand: "two-handed-sword" },
+        shoot: { mainHand: "staff" },
+        cast: { mainHand: "staff" },
+        bowShoot: { offHand: "bow" },
+      };
+      const HANDS = ["mainHand", "offHand"];
+      // Only a blow with one hand can come from the Off hand.
+      const attackHand = () => (state.adapter === "real" && state.animation !== "melee" ? "mainHand" : state.attackHand);
+      // Takes the weapons of the chosen attack. Without an attack, the character
+      // keeps what it holds, as far as the adapter can draw it.
+      function takeWeapons(fresh = false) {
+        const { art } = ADAPTERS[state.adapter], own = TEST_CHARACTERS[state.character].create().worn;
+        let weapons = state.adapter === "real" && WEAPONS[state.animation];
+        if (weapons && state.animation === "melee" && state.attackHand === "offHand") weapons = { offHand: "sword" };
+        for (const hand of HANDS) {
+          const now = doll.worn[hand].held, id = weapons ? weapons[hand] : (fresh ? own[hand].held : now)?.id;
+          if (id in art) doll.wear(hand, id, own[hand].held?.id === id ? own[hand].held.tint : undefined);
+          else doll.remove(hand, "held");
+        }
+        showDoll();
+      }
+      // After a weapon was chosen by hand: nothing else fits beside a two-handed
+      // sword, and another weapon needs another attack.
+      function fitWeapons(hand, id) {
+        if (state.adapter !== "real" || !id) return;
+        if (id === "two-handed-sword") doll.remove("offHand", "held");
+        else if (hand === "offHand" && doll.worn.mainHand.held?.id === "two-handed-sword") doll.remove("mainHand", "held");
+        const now = WEAPONS[state.animation];
+        if (!now || Object.values(now).includes(id)) return showDoll();
+        chooseAnimation(Object.keys(WEAPONS).find((a) => Object.values(WEAPONS[a]).includes(id)));
+      }
       function chooseAdapter(id) {
         state.adapter = id;
         // The Greybox has only one Build and one Face.
@@ -212,11 +247,13 @@
         }
         for (const [view, system] of Object.entries(views)) system.useAdapter(new ADAPTERS[id].create($(view)));
         showHair();
+        takeWeapons(true);
         mark(adapterButtons, id);
-        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". Only the body, the hair and the beard. Equipment is not drawn yet." : "");
+        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
       }
       function chooseAnimation(id) {
         Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });
+        if (state.adapter === "real") takeWeapons();
       }
       function chooseFrame(frame) {
         Object.assign(state, { frame: (frame + FRAME_COUNT) % FRAME_COUNT, playing: false });
@@ -233,12 +270,13 @@
             const text = document.createElement("span"), list = document.createElement("select");
             text.textContent = layers.length > 1 && slot !== "head" ? name + ": " + layer : name;
             list.add(new Option("None", ""));
-            for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer) list.add(new Option(kind.name, id));
+            for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer && (layer !== "held" || id in ADAPTERS[state.adapter].art)) list.add(new Option(kind.name, id));
             const worn = doll.worn[slot][layer];
             list.value = worn?.id ?? "";
             list.onchange = () => {
               if (list.value) doll.wear(slot, list.value, tintFor(slot, layer, list.value));
               else doll.remove(slot, layer);
+              if (layer === "held") fitWeapons(slot, list.value);
               showLayers();
             };
             line.append(text, list);
@@ -269,19 +307,19 @@
         showLayers();
       }
 
-      // The Real adapter has no equipment yet, so nothing may hide the hair and the
-      // beard. The Greybox cannot draw a beard.
+      // Only what the adapter can draw. So the helmet does not hide the hair and the
+      // beard as long as the Real adapter cannot draw it.
       function shownDoll() {
-        const real = state.adapter === "real", shown = new PaperDoll(doll.body);
+        const { art } = ADAPTERS[state.adapter], shown = new PaperDoll(doll.body);
         for (const { slot, layer, id, tint, off } of doll.layers()) {
-          if (real ? !BODY_LAYERS.includes(layer) : layer === "beard") continue;
+          if (!(id in art)) continue;
           shown.wear(slot, id, tint);
           if (off) shown.setShown(slot, layer, false);
         }
         return shown;
       }
       function figure(extra) {
-        return compose(shownDoll(), { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: state.attackHand, ...extra });
+        return compose(shownDoll(), { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: attackHand(), ...extra });
       }
       // Draws figures side by side. They all go through the render system.
       function drawRow(id, count, zoom, baseline, make) {
@@ -344,7 +382,10 @@
       $("next").onclick = () => chooseFrame(state.frame + 1);
       $("frame").oninput = (e) => chooseFrame(+e.target.value);
       $("speed").oninput = (e) => (state.speed = +e.target.value);
-      $("hand").onchange = (e) => (state.attackHand = e.target.value);
+      $("hand").onchange = (e) => {
+        state.attackHand = e.target.value;
+        if (state.adapter === "real") takeWeapons();
+      };
       $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
       $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
       chooseAdapter("greybox");

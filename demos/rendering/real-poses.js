@@ -94,6 +94,8 @@
         [1, 0, 0, 0, 0, 0, 0, 0],
       ],
       weaponHand: [[0.28, [-0.1, 0.85, 0.42]], [0.38, [0.35, 0.62, 0.55]], [0.47, [0.94, 0.34, 0.08]], [0.55, [0.88, 0.2, -0.28]], [0.68, [0.86, 0.18, -0.32]]],
+      // Where the weapon points.
+      way: [[0, 0.3, 0.2, 0.9], [0.28, -0.55, 0.05, 0.85], [0.38, 0.25, 0.3, 0.9], [0.47, 0.9, 0.05, 0.25], [0.55, 0.85, -0.35, -0.4], [0.68, 0.82, -0.4, -0.45], [1, 0.8, 0.1, -0.5]],
       otherHand: [[0.28, [0.42, -0.42, -0.5]], [0.5, [-0.22, -0.56, -0.74]], [0.68, [-0.2, -0.56, -0.75]]],
       // Where the elbow of the other arm points: [time, front, right, up]. Behind
       // the body it points up, so that the forearm hangs down.
@@ -111,6 +113,8 @@
       // The middle of the grip, and the direction of the weapon.
       // The hands stay one above the other, so the arms meet at the grip and never cross.
       grip: [[0.32, [0.58, 0.32, 0.2]], [0.41, [0.66, 0.2, 0.32]], [0.49, [0.8, 0.05, -0.06]], [0.57, [0.72, -0.05, -0.28]], [0.72, [0.7, -0.05, -0.31]]],
+      // A real weapon does not point down with the fists, but to the enemy.
+      way: [[0, 0.5, 0.2, 0.6], [0.32, -0.55, 0.25, 0.8], [0.41, -0.05, 0.35, 0.95], [0.49, 0.8, 0.05, 0.45], [0.57, 0.9, -0.22, 0.02], [0.72, 0.9, -0.26, -0.02], [0.86, 0.85, 0, -0.2], [1, 0.8, 0.1, -0.5]],
       weapon: [[0.32, [-0.6, 0.3, 0.75]], [0.41, [-0.3, 0.4, 0.8]], [0.49, [0.2, 0.1, -0.6]], [0.57, [0.2, 0.1, -0.6]], [0.72, [0.2, 0.1, -0.6]], [0.86, [0.1, 0.6, -0.4]]],
     },
   };
@@ -124,7 +128,7 @@
     const from = keys[i], to = keys[i + 1], x = Math.min(1, Math.max(0, (t - from[0]) / (to[0] - from[0])));
     return from[column] + (to[column] - from[column]) * x * x * (3 - 2 * x);
   }
-  function strike(out, blow, t, s, size) {
+  function strike(out, blow, t, s, size, held) {
     const leg = size.thigh + size.shin, reach = size.upperArm + size.forearm;
     const [twist, lean, side, front, down, near, far] = [1, 2, 3, 4, 5, 6, 7].map((column) => resting(blow.body, column, t));
     Object.assign(out, { twist: twist * s, lean, side: side * s, nod: -0.55 * lean, sway: 6 * lean, shift: [front * leg, 0], drop: down * leg });
@@ -133,23 +137,31 @@
     const path = (keys, rest) => [0, 1, 2].map((axis) => NV.realMath.curve([[0, rest[axis]], ...keys.map(([time, p]) => [time, p[axis]]), [1, rest[axis]]], t));
     const place = ([f, r, z]) => [f * reach, r * reach * s, size.shoulder + z * reach];
     const share = ([f, r, z]) => [f / reach, (r * s) / reach, (z - size.shoulder) / reach];
+    if (held[s]) {
+      const share = Math.min(1, t / 0.2, (1 - t) / 0.28), way = [1, 2, 3].map((column) => NV.realMath.curve(blow.way.map((k) => [k[0], k[column]]), t));
+      out.ways[s] = { way: [way[0], way[1] * s, way[2]], share: share * share * (3 - 2 * share) };
+    }
     if (blow.grip) {
       // Both hands take the grip before the swing and let go of it at the end.
       const middle = path(blow.grip, [0.45, 0.1, -0.6]), way = NV.realMath.unit(path(blow.weapon, [0.5, 0.2, 0.8]));
       // Hands that are close to the body stay in front of a deeper chest.
       middle[0] += ((size.build.chest * size.height) / reach) * Math.min(1, Math.max(0, (0.75 - middle[0]) / 0.15));
-      const x = Math.min(1, t / 0.2, (1 - t) / 0.2), held = x * x * (3 - 2 * x);
+      // The end of a long grip needs room when the sword comes back.
+      if (held[s]) middle[0] += 0.34 * NV.realMath.bump(t, 0.87, 0.09);
+      const x = Math.min(1, t / 0.2, (1 - t) / 0.2), taken = x * x * (3 - 2 * x);
+      out.bothHands = taken;
       for (const hand of [1, -1]) {
         const rest = share(out.hands[s * hand]);
-        out.hands[s * hand] = place(rest.map((v, i) => v + (middle[i] + way[i] * GRIP * hand - v) * held));
+        out.hands[s * hand] = place(rest.map((v, i) => v + (middle[i] + way[i] * GRIP * hand - v) * taken));
         // Both arms are in front of the chest, so the elbows point down and out.
         const down = hand > 0 ? [-0.4, 0.8 * s, -0.5] : [0.35, -0.45 * s, -0.8];
-        out.elbows[s * hand] = out.elbows[s * hand].map((v, i) => v + (down[i] - v) * held);
+        out.elbows[s * hand] = out.elbows[s * hand].map((v, i) => v + (down[i] - v) * taken);
       }
     } else {
       out.hands[s] = place(path(blow.weaponHand, share(out.hands[s])));
-      out.hands[-s] = place(path(blow.otherHand, share(out.hands[-s])));
-      out.elbows[-s] = [resting(blow.otherElbow, 1, t), resting(blow.otherElbow, 2, t) * s, resting(blow.otherElbow, 3, t)];
+      // A shield stays in front of the body.
+      if (held[-s] !== "shield") out.hands[-s] = place(path(blow.otherHand, share(out.hands[-s])));
+      if (held[-s] !== "shield") out.elbows[-s] = [resting(blow.otherElbow, 1, t), resting(blow.otherElbow, 2, t) * s, resting(blow.otherElbow, 3, t)];
     }
 
     // The foot on the side of the weapon steps forward. The other one pushes.
@@ -177,6 +189,8 @@
     // How far the right hand is closed.
     stringGrip: [[0, 0.25], [0.2, 0.25], [0.28, 0.85], [0.72, 0.85], [0.77, 0.05], [0.88, 0.05], [1, 0.25]],
   };
+  // The arrow is on the string until the right hand lets go.
+  const TAKEN = 0.26, LET_GO = 0.72;
   function shootBow(out, t, size) {
     const leg = size.thigh + size.shin, reach = size.upperArm + size.forearm;
     const at = (keys) => [1, 2, 3].map((column) => resting(keys, column, t));
@@ -193,6 +207,10 @@
     out.hands[1] = hand(BOW.stringHand, out.hands[1]);
     out.elbows[1] = withShoulders(at(BOW.stringElbow));
     out.grip[1] = resting(BOW.stringGrip, 1, t);
+    out.arrow = t >= TAKEN && t < LET_GO;
+    const raised = Math.min(1, t / TAKEN, (1 - t) / 0.2);
+    const upright = raised * raised * (3 - 2 * raised), carried = out.ways[-1]?.way ?? [0, 0, 1];
+    out.ways[-1] = { way: withShoulders([0, 0.12, 1]).map((v, i) => carried[i] + (v - carried[i]) * upright), share: 1 };
     // The left foot stands in front, and the right one points to the side.
     const lifted = step > 0 && step < 1 ? 0.05 * leg * Math.sin(Math.PI * step) : 0;
     out.feet[-1] = [0.24 * leg * step, size.hipWidth * -1.15, size.ankle + lifted];
@@ -226,6 +244,41 @@
       default: return RELAXED;
     }
   }
+  // How each weapon is carried when it does not strike: how far the hand is from
+  // where an empty hand hangs, as shares of the arm length [front, out, up], and
+  // how much of the swing of the arm is left.
+  // cast and shoot: how much further the hand is moved in these Animations.
+  const CARRIED = {
+    sword: { hand: [0.03, 0.14, 0.02], swing: 0.9 },
+    "two-handed-sword": { hand: [0.12, 0.27, 0.05], swing: 0.55 },
+    shield: { hand: [0.36, -0.02, 0.4], swing: 0.3 },
+    staff: { hand: [0.36, 0.2, 0.36], swing: 0.3, cast: [0.3, 0.26, -0.15], shoot: [0.05, 0.42, 0] },
+    bow: { hand: [0.12, 0.24, 0.06], swing: 0.5, way: [0.62, -0.12, 0.78] },
+  };
+  function carry(out, animation, t, s, item, size, tilt) {
+    const reach = size.upperArm + size.forearm, how = CARRIED[item];
+    // A running body holds a heavy sword still.
+    if (animation === "run" && item?.includes("sword")) out.ways[s] = { way: [0.72, 0.12 * s, 0.75], share: item === "sword" ? 0.5 : 0.85 };
+    if (!how) return;
+    const settle = (x) => (x = Math.min(1, Math.max(0, x))) * x * (3 - 2 * x);
+    // A hand that casts or shoots leaves its place, and comes back.
+    const away = animation === "cast" || animation === "shoot" ? settle(t / 0.3) * settle((1 - t) / 0.35) : animation === "death" ? settle(t / 0.6) : 0;
+    const rest = [reach * 0.12, (size.shoulderWidth + reach * 0.11 + size.build.armsOut * size.height) * s, size.shoulder - reach * 0.96];
+    const swing = animation === "walk" || animation === "run" ? how.swing : 1;
+    out.hands[s] = out.hands[s].map((v, i) => rest[i] + (v - rest[i]) * swing + how.hand[i] * (i === 1 ? s : 1) * reach * (1 - away));
+    const further = how[animation];
+    if (further) out.hands[s] = out.hands[s].map((v, i) => v + further[i] * (i === 1 ? s : 1) * reach * away);
+    // A falling body turns the sword away from its legs.
+    if (animation === "death") out.hands[s][1] += 0.45 * reach * s * NV.realMath.bump(t, 0.17, 0.13) * Math.min(1, t / 0.1);
+    if (animation === "death" && item.includes("sword")) out.ways[s] = { way: [0.55, 0.85 * s, -0.15], share: settle(t / 0.16) * (1 - settle((t - 0.35) / 0.4)) };
+    if (item === "staff") {
+      // While running, the staff is carried level, beside the body.
+      const way = animation === "run" ? [1, 0.12, 0.45] : [Math.sin(tilt), 0.03, Math.cos(tilt)];
+      if (animation === "run") out.hands[s][2] -= reach * 0.2;
+      out.ways[s] = { way, share: animation === "death" ? 1 - settle((t - 0.2) / 0.5) : 1 };
+    } else if (how.way) out.ways[s] = { way: [how.way[0], how.way[1] * s, how.way[2]], share: animation === "death" ? 1 - settle((t - 0.2) / 0.5) : 1 };
+  }
+
   // A walking foot lands on its heel and leaves the ground with its toes.
   function walkingToes(loop, s) {
     const a = loop * 2 * Math.PI + (s > 0 ? 0 : Math.PI), near = (at, width) => Math.exp((Math.cos(a - at) - 1) / width);
@@ -239,11 +292,11 @@
     return front * size.height + size.ankle * Math.cos(down);
   }
 
-  function pose(animation, frame, attackSide, size) {
+  function pose(animation, frame, attackSide, size, held = {}) {
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
     // Longer legs show a bent knee more, so breathing moves the hip less.
-    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, elbows: {}, lying: 0, twist: 0, side: 0, shift: [0, 0] };
+    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, elbows: {}, lying: 0, twist: 0, side: 0, shift: [0, 0], ways: {}, bothHands: 0, arrow: false };
     for (const s of [1, -1]) {
       out.toes[s] = { out: 0, down: animation === "walk" ? walkingToes(frame / NV.FRAME_COUNT, s) : 0 };
       out.elbows[s] = [-0.8, 0.35 * s, -0.4]; // Where the elbow points.
@@ -258,10 +311,11 @@
         size.shoulder - reach * 0.96 + (hand[2] - FROM.hand[2]) * arm,
       ];
     }
-    const blow = BLOWS[animation];
-    if (blow) strike(out, blow, frame / (NV.FRAME_COUNT - 1), attackSide, size);
-    if (animation === "bowShoot") shootBow(out, frame / (NV.FRAME_COUNT - 1), size);
+    const blow = BLOWS[animation], t = frame / (NV.FRAME_COUNT - 1);
     if (animation === "run") run(out, frame / NV.FRAME_COUNT, size);
+    for (const s of [1, -1]) carry(out, animation, t, s, held[s], size, p.tilt[s]);
+    if (blow) strike(out, blow, t, attackSide, size, held);
+    if (animation === "bowShoot") shootBow(out, t, size);
     if (animation !== "death")
       for (const s of [1, -1]) {
         const { down } = out.toes[s], lowest = overGround(down, size), high = out.feet[s][2] + out.lift;

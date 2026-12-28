@@ -1,5 +1,6 @@
 // How the Real adapter draws each art. Every entry adds its surfaces to a
-// RealFigure. Now there are only the body and the hair. Equipment comes later.
+// RealFigure. Here are the body and the hair. Weapons are in real-weapons.js, and
+// the other equipment comes later.
 ((NV) => {
   const { curve, bump, step, add, sub, unit, cross, dot } = NV.realMath, move = add;
   const SIDES = [1, -1];
@@ -105,10 +106,8 @@
   }
   // All sizes of hands and feet are shares of the body height.
   function hand(m, s, skin) {
-    const { elbow, wrist } = m.arms[s], h = m.size.height * (m.female ? 0.88 : 1), slim = m.female ? 0.86 : 1, grip = m.pose.grip[s];
-    // along points to the fingers, palm out of the palm, and thumb to the thumb.
-    const along = unit(sub(wrist, elbow)), wanted = mix([0, -s, 0], [-1, 0, 0], m.pose.lying);
-    const palm = unit(add(wanted, along, -dot(wanted, along))), thumb = cross(palm, along).map((v) => v * s);
+    const { wrist } = m.arms[s], { along, palm, thumb, way } = m.palms[s], h = m.size.height * (m.female ? 0.88 : 1), slim = m.female ? 0.86 : 1;
+    const grip = way || m.held[s] === "shield" ? Math.max(0.9, m.pose.grip[s]) : m.pose.grip[s];
     const at = (x, y, z) => add(add(add(wrist, along, x * h), thumb, y * h * slim), palm, z * h);
     const look = () => ({ color: skin, shine: 0.25 });
     m.surface(14, 16, (t, angle) => {
