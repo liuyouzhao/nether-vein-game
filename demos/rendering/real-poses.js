@@ -26,12 +26,37 @@
   // The Greybox body that the poses were made for.
   const FROM = { hip: 21, arm: 17.8, hand: [4, 12, 21], stance: 4.8 };
 
+  // How a dead body comes to rest, on its back. Positions are still those of a
+  // standing body: f = GROUND is on the ground after the fall. One side is
+  // stretched out, and the other one is bent.
+  const GROUND = -3.2;
+  function lieDown(out, t, attackSide, size) {
+    const settle = (from, to) => {
+      const x = Math.min(1, Math.max(0, (t - from) / (to - from)));
+      return x * x * (3 - 2 * x);
+    };
+    const move = (from, to, k) => from.map((v, i) => v + (to[i] - v) * k);
+    const reach = size.upperArm + size.forearm;
+    out.fall *= Math.PI / 2 / 1.48; // The Greybox body does not lie flat.
+    out.lying = settle(0.35, 0.85);
+    for (const s of [1, -1]) {
+      const bent = s !== attackSide, arms = settle(0.35, bent ? 0.95 : 0.88), legs = settle(0.4, 0.9);
+      const hand = bent ? [GROUND, size.shoulderWidth + reach * 0.52, size.shoulder + reach * 0.3] : [GROUND, size.shoulderWidth + reach * 0.62, size.shoulder - reach * 0.74];
+      const foot = bent ? [GROUND, size.hipWidth * 2.3, size.hip * 0.11] : [GROUND, size.hipWidth * 1.8, size.hip * -0.03];
+      out.hands[s] = move(out.hands[s], [hand[0], hand[1] * s, hand[2]], arms);
+      out.feet[s] = move(out.feet[s], [foot[0], foot[1] * s, foot[2]], legs);
+      // The feet fall to the outside, and the toes point away from the body.
+      out.toes[s] = { out: (bent ? 1.45 : 1.2) * settle(0.55, 1), down: 0.65 * settle(0.4, 0.95) };
+    }
+  }
+
   function pose(animation, frame, attackSide, size) {
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
     // Longer legs show a bent knee more, so breathing moves the hip less.
-    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {} };
+    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, lying: 0 };
     for (const s of [1, -1]) {
+      out.toes[s] = { out: 0, down: 0 };
       const [f, r, z] = p.feet[s], hand = p.hands[s];
       out.feet[s] = [f * leg, (r / FROM.stance) * size.hipWidth * 1.15, z * leg + size.ankle];
       // Empty hands hang down. The Animation moves them from there.
@@ -42,6 +67,7 @@
         size.shoulder - reach * 0.96 + (hand[2] - FROM.hand[2]) * arm,
       ];
     }
+    if (animation === "death") lieDown(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     return out;
   }
 

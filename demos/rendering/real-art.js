@@ -1,7 +1,7 @@
 // How the Real adapter draws each art. Every entry adds its surfaces to a
 // RealFigure. Now there are only the body and the hair. Equipment comes later.
 ((NV) => {
-  const { curve, bump, step, add, sub, unit } = NV.realMath;
+  const { curve, bump, step, add, sub, unit, cross } = NV.realMath;
   const SIDES = [1, -1];
 
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -91,18 +91,25 @@
   function hand(m, s, skin) {
     const { elbow, wrist } = m.arms[s], h = m.size.height, along = unit(sub(wrist, elbow)), length = h * 0.075;
     const start = add(wrist, along, -0.02 * h), tip = add(wrist, along, length), k = m.female ? 0.8 : 1;
-    m.limb([start, add(wrist, along, length / 2), tip], [1, 0, 0], (t) => {
+    // The palm of a lying body is flat on the ground.
+    const wide = unit(mix([1, 0, 0], cross([1, 0, 0], along).map((v) => v * -s), m.pose.lying));
+    m.limb([start, add(wrist, along, length / 2), tip], wide, (t) => {
       const r = Math.sqrt(Math.max(0.001, 1 - ((t - 0.85) / 1.16) ** 2));
-      const wide = 1 - step(0, 0.7, t);
-      return [(0.021 * r - 0.001 * wide) * h * k, (0.012 * r + 0.006 * wide) * h * k];
+      const near = 1 - step(0, 0.7, t);
+      return [(0.021 * r - 0.001 * near) * h * k, (0.012 * r + 0.006 * near) * h * k];
     }, () => ({ color: skin, shine: 0.3 }), 12);
   }
   function foot(m, s, skin) {
-    const [f, r, z] = m.legs[s].ankle, h = m.size.height, k = m.female ? 0.88 : 1, sole = z - m.size.ankle;
+    const [f, r, z] = m.legs[s].ankle, h = m.size.height, k = m.female ? 0.88 : 1, { out, down } = m.pose.toes[s];
+    // Turns a position around the ankle: first the toes down, then to the outside.
+    const turn = ([x, y, up]) => {
+      const front = x * Math.cos(down) + up * Math.sin(down), high = up * Math.cos(down) - x * Math.sin(down);
+      return [f + front * Math.cos(out) - y * s * Math.sin(out), r + y * Math.cos(out) + front * s * Math.sin(out), z + high];
+    };
     m.surface(16, 14, (t, angle) => {
       const round = Math.sqrt(Math.max(0.001, 1 - (2 * t - 1) ** 4)), high = (0.042 - 0.026 * t) * h * round;
       return {
-        at: [f + (-0.032 + 0.135 * t) * h * k, r + (0.02 + 0.006 * bump(t, 0.7, 0.2)) * h * k * round * Math.sin(angle) + t * 0.01 * h * s, sole + Math.max(0, high * (0.5 + 0.5 * Math.cos(angle)))],
+        at: turn([(-0.032 + 0.135 * t) * h * k, (0.02 + 0.006 * bump(t, 0.7, 0.2)) * h * k * round * Math.sin(angle) + t * 0.01 * h * s, Math.max(0, high * (0.5 + 0.5 * Math.cos(angle))) - m.size.ankle]),
         color: skin,
         shine: 0.25,
       };

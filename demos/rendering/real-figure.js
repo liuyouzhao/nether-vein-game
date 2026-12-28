@@ -55,14 +55,16 @@
 
     buildSkeleton() {
       const { size, pose } = this;
+      // Knees and elbows of a lying body bend along the ground.
+      const bend = (standing, lying) => standing.map((v, i) => v + (lying[i] - v) * pose.lying);
       this.legs = {};
       this.arms = {};
       for (const s of [1, -1]) {
         const hip = [0, size.hipWidth * s, size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
-        const leg = middleJoint(hip, foot, size.thigh, size.shin, [1, 0.12 * s, 0]);
+        const leg = middleJoint(hip, foot, size.thigh, size.shin, bend([1, 0.12 * s, 0], [0.1, s, 0]));
         this.legs[s] = { hip, knee: leg.joint, ankle: leg.end };
         const shoulder = this.lean([0, size.shoulderWidth * s, size.shoulder]), hand = this.lean(pose.hands[s]);
-        const arm = middleJoint(shoulder, hand, size.upperArm, size.forearm, [-0.8, 0.35 * s, -0.4]);
+        const arm = middleJoint(shoulder, hand, size.upperArm, size.forearm, bend([-0.8, 0.35 * s, -0.4], [-0.45, 0.75 * s, -0.5]));
         this.arms[s] = { shoulder, elbow: arm.joint, wrist: arm.end };
       }
     }
