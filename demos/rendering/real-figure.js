@@ -83,6 +83,13 @@
       const across = right * Math.cos(side) + h * Math.sin(side), up = h * Math.cos(side) - right * Math.sin(side);
       return [front * Math.cos(lean) + up * Math.sin(lean) + shift[0], across + shift[1], hip + up * Math.cos(lean) - front * Math.sin(lean) - drop + lift];
     }
+    // The opposite of lean, for positions near the hip.
+    unlean(p) {
+      const { lean, side, shift, drop, lift } = this.pose, { hip } = this.size;
+      const f = p[0] - shift[0], across = p[1] - shift[1], h = p[2] - hip + drop - lift;
+      const front = f * Math.cos(lean) - h * Math.sin(lean), up = f * Math.sin(lean) + h * Math.cos(lean);
+      return [front, across * Math.cos(side) - up * Math.sin(side), hip + up * Math.cos(side) + across * Math.sin(side)];
+    }
     // Head: also nods at the neck, and looks ahead while the shoulders turn.
     nod(p) {
       const { nod, twist } = this.pose, { neck } = this.size, [f, r, z] = turn(p, twist * -0.75), h = z - neck;
@@ -125,7 +132,8 @@
     }
     // A limb over a middle joint. radius(t) gives [to the front, to the side],
     // and t is 1 at the joint and 2 at the end. The joint is a little round.
-    limb([a, b, c], front, radius, look, sides = 16, rings = 28) {
+    // moved(t, at, out) may move a finished point. out is the way to the outside.
+    limb([a, b, c], front, radius, look, moved = null, sides = 16, rings = 28) {
       const ROUND = 0.22, first = sub(b, a), second = sub(c, b);
       const centre = (t) => {
         if (Math.abs(t - 1) >= ROUND) return t < 1 ? add(a, first, t) : add(b, second, t - 1);
@@ -136,7 +144,8 @@
         const t = share * 2, bent = step(1 - ROUND, 1 + ROUND, t);
         const along = unit(add(add([0, 0, 0], unit(first), 1 - bent), unit(second), bent));
         const u = unit(add(front, along, -dot(front, along))), v = cross(along, u), [rf, rs] = radius(t, angle);
-        return { at: add(add(centre(t), u, Math.cos(angle) * rf), v, Math.sin(angle) * rs), ...look(t, angle) };
+        const at = add(add(centre(t), u, Math.cos(angle) * rf), v, Math.sin(angle) * rs);
+        return { at: moved ? moved(t, at, unit(sub(at, centre(t)))) : at, ...look(t, angle) };
       });
     }
   }

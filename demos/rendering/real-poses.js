@@ -18,7 +18,10 @@
     const reach = size.upperArm + size.forearm;
     out.fall *= Math.PI / 2 / 1.48; // The Greybox body does not lie flat.
     out.lying = settle(0.35, 0.85);
+    // While the body falls, the hands keep away from the thighs.
+    const room = size.build.handRoom * size.height * settle(0, 0.2) * (1 - settle(0.5, 0.85));
     for (const s of [1, -1]) {
+      out.hands[s][1] += room * s;
       const bent = s !== attackSide, arms = settle(0.35, bent ? 0.95 : 0.88), legs = settle(0.4, 0.9);
       const hand = bent ? [GROUND, size.shoulderWidth + reach * 0.52, size.shoulder + reach * 0.3] : [GROUND, size.shoulderWidth + reach * 0.62, size.shoulder - reach * 0.74];
       const foot = bent ? [GROUND, size.hipWidth * 2.3, size.hip * 0.11] : [GROUND, size.hipWidth * 1.8, size.hip * -0.03];
@@ -68,7 +71,7 @@
       out.toes[s] = { out: 0, down: turning(RUN, 3, time) };
       // Bent arms swing against the legs.
       const swing = 0.5 + 0.5 * Math.cos(2 * Math.PI * (time - 0.4)), at = (back, front) => back + (front - back) * swing;
-      out.hands[s] = [reach * at(-0.14, 0.52), (size.shoulderWidth + reach * at(0.1, -0.14)) * s, size.shoulder - reach * at(0.6, 0.32)];
+      out.hands[s] = [reach * at(-0.14, 0.52), (size.shoulderWidth + reach * at(0.1, -0.14) + size.build.handRoom * size.height * (1 - swing)) * s, size.shoulder - reach * at(0.6, 0.32)];
     }
   }
 
@@ -210,7 +213,7 @@
       const reach = size.upperArm + size.forearm;
       out.hands[s] = [
         reach * 0.12 + (hand[0] - FROM.hand[0]) * arm,
-        (size.shoulderWidth + reach * 0.11) * s + (hand[1] - FROM.hand[1] * s) * arm,
+        (size.shoulderWidth + reach * 0.11 + size.build.armsOut * size.height) * s + (hand[1] - FROM.hand[1] * s) * arm,
         size.shoulder - reach * 0.96 + (hand[2] - FROM.hand[2]) * arm,
       ];
     }

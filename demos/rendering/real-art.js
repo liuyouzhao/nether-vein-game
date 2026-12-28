@@ -10,36 +10,64 @@
   // An angle around the body as the distance from the front: 0 front, PI back.
   const fromFront = (angle) => (angle > Math.PI ? 2 * Math.PI - angle : angle);
 
+  // The lower and upper end of the trunk.
+  const trunkEnds = ({ hip, neck, height }) => [hip - 0.05 * height, neck + 0.012 * height];
+  // Half depth and half width of the trunk at a share of its height, for one angle.
+  function trunkSection({ size, female }, t, angle) {
+    const { trunk: shape, trunkUnit: w, build } = size, a = fromFront(angle);
+    let out = underwear(female, t) ? 0.02 : 0;
+    if (female) out += 0.27 * bump(t, 0.64, t > 0.64 ? 0.1 : 0.08) * bump(a, 0.5, 0.42) - 0.05 * bump(a, Math.PI, 0.25) * step(0.2, 0.4, t);
+    else {
+      const k = build.muscle;
+      out += 0.12 * k * bump(t, 0.68, 0.085) * bump(a, 0.55, 0.42);
+      out -= 0.07 * k * bump(a, 0, 0.12) * step(0.25, 0.4, t) * (1 - step(0.74, 0.84, t));
+      out -= 0.05 * k * bump(a, 0.7, 0.13) * bump(t, 0.42, 0.12);
+      out -= 0.035 * k * bump(a, 0.28, 0.3) * (bump(t, 0.36, 0.018) + bump(t, 0.45, 0.018) + bump(t, 0.545, 0.022));
+      out += 0.05 * k * bump(t, 0.7, 0.1) * bump(a, 2.45, 0.3);
+    }
+    out += (female ? 0.16 : 0.08) * bump(t, 0.14, 0.09) * bump(a, 2.6, 0.45);
+    out -= 0.07 * bump(a, Math.PI, 0.16) * step(0.12, 0.3, t) * (1 - step(0.85, 0.95, t));
+    return [(curve(shape.depth, t) + out) * w * curve(build.trunkDepth, t), (curve(shape.width, t) + out * 0.6) * w * curve(build.trunkWidth, t)];
+  }
+  // Underwear is part of the body.
+  const underwear = (female, t) => (female ? t < 0.8 : t < 0.25);
+
+  // The trunk and the thighs of a female body flow into each other. Where the
+  // surface of one is close to the other one, it moves out a little: blend is the
+  // distance at which this starts.
+  const fillet = (distance, blend) => Math.max(0, blend - Math.abs(distance)) ** 2 / (4 * blend);
+  function fromThighs(m, p) {
+    let best = { distance: 1e9 };
+    for (const s of SIDES) {
+      const { hip, knee } = m.legs[s], way = sub(knee, hip), t = Math.min(1, Math.max(0, dot(sub(p, hip), way) / dot(way, way)));
+      const off = sub(p, add(hip, way, t)), distance = Math.hypot(...off) - curve(m.size.limbs.leg, Math.max(0.1, t)) * curve(m.size.build.leg, t) * m.size.height;
+      if (distance < best.distance) best = { distance, off };
+    }
+    return best;
+  }
+  function fromTrunk(m, p) {
+    const [f, r, z] = m.unlean(p), [low, high] = trunkEnds(m.size), t = (z - low) / (high - low);
+    const [depth, width] = trunkSection(m, Math.min(1, Math.max(0.06, t)), (Math.atan2(r, f) + 2 * Math.PI) % (2 * Math.PI));
+    const share = Math.hypot(f / depth, r / width), away = share > 0 ? Math.hypot(f, r) * (1 - 1 / share) : -Math.min(depth, width);
+    return t < 0 ? Math.hypot(Math.max(0, away), low - z) : away;
+  }
+
   function trunk(m, skin) {
-    const { size, female } = m, shape = size.trunk, { build } = size, w = size.trunkUnit;
-    const low = size.hip - 0.05 * size.height, high = size.neck + 0.012 * size.height;
-    m.surface(44, 36, (t, angle) => {
-      const a = fromFront(angle);
-      // Underwear is part of the body.
-      const cloth = female ? t < 0.8 : t < 0.25;
-      let out = cloth ? 0.02 : 0;
-      if (female) out += 0.27 * bump(t, 0.64, t > 0.64 ? 0.1 : 0.08) * bump(a, 0.5, 0.42) - 0.05 * bump(a, Math.PI, 0.25) * step(0.2, 0.4, t);
-      else {
-        const k = build.muscle;
-        out += 0.12 * k * bump(t, 0.68, 0.085) * bump(a, 0.55, 0.42);
-        out -= 0.07 * k * bump(a, 0, 0.12) * step(0.25, 0.4, t) * (1 - step(0.74, 0.84, t));
-        out -= 0.05 * k * bump(a, 0.7, 0.13) * bump(t, 0.42, 0.12);
-        out -= 0.035 * k * bump(a, 0.28, 0.3) * (bump(t, 0.36, 0.018) + bump(t, 0.45, 0.018) + bump(t, 0.545, 0.022));
-        out += 0.05 * k * bump(t, 0.7, 0.1) * bump(a, 2.45, 0.3);
+    const { size, female } = m, [low, high] = trunkEnds(size), blend = size.build.hipBlend * size.height;
+    // Fine enough for a clean edge of the underwear on the thighs.
+    m.surface(female ? 52 : 44, female ? 44 : 36, (share, angle) => {
+      const t = female ? curve([[0, 0], [0.45, 0.25], [1, 1]], share) : share, cloth = underwear(female, t), [depth, width] = trunkSection(m, t, angle);
+      let at = m.lean([Math.cos(angle) * depth, Math.sin(angle) * width, low + (high - low) * t]);
+      if (female && t < 0.4) {
+        const out = sub(at, m.lean([0, 0, low + (high - low) * Math.max(0.1, t)]));
+        at = add(at, unit(out), fillet(fromThighs(m, at).distance, blend));
       }
-      out += (female ? 0.16 : 0.08) * bump(t, 0.14, 0.09) * bump(a, 2.6, 0.45);
-      out -= 0.07 * bump(a, Math.PI, 0.16) * step(0.12, 0.3, t) * (1 - step(0.85, 0.95, t));
-      const depth = (curve(shape.depth, t) + out) * w * curve(build.trunkDepth, t), width = (curve(shape.width, t) + out * 0.6) * w * curve(build.trunkWidth, t);
-      return {
-        at: m.lean([Math.cos(angle) * depth, Math.sin(angle) * width, low + (high - low) * t]),
-        color: cloth ? CLOTH : skin,
-        shine: cloth ? 0.05 : 0.3,
-      };
+      return { at, color: cloth ? CLOTH : skin, shine: cloth ? 0.05 : 0.3 };
     });
   }
 
   function limbs(m, skin) {
-    const { size, female } = m, shape = size.limbs, { build } = size, h = size.height;
+    const { size, female } = m, shape = size.limbs, { build } = size, h = size.height, blend = build.hipBlend * h;
     for (const s of SIDES) {
       const { hip, knee, ankle } = m.legs[s], { shoulder, elbow, wrist } = m.arms[s];
       const short = female ? 0 : 0.42; // The underwear of a female body ends at the trunk.
@@ -51,7 +79,7 @@
         // half is fuller and ends a little lower than the outer one.
         const inner = Math.sin(angle) * s > 0, sides = build.calfSide * h * (inner ? 1.1 * bump(t, 1.36, 0.27) : bump(t, 1.3, 0.26));
         return [r + calf + cap + cloth, r * 0.94 + sides + cloth];
-      }, (t) => ({ color: t < short ? CLOTH : skin, shine: t < short ? 0.05 : 0.3 }));
+      }, (t) => ({ color: t < short ? CLOTH : skin, shine: t < short ? 0.05 : 0.3 }), female ? (t, at, out) => (t < 0.5 ? add(at, out, fillet(fromTrunk(m, at), blend)) : at) : null, female ? 20 : 16, female ? 40 : 28);
       m.limb([shoulder, elbow, wrist], [1, 0, 0], (t, angle) => {
         const r = curve(shape.arm, t) * curve(build.arm, t) * h, muscle = (female ? 0.002 : 0.006) * build.muscle * h * bump(t, 0.55, 0.2) * Math.abs(Math.cos(angle));
         return [r + muscle, r];
@@ -99,14 +127,14 @@
       m.limb([at(...start), at(...joint), at(...tip)], thumb, (t) => {
         const k = t > 1.75 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.75) / 0.25) ** 2)) * 0.83 : (1 - 0.1 * t) * (0.6 + 0.4 * step(0, 0.3, t));
         return [r * k, r * k];
-      }, look, 8, 12);
+      }, look, null, 8, 12);
     });
     // The thumb lies beside the palm, and in front of the fingers of a fist.
     const base = [0.008, 0.013, 0.004], joint = mix([0.032, 0.029, 0.009], [0.033, 0.021, 0.02], grip), tip = mix([0.054, 0.032, 0.013], [0.043, 0.002, 0.029], grip);
     m.limb([at(...base), at(...joint), at(...tip)], thumb, (t) => {
       const k = t > 1.7 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.7) / 0.3) ** 2)) : 1.15 - 0.15 * t;
       return [0.0064 * h * slim * k, 0.0064 * h * slim * k];
-    }, look, 8, 12);
+    }, look, null, 8, 12);
     m.fine = false;
   }
   function foot(m, s, skin) {
@@ -145,7 +173,7 @@
       m.limb([start, joint, tip], [0, 0, 1], (t) => {
         const j = t > 1.5 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.5) / 0.5) ** 2)) : 0.45 + 0.55 * step(0, 0.8, t);
         return [r * 0.9 * j * h, r * j * h * slim];
-      }, look, 8, 10);
+      }, look, null, 8, 10);
     }
     m.fine = false;
   }
