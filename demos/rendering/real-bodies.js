@@ -38,9 +38,10 @@
   // trunkWidth and trunkDepth: [share of the trunk height, factor]. arm and leg:
   // [place on the limb, factor], where 0 is the upper joint, 1 the middle joint
   // and 2 the end. chest is not a factor: it is how much further the chest comes
-  // to the front, as a share of the height. The lower bodies of all male Builds are the same.
+  // to the front, as a share of the height. calfBack and calfSide are how far the
+  // calf stands out, also as shares of the height. The lower bodies of all male Builds are the same.
   const STANDARD = {
-    name: "Standard", shoulderWidth: 1, hipWidth: 1, neck: 1, shoulder: 1, muscle: 1, chest: 0, calf: 1,
+    name: "Standard", shoulderWidth: 1, hipWidth: 1, neck: 1, shoulder: 1, muscle: 1, chest: 0, calfBack: 0.012, calfSide: 0,
     trunkWidth: [[0, 1], [1, 1]], trunkDepth: [[0, 1], [1, 1]], arm: [[0, 1], [2, 1]], leg: [[0, 1], [2, 1]],
   };
   const BUILDS = {
@@ -58,16 +59,16 @@
       },
     },
     female: {
-      standard: STANDARD,
+      standard: { ...STANDARD, calfBack: 0.009, calfSide: 0.006 },
       athletic: {
-        ...STANDARD, name: "Athletic", shoulderWidth: 1.08, hipWidth: 1.03, neck: 1.08, shoulder: 1.15, muscle: 1, calf: 1.4,
+        ...STANDARD, name: "Athletic", shoulderWidth: 1.08, hipWidth: 1.03, neck: 1.08, shoulder: 1.15, muscle: 1, calfBack: 0.01, calfSide: 0.0095,
         trunkWidth: [[0, 1.03], [0.42, 1.06], [0.68, 1.08], [1, 1.08]], trunkDepth: [[0, 1.02], [0.42, 1.04], [1, 1.05]],
-        arm: [[0, 1.14], [0.5, 1.2], [1, 1.1], [1.3, 1.16], [2, 1.03]], leg: [[0, 1.05], [0.35, 1.11], [1, 1.08], [1.3, 1.13], [2, 1.03]],
+        arm: [[0, 1.14], [0.5, 1.2], [1, 1.1], [1.3, 1.16], [2, 1.03]], leg: [[0, 1.05], [0.35, 1.11], [1, 1.08], [1.3, 1.08], [2, 1.03]],
       },
       powerful: {
-        ...STANDARD, name: "Powerful", hipWidth: 1.24, calf: 2.6,
+        ...STANDARD, name: "Powerful", hipWidth: 1.24, calfBack: 0.012, calfSide: 0.0145,
         trunkWidth: [[0, 1.2], [0.17, 1.17], [0.3, 1.08], [0.42, 1], [1, 1]], trunkDepth: [[0, 1.14], [0.17, 1.14], [0.42, 1], [1, 1]],
-        leg: [[0, 1.2], [0.35, 1.36], [0.75, 1.36], [1, 1.2], [1.3, 1.42], [1.7, 1.22], [2, 1.08]],
+        leg: [[0, 1.2], [0.35, 1.36], [0.75, 1.36], [1, 1.24], [1.3, 1.2], [1.7, 1.18], [2, 1.08]],
       },
     },
   };

@@ -45,9 +45,12 @@
       const short = female ? 0.22 : 0.42;
       m.limb([hip, knee, add(ankle, unit(sub(ankle, knee)), 0.012 * h)], [1, 0, 0], (t, angle) => {
         const r = curve(shape.leg, t) * curve(build.leg, t) * h, back = Math.max(0, -Math.cos(angle));
-        const calf = (female ? 0.0155 : 0.012) * build.calf * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
+        const calf = build.calfBack * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
         const cloth = t < short ? 0.004 * h : 0;
-        return [r + calf + cap + cloth, r * 0.94 + cloth];
+        // Seen from the front, a strong calf stands out to both sides. The inner
+        // half is fuller and ends a little lower than the outer one.
+        const inner = Math.sin(angle) * s > 0, sides = build.calfSide * h * (inner ? 1.1 * bump(t, 1.36, 0.27) : bump(t, 1.3, 0.26));
+        return [r + calf + cap + cloth, r * 0.94 + sides + cloth];
       }, (t) => ({ color: t < short ? CLOTH : skin, shine: t < short ? 0.05 : 0.3 }));
       m.limb([shoulder, elbow, wrist], [1, 0, 0], (t, angle) => {
         const r = curve(shape.arm, t) * curve(build.arm, t) * h, muscle = (female ? 0.002 : 0.006) * build.muscle * h * bump(t, 0.55, 0.2) * Math.abs(Math.cos(angle));
