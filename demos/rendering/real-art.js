@@ -6,7 +6,7 @@
 
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  const CLOTH = rgb("#4a3f3d"), SOCKET = rgb("#4b2a26");
+  const CLOTH = rgb("#4a3f3d");
   // An angle around the body as the distance from the front: 0 front, PI back.
   const fromFront = (angle) => (angle > Math.PI ? 2 * Math.PI - angle : angle);
 
@@ -171,47 +171,221 @@
     m.fine = false;
   }
 
-  // The head, from the chin (0) to the top (1), as shares of the head height:
-  // half width, half depth and how far the ring is moved to the front.
-  const HEAD = {
-    width: [[0, 0.03], [0.04, 0.12], [0.16, 0.22], [0.35, 0.29], [0.6, 0.335], [0.78, 0.335], [0.92, 0.22], [1, 0.02]],
-    depth: [[0, 0.03], [0.04, 0.11], [0.16, 0.24], [0.35, 0.34], [0.6, 0.415], [0.78, 0.42], [0.92, 0.28], [1, 0.02]],
-    shift: [[0, 0.24], [0.16, 0.14], [0.35, 0.07], [0.6, 0], [1, -0.05]],
+  // ---- Head ----
+  // Everything on the head is in head heights: [front, side, up from the chin].
+  // Its shape never changes, so it is made once for every body type and tint.
+  const finished = new Map();
+  function once(key, make) {
+    if (!finished.has(key)) finished.set(key, make());
+    return finished.get(key);
+  }
+  // Collects surfaces of the head. point(t, angle) gives { at, color, shine } and
+  // loose: 0 moves with the head, and 1 moves with the shoulders.
+  function shapes(build) {
+    const list = [];
+    build((rings, sides, point, fine = true) => {
+      const points = [];
+      for (let i = 0; i <= rings; i++) for (let k = 0; k < sides; k++) points.push(point(i / rings, (k / sides) * 2 * Math.PI));
+      list.push({ rings, sides, points, fine });
+    });
+    return list;
+  }
+  function placeOnHead(m, list) {
+    const { height, head } = m.size, chin = height - head;
+    for (const { rings, sides, points, fine } of list) {
+      m.fine = fine;
+      m.surface(rings, sides, (t, angle) => {
+        const { at, color, shine, loose = 0 } = points[Math.round(t * rings) * sides + Math.round((angle / (2 * Math.PI)) * sides)];
+        const p = [at[0] * head - m.pose.sway * 0.1 * loose * loose, at[1] * head, chin + at[2] * head];
+        return { at: loose <= 0 ? m.nod(p) : loose >= 1 ? m.lean(p) : mix(m.nod(p), m.lean(p), loose), color, shine };
+      });
+    }
+    m.fine = false;
+  }
+
+  // The skull is a rounded box around its middle: half depth, half width, half height.
+  const SKULL = { middle: 0.6, size: [0.42, 0.335, 0.4], power: 2.4 };
+  // A position on the skull in a direction from its middle, moved outwards by grow.
+  function onSkull(direction, grow = 0) {
+    const d = unit(direction), { middle, size, power } = SKULL;
+    const r = d.reduce((sum, v, i) => sum + Math.abs(v / size[i]) ** power, 0) ** (-1 / power) + grow;
+    return [d[0] * r, d[1] * r, middle + d[2] * r];
+  }
+  // Below the middle of the skull: half width, half depth, and how far the ring is
+  // moved to the front.
+  const JAW = {
+    male: { width: [[0, 0.03], [0.03, 0.115], [0.08, 0.175], [0.16, 0.24], [0.28, 0.285], [0.42, 0.312], [0.6, 0.335]], lips: 0.1 },
+    female: { width: [[0, 0.02], [0.03, 0.08], [0.08, 0.145], [0.16, 0.212], [0.28, 0.27], [0.42, 0.304], [0.6, 0.322]], lips: 0.085 },
+    depth: [[0, 0.03], [0.03, 0.1], [0.08, 0.17], [0.16, 0.25], [0.28, 0.31], [0.42, 0.37], [0.6, 0.42]],
+    shift: [[0, 0.24], [0.08, 0.2], [0.16, 0.14], [0.28, 0.09], [0.42, 0.04], [0.6, 0]],
   };
-  // A position on the head, grown by a share of its height.
-  function headPoint(m, t, angle, grow = 0) {
-    const { size } = m, narrow = m.female ? 0.94 : 1, top = Math.sqrt(1 - t ** 8);
-    const wide = grow * top;
-    return m.nod([
-      (curve(HEAD.shift, t) + Math.cos(angle) * (curve(HEAD.depth, t) + wide)) * size.head,
-      Math.sin(angle) * (curve(HEAD.width, t) * narrow + wide) * size.head,
-      size.height - size.head * (1 - t * (1 + Math.max(0, grow))),
-    ]);
+  const EYES = {
+    male: { side: 0.13, up: 0.5, radius: 0.06, wide: 0.068, open: 0.0205, tilt: 0.05, iris: rgb("#6f8791") },
+    female: { side: 0.126, up: 0.5, radius: 0.065, wide: 0.074, open: 0.034, tilt: 0.12, iris: rgb("#7f9a86") },
+  };
+  const EYE_MIDDLE = 0.285, DARK = rgb("#1d1413"), LIPS = rgb("#7d3a35"), WHITE = rgb("#ddd6cc");
+
+  function faceShapes(type, skin) {
+    const female = type === "female", jaw = JAW[type], eye = EYES[type];
+    return shapes((add) => {
+      add(76, 88, (share, turn) => {
+        // More points on the face than on the back of the head.
+        const t = curve([[0, 0], [0.1, 0.1], [0.82, 0.68], [1, 1]], share), angle = turn - 0.62 * Math.sin(turn), a = fromFront(angle);
+        const top = t > 0.6 ? Math.max(0.001, 1 - ((t - 0.6) / 0.4) ** 2.4) ** (1 / 2.4) : 1;
+        let front = (curve(JAW.shift, t) + Math.cos(angle) * curve(JAW.depth, t) * top), side = Math.sin(angle) * curve(jaw.width, t) * top;
+        const u = Math.abs(side), face = step(1.5, 1.05, a), k = female ? 0.55 : 1;
+        // The mouth is a line between two lips.
+        const mouth = 0.192 + 0.25 * u * u, inMouth = step(jaw.lips, jaw.lips * 0.65, u);
+        const upperLip = bump(t, mouth + 0.021, 0.015) * inMouth, lowerLip = bump(t, mouth - 0.024, 0.018) * inMouth * step(jaw.lips, jaw.lips * 0.4, u);
+        const line = bump(t, mouth, 0.007) * step(jaw.lips * 1.08, jaw.lips * 0.8, u);
+        // The nose gets wider and higher to its tip.
+        const noseHigh = curve([[0.275, 0], [0.3, 0.075], [0.33, female ? 0.098 : 0.112], [0.4, 0.075], [0.5, 0.04], [0.58, 0.022], [0.64, 0]], t);
+        const nose = noseHigh * bump(u, 0, curve([[0.28, 0.048], [0.34, 0.042], [0.45, 0.03], [0.6, 0.036]], t) * (female ? 0.85 : 1));
+        const wing = 0.02 * bump(u, 0.05, 0.016) * bump(t, 0.312, 0.02), nostril = bump(u, 0.026, 0.013) * bump(t, 0.284, 0.009);
+        const browUp = 0.582 + (female ? 0.04 : 0.1) * u - 0.5 * Math.max(0, u - 0.15), brow = bump(t, browUp, 0.032) * bump(u, 0.12, 0.085);
+        const socket = bump(t, 0.505, 0.05) * bump(u, 0.128, 0.07);
+        const cheekbone = bump(t, 0.405, 0.045) * bump(u, 0.215, 0.055), hollow = bump(t, 0.27, 0.07) * bump(u, 0.2, 0.05);
+        const chin = bump(t, 0.07, 0.04) * bump(u, 0, female ? 0.055 : 0.085), underLip = bump(t, 0.13, 0.02) * bump(u, 0, 0.07);
+        front += face * (nose + wing - 0.012 * nostril + 0.03 * k * brow - 0.05 * socket + 0.02 * cheekbone - (female ? 0.004 : 0.022) * hollow + 0.03 * chin - 0.014 * underLip + 0.018 * upperLip + 0.022 * lowerLip - 0.012 * line);
+        side += Math.sign(side) * (0.012 * cheekbone - (female ? 0 : 0.012) * hollow);
+        let color = mix(skin, LIPS, Math.min(1, (upperLip + lowerLip) * (female ? 0.85 : 0.45)));
+        color = mix(color, DARK, Math.min(1, 0.75 * line + 0.7 * nostril + (female ? 0.14 : 0.2) * socket + (female ? 0.04 : 0.16) * hollow));
+        // Eyebrows, and the shadow of a beard.
+        const hairs = bump(t, browUp + 0.004, female ? 0.01 : 0.015) * step(0.035, 0.06, u) * step(0.225, 0.17, u);
+        color = mix(color, DARK, Math.min(1, hairs * 1.1) * face * 0.85);
+        if (!female) color = mix(color, DARK, 0.2 * step(0.32, 0.2, t) * step(0.3, 0.7, 1 - 0.35 * a) * (1 - inMouth * bump(t, mouth, 0.04)));
+        // The eyelids lie on the eyeball, and between them the eyeball is visible.
+        const x = u - eye.side, y = t - eye.up - eye.tilt * x, away = Math.hypot(x, t - eye.up), lid = eye.radius + 0.007;
+        if (face > 0.5 && away < lid) {
+          const high = eye.open * (1 - (x / eye.wide) ** 2) * (y > 0 ? 1 : 0.75), inside = Math.abs(x) < eye.wide ? high - Math.abs(y) : -1;
+          front = Math.max(front, EYE_MIDDLE + Math.sqrt(lid * lid - away * away));
+          if (inside > 0) front = EYE_MIDDLE + Math.sqrt(Math.max(0, eye.radius ** 2 - away * away)) - 0.02;
+          color = mix(color, DARK, (y > 0 ? 0.95 : 0.45) * bump(inside, 0, female ? 0.009 : 0.007));
+        }
+        return { at: [front, side, t], color, shine: 0.22 };
+      });
+      for (const s of SIDES) {
+        // The rings of the eyeball lie around the pupil. It looks ahead.
+        add(20, 18, (t, angle) => {
+          const from = t * 0.62 * Math.PI, r = eye.radius;
+          const color = from < 0.17 ? [0.01, 0.01, 0.012] : from < 0.46 ? mix(eye.iris, DARK, from > 0.36 ? 0.6 : 0) : WHITE;
+          return { at: [EYE_MIDDLE + Math.cos(from) * r, eye.side * s + Math.sin(from) * Math.cos(angle) * r, eye.up + Math.sin(from) * Math.sin(angle) * r], color, shine: 0.9 };
+        });
+        // An ear: a bent leaf with a thick edge and a hollow.
+        add(14, 16, (t, angle) => {
+          const up = 2 * t - 1, round = Math.sqrt(Math.max(0.0004, 1 - up * up)), wide = (0.05 + 0.014 * up) * round;
+          const c = Math.cos(angle), out = Math.sin(angle), hollow = out > 0 ? bump(c, 0.15, 0.5) * bump(up, -0.05, 0.5) : 0;
+          const f = -0.015 - 0.03 * up + c * wide, high = 0.42 + 0.1 * up;
+          return { at: [f, s * (0.318 + 0.022 * out * round + 0.03 * (0.5 - 0.5 * c) + 0.008 * up - 0.02 * hollow), high], color: mix(skin, DARK, 0.3 * hollow), shine: 0.2 };
+        });
+      }
+    });
   }
   function head(m, skin) {
     const { size } = m, h = size.height, thick = m.female ? 0.024 : 0.034;
     m.surface(12, 20, (t, angle) => {
-      const at = [0.004 * h, 0, size.neck - 0.035 * h], r = (t === 0 || t === 1 ? 0.002 : thick) * h;
+      const at = [0.004 * h, 0, size.neck - 0.035 * h], r = (t === 0 || t === 1 ? 0.002 : thick * (1 + 0.4 * Math.abs(Math.sin(angle)) * step(0.62, 0.1, t))) * h;
       const p = [at[0] + Math.cos(angle) * r + 0.008 * h * t, Math.sin(angle) * r * 0.95, at[2] + 0.085 * h * t];
       return { at: t > 0.5 ? m.nod(p) : m.lean(p), color: skin, shine: 0.25 };
     });
-    // A simple face for now. The head is a step of its own.
-    m.surface(36, 36, (t, angle) => {
-      const a = fromFront(angle), socket = bump(a, 0.42, 0.2) * bump(t, 0.52, 0.055);
-      const nose = bump(a, 0, 0.13) * step(0.55, 0.36, t) * step(0.29, 0.35, t);
-      return { at: headPoint(m, t, angle, 0.07 * nose - 0.045 * socket), color: mix(skin, SOCKET, Math.min(1, socket * 1.1)), shine: 0.3 };
+    const type = m.figure.bodyType;
+    placeOnHead(m, once(["face", type, skin].join(), () => faceShapes(type, skin)));
+  }
+
+  // ---- Hair ----
+  // The same "random" value from -1 to 1 for the same number.
+  const vary = (n) => {
+    const x = Math.sin(n * 127.1 + 3.7) * 43758.5453;
+    return 2 * (x - Math.floor(x)) - 1;
+  };
+  // A lock of hair: flat, thickest in the middle of its way, and pointed at its
+  // end. path(t) gives a position, and loose(t) is as in shapes.
+  function lock(add, n, color, path, { width, thick = 0.4, rings = 12, wider = () => 1, loose = () => 0 }) {
+    const shade = 0.3 + 0.16 * vary(n + 0.5);
+    add(rings, 6, (t, angle) => {
+      const at = path(t), along = unit(sub(path(Math.min(1, t + 0.02)), path(Math.max(0, t - 0.02))));
+      const middle = [0, 0, Math.min(SKULL.middle, at[2])], out = sub(at, middle), away = unit(sub(out, along.map((v) => v * dot(out, along))));
+      const across = cross(along, away), w = width * wider(t) * Math.max(0.03, Math.min(1, 0.5 + t * 3) * (1 - t ** 2.5) ** 0.8);
+      const x = Math.cos(angle) * w, y = Math.sin(angle) * w * thick;
+      // Darker at the root and in the gaps between the locks.
+      const dark = shade + 0.25 * step(0.25, 0, t) + 0.22 * Math.abs(Math.cos(angle)) ** 3;
+      return { at: at.map((v, i) => v + across[i] * x + away[i] * y), color: mix(color, [0, 0, 0], Math.min(0.85, dark)), shine: 0.3, loose: loose(t) };
+    });
+  }
+  // The dark hair under the locks. edge(a) is how far down it goes, as an angle
+  // from the top. a is the angle from the front.
+  function underHair(add, color, thick, edge) {
+    add(26, 48, (t, angle) => {
+      const a = fromFront(angle), down = Math.max(0.001, t * (edge(a) + 0.12)), grow = thick * step(edge(a) + 0.06, edge(a) - 0.12, down) - 0.02 * step(edge(a), edge(a) + 0.1, down);
+      const strand = Math.sin(angle * 37 + t * 9) * 0.5 + Math.sin(angle * 61) * 0.5;
+      return { at: onSkull([Math.sin(down) * Math.cos(angle), Math.sin(down) * Math.sin(angle), Math.cos(down)], grow + 0.003 * strand), color: mix(color, [0, 0, 0], 0.62 - 0.12 * strand), shine: 0.12 };
     });
   }
 
-  // Hair is a shell around the head. Below its edge it goes under the skin.
-  function hairShell(m, tint, { back, thick }) {
-    m.surface(40, 60, (t, angle) => {
-      const a = fromFront(angle), edge = curve([[0, 0.8], [0.75, 0.78], [1.05, 0.6], [1.35, 0.44], [1.75, 0.46], [2.2, back], [Math.PI, back]], a);
-      const strand = 0.6 * Math.sin(angle * 23 + Math.sin(t * 7) * 2) + 0.4 * Math.sin(angle * 41 + t * 11);
-      const grow = -0.05 + (thick + 0.05) * step(edge - 0.03, edge + 0.07, t) + 0.004 * strand;
-      return { at: headPoint(m, t, angle, grow), color: mix(tint, [0, 0, 0], 0.38 - 0.24 * strand), shine: 0.22 };
+  // Short at the sides, and longer hair on top that is combed to the back.
+  function shortHair(color) {
+    return shapes((add) => {
+      underHair(add, color, 0.022, (a) => curve([[0, 0.86], [0.5, 0.84], [0.85, 0.98], [1.1, 1.35], [1.3, 1.95], [1.5, 1.75], [1.75, 1.8], [2, 2.25], [Math.PI, 2.45]], a));
+      let n = 0;
+      // From the front to the back. High angles are at the back of the head.
+      [[0.66, 1.3, 17, 0.95], [1.05, 1.25, 17, 1], [1.5, 1.2, 17, 1.05], [1.95, 1.15, 17, 1.1]].forEach(([from, length, count, spread], row) => {
+        for (let i = 0; i < count; i++) {
+          n++;
+          const place = (i + (row % 2) * 0.5) / (count - 1) * 2 - 1, side = place * spread + 0.05 * vary(n), start = from + 0.1 * vary(n + 20) + 0.12 * place * place, long = length * (1 + 0.18 * vary(n + 40));
+          lock(add, n, color, (t) => {
+            const turn = start + long * t, s = side * (1 + 0.12 * t) + 0.07 * vary(n + 60) * t;
+            return onSkull([Math.cos(turn) * Math.cos(s), Math.sin(s), Math.sin(turn) * Math.cos(s)], 0.012 + (row === 0 ? 0.05 : 0.036) * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1)) + 0.008 * vary(n + 80));
+          }, { width: 0.04 + 0.01 * vary(n + 100), thick: 0.32 });
+        }
+      });
+      // A few loose locks fall on the forehead.
+      [[0.1, 0.34, 0.036], [0.24, 0.46, 0.034], [-0.16, 0.24, 0.026]].forEach(([side, end, width], i) =>
+        lock(add, 200 + i, color, (t) => {
+          const turn = 1.15 - (i === 1 ? 0.92 : 0.78) * t, s = side + (end - side) * t * t;
+          return onSkull([Math.cos(turn) * Math.cos(s), Math.sin(s), Math.sin(turn) * Math.cos(s)], 0.03 + 0.045 * Math.sin(Math.PI * t) - 0.01 * t);
+        }, { width }));
     });
   }
+
+  // Parted on one side. It covers the ears and falls over the shoulders and the back.
+  function longHair(color) {
+    return shapes((add) => {
+      const PARTING = 0.07, FREE = 0.36;
+      underHair(add, color, 0.03, (a) => curve([[0, 0.8], [0.5, 0.86], [0.9, 1.15], [1.2, 1.75], [1.45, 2.3], [2, 2.45], [Math.PI, 2.5]], a));
+      // The mass of hair on the back.
+      add(24, 32, (t, angle) => {
+        const strand = Math.sin(angle * 15 + t * 5) * 0.6 + Math.sin(angle * 27 - t * 7) * 0.4;
+        const depth = curve([[0, 0.02], [0.1, 0.2], [0.4, 0.12], [0.8, 0.06], [1, 0.01]], t), width = curve([[0, 0.02], [0.1, 0.28], [0.4, 0.3], [0.75, 0.33], [1, 0.3]], t);
+        return { at: [curve([[0, -0.12], [0.35, -0.22], [0.6, -0.4], [1, -0.47]], t) + Math.cos(angle) * (depth + 0.015 * strand), Math.sin(angle) * width, 0.6 - 1.55 * t], color: mix(color, [0, 0, 0], 0.5 - 0.14 * strand), shine: 0.12, loose: step(0.2, 0.6, t) };
+      });
+      let n = 0;
+      const fall = (s, a, start, end, low, options) => {
+        n++;
+        // First from the parting around the skull, and then down to its end.
+        const id = n, root = [Math.cos(start), 0, Math.sin(start)], down = [Math.cos(a) * 0.93, Math.sin(a) * s, -0.36], lift = 0.034 + 0.012 * vary(id + 10);
+        const corner = onSkull(down, lift + 0.01), before = onSkull(mix(root, down, 0.94), lift + 0.01), speed = sub(corner, before).map((v) => (v / 0.06) * ((1 - FREE) / FREE) * 0.55);
+        const wave = 0.03 * vary(id + 30), aim = [end[0] + 0.05 * vary(id + 50), (end[1] + 0.05 * vary(id + 70)) * s, low + 0.14 * vary(id + 90)];
+        lock(add, id, color, (t) => {
+          if (t < FREE) {
+            const x = t / FREE, p = onSkull(mix([root[0], PARTING, root[2]], down, x), lift + 0.02 * Math.sin(Math.PI * x));
+            return p;
+          }
+          const x = (t - FREE) / (1 - FREE), x2 = x * x, x3 = x2 * x;
+          const p = corner.map((v, i) => (2 * x3 - 3 * x2 + 1) * v + (x3 - 2 * x2 + x) * speed[i] * 0.5 + (3 * x2 - 2 * x3) * aim[i] + (x3 - x2) * (i === 2 ? -0.7 : 0));
+          return [p[0], p[1] + wave * Math.sin(x * 7 + id) * x, p[2]];
+        }, { rings: 22, thick: 0.5, wider: (t) => 0.62 + 0.38 * step(FREE, 0.75, t), loose: (t) => step(FREE + 0.12, 0.8, t), ...options });
+      };
+      for (const s of SIDES) {
+        // In front of the shoulders.
+        [[0.98, 0.75], [1.07, 0.88], [1.16, 1.02], [1.25, 1.16], [1.34, 1.3], [1.42, 1.4]].forEach(([a, start], i) => fall(s, a, start, [0.48 - 0.025 * i, 0.2 + 0.04 * i], -1.12 + 0.05 * i, { width: 0.075 }));
+        // Behind the shoulders.
+        for (let i = 0; i < 11; i++) fall(s, 1.5 + i * 0.16, 1.35 + i * 0.1, [-0.62 + 0.01 * i, 0.44 - i * 0.042], -1.15 - 0.03 * i, { width: 0.08 });
+        // A second row on the back starts lower and lies on the first one.
+        for (let i = 0; i < 6; i++) fall(s, 2.05 + i * 0.2, 1.9 + i * 0.08, [-0.64, 0.33 - i * 0.06], -1.22 - 0.04 * i, { width: 0.085 });
+      }
+    });
+  }
+  const hair = (name, make) => (m, tint) => placeOnHead(m, once([name, tint].join(), () => make(rgb(tint))));
 
   const ART = {
     body(m, tint) {
@@ -220,20 +394,8 @@
       limbs(m, skin);
       head(m, skin);
     },
-    "short-hair": (m, tint) => hairShell(m, rgb(tint), { back: 0.2, thick: 0.045 }),
-    "long-hair"(m, tint) {
-      const color = rgb(tint), { size, pose } = m, top = size.height - size.head * 0.35, low = size.shoulder - size.height * 0.13;
-      hairShell(m, color, { back: 0.1, thick: 0.055 });
-      // The hair that falls down the back.
-      m.surface(26, 40, (t, angle) => {
-        const strand = 0.6 * Math.sin(angle * 15 + t * 5) + 0.4 * Math.sin(angle * 27 - t * 7), k = size.head;
-        const depth = curve([[0, 0.02], [0.1, 0.24], [0.4, 0.19], [0.8, 0.12], [1, 0.01]], t) * k, width = curve([[0, 0.02], [0.1, 0.33], [0.4, 0.4], [0.75, 0.42], [1, 0.05]], t) * k;
-        const shift = curve([[0, -0.12], [0.35, -0.24], [0.6, -0.46], [1, -0.5]], t) * k - pose.sway * 0.12 * t * t;
-        const p = [shift + Math.cos(angle) * (depth + 0.02 * k * strand), Math.sin(angle) * (width + 0.02 * k * strand), top + (low - top) * t];
-        const upper = m.nod(p), lower = m.lean(p);
-        return { at: mix(upper, lower, step(0.2, 0.6, t)), color: mix(color, [0, 0, 0], 0.4 - 0.24 * strand), shine: 0.22 };
-      });
-    },
+    "short-hair": hair("short-hair", shortHair),
+    "long-hair": hair("long-hair", longHair),
   };
 
   Object.assign(NV, { REAL_ART: ART });
