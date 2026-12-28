@@ -7,10 +7,12 @@
 //
 // A figure may have an id. It says which character this is, so that a character
 // with a new look keeps its old look until the new one is ready.
+//
+// RealAdapter.preload() paints many Animations before they are needed.
 ((NV) => {
   const { RealFigure, REAL_ART, FRAME_COUNT, FACINGS, realPainter } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53;
-  const MAX_CACHED_PIXELS = 24e6, MAX_THREADS = 4;
+  const MAX_CACHED_PIXELS = 24e6, MAX_THREADS = 6;
 
   // ---- Models ----
   // The surfaces of a figure as lists of numbers, as real-painter.js needs them.
@@ -40,19 +42,26 @@
   }
 
   // ---- Finished pictures ----
-  // For all views. The one that was not used for the longest time is dropped first.
+  // For all views. The one that was not used for the longest time is dropped first,
+  // but never one of the preloaded pictures. Those are not counted in cachedPixels.
   const pictures = new Map();
-  let cachedPixels = 0;
+  let cachedPixels = 0, preloaded = new Set();
+  const pixelsOf = ({ canvas }) => canvas.width * canvas.height;
+  function dropOld(newest) {
+    for (const [key, picture] of pictures) {
+      if (cachedPixels <= MAX_CACHED_PIXELS) break;
+      if (key === newest || preloaded.has(key)) continue;
+      cachedPixels -= pixelsOf(picture);
+      pictures.delete(key);
+    }
+  }
   function keep(key, { width, height, data, left, top }, { fall, height: tall }) {
     const canvas = Object.assign(document.createElement("canvas"), { width, height });
     canvas.getContext("2d").putImageData(new ImageData(data, width, height), 0, 0);
     pictures.set(key, { canvas, left, top, fall, height: tall });
+    if (preloaded.has(key)) return;
     cachedPixels += width * height;
-    for (const [old, { canvas: c }] of pictures) {
-      if (cachedPixels <= MAX_CACHED_PIXELS || old === key) break;
-      cachedPixels -= c.width * c.height;
-      pictures.delete(old);
-    }
+    dropOld(key);
   }
   function use(key) {
     const picture = pictures.get(key);
@@ -65,9 +74,10 @@
 
   // ---- What to paint ----
   // A series is one Animation of one look in one size. It has a picture for every
-  // Facing and frame.
+  // Facing and frame. The order of the layers is not the same for every Facing, but
+  // here it has no effect.
   function seriesOf({ animation, attackHand, bodyType, build, face, layers }, scale) {
-    const pose = [animation, attackHand, bodyType, build, face, ...layers.filter((l) => REAL_ART[l.art]).map((l) => l.slot + l.art + l.tint)].join();
+    const pose = [animation, attackHand, bodyType, build, face, ...layers.filter((l) => REAL_ART[l.art]).map((l) => l.slot + l.art + l.tint).sort()].join();
     return { pose, name: scale.toFixed(3) + "," + pose };
   }
   const keyOf = (series, facing, frame) => [series.name, facing, frame].join();
@@ -75,7 +85,7 @@
   // Pictures that are not painted yet, when each series was last shown, and the
   // Facings of each series that are planned.
   const waiting = new Map(), painting = new Set(), shownAt = new Map(), planned = new Map();
-  const NOW = 0, SAME_FACING = 1, OTHER_FACING = 2, FORGET_AFTER = 500;
+  const NOW = 0, SAME_FACING = 1, OTHER_FACING = 2, LATER = 3, FORGET_AFTER = 500;
   function want(figure, scale, series, facing, frame, urgency) {
     const key = keyOf(series, facing, frame), known = waiting.get(key);
     if (known) known.urgency = Math.min(known.urgency, urgency);
@@ -95,15 +105,57 @@
     const now = performance.now();
     let first = null;
     for (const item of waiting.values()) {
-      if (now - shownAt.get(item.series) > FORGET_AFTER) {
-        waiting.delete(item.key);
+      if (item.urgency < LATER && now - shownAt.get(item.series) > FORGET_AFTER) {
         planned.delete(item.series);
+        if (preloaded.has(item.key)) item.urgency = LATER;
+        else waiting.delete(item.key);
       }
+      if (!waiting.has(item.key)) continue;
+      if (item.urgency === LATER && !mayPreload()) continue;
       // Pictures that may never be shown must not push out the others.
-      else if (item.urgency === OTHER_FACING && cachedPixels > MAX_CACHED_PIXELS / 2) continue;
-      else if (!first || item.urgency < first.urgency) first = item;
+      if (item.urgency === OTHER_FACING && !preloaded.has(item.key) && cachedPixels > MAX_CACHED_PIXELS / 2) continue;
+      if (!first || item.urgency < first.urgency) first = item;
     }
     return first && [...waiting.values()].filter((i) => i.model === first.model && i.urgency === first.urgency);
+  }
+
+  // ---- Preloading ----
+  // With hurry, all threads preload. Otherwise some stay free for what is shown.
+  const FREE_THREADS = 2;
+  let hurry = false, report = null;
+  const mayPreload = () => hurry || threads.filter((t) => t.busy).length < Math.max(1, threads.length - FREE_THREADS);
+  // Paints every Facing and frame of these: [{ figure, scale }]. They stay in the
+  // cache until the next call, which also forgets what is not painted yet.
+  // progress({ done, total, animation }) is called after every step.
+  function preload(list, { inBackground = false, progress = () => {} } = {}) {
+    if (!threads) startThreads();
+    const old = preloaded;
+    preloaded = new Set();
+    for (const { figure, scale } of list) {
+      const series = seriesOf(figure, scale);
+      for (let frame = 0; frame < FRAME_COUNT; frame++)
+        for (let facing = 0; facing < FACINGS.length; facing++) {
+          const key = keyOf(series, facing, frame);
+          preloaded.add(key);
+          if (pictures.has(key) && !old.has(key)) cachedPixels -= pixelsOf(pictures.get(key));
+          want(figure, scale, series, facing, frame, LATER);
+        }
+    }
+    for (const key of old) if (!preloaded.has(key) && pictures.has(key)) cachedPixels += pixelsOf(pictures.get(key));
+    for (const { key, urgency } of [...waiting.values()]) if (urgency === LATER && !preloaded.has(key)) waiting.delete(key);
+    dropOld();
+    hurry = !inBackground;
+    let left = 0;
+    for (const key of preloaded) if (!pictures.has(key)) left++;
+    const total = preloaded.size;
+    report = (key, animation) => {
+      if (key && !preloaded.has(key)) return;
+      if (key) left--;
+      if (!left) hurry = false;
+      progress({ done: total - left, total, animation });
+    };
+    report();
+    look();
   }
 
   // ---- Background threads ----
@@ -119,8 +171,13 @@
     threads = Array.from({ length: count }, () => ({ worker: new Worker(url), busy: false }));
   }
   // At most one model for every picture of the screen, because a model is made here.
+  // Only in a hurry, all threads get work at once.
   function look() {
     looking = false;
+    while (startNext() && hurry);
+    if (waiting.size) lookSoon();
+  }
+  function startNext() {
     const thread = threads.find((t) => !t.busy), items = thread && next();
     if (items) {
       const { surfaces, values, ...rest } = modelOf(items[0].figure);
@@ -131,14 +188,17 @@
       thread.busy = true;
       thread.worker.onmessage = ({ data }) => {
         thread.busy = false;
-        items.forEach(({ key }, i) => {
+        items.forEach(({ key, figure }, i) => {
           painting.delete(key);
           keep(key, data[i], rest);
+          report?.(key, figure.animation);
         });
+        // The page may be in the background, where the screen is not drawn.
+        if (hurry) look();
       };
       thread.worker.postMessage({ model: { surfaces, values }, items: items.map(({ facing, scale }) => ({ facing, scale })) }, [values.buffer]);
     }
-    if (waiting.size) lookSoon();
+    return Boolean(items);
   }
   function lookSoon() {
     if (looking) return;
@@ -211,6 +271,7 @@
     }
     end() {}
   }
+  RealAdapter.preload = preload;
 
   Object.assign(NV, { RealAdapter });
 })((globalThis.NV ??= {}));

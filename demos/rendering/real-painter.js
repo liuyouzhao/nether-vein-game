@@ -38,61 +38,87 @@
     }
 
     // For every pixel: depth, and direction (3), colour (3), shine and fine of the
-    // closest surface.
-    const SIZE = 8;
+    // closest surface. First only the closest triangle of every pixel is found.
+    const SIZE = 8, EMPTY = -1e9;
     function rasterize(surfaces, { points, box }, width, height) {
-      const n = width * height, depth = new Float32Array(n).fill(-1e9), data = new Float32Array(n * SIZE);
+      const n = width * height, depth = new Float32Array(n).fill(EMPTY), data = new Float32Array(n * SIZE);
+      const corners = new Int32Array(n * 3), shares = new Float32Array(n * 2), fines = new Uint8Array(n);
       const triangle = (p, q, r, fine) => {
-        const px = points[p] - box.left, py = points[p + 1] - box.top, qx = points[q] - box.left, qy = points[q + 1] - box.top, rx = points[r] - box.left, ry = points[r + 1] - box.top;
+        const px = points[p] - box.left, qx = points[q] - box.left, rx = points[r] - box.left;
+        const x0 = Math.max(0, Math.ceil((px < qx ? (px < rx ? px : rx) : qx < rx ? qx : rx) - 0.5)), x1 = Math.min(width - 1, Math.floor((px > qx ? (px > rx ? px : rx) : qx > rx ? qx : rx) - 0.5));
+        if (x0 > x1) return;
+        const py = points[p + 1] - box.top, qy = points[q + 1] - box.top, ry = points[r + 1] - box.top;
+        const y0 = Math.max(0, Math.ceil((py < qy ? (py < ry ? py : ry) : qy < ry ? qy : ry) - 0.5)), y1 = Math.min(height - 1, Math.floor((py > qy ? (py > ry ? py : ry) : qy > ry ? qy : ry) - 0.5));
+        if (y0 > y1) return;
         const area = (qx - px) * (ry - py) - (qy - py) * (rx - px);
         if (Math.abs(area) < 1e-9) return;
-        const x0 = Math.max(0, Math.ceil(Math.min(px, qx, rx) - 0.5)), x1 = Math.min(width - 1, Math.floor(Math.max(px, qx, rx) - 0.5));
-        const y0 = Math.max(0, Math.ceil(Math.min(py, qy, ry) - 0.5)), y1 = Math.min(height - 1, Math.floor(Math.max(py, qy, ry) - 0.5));
+        const dp = points[p + 2], dq = points[q + 2], dr = points[r + 2];
         for (let y = y0; y <= y1; y++)
           for (let x = x0; x <= x1; x++) {
-            const X = x + 0.5, Y = y + 0.5;
-            const v = ((X - px) * (ry - py) - (Y - py) * (rx - px)) / area, w = ((qx - px) * (Y - py) - (qy - py) * (X - px)) / area, u = 1 - v - w;
+            const X = x + 0.5 - px, Y = y + 0.5 - py;
+            const v = (X * (ry - py) - Y * (rx - px)) / area, w = ((qx - px) * Y - (qy - py) * X) / area, u = 1 - v - w;
             if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
-            const d = u * points[p + 2] + v * points[q + 2] + w * points[r + 2], at = y * width + x;
+            const d = u * dp + v * dq + w * dr, at = y * width + x;
             if (d <= depth[at]) continue;
             depth[at] = d;
-            // Direction, colour and shine follow each other in both lists.
-            for (let c = 0; c < 7; c++) data[at * SIZE + c] = u * points[p + 3 + c] + v * points[q + 3 + c] + w * points[r + 3 + c];
-            data[at * SIZE + 7] = fine ? 1 : 0;
+            corners[at * 3] = p;
+            corners[at * 3 + 1] = q;
+            corners[at * 3 + 2] = r;
+            shares[at * 2] = v;
+            shares[at * 2 + 1] = w;
+            fines[at] = fine;
           }
       };
       for (const { start, rings, sides, fine } of surfaces)
         for (let i = 0; i < rings; i++)
           for (let k = 0; k < sides; k++) {
             const first = start + i * sides, a = (first + k) * NUMBERS, b = (first + ((k + 1) % sides)) * NUMBERS, c = a + sides * NUMBERS, d = b + sides * NUMBERS;
-            triangle(a, b, c, fine);
-            triangle(b, d, c, fine);
+            triangle(a, b, c, fine ? 1 : 0);
+            triangle(b, d, c, fine ? 1 : 0);
           }
+      for (let at = 0; at < n; at++) {
+        if (depth[at] === EMPTY) continue;
+        const p = corners[at * 3], q = corners[at * 3 + 1], r = corners[at * 3 + 2], v = shares[at * 2], w = shares[at * 2 + 1], u = 1 - v - w;
+        // Direction, colour and shine follow each other in both lists.
+        for (let c = 0; c < 7; c++) data[at * SIZE + c] = u * points[p + 3 + c] + v * points[q + 3 + c] + w * points[r + 3 + c];
+        data[at * SIZE + 7] = fines[at];
+      }
       return { depth, data };
+    }
+
+    // The 25 pixels around a pixel, up to this distance: [right, down, right, ...].
+    function neighbours(reach) {
+      const out = new Int32Array(50);
+      for (let j = -2, o = 0; j <= 2; j++)
+        for (let i = -2; i <= 2; i++) {
+          out[o++] = Math.round((i * reach) / 2);
+          out[o++] = Math.round((j * reach) / 2);
+        }
+      return out;
     }
 
     // Directions are averaged with their neighbours, so that a limb flows into the
     // body without a hard edge.
     function soften({ depth, data }, width, height, scale) {
       const out = new Float32Array(depth.length * 3);
+      // Fingers and toes are small, so there only a little.
+      const wide = neighbours(Math.max(1, scale * 0.45)), narrow = neighbours(Math.max(1, scale * 0.1));
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
-          const at = y * width + x;
-          if (depth[at] < -1e8) continue;
-          // Fingers and toes are small, so there only a little.
-          const fine = data[at * SIZE + 7], reach = Math.max(1, scale * (fine ? 0.1 : 0.45)), near = fine ? 0.18 : 0.9;
+          const at = y * width + x, d = depth[at];
+          if (d === EMPTY) continue;
+          const fine = data[at * SIZE + 7], around = fine ? narrow : wide, near = fine ? 0.18 : 0.9;
           let a = 0, b = 0, c = 0;
-          for (let j = -2; j <= 2; j++)
-            for (let i = -2; i <= 2; i++) {
-              const X = x + Math.round((i * reach) / 2), Y = y + Math.round((j * reach) / 2);
-              if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
-              const o = Y * width + X;
-              if (Math.abs(depth[o] - depth[at]) > near) continue;
-              a += data[o * SIZE];
-              b += data[o * SIZE + 1];
-              c += data[o * SIZE + 2];
-            }
-          const l = Math.hypot(a, b, c) || 1;
+          for (let i = 0; i < 50; i += 2) {
+            const X = x + around[i], Y = y + around[i + 1];
+            if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
+            const o = Y * width + X, away = depth[o] - d;
+            if (away > near || away < -near) continue;
+            a += data[o * SIZE];
+            b += data[o * SIZE + 1];
+            c += data[o * SIZE + 2];
+          }
+          const l = Math.sqrt(a * a + b * b + c * c) || 1;
           out[at * 3] = a / l;
           out[at * 3 + 1] = b / l;
           out[at * 3 + 2] = c / l;
@@ -102,68 +128,97 @@
 
     // How much of the light from the upper left is blocked by other parts of the
     // body. Neighbours are averaged, so that the edge of a shadow is smooth.
+    const STEPS = 14;
     function shadows({ depth }, width, height, scale) {
-      const read = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -1e9 : depth[(y | 0) * width + (x | 0)]);
-      // One step towards the light, on the picture and in depth.
+      // The way towards the light, on the picture and in depth.
       const stepX = LIGHT[0], stepY = LIGHT[1] * FLATTEN - LIGHT[2], stepDepth = LIGHT[1] * TILT + LIGHT[2] * FLATTEN;
+      const right = new Int32Array(STEPS + 1), down = new Int32Array(STEPS + 1);
+      for (let i = 1; i <= STEPS; i++) {
+        right[i] = Math.floor(stepX * i * 0.5 * scale);
+        down[i] = Math.floor(stepY * i * 0.5 * scale);
+      }
       const hard = new Float32Array(depth.length), soft = new Float32Array(depth.length);
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d < -1e8) continue;
-          for (let i = 1; i <= 14; i++) {
-            const l = i * 0.5, over = read(x + stepX * l * scale, y + stepY * l * scale) - (d + stepDepth * l);
-            if (over < 6) hard[at] = Math.max(hard[at], Math.min(1, Math.max(0, over - 0.25) / 0.9) * (1 - i / 22));
+          if (d === EMPTY) continue;
+          let most = 0;
+          for (let i = 1; i <= STEPS; i++) {
+            const weight = 1 - i / 22, X = x + right[i], Y = y + down[i];
+            // Later steps can only block less.
+            if (weight <= most) break;
+            if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
+            const over = depth[Y * width + X] - (d + stepDepth * i * 0.5);
+            if (over > 0.25 && over < 6) most = Math.max(most, Math.min(1, (over - 0.25) / 0.9) * weight);
           }
+          hard[at] = most;
         }
-      const reach = Math.max(1, scale * 0.55);
+      const around = neighbours(Math.max(1, scale * 0.55));
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d < -1e8) continue;
+          if (d === EMPTY) continue;
           let sum = 0, count = 0;
-          for (let j = -2; j <= 2; j++)
-            for (let i = -2; i <= 2; i++) {
-              const X = x + Math.round((i * reach) / 2), Y = y + Math.round((j * reach) / 2);
-              if (X < 0 || Y < 0 || X >= width || Y >= height || Math.abs(depth[Y * width + X] - d) > 0.9) continue;
-              sum += hard[Y * width + X];
-              count++;
-            }
+          for (let i = 0; i < 50; i += 2) {
+            const X = x + around[i], Y = y + around[i + 1];
+            if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
+            const o = Y * width + X, away = depth[o] - d;
+            if (away > 0.9 || away < -0.9) continue;
+            sum += hard[o];
+            count++;
+          }
           soft[at] = sum / count;
         }
       return soft;
     }
 
+    // Powers from tables, because they are needed for every pixel. The second one is
+    // made for the root of its index, because it is steep near 0.
+    const TABLE = 4096, LINEAR = new Float32Array(TABLE + 2), SHOWN = new Float32Array(TABLE + 2);
+    for (let i = 0; i < TABLE + 2; i++) {
+      LINEAR[i] = ((i / TABLE) * 2) ** 2.2;
+      SHOWN[i] = (((i / TABLE) * 2) ** 2) ** (1 / 2.2);
+    }
+    const lookUp = (table, value) => {
+      const x = Math.min(TABLE, (value / 2) * TABLE), i = x | 0;
+      return table[i] + (table[i + 1] - table[i]) * (x - i);
+    };
+
     const AROUND = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 2.4) * (0.35 + 0.07 * i), Math.sin(i * 2.4) * (0.35 + 0.07 * i)]);
+    const cornersAround = (reach) => Int32Array.from(AROUND.flatMap(([i, j]) => [Math.floor(i * reach), Math.floor(j * reach)]));
     function light({ depth, data }, width, height, scale) {
       const normals = soften({ depth, data }, width, height, scale);
       const shade = shadows({ depth }, width, height, scale), color = new Float32Array(depth.length * 3);
-      const read = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -1e9 : depth[(y | 0) * width + (x | 0)]);
+      // Corners get less light from around. Between fingers they are smaller.
+      const FINE = 0.32, wide = cornersAround(2.6 * scale), narrow = cornersAround(2.6 * FINE * scale);
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d < -1e8) continue;
+          if (d === EMPTY) continue;
           const nx = normals[at * 3], ny = normals[at * 3 + 1], nz = normals[at * 3 + 2], o = at * SIZE;
-          // Corners get less light from around. Between fingers they are smaller.
-          const size = data[o + 7] ? 0.32 : 1;
+          const size = data[o + 7] ? FINE : 1, around = data[o + 7] ? narrow : wide;
           let closed = 0;
-          for (const [i, j] of AROUND) {
-            const over = (read(x + i * 2.6 * size * scale, y + j * 2.6 * size * scale) - d) / size - 0.25;
+          for (let i = 0; i < 20; i += 2) {
+            const X = x + around[i], Y = y + around[i + 1];
+            if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
+            const over = (depth[Y * width + X] - d) / size - 0.25;
             if (over > 0 && over < 6) closed += Math.min(1, over / 1.4);
           }
           const open = 1 - 0.75 * (closed / AROUND.length);
           const shadow = shade[at];
           const facing = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2], lit = Math.max(0, facing * 0.92 + 0.08) * (1 - 0.8 * shadow);
           const eye = Math.max(0, ny * EYE[1] + nz * EYE[2]);
-          const rim = Math.max(0, nx * BACK_LIGHT[0] + ny * BACK_LIGHT[1] + nz * BACK_LIGHT[2] + 0.25) * (1 - eye) ** 2;
-          const gloss = data[o + 6] * Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]) ** 26 * (1 - shadow) * 0.4;
+          const rim = Math.max(0, nx * BACK_LIGHT[0] + ny * BACK_LIGHT[1] + nz * BACK_LIGHT[2] + 0.25) * (1 - eye) * (1 - eye);
+          const mirrored = nx * HALF[0] + ny * HALF[1] + nz * HALF[2];
+          // Below this, the gloss cannot be seen.
+          const gloss = mirrored > 0.7 ? data[o + 6] * mirrored ** 26 * (1 - shadow) * 0.4 : 0;
           const grey = (data[o + 3] + data[o + 4] + data[o + 5]) / 3;
           for (let c = 0; c < 3; c++) {
             // Colours are a little grey, as in poor light.
-            const base = (data[o + 3 + c] * 0.8 + grey * 0.2) ** 2.2, around = SKY[c] + (GROUND[c] - SKY[c]) * (0.5 - 0.5 * nz);
+            const base = lookUp(LINEAR, Math.max(0, data[o + 3 + c] * 0.8 + grey * 0.2)), around = SKY[c] + (GROUND[c] - SKY[c]) * (0.5 - 0.5 * nz);
             const sum = base * (WARM[c] * lit + around * open * 1.6) + COLD[c] * rim * (0.25 + base) * open + WARM[c] * gloss * 0.35;
             // Bright parts are compressed, as in a photo.
-            color[at * 3 + c] = ((sum * (1 + sum * 0.35)) / (1 + sum)) ** (1 / 2.2);
+            color[at * 3 + c] = lookUp(SHOWN, Math.sqrt((sum * (1 + sum * 0.35)) / (1 + sum)));
           }
         }
       return color;
@@ -173,7 +228,7 @@
     // left and top: from the ground point between the feet to its upper left corner.
     return function paint(model, facing, scale) {
       // Small pictures are calculated twice as large, for smooth edges.
-      const smooth = scale > 9 ? 1 : 2, shape = project(model, facing, scale * smooth), { box } = shape;
+      const smooth = scale > 5 ? 1 : 2, shape = project(model, facing, scale * smooth), { box } = shape;
       box.left = (Math.floor(box.left / smooth) - 1) * smooth;
       box.top = (Math.floor(box.top / smooth) - 1) * smooth;
       const w = Math.ceil((box.right - box.left) / smooth) + 1, h = Math.ceil((box.bottom - box.top) / smooth) + 1, width = w * smooth;
@@ -185,13 +240,18 @@
           for (let j = 0; j < smooth; j++)
             for (let i = 0; i < smooth; i++) {
               const at = (y * smooth + j) * width + x * smooth + i;
-              if (pixels.depth[at] < -1e8) continue;
+              if (pixels.depth[at] === EMPTY) continue;
               count++;
               r += color[at * 3];
               g += color[at * 3 + 1];
               b += color[at * 3 + 2];
             }
-          if (count) data.set([(r / count) * 255, (g / count) * 255, (b / count) * 255, (count / smooth ** 2) * 255], (y * w + x) * 4);
+          if (!count) continue;
+          const o = (y * w + x) * 4;
+          data[o] = (r / count) * 255;
+          data[o + 1] = (g / count) * 255;
+          data[o + 2] = (b / count) * 255;
+          data[o + 3] = (count / smooth ** 2) * 255;
         }
       return { width: w, height: h, data, left: box.left / smooth, top: box.top / smooth };
     };

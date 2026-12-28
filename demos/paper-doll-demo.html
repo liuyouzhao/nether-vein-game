@@ -31,10 +31,30 @@
       .hidden { color: #8a8094; }
       .visible { color: #9fd8a4; }
       .note { color: #a89d8f; margin: 8px 0 0; }
+      #loading { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; gap: 14px; background: #0d0b12; text-align: center; }
+      #loading[hidden], #preparing[hidden] { display: none; }
+      #loading h1 { font-size: 30px; margin: 0; }
+      #loading p { margin: 0; color: #a89d8f; font-variant-numeric: tabular-nums; }
+      progress { appearance: none; display: block; width: min(420px, 80vw); height: 10px; border: 1px solid #51495f; background: #1f1c29; }
+      progress::-webkit-progress-bar { background: #1f1c29; }
+      progress::-webkit-progress-value { background: #7a3328; }
+      progress::-moz-progress-bar { background: #7a3328; }
+      #preparing { position: fixed; top: 0; left: 0; right: 0; z-index: 1; pointer-events: none; }
+      #preparing progress { width: 100%; height: 4px; border: 0; }
+      #preparing p { position: absolute; top: 6px; right: 14px; margin: 0; padding: 2px 8px; background: #0d0b12; color: #a89d8f; font-size: 11px; font-variant-numeric: tabular-nums; }
       @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
+    <div id="loading">
+      <h1>Paper Doll</h1>
+      <progress max="1" value="0"></progress>
+      <p role="status">Loading</p>
+    </div>
+    <div id="preparing" hidden>
+      <progress max="1" value="0"></progress>
+      <p></p>
+    </div>
     <main>
       <section>
         <h1>Paper Doll</h1>
@@ -213,16 +233,18 @@
       };
       const HANDS = ["mainHand", "offHand"];
       // Only a blow with one hand can come from the Off hand.
-      const attackHand = () => (state.adapter === "real" && state.animation !== "melee" ? "mainHand" : state.attackHand);
+      const attackHand = (animation) => (state.adapter === "real" && animation !== "melee" ? "mainHand" : state.attackHand);
+      const weaponsFor = (animation) => (animation === "melee" && state.attackHand === "offHand" ? { offHand: "sword" } : WEAPONS[animation]);
+      // The colour that this character's own weapon has, if it is the same kind.
+      const weaponTint = (own, hand, id) => (own[hand].held?.id === id ? own[hand].held.tint : null);
       // Takes the weapons of the chosen attack. Without an attack, the character
       // keeps what it holds, as far as the adapter can draw it.
       function takeWeapons(fresh = false) {
         const { art } = ADAPTERS[state.adapter], own = TEST_CHARACTERS[state.character].create().worn;
-        let weapons = state.adapter === "real" && WEAPONS[state.animation];
-        if (weapons && state.animation === "melee" && state.attackHand === "offHand") weapons = { offHand: "sword" };
+        const weapons = state.adapter === "real" && weaponsFor(state.animation);
         for (const hand of HANDS) {
           const now = doll.worn[hand].held, id = weapons ? weapons[hand] : (fresh ? own[hand].held : now)?.id;
-          if (id in art) doll.wear(hand, id, own[hand].held?.id === id ? own[hand].held.tint : undefined);
+          if (id in art) doll.wear(hand, id, weaponTint(own, hand, id));
           else doll.remove(hand, "held");
         }
         showDoll();
@@ -249,6 +271,7 @@
         showHair();
         takeWeapons(true);
         mark(adapterButtons, id);
+        preparedLook = "";
         $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
       }
       function chooseAnimation(id) {
@@ -319,8 +342,50 @@
         return shown;
       }
       function figure(extra) {
-        return compose(shownDoll(), { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: attackHand(), ...extra });
+        return compose(shownDoll(), { facing: state.facing, animation: state.animation, frame: state.frame, attackHand: attackHand(state.animation), ...extra });
       }
+      // ---- Preparing pictures ----
+      // How large the figures are in every view.
+      const ZOOM = { stage: 3.6, facings: 1, frames: 0.7 };
+      // Every Animation of the current look, with all the weapons that fit it.
+      function everyFigure() {
+        const own = TEST_CHARACTERS[state.character].create().worn, sets = ["melee", "twoHandedMelee", "cast", "bowShoot"].map(weaponsFor);
+        return Object.keys(ANIMATIONS).flatMap((animation) =>
+          (animation in WEAPONS ? [weaponsFor(animation)] : sets).map((weapons) => {
+            const shown = shownDoll();
+            for (const hand of HANDS) {
+              if (weapons[hand]) shown.wear(hand, weapons[hand], weaponTint(own, hand, weapons[hand]));
+              else shown.remove(hand, "held");
+            }
+            return compose(shown, { facing: 0, animation, frame: 0, attackHand: attackHand(animation) });
+          }),
+        );
+      }
+      // Paints them all: the first time behind the loading view, and after a change of
+      // the look in the background, when nothing was changed for a moment.
+      const SETTLED = 400;
+      let loading = true, preparedLook = "", changedAt = -1e9;
+      function prepare(now) {
+        if (state.adapter !== "real") return;
+        const { hair, beard } = doll.worn.head, look = JSON.stringify([state.character, doll.body, hair, beard, state.attackHand, devicePixelRatio]);
+        if (look !== preparedLook) [preparedLook, changedAt] = [look, now];
+        else if (now - changedAt > SETTLED) {
+          changedAt = Infinity;
+          const list = everyFigure().flatMap((figure) => Object.values(ZOOM).map((zoom) => ({ figure, scale: zoom * (devicePixelRatio || 1) })));
+          RealAdapter.preload(list, { inBackground: !loading, progress: showProgress });
+        }
+      }
+      function showProgress({ done, total, animation }) {
+        const box = $(loading ? "loading" : "preparing"), percent = Math.floor((done / total) * 100);
+        box.querySelector("progress").value = done / total;
+        box.querySelector("p").textContent = (animation ? ANIMATIONS[animation].name : "Loading") + "  " + percent + "%";
+        box.hidden = done === total;
+        if (done === total && loading) {
+          loading = false;
+          Object.assign(state, { seconds: 0, frame: 0 });
+        }
+      }
+
       // Draws figures side by side. They all go through the render system.
       function drawRow(id, count, zoom, baseline, make) {
         const canvas = $(id), ratio = devicePixelRatio || 1;
@@ -342,6 +407,8 @@
       function draw(now) {
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
+        prepare(now);
+        if (loading) return requestAnimationFrame(draw);
         if (state.playing) {
           state.seconds += dt * state.speed;
           // An Animation that does not loop starts again after a short break.
@@ -350,10 +417,10 @@
           state.frame = frameAt(state.animation, state.seconds);
         }
         const main = figure();
-        drawRow("stage", 1, 3.6, 355, (i, at) => ({ ...main, at }));
-        drawRow("facings", FACINGS.length, 1, 104, (facing, at) => figure({ facing, at }));
+        drawRow("stage", 1, ZOOM.stage, 355, (i, at) => ({ ...main, at }));
+        drawRow("facings", FACINGS.length, ZOOM.facings, 104, (facing, at) => figure({ facing, at }));
         underline("facings", FACINGS.length, state.facing);
-        drawRow("frames", FRAME_COUNT, 0.7, 76, (frame, at) => figure({ frame, at }));
+        drawRow("frames", FRAME_COUNT, ZOOM.frames, 76, (frame, at) => figure({ frame, at }));
         underline("frames", FRAME_COUNT, state.frame);
 
         mark(animationButtons, state.animation);
@@ -388,9 +455,8 @@
       };
       $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
       $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
-      chooseAdapter("greybox");
       showBody();
-      showDoll();
+      chooseAdapter("real");
       requestAnimationFrame(draw);
     </script>
   </body>
