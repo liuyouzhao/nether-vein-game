@@ -14,7 +14,10 @@
     run: { name: "Run", seconds: 0.64, loop: true },
     melee: { name: "Melee", seconds: 0.55, loop: false },
     twoHandedMelee: { name: "Two-Handed Melee", seconds: 0.55, loop: false },
-    shoot: { name: "Shoot", seconds: 0.55, loop: false },
+    // Magic bolts and thrown weapons, with one hand.
+    shoot: { name: "Bolt Shoot", seconds: 0.55, loop: false },
+    // The Off hand holds the bow, and the Main hand draws it.
+    bowShoot: { name: "Bow Shoot", seconds: 0.55, loop: false },
     cast: { name: "Cast", seconds: 0.7, loop: false },
     hit: { name: "Hit", seconds: 0.4, loop: false },
     death: { name: "Death", seconds: 1, loop: false },

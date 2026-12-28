@@ -159,6 +159,47 @@
     out.feet[-s] = [far * leg, size.hipWidth * -1.35 * s, size.ankle];
     out.toes[-s] = { out: 0, down: Math.max(0, front) * 2.6 };
   }
+
+  // A shot with a bow. It is the same for everyone: the left hand holds the bow,
+  // and the right hand draws the string. The left arm rises to the front, the
+  // right hand takes the string and draws it back to the ear while the shoulders
+  // turn, both wait at full draw, and then only the right hand lets go.
+  // Unlike in the blows, front and right do not turn with the shoulders here.
+  const BOW = {
+    // [time, twist to the right, lean to the front, step]
+    body: [[0, 0, 0, 0], [0.26, 0.25, 0.03, 1], [0.6, 1.12, -0.04, 1], [0.8, 1.12, -0.04, 1], [1, 0, 0, 0]],
+    // Hands as shares of the arm length, from the middle of the shoulders.
+    // The bow hand aims farther than the arm can reach, so the arm is always straight.
+    bowHand: [[0.26, 1.4, 0.02, 0.06], [0.8, 1.4, 0.02, 0.06]],
+    stringHand: [[0.26, 0.76, 0.06, 0.07], [0.6, -0.12, 0.35, 0.11], [0.72, -0.12, 0.35, 0.11], [0.78, -0.22, 0.42, 0.12], [0.84, -0.22, 0.44, 0.08], [0.93, 0, 0.56, -0.5]],
+    // Where the elbow of the right arm points.
+    stringElbow: [[0, -0.8, 0.35, -0.4], [0.26, -0.2, 0.9, -0.2], [0.6, -1, 0, -0.2], [0.84, -1, 0, -0.2], [1, -0.8, 0.35, -0.4]],
+    // How far the right hand is closed.
+    stringGrip: [[0, 0.25], [0.2, 0.25], [0.28, 0.85], [0.72, 0.85], [0.77, 0.05], [0.88, 0.05], [1, 0.25]],
+  };
+  function shootBow(out, t, size) {
+    const leg = size.thigh + size.shin, reach = size.upperArm + size.forearm;
+    const at = (keys) => [1, 2, 3].map((column) => resting(keys, column, t));
+    const [twist, lean, step] = at(BOW.body);
+    Object.assign(out, { twist, lean, nod: -0.5 * lean, drop: 0.03 * leg * step });
+    const c = Math.cos(twist), n = Math.sin(twist);
+    const withShoulders = ([f, r, z]) => [f * c + r * n, r * c - f * n, z];
+    const hand = (keys, [f, r, z]) => {
+      const rest = [f / reach, r / reach, (z - size.shoulder) / reach];
+      const [front, right, up] = at([[0, ...rest], ...keys, [1, ...rest]]);
+      return withShoulders([front * reach, right * reach, size.shoulder + up * reach]);
+    };
+    out.hands[-1] = hand(BOW.bowHand, out.hands[-1]);
+    out.hands[1] = hand(BOW.stringHand, out.hands[1]);
+    out.elbows[1] = withShoulders(at(BOW.stringElbow));
+    out.grip[1] = resting(BOW.stringGrip, 1, t);
+    // The left foot stands in front, and the right one points to the side.
+    const lifted = step > 0 && step < 1 ? 0.05 * leg * Math.sin(Math.PI * step) : 0;
+    out.feet[-1] = [0.24 * leg * step, size.hipWidth * -1.15, size.ankle + lifted];
+    out.feet[1] = [-0.18 * leg * step, size.hipWidth * 1.25, size.ankle];
+    out.toes[1] = { out: 0.8 * step, down: 0 };
+  }
+
   // The hip sinks as far as needed, so that both feet reach their places.
   function reachGround(out, size) {
     const longest = (size.thigh + size.shin) * 0.985;
@@ -179,7 +220,7 @@
     switch (animation) {
       case "run": return 0.7;
       case "melee": case "shoot": return hold(attacks ? 1 : 0.55);
-      case "cast": case "twoHandedMelee": return hold(1);
+      case "cast": case "twoHandedMelee": case "bowShoot": return hold(1);
       case "hit": return hold(0.65);
       case "death": return RELAXED * (1 - 0.6 * Math.min(1, t / 0.8));
       default: return RELAXED;
@@ -219,6 +260,7 @@
     }
     const blow = BLOWS[animation];
     if (blow) strike(out, blow, frame / (NV.FRAME_COUNT - 1), attackSide, size);
+    if (animation === "bowShoot") shootBow(out, frame / (NV.FRAME_COUNT - 1), size);
     if (animation === "run") run(out, frame / NV.FRAME_COUNT, size);
     if (animation !== "death")
       for (const s of [1, -1]) {
@@ -228,7 +270,7 @@
         const near = Math.min(1, Math.max(0, 1 - (high - lowest) / (0.05 * size.height)));
         out.toes[s].bend = Math.max(0, down) * near;
       }
-    if (blow) reachGround(out, size);
+    if (blow || animation === "bowShoot") reachGround(out, size);
     if (animation === "death") lieDown(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     return out;
   }
