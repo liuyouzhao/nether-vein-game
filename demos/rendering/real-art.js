@@ -42,7 +42,7 @@
     const { size, female } = m, shape = size.limbs, { build } = size, h = size.height;
     for (const s of SIDES) {
       const { hip, knee, ankle } = m.legs[s], { shoulder, elbow, wrist } = m.arms[s];
-      const short = female ? 0.22 : 0.42;
+      const short = female ? 0 : 0.42; // The underwear of a female body ends at the trunk.
       m.limb([hip, knee, add(ankle, unit(sub(ankle, knee)), 0.012 * h)], [1, 0, 0], (t, angle) => {
         const r = curve(shape.leg, t) * curve(build.leg, t) * h, back = Math.max(0, -Math.cos(angle));
         const calf = build.calfBack * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
