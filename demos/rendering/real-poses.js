@@ -50,6 +50,49 @@
     }
   }
 
+  // One turn of a running leg, as shares of the leg length: [time, forward, up,
+  // toes down]. It lands a little behind the centre of the leaning body, pushes
+  // back, swings the heel up behind, and brings the knee to the front.
+  const RUN = [
+    [0, 0.07, 0, -0.05],
+    [0.17, -0.18, 0, 0.05],
+    [0.34, -0.45, 0.11, 0.75],
+    [0.48, -0.55, 0.42, 1.1],
+    [0.63, -0.24, 0.54, 0.8],
+    [0.78, 0.17, 0.42, 0.35],
+    [0.9, 0.24, 0.17, 0],
+  ];
+  // Smooth value of one column of a turn that repeats.
+  function turning(keys, column, time) {
+    const n = keys.length, t = ((time % 1) + 1) % 1;
+    const key = (i) => {
+      const k = keys[((i % n) + n) % n];
+      return [k[0] + Math.floor(i / n), k[column]];
+    };
+    let i = n - 1;
+    while (keys[i][0] > t) i--;
+    const [[t0, v0], [t1, v1], [t2, v2], [t3, v3]] = [key(i - 1), key(i), key(i + 1), key(i + 2)];
+    const w = t2 - t1, x = (t - t1) / w, a = ((v2 - v0) / (t2 - t0)) * w, b = ((v3 - v1) / (t3 - t1)) * w;
+    return v1 + x * (a + x * (3 * (v2 - v1) - 2 * a - b + x * (2 * (v1 - v2) + a + b)));
+  }
+  function run(out, loop, size) {
+    const leg = size.thigh + size.shin, reach = size.upperArm + size.forearm;
+    out.lean = 0.3;
+    out.nod = -0.2; // The eyes look ahead.
+    out.drop = 0.075 * leg;
+    // Highest while both feet are in the air.
+    out.lift = 0.03 * leg * (1 - Math.cos(4 * Math.PI * (loop + 0.48)));
+    for (const s of [1, -1]) {
+      const time = loop + (s > 0 ? 0.65 : 0.15);
+      // The body moves up and down, but a foot on the ground does not.
+      out.feet[s] = [turning(RUN, 1, time) * leg, size.hipWidth * 0.75 * s, Math.max(0, turning(RUN, 2, time)) * leg + size.ankle - out.lift];
+      out.toes[s] = { out: 0, down: turning(RUN, 3, time) };
+      // Bent arms swing against the legs.
+      const swing = 0.5 + 0.5 * Math.cos(2 * Math.PI * (time - 0.4)), at = (back, front) => back + (front - back) * swing;
+      out.hands[s] = [reach * at(-0.14, 0.52), (size.shoulderWidth + reach * at(0.1, -0.14)) * s, size.shoulder - reach * at(0.6, 0.32)];
+    }
+  }
+
   function pose(animation, frame, attackSide, size) {
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
@@ -67,6 +110,7 @@
         size.shoulder - reach * 0.96 + (hand[2] - FROM.hand[2]) * arm,
       ];
     }
+    if (animation === "run") run(out, frame / NV.FRAME_COUNT, size);
     if (animation === "death") lieDown(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     return out;
   }
