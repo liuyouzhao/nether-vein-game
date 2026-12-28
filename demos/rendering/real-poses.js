@@ -3,10 +3,10 @@
 // Positions are as in the Greybox: f forward, r to the right, z up.
 ((NV) => {
   // Heights are shares of the whole height, and widths are half widths.
-  // legShare is still the one of the Greybox. It is the next thing to change.
+  // legShare is the height of the hip joint. The crotch is a little lower.
   const BODIES = {
-    male: { height: 60, heads: 7.5, legShare: 0.39, shoulder: 0.797, shoulderWidth: 0.115, hipWidth: 0.049, neck: 0.85 },
-    female: { height: 57, heads: 7.5, legShare: 0.39, shoulder: 0.797, shoulderWidth: 0.09, hipWidth: 0.05, neck: 0.85 },
+    male: { height: 60, heads: 7.5, legShare: 0.51, shoulder: 0.8, shoulderWidth: 0.121, hipWidth: 0.049, neck: 0.85 },
+    female: { height: 57, heads: 7.5, legShare: 0.515, shoulder: 0.8, shoulderWidth: 0.083, hipWidth: 0.05, neck: 0.85 },
   };
   const ANKLE = 0.04, UPPER_ARM = 0.186, FOREARM = 0.15;
 
@@ -14,7 +14,7 @@
   function measure(type) {
     const b = BODIES[type], h = b.height, hip = b.legShare * h, ankle = ANKLE * h;
     // A leg is a little longer than the way down, so the knee is never locked.
-    const leg = (hip - ankle) * 1.015;
+    const leg = (hip - ankle) * 1.004;
     return {
       height: h, hip, ankle, head: h / b.heads,
       shoulder: b.shoulder * h, neck: b.neck * h,
@@ -29,7 +29,8 @@
   function pose(animation, frame, attackSide, size) {
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
-    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg, lift: p.lift * leg, feet: {}, hands: {} };
+    // Longer legs show a bent knee more, so breathing moves the hip less.
+    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {} };
     for (const s of [1, -1]) {
       const [f, r, z] = p.feet[s], hand = p.hands[s];
       out.feet[s] = [f * leg, (r / FROM.stance) * size.hipWidth * 1.15, z * leg + size.ankle];
