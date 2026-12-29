@@ -2,7 +2,7 @@
 // the clothes below them. They have the shape of the body, so they fit every Build.
 ((NV) => {
   const { bump, step, add, sub, unit, cross } = NV.realMath, { trunkAt, legShape, armShape, shoulderShape } = NV.realShapes;
-  const { COLUMNS, shirtRows, waistOf, around, cloud } = NV.realGarments;
+  const { COLUMNS, shirtRows, waistOf, armourHem, around, cloud } = NV.realGarments;
   const SIDES = [1, -1], TAU = 2 * Math.PI, IRON = "#8b8e94";
   const METAL = 2; // As a shine, this is polished metal. See real-painter.js.
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -57,7 +57,7 @@
     return (m.female ? 0.91 : 0.925) - 0.045 * front ** 3 - 0.14 * step(0.72, 1, side);
   };
   function cuirass(m, color) {
-    const { size, female } = m, LAMES = 5, rows = shirtRows(m, { loose: 0.55, hem: 0.5, folds: 0, thick: 0, gap: 0.4, slope: 0.55, neckline: upperEdge(m) });
+    const { size, female } = m, LAMES = female ? 4 : 5, rows = shirtRows(m, { loose: 0.55, hem: armourHem(m, 0.5), folds: 0, thick: 0, gap: 0.4, slope: 0.55, neckline: upperEdge(m) });
     const belly = rows.filter((r) => r.v === undefined).length, center = (row) => row.points.reduce((sum, p) => add(sum, p.at, 1 / COLUMNS), [0, 0, 0]);
     const shaped = rows.map((row, j) => {
       const middle = center(row), up = j / belly, lame = row.v === undefined ? 0 : row.v * LAMES;
@@ -92,7 +92,11 @@
       const i = 1 + belly + Math.round(((n + 0.55) / LAMES) * (rows.length - belly - 1));
       for (const k of [9, 27, 45, 63]) rivetOn(m, body, i, k, color);
     }
-    // Straps over the shoulders.
+    straps(m, color);
+  }
+  // Straps over the shoulders.
+  function straps(m, color) {
+    const { size } = m;
     for (const s of SIDES) {
       const h = size.height, joint = m.arms[s].shoulder, neck = m.lean([0, size.shoulderWidth * 0.54 * s, size.shoulder + 0.01 * h]);
       const top = add(add(neck, sub(joint, neck), 0.3), sub(m.lean([0, 0, 10]), m.lean([0, 0, 9])), 0.031 * h + 0.35);
@@ -113,18 +117,25 @@
   }
 
   // ---- Shoulders and upper arms ----
-  function shoulders(m, color) {
+  // The plates on the arms are below a cloak, and the round plates on the shoulders lie on it.
+  function shoulders(m, color, round) {
     const h = m.size.height;
     for (const s of SIDES) {
       const from = m.surfaces.length, { shoulder, elbow } = m.arms[s], arm = armShape(m, s), ball = shoulderShape(m, s).most * h, way = unit(sub(elbow, shoulder));
       // Plates around the upper arm.
-      m.limb(arm.joints, [1, 0, 0], (t, angle) => {
+      if (!round) m.limb(arm.joints, [1, 0, 0], (t, angle) => {
         const x = (t - 0.2) / 0.2, end = t < 0.021 || t > 0.779;
-        return arm.radius(t, angle).map((r) => (end ? r - 0.2 : r + 0.2 + (Math.max(r + 0.45, ball * 0.74) + 0.3 * tile(x) - r - 0.2) * step(0.06, 0.2, t)));
+        // The plates of a female body follow the slim arm.
+        const plateAt = (r) => (m.female ? r + 0.22 + 0.1 * step(0.4, 0.78, t) + 0.12 * tile(x) : Math.max(r + 0.45, ball * 0.74) + 0.3 * tile(x));
+        return arm.radius(t, angle).map((r) => (end ? r - 0.2 : r + 0.2 + (plateAt(r) - r - 0.2) * step(0.06, 0.2, t)));
       }, (t, angle) => iron(color, around(angle, t * 7, 1.2, 50 + s), t > 0.779 ? 1 : gapOf((t - 0.2) / 0.2)), null, 26, 64, [0.02, 0.78]);
+      if (!round) {
+        for (const surface of m.surfaces.slice(from)) surface.arm = true;
+        continue;
+      }
       // The round plate on the shoulder.
       const outer = unit(sub(shoulder, m.lean([0, 0, m.size.shoulder - 0.02 * h]))), axis = unit(add(add(outer, way, -0.75), [0, 0, 1], 0.25));
-      const front = unit(add([1, 0, 0], axis, -axis[0])), side = cross(axis, front), middle = add(shoulder, way, 0.004 * h), R = ball + 0.72;
+      const front = unit(add([1, 0, 0], axis, -axis[0])), side = cross(axis, front), middle = add(shoulder, way, 0.004 * h), R = ball + (m.female ? 0.5 : 0.72);
       m.surface(34, 32, (t, angle) => {
         // From the top over the outer side to the edge, and back on the inner side.
         const OUT = 0.72, share = t < OUT ? t / OUT : 1 - (t - OUT) / (1 - OUT), polar = Math.max(0.01, share * 1.72), r = t < OUT ? R + 0.28 * bump(share, 0.95, 0.06) + 0.1 * bump(share, 0.6, 0.03) : R - 0.4;
@@ -154,18 +165,24 @@
         const end = t < from + 1e-6 || t > to - 1e-6;
         return leg.radius(t, angle).map((r) => (end ? r - 0.3 : r + loose(t, angle)));
       }, look(seed, gap), leg.moved, 32, rings, [from, to]);
-      const under = female ? 0 : 0.25, ridge = (angle) => Math.exp(-((Math.min(angle, TAU - angle) / 0.3) ** 2));
-      plate(0.02, 0.9, (t, angle) => 0.45 + under * (1 - step(0.42, 0.5, t)) + 0.15 * ridge(angle) + 0.2 * bump(t, 0.86, 0.03), (t) => (t > 0.899 ? 1 : 0.5 * bump(t, 0.81, 0.015)), 20, 44);
-      plate(1.1, 1.93, (t, angle) => 0.42 + 0.35 * ridge(angle) + 0.2 * bump(t, 1.14, 0.03) + 0.35 * bump(t, 1.92, 0.05), (t) => (t > 1.929 ? 1 : 0.5 * Math.max(bump(t, 1.19, 0.015), bump(t, 1.84, 0.015))), 30, 44);
-      // The knee: three plates, the middle one is round and the largest.
-      plate(0.8, 1.2, (t, angle) => 0.55 + 0.75 * bump(t, 1, 0.1) * (0.5 + 0.5 * Math.cos(angle)) + 0.25 * bump(t, 1, 0.09) + 0.25 * ridge(angle) * bump(t, 1, 0.12), (t) => (t > 1.199 || t < 0.801 ? 1 : 0.7 * Math.max(bump(t, 0.9, 0.012), bump(t, 1.1, 0.012))), 40, 48);
+      // The plates are as close to the leg as they can be. The calf of a female body is
+      // round between a slim knee and a slim ankle, but the two calves never touch.
+      const under = female ? 0 : 0.25, ridge = (angle) => Math.exp(-((Math.min(angle, TAU - angle) / 0.3) ** 2)), front = (angle) => 0.5 + 0.5 * Math.cos(angle);
+      const calf = (t, angle) => (female ? 0.5 * bump(t, 1.33, 0.17) * (1 - 0.7 * front(angle)) * (1 - 0.8 * Math.max(0, Math.sin(angle) * s)) : 0);
+      plate(0.02, 0.9, (t, angle) => 0.14 + under * (1 - step(0.42, 0.5, t)) + 0.08 * ridge(angle) + 0.08 * bump(t, 0.86, 0.02), (t) => (t > 0.899 ? 1 : 0.5 * bump(t, 0.81, 0.015)), 20, 44);
+      plate(1.1, 1.93, (t, angle) => 0.14 + calf(t, angle) + 0.14 * ridge(angle) + 0.1 * bump(t, 1.92, 0.03), (t) => (t > 1.929 ? 1 : 0.5 * Math.max(bump(t, 1.19, 0.015), bump(t, 1.84, 0.015))), 30, 44);
+      // The knee: three plates, and the middle one is round.
+      plate(0.84, 1.16, (t, angle) => 0.2 + 0.3 * bump(t, 1, 0.08) * front(angle) + 0.1 * ridge(angle) * bump(t, 1, 0.1), (t) => (t > 1.159 || t < 0.841 ? 1 : 0.7 * Math.max(bump(t, 0.92, 0.012), bump(t, 1.08, 0.012))), 40, 48);
     }
   }
 
   const plate = (...makers) => (m, tint) => forged(m, () => makers.forEach((make) => make(m, rgb(tint ?? IRON))));
+  // Full Plate is a breastplate, plates on the arms, and plates on the shoulders.
+  NV.realPlate = { forged, straps, upperEdge, armPlates: plate((m, color) => shoulders(m, color, false)) };
   Object.assign(NV.REAL_ART, {
     breastplate: plate(cuirass),
-    "plate-armour": plate(cuirass, shoulders),
+    "plate-armour": plate(cuirass, (m, color) => shoulders(m, color, false)),
+    "plate-shoulders": plate((m, color) => shoulders(m, color, true)),
     "plate-leggings": plate(leggings),
   });
 })((globalThis.NV ??= {}));

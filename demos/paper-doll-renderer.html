@@ -94,8 +94,16 @@
           <h2>Plate</h2>
           <div class="row" id="plates"></div>
           <div class="row" id="plates-colours"></div>
+          <div id="plates-cords">
+            <p class="note">Cords</p>
+            <div class="row" id="plates-cord-colours"></div>
+          </div>
           <div class="row" id="plate-leggings"></div>
           <div class="row" id="plate-leggings-colours"></div>
+          <div id="plate-leggings-cords">
+            <p class="note">Cords</p>
+            <div class="row" id="plate-leggings-cord-colours"></div>
+          </div>
         </div>
         <div id="cloak">
           <h2>Cloak</h2>
@@ -120,6 +128,8 @@
       <section>
         <div class="row" id="adapters" style="margin-bottom: 10px"><span>Render adapter</span></div>
         <div class="row" id="animations"></div>
+        <div class="row" id="sizes" style="margin: 10px 0"></div>
+        <div class="row" id="weapons" style="margin: 10px 0"></div>
         <canvas id="stage" style="margin-top: 10px"></canvas>
         <div class="row" style="margin: 10px 0">
           <button id="play"></button>
@@ -168,6 +178,7 @@
     <script src="rendering/real-clothes.js"></script>
     <script src="rendering/real-garments.js"></script>
     <script src="rendering/real-armour.js"></script>
+    <script src="rendering/real-samurai.js"></script>
     <script src="rendering/real-painter.js"></script>
     <script src="rendering/real-adapter.js"></script>
     <script>
@@ -274,28 +285,47 @@
       // Players can dye cloth. The colours of mail and plate belong to the definition of an item, and
       // here they show what the tint can do.
       const METALS = { Iron: "#8b8e94", "Dark Iron": "#5b5e64", Steel: "#b4b9c2", Rusty: "#7a5a44", Bronze: "#94713f", Gold: "#c29a45", Black: "#3a3b42" };
+      // Samurai equipment has a colour for its tiles and one for its cords.
+      const LACQUERS = { Black: "#3a3338", Red: "#6b2620", Brown: "#54382a", Blue: "#2f3d52", Green: "#36452f", Iron: "#7b7e84", Gold: "#a5823c" };
+      const CORD_COLOURS = { Red: "#8e2b22", White: "#b9b09c", Black: "#26232a", Blue: "#34507a", Purple: "#5b3a68", Gold: "#a88238", Green: "#43603a" };
+      const SAMURAI = {
+        "samurai-armour": { cords: ["samurai-cords"], tint: LACQUERS.Black, cordTint: CORD_COLOURS.Red },
+        "samurai-leggings": { cords: ["samurai-leggings-cords"], tint: LACQUERS.Black, cordTint: CORD_COLOURS.Red },
+      };
       const CLOTHES = [
         { slot: "torso", layer: "shirt", box: "shirts", kinds: { shirt: "Long Sleeves", "short-sleeved-shirt": "Short Sleeves", "cropped-shirt": "Cropped" }, tints: { Linen: "#b8a888", White: "#cfc7b4", Brown: "#7a5a40", Rust: "#8a4a36", Green: "#56603f", Blue: "#4a5a70", Grey: "#77736c", Black: "#35323a" } },
         { slot: "legs", layer: "shorts", box: "trousers", kinds: { trousers: "Trousers", shorts: "Shorts" }, tints: { Brown: "#5a4836", Leather: "#6e4e34", Grey: "#5c5a55", Green: "#454b35", Blue: "#3c4860", Black: "#2e2b31", Linen: "#9a8b70" } },
         { slot: "torso", layer: "mail", box: "mail-shirts", kinds: { "mail-shirt": "Mail Shirt" }, tints: METALS },
         { slot: "legs", layer: "mail", box: "mail-leggings", kinds: { "mail-leggings": "Mail Leggings" }, tints: METALS },
-        { slot: "torso", layer: "plate", box: "plates", kinds: { breastplate: "Breastplate", "plate-armour": "Full Plate" }, tints: METALS },
-        { slot: "legs", layer: "plate", box: "plate-leggings", kinds: { "plate-leggings": "Plate Leggings" }, tints: METALS },
+        { slot: "torso", layer: "plate", box: "plates", kinds: { breastplate: "Breastplate", "plate-armour": "Full Plate", "samurai-armour": "Samurai Armour" }, tints: METALS },
+        { slot: "legs", layer: "plate", box: "plate-leggings", kinds: { "plate-leggings": "Plate Leggings", "samurai-leggings": "Samurai Leggings" }, tints: METALS },
       ];
       const clothesOn = (slot, layer) => CLOTHES.find((c) => c.slot === slot && c.layer === layer);
       let clothColours = {};
       function showClothes() {
         for (const { slot, layer, box, kinds, tints } of CLOTHES) {
           const wear = (id) => {
+            const before = doll.worn[slot][layer]?.id;
             if (id === NONE) doll.remove(slot, layer);
+            else if (id in SAMURAI) doll.wear(slot, id, SAMURAI[id].tint, Object.fromEntries(SAMURAI[id].cords.map((art) => [art, SAMURAI[id].cordTint])));
             else doll.wear(slot, id, clothColours[box]);
+            // It has other colours.
+            if (id in SAMURAI !== before in SAMURAI) return showClothes();
             showDoll();
             showHidden();
           };
           clothColours[box] ??= doll.worn[slot][layer]?.tint ?? Object.values(tints)[0];
           showChoices(box, { ...kinds, [NONE]: "None" }, doll.worn[slot][layer]?.id ?? NONE, wear);
-          showColours(box + "-colours", tints, clothColours[box], (tint) => {
-            clothColours[box] = tint;
+          const { id } = doll.worn[slot][layer] ?? {}, samurai = SAMURAI[id];
+          if (layer === "plate") $(box + "-cords").hidden = !samurai;
+          if (samurai)
+            showColours(box + "-cord-colours", CORD_COLOURS, samurai.cordTint, (tint) => {
+              samurai.cordTint = tint;
+              wear(id);
+            });
+          showColours(box + "-colours", samurai ? LACQUERS : tints, samurai ? samurai.tint : clothColours[box], (tint) => {
+            if (samurai) samurai.tint = tint;
+            else clothColours[box] = tint;
             if (doll.worn[slot][layer]) wear(doll.worn[slot][layer].id);
           });
         }
@@ -354,14 +384,16 @@
       const HANDS = ["mainHand", "offHand"];
       // Only a blow with one hand can come from the Off hand.
       const attackHand = (animation) => (state.adapter === "real" && animation !== "melee" ? "mainHand" : state.attackHand);
-      const weaponsFor = (animation) => (animation === "melee" && state.attackHand === "offHand" ? { offHand: "sword" } : WEAPONS[animation]);
+      // With empty hands, a character makes every movement without weapons.
+      let emptyHands = false;
+      const weaponsFor = (animation) => (emptyHands ? {} : animation === "melee" && state.attackHand === "offHand" ? { offHand: "sword" } : WEAPONS[animation]);
       // The colour that this character's own weapon has, if it is the same kind.
       const weaponTint = (own, hand, id) => (own[hand].held?.id === id ? own[hand].held.tint : null);
       // Takes the weapons of the chosen attack. Without an attack, the character
       // keeps what it holds, as far as the adapter can draw it.
       function takeWeapons(fresh = false) {
         const { art } = ADAPTERS[state.adapter], own = TEST_CHARACTERS[state.character].create().worn;
-        const weapons = state.adapter === "real" && weaponsFor(state.animation);
+        const weapons = state.adapter === "real" ? weaponsFor(state.animation) : emptyHands && {};
         for (const hand of HANDS) {
           const now = doll.worn[hand].held, id = weapons ? weapons[hand] : (fresh ? own[hand].held : now)?.id;
           if (id in art) doll.wear(hand, id, weaponTint(own, hand, id));
@@ -426,6 +458,10 @@
             list.onchange = () => {
               if (list.value) doll.wear(slot, list.value, tintFor(slot, layer, list.value));
               else doll.remove(slot, layer);
+              if (layer === "held" && list.value && emptyHands) {
+                emptyHands = false;
+                showWeapons();
+              }
               if (layer === "held") fitWeapons(slot, list.value);
               if (layer === "cloak") showCloak();
               if (clothesOn(slot, layer)) showClothes();
@@ -466,9 +502,9 @@
       // beard as long as the Real adapter cannot draw it.
       function shownDoll() {
         const { art } = ADAPTERS[state.adapter], shown = new PaperDoll(doll.body);
-        for (const { slot, layer, id, tint, off } of doll.layers()) {
+        for (const { slot, layer, id, tint, extraTints, off } of doll.layers()) {
           if (!(id in art)) continue;
-          shown.wear(slot, id, tint);
+          shown.wear(slot, id, tint, extraTints);
           if (off) shown.setShown(slot, layer, false);
         }
         shown.emblem = doll.emblem;
@@ -479,10 +515,14 @@
       }
       // ---- Preparing pictures ----
       // How large the figures are in every view.
-      const ZOOM = { stage: 3.6, facings: 1, frames: 0.7 };
+      // game: a man is 130 pixels high, as in the sheets. A sheet has no more pixels on a
+      // screen with a high resolution, so game is painted with the same pixels everywhere.
+      const ZOOM = { game: 2.01, large: 3.6, facings: 1, frames: 0.7 }, SIZES = { game: "Game size (130 px)", large: "Large" };
+      const ratioOf = (view) => (view === "game" ? 1 : devicePixelRatio || 1);
+      let size = "game";
       // Every Animation of the current look, with all the weapons that fit it.
       function everyFigure() {
-        const own = TEST_CHARACTERS[state.character].create().worn, sets = ["melee", "twoHandedMelee", "cast", "bowShoot"].map(weaponsFor);
+        const own = TEST_CHARACTERS[state.character].create().worn, sets = emptyHands ? [{}] : ["melee", "twoHandedMelee", "cast", "bowShoot"].map(weaponsFor);
         return Object.keys(ANIMATIONS).flatMap((animation) =>
           (animation in WEAPONS ? [weaponsFor(animation)] : sets).map((weapons) => {
             const shown = shownDoll();
@@ -500,11 +540,11 @@
       let loading = true, preparedLook = "", changedAt = -1e9;
       function prepare(now) {
         if (state.adapter !== "real") return;
-        const { hair, beard } = doll.worn.head, look = JSON.stringify([state.character, doll.body, hair, beard, doll.worn.back.cloak, doll.worn.back.cloak && doll.emblem, state.attackHand, devicePixelRatio]);
+        const { hair, beard } = doll.worn.head, look = JSON.stringify([state.character, doll.body, hair, beard, doll.worn.back.cloak, doll.worn.back.cloak && doll.emblem, state.attackHand, emptyHands, devicePixelRatio]);
         if (look !== preparedLook) [preparedLook, changedAt] = [look, now];
         else if (now - changedAt > SETTLED) {
           changedAt = Infinity;
-          const list = everyFigure().flatMap((figure) => Object.values(ZOOM).map((zoom) => ({ figure, scale: zoom * (devicePixelRatio || 1) })));
+          const list = everyFigure().flatMap((figure) => Object.entries(ZOOM).map(([view, zoom]) => ({ figure, scale: zoom * ratioOf(view) })));
           RealAdapter.preload(list, { inBackground: !loading, progress: showProgress });
         }
       }
@@ -520,8 +560,15 @@
       }
 
       // Draws figures side by side. They all go through the render system.
-      function drawRow(id, count, zoom, baseline, make) {
-        const canvas = $(id), ratio = devicePixelRatio || 1;
+      const showWeapons = () => showChoices("weapons", { with: "With weapons", without: "No weapons" }, emptyHands ? "without" : "with", (id) => {
+        if (emptyHands === (id === "without")) return;
+        emptyHands = !emptyHands;
+        takeWeapons(true);
+      });
+      showWeapons();
+      showChoices("sizes", SIZES, size, (id) => (size = id));
+      function drawRow(id, count, zoom, baseline, make, ratio = devicePixelRatio || 1) {
+        const canvas = $(id);
         const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
         if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
         const cell = canvas.clientWidth / count, view = views[id];
@@ -550,7 +597,7 @@
           state.frame = frameAt(state.animation, state.seconds);
         }
         const main = figure();
-        drawRow("stage", 1, ZOOM.stage, 355, (i, at) => ({ ...main, at }));
+        drawRow("stage", 1, ZOOM[size], size === "game" ? 300 : 355, (i, at) => ({ ...main, at }), ratioOf(size));
         drawRow("facings", FACINGS.length, ZOOM.facings, 104, (facing, at) => figure({ facing, at }));
         underline("facings", FACINGS.length, state.facing);
         drawRow("frames", FRAME_COUNT, ZOOM.frames, 76, (frame, at) => figure({ frame, at }));
@@ -561,7 +608,7 @@
         $("frame").value = state.frame;
         $("frame-text").textContent = state.frame + 1 + " / " + FRAME_COUNT;
         $("speed-text").textContent = state.speed.toFixed(1) + "×";
-        const order = (state.adapter === "real" ? RealAdapter.drawOrder(main) : main.layers).map((l) => (l.art === "body" ? "Body" : EQUIPMENT[l.art].name) + (l.behind ? " (behind the body)" : "")).join("|");
+        const order = (state.adapter === "real" ? RealAdapter.drawOrder(main) : main.layers).map((l) => (l.art === "body" ? "Body" : l.of ? EQUIPMENT[l.of].name + ": " + EQUIPMENT[l.of].extra_images.find((image) => image.art === l.art).name : EQUIPMENT[l.art].name) + (l.behind ? " (behind the body)" : "")).join("|");
         if (order !== shownOrder) {
           shownOrder = order;
           $("order").replaceChildren(...order.split("|").map((t) => Object.assign(document.createElement("li"), { textContent: t })));

@@ -5,7 +5,7 @@
   // legShare is the height of the hip joint. The crotch is a little lower.
   const BODIES = {
     male: { height: 60, heads: 7.5, legShare: 0.51, shoulder: 0.8, shoulderWidth: 0.121, hipWidth: 0.049, neck: 0.85 },
-    female: { height: 57, heads: 7.5, legShare: 0.515, shoulder: 0.8, shoulderWidth: 0.083, hipWidth: 0.05, neck: 0.85 },
+    female: { height: 57, heads: 7.5, legShare: 0.551, shoulder: 0.8, shoulderWidth: 0.083, hipWidth: 0.05, neck: 0.85 },
   };
   const ANKLE = 0.04, UPPER_ARM = 0.186, FOREARM = 0.15;
 
@@ -38,14 +38,22 @@
   // trunkWidth and trunkDepth: [share of the trunk height, factor]. arm and leg:
   // [place on the limb, factor], where 0 is the upper joint, 1 the middle joint
   // and 2 the end. chest is not a factor: it is how much further the chest comes
-  // to the front, as a share of the height. calfBack and calfSide are how far the
-  // calf stands out, hipBlend is how softly the trunk of a female body flows into
+  // to the front, as a share of the height. thighFront is the same for the upper half
+  // of the thigh, and thighSide for its outer side just below the hip. calfBack and calfSide are how far the
+  // calf stands out, calfInner is how much more it does so on the inner side, hipBlend is how softly the trunk of a female body flows into
   // the thighs, and armsOut is how much further the hands hang from the body, also
   // as shares of the height. handRoom is the same for the hands that pass the hip
   // while running and falling. The lower bodies of all male Builds are the same.
   const STANDARD = {
-    name: "Standard", shoulderWidth: 1, hipWidth: 1, neck: 1, shoulder: 1, muscle: 1, chest: 0, calfBack: 0.012, calfSide: 0, hipBlend: 0.035, armsOut: 0, handRoom: 0,
+    name: "Standard", shoulderWidth: 1, hipWidth: 1, neck: 1, shoulder: 1, muscle: 1, chest: 0, thighFront: 0, thighSide: 0, calfBack: 0.012, calfSide: 0, calfInner: 1.1, hipBlend: 0.035, armsOut: 0, handRoom: 0,
     trunkWidth: [[0, 1], [1, 1]], trunkDepth: [[0, 1], [1, 1]], arm: [[0, 1], [2, 1]], leg: [[0, 1], [2, 1]],
+  };
+  // All female Builds are the same above the legs, so they share all pictures of
+  // clothes and armour on the torso, and of cloaks. These are made for the largest legs.
+  const FEMALE = {
+    ...STANDARD, shoulderWidth: 1.08, hipWidth: 1.03, neck: 1.08, shoulder: 1.15, calfBack: 0.011, calfSide: 0.0095, hipBlend: 0.05, armsOut: 0.006, handRoom: 0.04, thighSide: 0.0105, largestLegs: "athletic",
+    trunkWidth: [[0, 1.03], [0.42, 1.06], [0.68, 1.08], [1, 1.08]], trunkDepth: [[0, 1.02], [0.42, 1.04], [1, 1.05]],
+    arm: [[0, 1.14], [0.5, 1.2], [1, 1.1], [1.3, 1.16], [2, 1.03]], leg: [[0, 1.05], [0.35, 1.11], [1, 1.08], [1.3, 1.08], [2, 1.03]],
   };
   const BUILDS = {
     male: {
@@ -62,16 +70,20 @@
       },
     },
     female: {
-      standard: { ...STANDARD, calfBack: 0.0099, calfSide: 0.006, handRoom: 0.036 },
-      athletic: {
-        ...STANDARD, name: "Athletic", shoulderWidth: 1.08, hipWidth: 1.03, neck: 1.08, shoulder: 1.15, muscle: 1, calfBack: 0.011, calfSide: 0.0095, hipBlend: 0.05, armsOut: 0.006, handRoom: 0.04,
-        trunkWidth: [[0, 1.03], [0.42, 1.06], [0.68, 1.08], [1, 1.08]], trunkDepth: [[0, 1.02], [0.42, 1.04], [1, 1.05]],
-        arm: [[0, 1.14], [0.5, 1.2], [1, 1.1], [1.3, 1.16], [2, 1.03]], leg: [[0, 1.05], [0.35, 1.11], [1, 1.08], [1.3, 1.08], [2, 1.03]],
+      // Muscles that stand out less than those of Athletic.
+      standard: {
+        ...FEMALE, name: "Standard", calfBack: 0.0095, calfSide: 0.006,
+        leg: [[0, 1.05], [0.12, 1.05], [0.35, 1.06], [1, 1.05], [1.3, 1.03], [2, 1.03]],
       },
-      powerful: {
-        ...STANDARD, name: "Powerful", hipWidth: 1.2, calfBack: 0.0132, calfSide: 0.0145, hipBlend: 0.06, armsOut: 0.026, handRoom: 0.05,
-        trunkWidth: [[0, 1.12], [0.17, 1.08], [0.3, 1.04], [0.42, 1], [1, 1]], trunkDepth: [[0, 1.12], [0.17, 1.08], [0.42, 1], [1, 1]],
-        leg: [[0, 1.05], [0.12, 1.1], [0.45, 1.36], [0.75, 1.36], [1, 1.24], [1.3, 1.2], [1.7, 1.18], [2, 1.08]],
+      // The thighs of a sprinter: they stand out at the front.
+      athletic: {
+        ...FEMALE, name: "Athletic", thighFront: 0.0125, calfBack: 0.0145, calfSide: 0.0125,
+        leg: [[0, 1.05], [0.12, 1.08], [0.35, 1.17], [0.6, 1.24], [0.8, 1.17], [1, 1.1], [1.3, 1.17], [1.7, 1.08], [2, 1.03]],
+      },
+      // Slim thighs and strong calves.
+      attractive: {
+        ...FEMALE, name: "Attractive", calfBack: 0.0145, calfSide: 0.0162, calfInner: 1.35, thighSide: 0.0135,
+        leg: [[0, 1.05], [0.1, 1.05], [0.35, 0.954], [0.75, 0.94], [1, 0.99], [1.3, 1.03], [1.7, 1.02], [2, 1.03]],
       },
     },
   };
@@ -90,6 +102,8 @@
       thigh: leg * 0.51, shin: leg * 0.49, upperArm: UPPER_ARM * h, forearm: FOREARM * h,
       // The trunk is measured in the shoulder width of the standard Build.
       trunkUnit: b.shoulderWidth * h, trunk: TRUNK[type], limbs: LIMBS[type], build: change,
+      // What clothes on the torso and cloaks are made for.
+      drapeBuild: BUILDS[type][change.largestLegs ?? build],
     };
   }
 

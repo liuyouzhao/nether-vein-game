@@ -5,34 +5,7 @@
   // The Greybox body that the poses were made for.
   const FROM = { hip: 21, arm: 17.8, hand: [4, 12, 21], stance: 4.8 };
 
-  // How a dead body comes to rest, on its back. Positions are still those of a
-  // standing body: f = GROUND is on the ground after the fall. One side is
-  // stretched out, and the other one is bent.
-  const GROUND = -3.2;
-  function lieDown(out, t, attackSide, size) {
-    const settle = (from, to) => {
-      const x = Math.min(1, Math.max(0, (t - from) / (to - from)));
-      return x * x * (3 - 2 * x);
-    };
-    const move = (from, to, k) => from.map((v, i) => v + (to[i] - v) * k);
-    const reach = size.upperArm + size.forearm;
-    out.fall *= Math.PI / 2 / 1.48; // The Greybox body does not lie flat.
-    out.lying = settle(0.35, 0.85);
-    // While the body falls, the hands keep away from the thighs.
-    const room = size.build.handRoom * size.height * settle(0, 0.2) * (1 - settle(0.5, 0.85));
-    for (const s of [1, -1]) {
-      out.hands[s][1] += room * s;
-      const bent = s !== attackSide, arms = settle(0.35, bent ? 0.95 : 0.88), legs = settle(0.4, 0.9);
-      const hand = bent ? [GROUND, size.shoulderWidth + reach * 0.52, size.shoulder + reach * 0.3] : [GROUND, size.shoulderWidth + reach * 0.62, size.shoulder - reach * 0.74];
-      const foot = bent ? [GROUND, size.hipWidth * 2.3, size.hip * 0.11] : [GROUND, size.hipWidth * 1.8, size.hip * -0.03];
-      out.hands[s] = move(out.hands[s], [hand[0], hand[1] * s, hand[2]], arms);
-      out.feet[s] = move(out.feet[s], [foot[0], foot[1] * s, foot[2]], legs);
-      // The feet fall to the outside, and the toes point away from the body.
-      out.toes[s] = { out: (bent ? 1.45 : 1.2) * settle(0.55, 1), down: 0.65 * settle(0.4, 0.95) };
-    }
-  }
-
-  // How a body with a cloak dies: the knees give way, and it falls on its front, with
+  // How a body dies: the knees give way, and it falls on its front, with
   // the hands forward. The head lies on its cheek, and one arm lies beside it.
   function fallForward(out, t, attackSide, size) {
     const settle = (from, to) => {
@@ -94,8 +67,8 @@
       // The body moves up and down, but a foot on the ground does not.
       out.feet[s] = [turning(RUN, 1, time) * leg, size.hipWidth * 0.75 * s, Math.max(0, turning(RUN, 2, time)) * leg + size.ankle - out.lift];
       out.toes[s] = { out: 0, down: turning(RUN, 3, time) };
-      // Bent arms swing against the legs.
-      const swing = 0.5 + 0.5 * Math.cos(2 * Math.PI * (time - 0.4)), at = (back, front) => back + (front - back) * swing;
+      // Bent arms swing a little against the legs, so that a weapon does not swing much.
+      const swing = 0.5 + 0.25 * Math.cos(2 * Math.PI * (time - 0.4)), at = (back, front) => back + (front - back) * swing;
       out.hands[s] = [reach * at(-0.14, 0.52), (size.shoulderWidth + reach * at(0.1, -0.14) + size.build.handRoom * size.height * (1 - swing)) * s, size.shoulder - reach * at(0.6, 0.32)];
     }
   }
@@ -164,7 +137,7 @@
     const share = ([f, r, z]) => [f / reach, (r * s) / reach, (z - size.shoulder) / reach];
     if (held[s]) {
       const share = Math.min(1, t / 0.2, (1 - t) / 0.28), way = [1, 2, 3].map((column) => NV.realMath.curve(blow.way.map((k) => [k[0], k[column]]), t));
-      out.ways[s] = { way: [way[0], way[1] * s, way[2]], share: share * share * (3 - 2 * share) };
+      out.ways[s] = { way: [way[0], way[1] * s, way[2]].map((v, i) => out.ways[s].way[i] + (v - out.ways[s].way[i]) * share * share * (3 - 2 * share)), share: 1 };
     }
     if (blow.grip) {
       // Both hands take the grip before the swing and let go of it at the end.
@@ -212,7 +185,7 @@
     // Where the elbow of the right arm points.
     stringElbow: [[0, -0.8, 0.35, -0.4], [0.26, -0.2, 0.9, -0.2], [0.6, -1, 0, -0.2], [0.84, -1, 0, -0.2], [1, -0.8, 0.35, -0.4]],
     // How far the right hand is closed.
-    stringGrip: [[0, 0.25], [0.2, 0.25], [0.28, 0.85], [0.72, 0.85], [0.77, 0.05], [0.88, 0.05], [1, 0.25]],
+    stringGrip: [[0, 1], [0.18, 0.4], [0.28, 0.85], [0.72, 0.85], [0.77, 0.05], [0.86, 0.05], [1, 1]],
   };
   // The arrow is on the string until the right hand lets go.
   const TAKEN = 0.26, LET_GO = 0.72;
@@ -234,7 +207,8 @@
     out.grip[1] = resting(BOW.stringGrip, 1, t);
     out.arrow = t >= TAKEN && t < LET_GO;
     const raised = Math.min(1, t / TAKEN, (1 - t) / 0.2);
-    const upright = raised * raised * (3 - 2 * raised), carried = out.ways[-1]?.way ?? [0, 0, 1];
+    const upright = raised * raised * (3 - 2 * raised), carried = out.ways[-1].way;
+    out.free[1] = upright; // The right hand turns to the string.
     out.ways[-1] = { way: withShoulders([0, 0.12, 1]).map((v, i) => carried[i] + (v - carried[i]) * upright), share: 1 };
     // The left foot stands in front, and the right one points to the side.
     const lifted = step > 0 && step < 1 ? 0.05 * leg * Math.sin(Math.PI * step) : 0;
@@ -252,56 +226,37 @@
     }
   }
 
-  // How far a hand is closed: 0 is flat and 1 is a fist.
-  const RELAXED = 0.25;
-  function gripOf(animation, frame, attacks) {
-    const t = frame / (NV.FRAME_COUNT - 1), hold = (value) => {
-      // Closes before the blow and opens again after it.
-      const k = Math.min(1, t / 0.2, (1 - t) / 0.15);
-      return RELAXED + (value - RELAXED) * k * k * (3 - 2 * k);
-    };
-    switch (animation) {
-      case "run": return 0.7;
-      case "melee": case "shoot": return hold(attacks ? 1 : 0.55);
-      case "cast": case "twoHandedMelee": case "bowShoot": return hold(1);
-      case "hit": return hold(0.65);
-      case "death": return RELAXED * (1 - 0.6 * Math.min(1, t / 0.8));
-      default: return RELAXED;
+  // What the hands hold in an attack. A pose never depends on what a character really
+  // holds: the weapon follows the hand. So one picture of a body or of clothes fits all
+  // weapons. Side 1 is right.
+  const POSED = { twoHandedMelee: { 1: "two-handed-sword" }, shoot: { 1: "staff" }, cast: { 1: "staff" }, bowShoot: { "-1": "bow" } };
+  const posedWith = (animation, attackSide) => (animation === "melee" ? { [attackSide]: "sword", [-attackSide]: "shield" } : POSED[animation] ?? {});
+  // Both arms are a little bent, and the fists point up to the front. How far a hand is
+  // from where a loose arm hangs, as shares of the arm length: [front, out, up].
+  const CARRIED = { 1: [0.2, 0.12, 0.13], "-1": [0.27, 0.04, 0.22] }, WAY = [0.6, 0.12, 0.8];
+  const GUARD = [0.36, -0.02, 0.4]; // The other hand during a blow.
+  const SWING = 0.5; // How much of the swing of the arms is left in a walk.
+  // How much further the hand is moved in these Animations.
+  const FURTHER = { cast: [0.3, 0.26, -0.15], shoot: [0.05, 0.42, 0] };
+  function carry(out, animation, t, s, attackSide, size) {
+    const reach = size.upperArm + size.forearm, settle = (x) => (x = Math.min(1, Math.max(0, x))) * x * (3 - 2 * x);
+    const move = (by, share) => (out.hands[s] = out.hands[s].map((v, i) => v + by[i] * (i === 1 ? s : 1) * reach * share));
+    out.ways[s] = { way: [WAY[0], WAY[1] * s, WAY[2]], share: 1 };
+    if (animation === "run") return;
+    if (animation === "walk") {
+      const rest = [reach * 0.12, (size.shoulderWidth + reach * 0.11 + size.build.armsOut * size.height) * s, size.shoulder - reach * 0.96];
+      out.hands[s] = out.hands[s].map((v, i) => rest[i] + (v - rest[i]) * SWING);
     }
-  }
-  // How each weapon is carried when it does not strike: how far the hand is from
-  // where an empty hand hangs, as shares of the arm length [front, out, up], and
-  // how much of the swing of the arm is left.
-  // cast and shoot: how much further the hand is moved in these Animations.
-  const CARRIED = {
-    sword: { hand: [0.03, 0.14, 0.02], swing: 0.9 },
-    "two-handed-sword": { hand: [0.12, 0.27, 0.05], swing: 0.55 },
-    shield: { hand: [0.36, -0.02, 0.4], swing: 0.3 },
-    staff: { hand: [0.36, 0.2, 0.36], swing: 0.3, cast: [0.3, 0.26, -0.15], shoot: [0.05, 0.42, 0] },
-    bow: { hand: [0.12, 0.24, 0.06], swing: 0.5, way: [0.62, -0.12, 0.78] },
-  };
-  function carry(out, animation, t, s, item, size, tilt) {
-    const reach = size.upperArm + size.forearm, how = CARRIED[item];
-    // A running body holds a heavy sword still.
-    if (animation === "run" && item?.includes("sword")) out.ways[s] = { way: [0.72, 0.12 * s, 0.75], share: item === "sword" ? 0.5 : 0.85 };
-    if (!how) return;
-    const settle = (x) => (x = Math.min(1, Math.max(0, x))) * x * (3 - 2 * x);
     // A hand that casts or shoots leaves its place, and comes back.
-    const away = animation === "cast" || animation === "shoot" ? settle(t / 0.3) * settle((1 - t) / 0.35) : animation === "death" ? settle(t / 0.6) : 0;
-    const rest = [reach * 0.12, (size.shoulderWidth + reach * 0.11 + size.build.armsOut * size.height) * s, size.shoulder - reach * 0.96];
-    const swing = animation === "walk" || animation === "run" ? how.swing : 1;
-    out.hands[s] = out.hands[s].map((v, i) => rest[i] + (v - rest[i]) * swing + how.hand[i] * (i === 1 ? s : 1) * reach * (1 - away));
-    const further = how[animation];
-    if (further) out.hands[s] = out.hands[s].map((v, i) => v + further[i] * (i === 1 ? s : 1) * reach * away);
-    // A falling body turns the sword away from its legs.
-    if (animation === "death") out.hands[s][1] += 0.45 * reach * s * NV.realMath.bump(t, 0.17, 0.13) * Math.min(1, t / 0.1);
-    if (animation === "death" && item.includes("sword")) out.ways[s] = { way: [0.55, 0.85 * s, -0.15], share: settle(t / 0.16) * (1 - settle((t - 0.35) / 0.4)) };
-    if (item === "staff") {
-      // While running, the staff is carried level, beside the body.
-      const way = animation === "run" ? [1, 0.12, 0.45] : [Math.sin(tilt), 0.03, Math.cos(tilt)];
-      if (animation === "run") out.hands[s][2] -= reach * 0.2;
-      out.ways[s] = { way, share: animation === "death" ? 1 - settle((t - 0.2) / 0.5) : 1 };
-    } else if (how.way) out.ways[s] = { way: [how.way[0], how.way[1] * s, how.way[2]], share: animation === "death" ? 1 - settle((t - 0.2) / 0.5) : 1 };
+    const further = s > 0 && FURTHER[animation], away = further ? settle(t / 0.3) * settle((1 - t) / 0.35) : animation === "death" ? settle(t / 0.6) : 0;
+    move(CARRIED[s], 1 - away);
+    if (further) move(further, away);
+    if (animation === "melee" && s !== attackSide) move(GUARD.map((v, i) => v - CARRIED[s][i]), settle(t / 0.25) * settle((1 - t) / 0.3));
+    // A falling body turns its weapon away from its legs.
+    if (animation === "death") {
+      const turned = settle(t / 0.16), aside = [0.55, 0.85 * s, -0.15];
+      out.ways[s] = { way: out.ways[s].way.map((v, i) => v + (aside[i] - v) * turned), share: 1 - settle((t - 0.35) / 0.4) };
+    }
   }
 
   // A walking foot lands on its heel and leaves the ground with its toes.
@@ -317,15 +272,15 @@
     return front * size.height + size.ankle * Math.cos(down);
   }
 
-  function pose(animation, frame, attackSide, size, held = {}, cloak = false) {
+  function pose(animation, frame, attackSide, size) {
+    const held = posedWith(animation, attackSide);
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
     // Longer legs show a bent knee more, so breathing moves the hip less.
-    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, elbows: {}, lying: 0, twist: 0, side: 0, shift: [0, 0], ways: {}, bothHands: 0, arrow: false, ground: -1, headTurn: 0 };
+    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: { 1: 1, "-1": 1 }, free: { 1: 0, "-1": 0 }, elbows: {}, lying: 0, twist: 0, side: 0, shift: [0, 0], ways: {}, bothHands: 0, arrow: false, ground: -1, headTurn: 0 };
     for (const s of [1, -1]) {
       out.toes[s] = { out: 0, down: animation === "walk" ? walkingToes(frame / NV.FRAME_COUNT, s) : 0 };
       out.elbows[s] = [-0.8, 0.35 * s, -0.4]; // Where the elbow points.
-      out.grip[s] = gripOf(animation, frame, s === attackSide);
       const [f, r, z] = p.feet[s], hand = p.hands[s];
       out.feet[s] = [f * leg, (r / FROM.stance) * size.hipWidth * 1.15, z * leg + size.ankle];
       // Empty hands hang down. The Animation moves them from there.
@@ -338,7 +293,7 @@
     }
     const blow = BLOWS[animation], t = frame / (NV.FRAME_COUNT - 1);
     if (animation === "run") run(out, frame / NV.FRAME_COUNT, size);
-    for (const s of [1, -1]) carry(out, animation, t, s, held[s], size, p.tilt[s]);
+    for (const s of [1, -1]) carry(out, animation, t, s, attackSide, size);
     if (blow) strike(out, blow, t, attackSide, size, held);
     if (animation === "bowShoot") shootBow(out, t, size);
     if (animation !== "death")
@@ -350,9 +305,9 @@
         out.toes[s].bend = Math.max(0, down) * near;
       }
     if (blow || animation === "bowShoot") reachGround(out, size);
-    if (animation === "death") (cloak ? fallForward : lieDown)(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
+    if (animation === "death") fallForward(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     return out;
   }
 
-  Object.assign(NV, { realPose: pose });
+  Object.assign(NV, { realPose: pose, posedWith });
 })((globalThis.NV ??= {}));

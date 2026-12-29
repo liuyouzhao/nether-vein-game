@@ -43,7 +43,7 @@
     let best = { distance: 1e9 };
     for (const s of SIDES) {
       const { hip, knee } = m.legs[s], way = sub(knee, hip), t = Math.min(1, Math.max(0, dot(sub(p, hip), way) / dot(way, way)));
-      const off = sub(p, add(hip, way, t)), distance = Math.hypot(...off) - curve(m.size.limbs.leg, Math.max(0.1, t)) * curve(m.size.build.leg, t) * m.size.height;
+      const off = sub(p, add(hip, way, t)), distance = Math.hypot(...off) - curve(m.size.limbs.leg, Math.max(0.1, t)) * curve(m.size.drapeBuild.leg, t) * m.size.height;
       if (distance < best.distance) best = { distance, off };
     }
     return best;
@@ -63,9 +63,10 @@
     const out = sub(at, m.lean([0, 0, low + (high - low) * Math.max(0.1, t)]));
     return add(at, unit(out), fillet(fromThighs(m, at).distance, size.build.hipBlend * size.height));
   }
-  // The shapes of a leg, an arm and a shoulder, for m.limb.
-  function legShape(m, s) {
-    const { size, female } = m, { build } = size, h = size.height, { hip, knee, ankle } = m.legs[s];
+  // The shapes of a leg, an arm and a shoulder, for m.limb. Clothes on the torso are made
+  // for the build size.drapeBuild.
+  function legShape(m, s, build = m.size.build) {
+    const { size, female } = m, h = size.height, { hip, knee, ankle } = m.legs[s];
     return {
       joints: [hip, knee, add(ankle, unit(sub(ankle, knee)), 0.012 * h)],
       radius(t, angle) {
@@ -73,8 +74,13 @@
         const calf = build.calfBack * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
         // Seen from the front, a strong calf stands out to both sides. The inner
         // half is fuller and ends a little lower than the outer one.
-        const inner = Math.sin(angle) * s > 0, sides = build.calfSide * h * (inner ? 1.1 * bump(t, 1.36, 0.27) : bump(t, 1.3, 0.26));
-        return [r + calf + cap, r * 0.94 + sides];
+        // The front of a strong thigh: it begins below the hem of a shirt, is strongest in
+        // the upper half, and becomes flat above the knee.
+        const thigh = build.thighFront * h * step(0.14, 0.4, t) * (1 - step(0.48, 0.92, t)) * Math.max(0, Math.cos(angle)) ** 1.3;
+        const inner = Math.sin(angle) * s > 0, sides = build.calfSide * h * (inner ? build.calfInner * bump(t, 1.36, 0.27) : bump(t, 1.3, 0.26));
+        // The outer line of a female body is widest a little below the hip.
+        const hip = inner ? 0 : build.thighSide * h * step(0, 0.16, t) * (1 - step(0.2, 0.85, t));
+        return [r + calf + cap + thigh, r * 0.94 + sides + hip];
       },
       moved: female ? (t, at, out) => (t < 0.5 ? add(at, out, fillet(fromTrunk(m, at), build.hipBlend * h)) : at) : null,
     };
@@ -117,6 +123,7 @@
       const leg = legShape(m, s), arm = armShape(m, s), shoulder = shoulderShape(m, s), look = () => ({ color: skin, shine: 0.3 });
       const short = female ? 0 : 0.42; // The underwear of a female body ends at the trunk.
       m.limb(leg.joints, [1, 0, 0], (t, angle) => leg.radius(t, angle).map((r) => r + (t < short ? 0.004 * h : 0)), (t) => ({ color: t < short ? CLOTH : skin, shine: t < short ? 0.05 : 0.3 }), leg.moved, female ? 20 : 16, female ? 40 : 28);
+      const from = m.surfaces.length;
       m.limb(arm.joints, [1, 0, 0], arm.radius, look);
       m.limb(shoulder.joints, [1, 0, 0], shoulder.radius, look);
       // A ball in the joint closes the back of the shoulder when the arm is in front
@@ -127,13 +134,15 @@
         return { at: add(middle, [Math.cos(angle) * round, Math.sin(angle) * round, -Math.cos(Math.PI * t) * ball]), color: skin, shine: 0.3 };
       });
       hand(m, s, skin);
+      // The sheets have the arms alone.
+      for (const surface of m.surfaces.slice(from)) surface.limb = "arm";
       foot(m, s, skin);
     }
   }
   // All sizes of hands and feet are shares of the body height.
   function hand(m, s, skin) {
     const { wrist } = m.arms[s], { along, palm, thumb, way } = m.palms[s], h = m.size.height * (m.female ? 0.88 : 1), slim = m.female ? 0.86 : 1;
-    const grip = way || m.held[s] === "shield" ? Math.max(0.9, m.pose.grip[s]) : m.pose.grip[s];
+    const grip = m.pose.grip[s];
     const at = (x, y, z) => add(add(add(wrist, along, x * h), thumb, y * h * slim), palm, z * h);
     const look = () => ({ color: skin, shine: 0.25 });
     m.surface(14, 16, (t, angle) => {
@@ -287,8 +296,6 @@
   const FACES = {
     "face-1": { name: "Face 1", width: SHARP, nose: 1.06, bridge: 1.15, noseWidth: 1, hump: 0.006, lips: 1, mouthWidth: 1, brow: 1.25, eyebrow: 1.15, gentle: 0, socket: 1.15, cheekbone: 1.5, hollow: { male: 1.6, female: 0.35 }, cheeks: 0, chin: 1.3, eye: { open: 1, tilt: 0, wide: 1 } },
     "face-2": { name: "Face 2", width: ROUND, nose: 0.86, bridge: 0.85, noseWidth: 1.12, hump: 0, lips: 1.12, mouthWidth: 1, brow: 0.5, eyebrow: 0.9, gentle: 1, socket: 0.6, cheekbone: 0.4, hollow: { male: 0, female: 0 }, cheeks: 1, chin: 0.5, eye: { open: 1.18, tilt: -0.04, wide: 1.04 } },
-    "face-3": { name: "Face 3", width: SHARP, nose: 0.8, bridge: 0.5, noseWidth: 1.06, hump: 0, lips: 0.95, mouthWidth: 0.95, brow: 0.55, eyebrow: 1, gentle: 0, socket: 0.4, cheekbone: 1.5, hollow: { male: 1.4, female: 0.35 }, cheeks: 0, chin: 1.2, eye: { open: 0.8, tilt: 0.09, wide: 1.04 } },
-    "face-4": { name: "Face 4", width: ROUND, nose: 0.66, bridge: 0.35, noseWidth: 1.14, hump: 0, lips: 1.08, mouthWidth: 0.9, brow: 0.15, eyebrow: 0.85, gentle: 1, socket: 0.2, cheekbone: 0.4, hollow: { male: 0, female: 0 }, cheeks: 1.15, chin: 0.4, eye: { open: 0.98, tilt: 0.05, wide: 1.02 } },
   };
   function eyeOf(type, look) {
     const eye = EYES[type];

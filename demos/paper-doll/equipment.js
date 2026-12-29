@@ -15,6 +15,10 @@
 
   // hide_lower_layers belongs to the kind of equipment. Players cannot change it.
   // It hides every inner Layer of the same slot, never another slot or the body.
+  //
+  // Some equipment has more than one picture, and each one has its own colour. extra_images
+  // are drawn on the main one: [{ art, name, tint, above_cloak }]. Without a tint they have the
+  // colour of the main one. above_cloak: true is for shoulder plates, which lie on a cloak.
   const kind = (name, slots, layer, hide_lower_layers = false) => ({ name, slots, layer, hide_lower_layers });
   const HANDS = ["mainHand", "offHand"];
   const EQUIPMENT = {
@@ -39,12 +43,16 @@
     "mail-shirt": kind("Mail Shirt", ["torso"], "mail", true),
     // Only the Real adapter draws the breastplate.
     breastplate: kind("Breastplate", ["torso"], "plate"),
-    "plate-armour": kind("Full Plate", ["torso"], "plate"),
+    "plate-armour": { ...kind("Full Plate", ["torso"], "plate"), extra_images: [{ art: "plate-shoulders", name: "Shoulders", above_cloak: true }] },
+    // Only the Real adapter draws Samurai Armour and Samurai Leggings. Their
+    // cords have their own colour.
+    "samurai-armour": { ...kind("Samurai Armour", ["torso"], "plate"), extra_images: [{ art: "samurai-cords", name: "Cords", tint: "#8e2b22" }] },
     robe: kind("Robe", ["torso"], "robe", true),
     shorts: kind("Shorts", ["legs"], "shorts"),
     trousers: kind("Trousers", ["legs"], "shorts"),
     "mail-leggings": kind("Mail Leggings", ["legs"], "mail", true),
-    "plate-leggings": kind("Plate Leggings", ["legs"], "plate"),
+    "plate-leggings": kind("Plate Leggings", ["legs"], "plate", true),
+    "samurai-leggings": { ...kind("Samurai Leggings", ["legs"], "plate"), extra_images: [{ art: "samurai-leggings-cords", name: "Cords", tint: "#8e2b22" }] },
     boots: kind("Boots", ["feet"], "footwear"),
     shoes: kind("Shoes", ["feet"], "footwear"),
     // The emblem of the Party is only on linen cloaks.

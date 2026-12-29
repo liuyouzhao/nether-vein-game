@@ -13,12 +13,13 @@
       for (const slot in SLOTS) this.worn[slot] = {};
     }
 
-    // Puts an item on its Layer and replaces what was there.
-    wear(slot, id, tint = null) {
+    // Puts an item on its Layer and replaces what was there. extraTints are the colours of
+    // its extra_images, { art: tint }. Without them, the images have their usual colours.
+    wear(slot, id, tint = null, extraTints = null) {
       const kind = EQUIPMENT[id];
       if (!kind) throw new Error("Unknown equipment: " + id);
       if (!kind.slots.includes(slot)) throw new Error(kind.name + " does not fit the slot " + slot);
-      this.worn[slot][kind.layer] = { id, tint };
+      this.worn[slot][kind.layer] = { id, tint, ...(extraTints && { extraTints }) };
       return this;
     }
     remove(slot, layer) {
@@ -93,7 +94,11 @@
     const layers = slotOrder(facing, animation, frame).flatMap((slot) =>
       slot === "body"
         ? [{ slot, art: "body", tint: doll.body.skin }]
-        : visible.filter((l) => l.slot === slot).map((l) => ({ slot, art: l.id, tint: l.tint, place: HELD_PLACE[slot]?.[facing] })),
+        : visible.filter((l) => l.slot === slot).map((l) => {
+            const layer = { slot, art: l.id, tint: l.tint, place: HELD_PLACE[slot]?.[facing] }, { extra_images } = EQUIPMENT[l.id];
+            if (extra_images) layer.extra_images = extra_images.map(({ art, tint }) => ({ slot, art, tint: l.extraTints?.[art] ?? tint ?? l.tint, of: l.id }));
+            return layer;
+          }),
     );
     const emblem = visible.some((l) => EQUIPMENT[l.id].shows_emblem) ? doll.emblem : null;
     return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "face-1", emblem, layers };

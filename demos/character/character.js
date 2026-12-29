@@ -11,8 +11,8 @@
 
   // The choices for the appearance.
   const LOOKS = {
-    builds: { male: { standard: "Standard", slim: "Slim", strong: "Strong" }, female: { standard: "Standard", athletic: "Athletic", powerful: "Powerful" } },
-    faces: { "face-1": "Face 1", "face-2": "Face 2", "face-3": "Face 3", "face-4": "Face 4" },
+    builds: { male: { standard: "Standard", slim: "Slim", strong: "Strong" }, female: { standard: "Standard", athletic: "Athletic", attractive: "Attractive" } },
+    faces: { "face-1": "Face 1", "face-2": "Face 2" },
     skinColors: { pale: "#f3d9c4", fair: "#f0c8a2", light: "#e8b991", olive: "#d3a277", tan: "#c98f67", brown: "#96603f", "dark-brown": "#6b432e", deep: "#4a2f23" },
     hairColors: { black: "#1f1b1d", "dark-brown": "#3b271d", brown: "#5b3a26", auburn: "#7d3b22", red: "#b5572f", blond: "#c9a05c", grey: "#8b8783", white: "#d9d5cf" },
   };

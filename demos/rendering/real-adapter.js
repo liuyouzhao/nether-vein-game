@@ -21,16 +21,19 @@
   // From the inside to the outside. A beard lies on the skin, so it belongs to the body.
   const ORDER = ["body", "beard", "legs", "feet", "torso", "back", "head", "mainHand", "offHand"];
   const placeOf = ({ slot, art }) => ORDER.indexOf(BEARDS[art] ? "beard" : slot);
-  const partsOf = ({ layers }) => layers.filter((l) => REAL_ART[l.art]).map((l, i) => [l, placeOf(l), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([l]) => l);
+  const partsOf = ({ layers }) => layers.flatMap((l) => [l, ...(l.extra_images ?? [])]).filter((l) => REAL_ART[l.art]).map((l, i) => [l, placeOf(l), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([l]) => l);
   // The same order as names of art, from back to front, as real-painter.js puts the parts
   // on each other. behind: true is for what is seen behind the body.
   function drawOrder(figure) {
     const parts = partsOf(figure), is = (...kinds) => parts.filter((l) => kinds.includes(kindOf(l)));
-    return [...is("cloak", "hair", "held").reverse().map(({ art }) => ({ art, behind: true })), ...parts.map(({ art }) => ({ art }))];
+    // Plates on the shoulders lie on the cloak.
+    const from = parts.findIndex((l) => kindOf(l) === "shoulders"), cloak = parts.findIndex((l) => kindOf(l) === "cloak"), order = [...parts];
+    if (from >= 0 && cloak > from) order.splice(cloak, 0, ...order.splice(from, 1));
+    return [...is("cloak", "hair", "held").reverse().map(({ art }) => ({ art, behind: true })), ...order.map(({ art, of }) => ({ art, of }))];
   }
   // What real-painter.js calls a part, or null when it belongs to the part before it.
   const KINDS = { body: "body", back: "cloak", head: "hair", mainHand: "held", offHand: "held" };
-  const kindOf = ({ slot, art }) => (BEARDS[art] ? null : slot === "torso" && EQUIPMENT[art]?.layer === "plate" ? "plate" : (KINDS[slot] ?? "worn"));
+  const kindOf = ({ slot, art, of }) => (BEARDS[art] ? null : of ? (EQUIPMENT[of].extra_images.find((image) => image.art === art).above_cloak ? "shoulders" : "extra") : slot === "torso" && EQUIPMENT[art]?.layer === "plate" ? "plate" : (KINDS[slot] ?? "worn"));
 
   // ---- Models ----
   // The surfaces of a figure as lists of numbers, as real-painter.js needs them.

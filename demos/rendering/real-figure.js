@@ -64,12 +64,14 @@
       this.figure = figure;
       this.female = figure.bodyType === "female";
       this.size = NV.realBody(figure.bodyType, figure.build);
-      // What each hand holds. Side 1 is right.
+      // What each hand holds. Side 1 is right. posed is what the pose is made for, and
+      // the body must only depend on this.
       this.held = {};
       for (const { slot, art } of figure.layers) if (slot === "mainHand" || slot === "offHand") this.held[slot === "mainHand" ? 1 : -1] = art;
-      // A character with a cloak dies on its front, so that the cloak lies on top.
       const cloak = figure.layers.find((l) => l.slot === "back" && l.art in CLOAKS);
-      this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size, this.held, cloak !== undefined);
+      const attackSide = figure.attackHand === "offHand" ? -1 : 1;
+      this.pose = NV.realPose(figure.animation, figure.frame, attackSide, this.size);
+      this.posed = NV.posedWith(figure.animation, attackSide);
       this.surfaces = [];
       this.fine = false;
       this.buildSkeleton();
@@ -103,27 +105,27 @@
 
     // ---- Hands ----
     // A hand: along points to the fingers, palm out of the palm, and thumb to the
-    // thumb. A hand that holds something also has way, the direction of the thing,
+    // thumb. Every hand is a fist, and has way, the direction of a thing in it,
     // and grip, the middle of the fist.
     palmOf(s) {
-      const { pose, held } = this, { elbow, wrist } = this.arms[s], forearm = unit(sub(wrist, elbow));
-      const key = pose.ways[s], both = s < 0 && held[1] === "two-handed-sword" ? pose.bothHands : 0;
-      let along = forearm, thumb, palm, way = null;
-      if (held[s] && held[s] !== "shield") {
-        way = this.restingWay(forearm, s);
-        if (key) way = unit(add(add([0, 0, 0], way, 1 - key.share), this.direction(key.way), key.share));
-        if (pose.ground > 0 && pose.fall) way = this.onGround(way, wrist);
-      } else if (both > 0.5) way = this.palms[1].way;
-      if (way) {
-        // The wrist bends, so that the thing lies across the fist as far as possible.
-        const wanted = unit(add(forearm, way, -dot(forearm, way))), MOST = 0.75;
-        const angle = Math.acos(Math.min(1, Math.max(-1, dot(forearm, wanted)))), part = Math.min(1, MOST / Math.max(angle, 1e-6));
-        along = unit(add(add([0, 0, 0], forearm, 1 - part), wanted, part));
-        thumb = unit(add(way, along, -dot(way, along)));
-        palm = cross(along, thumb).map((v) => v * s);
-      } else {
-        const inside = [pose.lying * pose.ground, -s * (1 - pose.lying), 0];
-        palm = unit(add(inside, along, -dot(inside, along)));
+      const { pose } = this, { elbow, wrist } = this.arms[s], forearm = unit(sub(wrist, elbow)), key = pose.ways[s];
+      const mix = (a, b, share) => add(add([0, 0, 0], a, 1 - share), b, share);
+      let way = this.restingWay(forearm, s);
+      if (key) way = unit(mix(way, this.direction(key.way), key.share));
+      // Two hands on one grip.
+      if (s < 0 && this.posed[1] === "two-handed-sword") way = unit(mix(way, this.palms[1].way, pose.bothHands));
+      if (pose.ground > 0 && pose.fall) way = this.onGround(way, wrist);
+      // The wrist bends, so that the thing lies across the fist as far as possible.
+      const wanted = unit(add(forearm, way, -dot(forearm, way))), MOST = 0.75;
+      const angle = Math.acos(Math.min(1, Math.max(-1, dot(forearm, wanted)))), part = Math.min(1, MOST / Math.max(angle, 1e-6));
+      let along = unit(mix(forearm, wanted, part)), thumb = unit(add(way, along, -dot(way, along))), palm = cross(along, thumb).map((v) => v * s);
+      // A hand that holds nothing turns its palm to the body.
+      const free = pose.free[s];
+      if (free) {
+        const inside = [0, -s, 0], empty = unit(add(inside, forearm, -dot(inside, forearm)));
+        along = unit(mix(along, forearm, free));
+        const turned = mix(palm, empty, free);
+        palm = unit(add(turned, along, -dot(turned, along)));
         thumb = cross(palm, along).map((v) => v * s);
       }
       const h = this.size.height * (this.female ? 0.88 : 1);
@@ -138,7 +140,7 @@
     restingWay(forearm, s) {
       const { lying } = this.pose, [f, , z] = forearm, front = unit([-z, 0.2 * s, f]), way = unit(add(front, forearm, 0.6));
       // Below a body that fell on its front, a staff must not cross the other arm.
-      const beside = this.held[s] === "staff" && this.pose.ground > 0 ? [0.03, 0.15 * s, -0.98] : [0.03, 0.75 * s, -0.65];
+      const beside = [0.03, 0.3 * s, -0.95];
       return unit(way.map((v, i) => v + (beside[i] - v) * lying));
     }
     // A body that falls on its front has its weapon below it. The weapon turns, so that
@@ -153,7 +155,7 @@
     // The left hand takes the grip of a two-handed sword below the right one.
     takeWithBothHands() {
       const share = this.pose.bothHands;
-      if (this.held[1] !== "two-handed-sword" || !share) return;
+      if (this.posed[1] !== "two-handed-sword" || !share) return;
       const { way, grip } = this.palms[1], target = add(grip, way, -0.062 * this.size.height), free = this.arms[-1].wrist, { bend } = this.arms[-1];
       // The arm turns the hand, so the place of the wrist is found step by step.
       for (let i = 0; i < 6; i++) {
@@ -163,7 +165,7 @@
     }
     // The lower end of a staff never goes into the ground.
     keepOverGround() {
-      if (this.held[1] !== "staff" || this.pose.fall) return;
+      if (this.posed[1] !== "staff" || this.pose.fall) return;
       for (let i = 0; i < 3; i++) {
         const { way, grip } = this.palms[1], { wrist, bend } = this.arms[1], deep = 0.4 - (grip[2] - NV.STAFF_BELOW * way[2]);
         if (deep > 0) this.reachFor(1, add(wrist, [0, 0, deep]), bend);
@@ -239,20 +241,28 @@
     // and t is 1 at the joint and 2 at the end. The joint is a little round.
     // moved(t, at, out) may move a finished point. out is the way to the outside.
     // Only the part between the two places in range is made.
-    limb([a, b, c], front, radius, look, moved = null, sides = 16, rings = 28, range = [0, 2]) {
+    limb(joints, front, radius, look, moved = null, sides = 16, rings = 28, range = [0, 2]) {
+      const place = this.limbAt(joints, front, radius, moved);
+      this.surface(rings, sides, (share, angle) => {
+        const t = range[0] + share * (range[1] - range[0]);
+        return { at: place(t, angle).at, ...look(t, angle) };
+      });
+    }
+    // The places on a limb: (t, angle) => { at, out }, and out is the way out of it.
+    limbAt([a, b, c], front, radius, moved = null) {
       const ROUND = 0.22, first = sub(b, a), second = sub(c, b);
       const centre = (t) => {
         if (Math.abs(t - 1) >= ROUND) return t < 1 ? add(a, first, t) : add(b, second, t - 1);
         const from = add(b, first, -ROUND), to = add(b, second, ROUND), x = (t - 1 + ROUND) / (2 * ROUND);
         return add(add(add([0, 0, 0], from, (1 - x) ** 2), b, 2 * x * (1 - x)), to, x * x);
       };
-      this.surface(rings, sides, (share, angle) => {
-        const t = range[0] + share * (range[1] - range[0]), bent = step(1 - ROUND, 1 + ROUND, t);
+      return (t, angle) => {
+        const bent = step(1 - ROUND, 1 + ROUND, t);
         const along = unit(add(add([0, 0, 0], unit(first), 1 - bent), unit(second), bent));
         const u = unit(add(front, along, -dot(front, along))), v = cross(along, u), [rf, rs] = radius(t, angle);
-        const at = add(add(centre(t), u, Math.cos(angle) * rf), v, Math.sin(angle) * rs);
-        return { at: moved ? moved(t, at, unit(sub(at, centre(t)))) : at, ...look(t, angle) };
-      });
+        const at = add(add(centre(t), u, Math.cos(angle) * rf), v, Math.sin(angle) * rs), out = unit(sub(at, centre(t)));
+        return { at: moved ? moved(t, at, out) : at, out };
+      };
     }
   }
 

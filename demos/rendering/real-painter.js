@@ -3,7 +3,8 @@
 // It can also calculate only one part of a figure, without what other parts cover.
 //
 // paint() makes one picture of a model. paint.doll() makes one picture of every part, and
-// puts them on each other in the order of the paper doll.
+// puts them on each other in the order of the paper doll. paint.sheets() makes the pictures
+// for sheets.
 //
 // realPainter() uses nothing from outside. So the adapter can give its text to
 // background threads, also when the page was opened as a local file.
@@ -439,13 +440,17 @@
     //   held items, hair and cloak   whole, because the body covers what is behind it
     //   held items                   what is not behind the cloak
     //   body, legs, feet, torso      from the inside to the outside
-    //   cloak, hair, held items      only what is in front of the body
+    //   cloak                        only what is in front of the body
+    //   plates on the shoulders      again, because they lie on the cloak
+    //   hair, held items             only what is in front of the body
     //
     // Sleeves can be in front of a breastplate, so they are drawn again after it. Their
     // surfaces have arm: true.
     //
     // model.parts are the kinds of the parts, from the inside to the outside: "body",
-    // "worn", "plate", "cloak", "hair" or "held". Every surface has the number of its part.
+    // "worn", "plate", "extra", "shoulders", "cloak", "hair" or "held". An extra part
+    // is one more picture of the part before it, and that part can cover it. Every surface
+    // has the number of its part.
     paint.doll = (model, facing, scale) => {
       const smooth = smoothFor(scale), shape = project(model, facing, scale * smooth), { box } = shape, [w, h] = roundBox(box, smooth);
       const width = w * smooth, height = h * smooth, unitSize = scale * smooth, n = width * height;
@@ -483,11 +488,13 @@
       // when it is clearly behind this edge.
       const dressed = { place: parts[0].place, pixels: rasterize(model.surfaces.filter((s) => s.part === 0 && !s.bare), { points: shape.points, box: parts[0].place }, parts[0].place.w * smooth, parts[0].place.h * smooth) };
       const [edge] = widened(closest([dressed]), width, height, [5 * unitSize]), [beside, close] = widened(body, width, height, [5 * unitSize, 1.2 * unitSize]), cloak = closest(only("cloak")), held = closest(only("held")), aroundHeld = closest([...only("cloak"), ...only("hair")]);
+      // Seen from the front, the sides of a cloak are as far away as the outer side of the
+      // arms. There the cloak has to be clearly in front of what is worn on the arms.
+      const room = facing <= 2 ? 1.5 : 0;
       const FRONT = {
         body: () => true,
         worn: (d, at) => d >= body[at],
-        plate: (d, at) => d >= body[at],
-        cloak: (d, at) => d >= (body[at] === EMPTY ? edge[at] : body[at]),
+        cloak: (d, at) => d >= (body[at] === EMPTY ? edge[at] + room : body[at]),
         hair: (d, at) => d >= (body[at] === EMPTY ? beside[at] - 2.5 : body[at]),
         held: (d, at) => d >= close[at] && d >= aroundHeld[at],
       };
@@ -501,13 +508,41 @@
       };
       for (const part of [...parts].reverse()) if (["cloak", "hair", "held"].includes(part.kind)) add(part, () => true);
       for (const part of only("held")) add(part, (d, at) => d >= cloak[at]);
+      // The depth of all plate up to now, and the same with more room for the sleeves: the
+      // plate on an arm is always outside of the sleeve of the same arm.
+      const OTHER_ARM = 2.5, plate = new Float32Array(n).fill(EMPTY), outside = new Float32Array(n).fill(EMPTY), sleeves = [], above = [];
+      const wear = ({ place, pixels: { depth, arms } }) => {
+        for (let y = 0, at = 0; y < place.h * smooth; y++)
+          for (let x = 0, to = (y + place.y * smooth) * width + place.x * smooth; x < place.w * smooth; x++, at++, to++) {
+            if (depth[at] === EMPTY) continue;
+            plate[to] = Math.max(plate[to], depth[at]);
+            outside[to] = Math.max(outside[to], depth[at] + (arms?.[at] ? OTHER_ARM : 0));
+          }
+      };
+      const inFront = ({ place, pixels: { depth, arms } }, to) => {
+        const x = (to % width) - place.x * smooth, y = Math.floor(to / width) - place.y * smooth, at = y * place.w * smooth + x;
+        return x >= 0 && y >= 0 && x < place.w * smooth && y < place.h * smooth && arms[at] && depth[at] >= body[to] && depth[at] >= outside[to];
+      };
+      let plated = false; // Whether the last part was plate on the torso.
       parts.forEach((part, i) => {
-        add(part, FRONT[part.kind]);
-        if (part.kind !== "plate") return;
-        // The plate on an arm is always outside of the sleeve of the same arm.
-        const plate = closest([part]), OTHER_ARM = 2.5, { arms } = part.pixels, W = part.place.w * smooth;
-        if (arms) for (let y = 0, at = 0; y < part.place.h * smooth; y++) for (let x = 0, to = (y + part.place.y * smooth) * width + part.place.x * smooth; x < W; x++, at++, to++) if (arms[at]) plate[to] += OTHER_ARM;
-        for (const inner of parts.slice(1, i)) if (inner.pixels.arms) add(inner, (d, to, at) => inner.pixels.arms[at] && d >= body[to] && d >= plate[to]);
+        const { kind, pixels: { arms } } = part;
+        if (kind === "extra" && !plated) {
+          const main = closest([parts[i - 1]]);
+          add(part, (d, at) => d >= body[at] && d >= main[at]);
+          return;
+        }
+        plated = ["plate", "shoulders", "extra"].includes(kind);
+        if (!plated) {
+          if (kind === "worn" && arms) sleeves.push(part);
+          add(part, FRONT[kind]);
+          // The plates on the shoulders lie on the cloak, where no sleeve covers them.
+          if (kind === "cloak") for (const plates of above) add(plates, (d, to) => d >= body[to] && d >= plate[to] && !sleeves.some((inner) => inFront(inner, to)));
+          return;
+        }
+        add(part, (d, at) => d >= body[at] && d >= plate[at]);
+        if (kind === "shoulders") above.push(part);
+        wear(part);
+        for (const inner of sleeves) add(inner, (d, to, at) => inner.pixels.arms[at] && d >= body[to] && d >= outside[to]);
       });
 
       // From front to back: only what no other picture covers needs light.
@@ -555,6 +590,108 @@
         data[o + 3] = a * 255;
       }
       return { width: w, height: h, data, left: box.left / smooth, top: box.top / smooth };
+    };
+
+    // ---- Sheets ----
+    // Paints parts of a figure for sheets. parts are { name: { surfaces, values, print } },
+    // and they all have the same ground point. choose(tools) decides what is painted:
+    //   { name, part, shown(depth, at, inPart), without, looks }
+    // shown says for a point if the picture has it. at is its number in the whole picture, and
+    // inPart in the picture of the part, for tools.pixels(part). without is a list of
+    // places from tools.inside(), or names of earlier pictures: where one of them covers a
+    // pixel, it is left out. looks are the same part with other { values, print }, and
+    // then there is one picture for each. body are the parts that throw shadows on all others.
+    //
+    // The result is { name: { pictures, near } }. near is the mean depth of what is shown.
+    paint.sheets = (parts, facing, scale, body, choose) => {
+      const smooth = smoothFor(scale), unitSize = scale * smooth, shapes = {}, box = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 };
+      for (const [name, part] of Object.entries(parts)) {
+        const shape = (shapes[name] = project(part, facing, unitSize));
+        for (const side of ["left", "top"]) box[side] = Math.min(box[side], shape.box[side]);
+        for (const side of ["right", "bottom"]) box[side] = Math.max(box[side], shape.box[side]);
+      }
+      const [w, h] = roundBox(box, smooth), width = w * smooth, height = h * smooth, n = width * height, drawn = {};
+      const draw = (name) => {
+        if (drawn[name]) return drawn[name];
+        // As much space around it as can throw a shadow on it.
+        const around = 8 * unitSize, own = shapes[name].box;
+        const x = Math.max(0, Math.floor((own.left - box.left - around) / smooth)), y = Math.max(0, Math.floor((own.top - box.top - around) / smooth));
+        const place = { x, y, left: box.left + x * smooth, top: box.top + y * smooth, w: Math.max(1, Math.min(w, Math.ceil((own.right - box.left + around) / smooth) + 1) - x), h: Math.max(1, Math.min(h, Math.ceil((own.bottom - box.top + around) / smooth) + 1) - y) };
+        return (drawn[name] = { place, pixels: rasterize(parts[name].surfaces, { points: shapes[name].points, box: place }, place.w * smooth, place.h * smooth, false, parts[name].print, unitSize) });
+      };
+      // Calls use(at, inPart) for every point of the place of a part.
+      const everyPoint = ({ x: X, y: Y, w: W, h: H }, use) => {
+        for (let y = 0, inPart = 0; y < H * smooth; y++) for (let x = 0, at = (y + Y * smooth) * width + X * smooth; x < W * smooth; x++, at++, inPart++) use(at, inPart);
+      };
+      const depths = new Map();
+      const tools = {
+        EMPTY,
+        pixels: (name) => draw(name).pixels,
+        // The depth of the closest one of these parts.
+        depth(...names) {
+          const key = names.join();
+          if (depths.has(key)) return depths.get(key);
+          const out = new Float32Array(n).fill(EMPTY);
+          for (const name of names) {
+            const { place, pixels: { depth } } = draw(name);
+            everyPoint(place, (at, inPart) => depth[inPart] > out[at] && (out[at] = depth[inPart]));
+          }
+          depths.set(key, out);
+          return out;
+        },
+        widened: (depth, reaches) => widened(depth, width, height, reaches.map((reach) => reach * unitSize)),
+        // 1 for every pixel that is covered, and is this far from the edge.
+        inside(depth, margin) {
+          const reach = Math.ceil(margin * scale) * smooth, across = new Uint8Array(n), out = new Uint8Array(w * h);
+          for (let y = 0; y < height; y++) {
+            let run = 0;
+            for (let x = 0; x < width; x++) {
+              run = depth[y * width + x] === EMPTY ? 0 : run + 1;
+              if (run > 2 * reach) across[y * width + x - reach] = 1;
+            }
+          }
+          for (let x = 0; x < width; x++) {
+            let run = 0;
+            for (let y = 0; y < height; y++) {
+              run = across[y * width + x] ? run + 1 : 0;
+              if (run > 2 * reach && (y - reach) % smooth === smooth - 1 && x % smooth === 0) out[Math.floor((y - reach) / smooth) * w + x / smooth] = 1;
+            }
+          }
+          return out;
+        },
+      };
+      const shadowing = tools.depth(...body), results = {}, full = {};
+      for (const { name, part, shown, without = [], looks = null } of choose(tools)) {
+        const { place, pixels } = draw(part), W = place.w * smooth, H = place.h * smooth, wanted = new Uint8Array(W * H), covered = (full[name] = new Uint8Array(w * h));
+        const others = without.map((other) => (typeof other === "string" ? full[other] : other));
+        let count = 0, sum = 0;
+        for (let y = 0; y < place.h; y++)
+          for (let x = 0; x < place.w; x++) {
+            const pixel = (y + place.y) * w + x + place.x;
+            if (others.some((other) => other[pixel])) continue;
+            let all = 0;
+            for (let j = 0; j < smooth; j++)
+              for (let i = 0; i < smooth; i++) {
+                const inPart = (y * smooth + j) * W + x * smooth + i, d = pixels.depth[inPart];
+                if (d === EMPTY || !shown(d, ((y + place.y) * smooth + j) * width + (x + place.x) * smooth + i, inPart)) continue;
+                wanted[inPart] = 1;
+                all++;
+                sum += d;
+              }
+            if (all === smooth ** 2) covered[pixel] = 1;
+            count += all;
+          }
+        results[name] = { near: count ? sum / count : 0, pictures: [] };
+        if (!count) continue;
+        const cover = new Float32Array(W * H);
+        everyPoint(place, (at, inPart) => (cover[inPart] = Math.max(pixels.depth[inPart], shadowing[at])));
+        const lit = shapeOf(pixels, W, H, unitSize, wanted, cover);
+        for (const look of looks ?? [null]) {
+          const colours = look ? rasterize(parts[part].surfaces, { points: project({ surfaces: parts[part].surfaces, values: look.values ?? parts[part].values }, facing, unitSize).points, box: place }, W, H, false, look.print === undefined ? parts[part].print : look.print, unitSize) : pixels;
+          results[name].pictures.push(finish(light(colours, lit, W, H, unitSize, wanted, cover), (at) => wanted[at], place.w, place.h, smooth, place));
+        }
+      }
+      return results;
     };
     return paint;
   }

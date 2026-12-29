@@ -25,17 +25,20 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - The body wears underwear and is always drawn.
 - Hair is a replaceable part of the body.
 - There are three shirts, and all are outside the trousers. The Long-Sleeved Shirt and the Short-Sleeved Shirt reach the top of the thigh. The Cropped Shirt has almost no sleeves and ends just below the waist.
-- A mail shirt has the same length as the Long-Sleeved Shirt, so it covers all shirts. Mail leggings are very tight.
-- There are two kinds of plate for the torso. The Breastplate has no arms. Full Plate is the same breastplate with round shoulders and plates on the upper arms, and the forearms stay free. Both have a skirt of plates that covers half of the thigh. Plate Leggings cover the thigh, the knee and the shin.
+- A mail shirt covers all shirts. Mail leggings are very tight.
+- On a male body, mail is as long as the Long-Sleeved Shirt, and plate covers half of the thigh. On a female body, both end where the underwear ends.
+- There are two kinds of plate for the torso. The Breastplate has no arms. Full Plate is the same breastplate with round shoulders and plates on the upper arms, and the forearms stay free. Both have a skirt of plates. Plate Leggings cover the thigh, the knee and the shin.
 - Shorts and Trousers are on the same Layer, so only one of them can be worn.
 - Players can only dye cloth: linen cloaks, shirts, trousers, shoes and boots. The colours of all other equipment belong to its definition.
-- There are three cloaks: Short Cloak, Long Cloak and Fur Cloak. Only the two linen ones show the emblem of the Party.
+- There are three cloaks: Short Cloak, Long Cloak and Fur Cloak. Only the two linen ones show the emblem of the Party. They hang behind the arms, so that they do not go through a shield.
+- Some equipment has more than one picture, and each one has its own colour. These are its `extra_images`. The round shoulder plates of Full Plate are one of them, because they lie on the cloak.
+- Samurai Armour and Samurai Leggings are only a trial in the test page. Work on them has stopped.
 
 ## hide_lower_layers
 
 `hide_lower_layers` belongs to the kind of equipment. Players cannot change it. It hides every inner Layer of the same slot, never another slot or the body.
 
-- **true:** robe, mail shirt, mail leggings, full helmet
+- **true:** robe, mail shirt, mail leggings, plate leggings, full helmet
 - **false:** everything else, including the wizard hat, so the hair stays visible
 
 An item can be switched off. It is then drawn as if it was not worn, so it hides nothing.
@@ -63,11 +66,24 @@ The Real adapter does not need the Facing. It paints every part alone, and a par
 1. Behind the body: held items, hair, cloak. What of the held items is in front of the cloak is drawn over it.
 2. Body, with the beard
 3. Legs, feet, torso, each from the inside to the outside
-4. In front of the body: cloak, hair, held items
+4. In front of the body: cloak, round shoulder plates, hair, held items
 
 So long hair always lies on the cloak. Sleeves that are in front of a breastplate are drawn again after it.
 
-Every cloak has two versions: one with more room for the shoulders of Full Plate, and one for everything else. This doubles the number of cloak pictures. It can be optimized later.
+## Poses
+
+These rules are for the Real adapter. They keep the number of pictures low.
+
+- A pose never depends on what the hands hold. The weapon follows the hand.
+- Both hands are always fists, and both arms are a little bent. Swords, staffs and bows point up to the front.
+- The arms swing only half as much as in the first version, in a walk and in a run.
+- During a blow with one hand, the other hand guards the front of the body.
+- Everybody dies on the front.
+
+## Builds
+
+- All male Builds have the same legs. So clothes for the legs and feet are made once for men.
+- All female Builds are the same above the legs. So clothes for the torso, and cloaks, are made once for women. They fit the largest legs.
 
 ## Animations
 

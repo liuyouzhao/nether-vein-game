@@ -63,7 +63,7 @@
       return item;
     });
     const aldric = newCharacter("playable", { name: "Aldric", gender: "male", background: "miner" }, { ...firstLook("male"), build: "strong", beard: "full-beard" });
-    const elara = newCharacter("nonPlayable", { name: "Elara", gender: "female", background: "apprentice" }, { ...firstLook("female"), face: "face-3", hairColor: "auburn", skinColor: "fair" });
+    const elara = newCharacter("nonPlayable", { name: "Elara", gender: "female", background: "apprentice" }, { ...firstLook("female"), face: "face-2", hairColor: "auburn", skinColor: "fair" });
     const bram = newCharacter("nonPlayable", { name: "Bram", gender: "male", background: "brawler" }, { ...firstLook("male"), build: "slim", face: "face-2", skinColor: "tan", hairstyle: "medium-hair", hairColor: "black", beard: "stubble" });
     roster.addCharacter(aldric);
     const party = roster.partyOf(aldric);

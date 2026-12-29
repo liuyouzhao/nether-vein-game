@@ -60,6 +60,9 @@
 
   // ---- Shirts ----
   // The waist, where the shirt is drawn in, as a share of the height of the trunk.
+  // How far mail and plate on the torso reach down the thighs. On a female body they end
+  // where the underwear ends.
+  const armourHem = (m, long = 0.3) => (m.female ? 0.2 : long);
   const waistOf = (m) => (m.female ? 0.4 : 0.36);
   const COLUMNS = 72;
   // The outline that is stretched around these points, seen from above. The result has
@@ -133,7 +136,7 @@
       }) });
     }
     // Below the waist. The rows go from the waist down along both thighs.
-    const below = cropped ? 0.045 * size.height : waist * tall + hem * size.thigh, lower = Math.round(below / STEP), legs = SIDES.map((s) => legShape(m, s));
+    const below = cropped ? 0.045 * size.height : waist * tall + hem * size.thigh, lower = Math.round(below / STEP), legs = SIDES.map((s) => legShape(m, s, size.drapeBuild));
     const thigh = ({ joints: [hip, knee], radius, moved }, u) => {
       const way = unit(sub(knee, hip)), front = unit(add([1, 0, 0], way, -way[0])), side = cross(way, front), middle = add(hip, sub(knee, hip), u);
       return Array.from({ length: 20 }, (_, k) => {
@@ -196,8 +199,8 @@
 
   // folds is how high the folds are, compared with those of a cloth shirt, and thick is how
   // much thicker the lower edge is.
-  function shirt(m, tint, { sleeve, cropped = false, folds = 1, thick = 0 }) {
-    const color = rgb(tint), rows = shirtRows(m, { loose: 0.36, hem: 0.3, cropped, folds, thick }), last = rows.at(-1), first = rows[0];
+  function shirt(m, tint, { sleeve, cropped = false, hem = 0.3, folds = 1, thick = 0 }) {
+    const color = rgb(tint), rows = shirtRows(m, { loose: 0.36, hem, cropped, folds, thick }), last = rows.at(-1), first = rows[0];
     // The upper edge goes in to the neck, and the lower one is closed inside.
     const inward = (row, share, down) => ({ ...row, inside: true, points: row.points.map(({ at }) => {
       const middle = row.points.reduce((sum, p) => add(sum, p.at, 1 / COLUMNS), [0, 0, 0]);
@@ -288,9 +291,9 @@
     for (const surface of m.surfaces.slice(from)) Object.assign(surface, { mail: true, shines: surface.shines.map(() => 0.75) });
   };
 
-  NV.realGarments = { COLUMNS, shirtRows, waistOf, around, cloud };
+  NV.realGarments = { COLUMNS, shirtRows, waistOf, armourHem, around, cloud };
   Object.assign(NV.REAL_ART, {
-    "mail-shirt": mail((m, tint) => shirt(m, tint, { sleeve: 1.9, folds: 0.45, thick: 0.3 })),
+    "mail-shirt": mail((m, tint) => shirt(m, tint, { hem: armourHem(m), sleeve: 1.9, folds: 0.45, thick: 0.3 })),
     "mail-leggings": mail((m, tint) => trousers(m, tint, { leg: 1.9, folds: 0.45 })),
     shirt: (m, tint) => shirt(m, tint, { sleeve: 1.93 }),
     "short-sleeved-shirt": (m, tint) => shirt(m, tint, { sleeve: 0.72 }),
