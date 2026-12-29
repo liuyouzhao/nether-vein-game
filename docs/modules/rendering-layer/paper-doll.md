@@ -85,6 +85,26 @@ These rules are for the Real adapter. They keep the number of pictures low.
 - All male Builds have the same legs. So clothes for the legs and feet are made once for men.
 - All female Builds are the same above the legs. So clothes for the torso, and cloaks, are made once for women. They fit the largest legs.
 
+## Sheets
+
+`demos/tools/make-sheets.mjs` paints all parts once, and `demos/paper-doll-viewer.html` shows characters from the finished pictures. A sheet is one picture with one part in one pose: 8 rows for the Facings and 16 columns for the frames. The sheets are not in the repository.
+
+- There are three sizes, for a standing man of 130, 180 or 233 pixels.
+- There are 11 poses, because a blow with the Off hand has its own.
+- Everything with a tint is painted in a light colour, and the tint is multiplied. So the cold light at the edges of dark cloaks is weaker than in the Real adapter.
+- A sheet is only cut by the body. It does not know what else is worn, so the order of drawing is always the same.
+
+From back to front:
+
+1. Behind the body: held items, hair, cloak, and held items that are in front of the cloak
+2. Body without the arms, underwear, head, beard
+3. Legs, and then the arms
+4. Shirt or mail, breastplate, sleeves that are in front of the breastplate, plates on the arms
+5. Held items that are below a cloak, then the cloak with its emblem, and the round shoulder plates
+6. Hair, held items
+
+Full Plate has no picture of its own for the breastplate. It is the Breastplate with plates on the arms and on the shoulders.
+
 ## Animations
 
 Idle, walk, run, melee, shoot, cast, hit and death. Each has 16 frames for each of the 8 Facings. The Facings are defined in [Movement / Collision](../world-system/movement-collision.md).

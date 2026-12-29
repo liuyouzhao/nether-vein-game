@@ -598,8 +598,8 @@
     //   { name, part, shown(depth, at, inPart), without, looks }
     // shown says for a point if the picture has it. at is its number in the whole picture, and
     // inPart in the picture of the part, for tools.pixels(part). without is a list of
-    // places from tools.inside(), or names of earlier pictures: where one of them covers a
-    // pixel, it is left out. looks are the same part with other { values, print }, and
+    // places from tools.inside(), or names of earlier pictures of the same part: where one of
+    // them shows everything that this part has in a pixel, it is left out. looks are the same part with other { values, print }, and
     // then there is one picture for each. body are the parts that throw shadows on all others.
     //
     // The result is { name: { pictures, near } }. near is the mean depth of what is shown.
@@ -669,16 +669,18 @@
           for (let x = 0; x < place.w; x++) {
             const pixel = (y + place.y) * w + x + place.x;
             if (others.some((other) => other[pixel])) continue;
-            let all = 0;
+            let all = 0, own = 0;
             for (let j = 0; j < smooth; j++)
               for (let i = 0; i < smooth; i++) {
                 const inPart = (y * smooth + j) * W + x * smooth + i, d = pixels.depth[inPart];
-                if (d === EMPTY || !shown(d, ((y + place.y) * smooth + j) * width + (x + place.x) * smooth + i, inPart)) continue;
+                if (d === EMPTY) continue;
+                own++;
+                if (!shown(d, ((y + place.y) * smooth + j) * width + (x + place.x) * smooth + i, inPart)) continue;
                 wanted[inPart] = 1;
                 all++;
                 sum += d;
               }
-            if (all === smooth ** 2) covered[pixel] = 1;
+            if (own && all === own) covered[pixel] = 1;
             count += all;
           }
         results[name] = { near: count ? sum / count : 0, pictures: [] };

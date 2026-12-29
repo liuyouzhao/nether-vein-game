@@ -24,6 +24,7 @@
       #frames { height: 116px; cursor: pointer; }
       label { display: flex; gap: 8px; align-items: center; }
       input[type="range"] { flex: 1; accent-color: #edc891; min-width: 60px; }
+      .colours { margin-top: 5px; }
       .note { color: #a89d8f; margin: 8px 0 0; }
       #sheet { position: relative; background: #2b2837; margin-top: 6px; }
       #sheet img { display: block; width: 100%; }
@@ -59,12 +60,37 @@
         <div class="row" id="skins"></div>
         <h2>Hair colour</h2>
         <div class="row" id="hair-colours"></div>
+        <h2>Shirt</h2>
+        <div class="row" id="shirts"></div>
+        <div class="row colours" id="shirt-colours"></div>
+        <h2>Mail</h2>
+        <div class="row" id="mails"></div>
+        <div class="row colours" id="mail-colours"></div>
+        <h2>Plate</h2>
+        <div class="row" id="plates"></div>
+        <div class="row colours" id="plate-colours"></div>
+        <h2>Legs</h2>
+        <div class="row" id="legs"></div>
+        <div class="row colours" id="leg-colours"></div>
+        <h2>Mail on the legs</h2>
+        <div class="row" id="leg-mails"></div>
+        <div class="row colours" id="leg-mail-colours"></div>
+        <h2>Plate on the legs</h2>
+        <div class="row" id="leg-plates"></div>
+        <div class="row colours" id="leg-plate-colours"></div>
+        <h2>Cloak</h2>
+        <div class="row" id="cloaks"></div>
+        <div class="row colours" id="cloak-colours"></div>
+        <h2>Emblem (not on fur)</h2>
+        <div class="row" id="emblems"></div>
         <h2>Weapons</h2>
         <div class="row" id="weapons"></div>
         <p class="note">An attack can only be shown with its own weapons, or without any.</p>
       </section>
       <section>
         <div class="row" id="animations"></div>
+        <div class="row" style="margin-top: 10px"><span>Sheets</span><div class="row" id="sizes"></div></div>
+        <div class="row" style="margin-top: 10px"><span>Shown</span><div class="row" id="zooms"></div></div>
         <canvas id="stage"></canvas>
         <div class="row" style="margin: 10px 0">
           <button id="play"></button>
@@ -94,7 +120,7 @@
     <script src="rendering/sheet-adapter.js"></script>
     <script src="sheets/index.js"></script>
     <script>
-      const { ANIMATIONS, BEARDS, EQUIPMENT, FACINGS, HAIRSTYLES, FRAME_COUNT, PaperDoll, RenderSystem, SheetAdapter, sheetsOf, loadSheets, compose, frameAt } = NV;
+      const { ANIMATIONS, BEARDS, EQUIPMENT, FACINGS, HAIRSTYLES, FRAME_COUNT, PaperDoll, RenderSystem, SheetAdapter, sheetsOf, sheetOf, sheetFile, loadSheets, useSheetSize, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
       const SKINS = { Pale: "#f3d9c4", Fair: "#f0c8a2", Light: "#e8b991", Olive: "#d3a277", Tan: "#c98f67", Brown: "#96603f", "Dark Brown": "#6b432e", Deep: "#4a2f23" };
       const HAIR_COLOURS = { Black: "#1f1b1d", "Dark Brown": "#3b271d", Brown: "#5b3a26", Auburn: "#7d3b22", Red: "#b5572f", Blond: "#c9a05c", Grey: "#8b8783", White: "#d9d5cf" };
@@ -109,12 +135,34 @@
       const ATTACKS = { melee: ["Short Sword + Shield", "Short Sword (Off hand)"], twoHandedMelee: ["Two-Handed Sword"], shoot: ["Staff"], cast: ["Staff"], bowShoot: ["Bow"] };
       const CARRIED = Object.keys(WEAPONS).filter((name) => name !== "Short Sword (Off hand)");
       const NONE = "none", TYPES = { Male: "male", Female: "female" };
-      const BUILDS = { male: { Standard: "standard", Slim: "slim", Strong: "strong" }, female: { Standard: "standard", Athletic: "athletic", Powerful: "powerful" } };
-      const FACES = { "Face 1": "face-1", "Face 2": "face-2", "Face 3": "face-3", "Face 4": "face-4" };
+      const BUILDS = { male: { Standard: "standard", Slim: "slim", Strong: "strong" }, female: { Standard: "standard", Athletic: "athletic", Attractive: "attractive" } };
+      const FACES = { "Face 1": "face-1", "Face 2": "face-2" };
       // { name: id } from { id: name }, with None at the end.
       const named = (list) => ({ ...Object.fromEntries(Object.entries(list).map(([id, name]) => [name, id])), None: NONE });
       const HAIR = { male: named(HAIRSTYLES.male), female: named(HAIRSTYLES.female) }, BEARD = named(BEARDS);
-      const state = { type: "male", build: "standard", face: "face-1", style: "short-hair", beard: NONE, compare: "build", skin: SKINS.Light, hair: HAIR_COLOURS.Brown, weapons: "Short Sword + Shield", animation: "idle", facing: 1, frame: 0, seconds: 0, playing: true, speed: 1, part: 0 };
+      // What can be worn: the Layer of a slot, its choices and its colours.
+      const METALS = { Iron: "#8b8e94", "Dark Iron": "#5b5e64", Steel: "#b4b9c2", Rusty: "#7a5a44", Bronze: "#94713f", Gold: "#c29a45", Black: "#3a3b42" };
+      const CLOTH = { Linen: "#b8a888", White: "#cfc7b4", Brown: "#7a5a40", Rust: "#8a4a36", Green: "#56603f", Blue: "#4a5a70", Grey: "#77736c", Black: "#35323a" };
+      const TROUSERS = { Brown: "#5a4836", Leather: "#6e4e34", Grey: "#5c5a55", Green: "#454b35", Blue: "#3c4860", Black: "#2e2b31", Linen: "#9a8b70" };
+      const CLOAK_COLOURS = { Red: "#6e2a24", Rust: "#7a4a2a", Brown: "#4a3a2e", Green: "#39452f", Blue: "#2c3c52", Purple: "#443050", Grey: "#5a5753", Black: "#25232a", "Grey Wolf": "#8d8882", "White Wolf": "#cfc8bb", "Brown Bear": "#7a5436", "Black Bear": "#37302d" };
+      const CLOTHES = [
+        { slot: "torso", key: "shirt", box: "shirts", colours: "shirt-colours", tints: CLOTH, choices: { "Long Sleeves": "shirt", "Short Sleeves": "short-sleeved-shirt", Cropped: "cropped-shirt", None: NONE } },
+        { slot: "torso", key: "mail", box: "mails", colours: "mail-colours", tints: METALS, choices: { "Mail Shirt": "mail-shirt", None: NONE } },
+        { slot: "torso", key: "plate", box: "plates", colours: "plate-colours", tints: METALS, choices: { Breastplate: "breastplate", "Full Plate": "plate-armour", None: NONE } },
+        { slot: "legs", key: "legs", box: "legs", colours: "leg-colours", tints: TROUSERS, choices: { Trousers: "trousers", Shorts: "shorts", None: NONE } },
+        { slot: "legs", key: "legMail", box: "leg-mails", colours: "leg-mail-colours", tints: METALS, choices: { "Mail Leggings": "mail-leggings", None: NONE } },
+        { slot: "legs", key: "legPlate", box: "leg-plates", colours: "leg-plate-colours", tints: METALS, choices: { "Plate Leggings": "plate-leggings", None: NONE } },
+        { slot: "back", key: "cloak", box: "cloaks", colours: "cloak-colours", tints: CLOAK_COLOURS, choices: { Short: "short-cloak", Long: "cloak", Fur: "fur-cloak", None: NONE } },
+      ];
+      const EMBLEMS = { Bone: "#d8c9a4", Gold: "#b8893a", Red: "#8a2f28", Blue: "#4a6a8a", Black: "#1c1a1e", None: NONE };
+      // The size of the sheets, and how large they are shown. The first way is pixel for pixel.
+      const SIZES = { "130 px": "130", "180 px": "180", "233 px": "233" };
+      const ZOOMS = { "Pixel for pixel": "pixels", "Same size": "same" };
+      const STAGE = 3.6;
+      const state = {
+        shirt: "shirt", shirtTint: CLOTH.Linen, mail: NONE, mailTint: METALS.Iron, plate: NONE, plateTint: METALS.Iron, legs: "trousers", legsTint: TROUSERS.Brown, legMail: NONE, legMailTint: METALS.Iron, legPlate: NONE, legPlateTint: METALS.Iron,
+        cloak: NONE, cloakTint: CLOAK_COLOURS.Red, emblem: EMBLEMS.Bone, size: "180", zoom: "pixels",
+        type: "male", build: "standard", face: "face-1", style: "short-hair", beard: NONE, compare: "build", skin: SKINS.Light, hair: HAIR_COLOURS.Brown, weapons: "Short Sword + Shield", animation: "idle", facing: 1, frame: 0, seconds: 0, playing: true, speed: 1, part: 0 };
       const views = Object.fromEntries(["stage", "all", "facings", "frames"].map((id) => [id, new RenderSystem(new SheetAdapter($(id)))]));
 
       // Buttons for { name: value }. The chosen one is marked in every picture.
@@ -132,7 +180,7 @@
       }
       const possible = (animation) => (ATTACKS[animation] ? [...ATTACKS[animation], "None"] : CARRIED);
       // The new Animation starts when its sheets are loaded. Only the last choice counts.
-      const CHOICES = ["type", "build", "face", "style", "beard", "skin", "hair", "compare", "animation", "weapons"];
+      const CHOICES = ["type", "build", "face", "style", "beard", "skin", "hair", "compare", "animation", "weapons", "emblem", "size", ...CLOTHES.flatMap(({ key }) => [key, key + "Tint"])];
       let wanted = 0, latest = {};
       async function change(next) {
         const mine = ++wanted, all = { ...state, ...latest, ...next };
@@ -142,8 +190,14 @@
         if (all.type === "female") all.beard = NONE;
         if (!possible(all.animation).includes(all.weapons)) all.weapons = possible(all.animation)[0];
         latest = Object.fromEntries(CHOICES.map((key) => [key, all[key]]));
-        await Promise.all([all, ...compared(all).map((other) => ({ ...all, ...other }))].map((look) => loadSheets(figure({}, look))));
+        // The sheets of the new size are loaded while the old ones are still shown.
+        const looks = [all, ...compared(all).map((other) => ({ ...all, ...other }))].map((look) => figure({}, look));
+        useSheetSize(all.size);
+        const loading = looks.map(loadSheets);
+        useSheetSize(state.size);
+        await Promise.all(loading);
         if (mine !== wanted) return;
+        useSheetSize(all.size);
         const { type } = state;
         for (const key of CHOICES) state[key] = all[key];
         if (type !== state.type) showBody();
@@ -169,19 +223,28 @@
       addButtons("faces", FACES, "face");
       addButtons("beards", BEARD, "beard");
       addButtons("compares", COMPARE, "compare");
+      for (const { key, box, colours, choices, tints } of CLOTHES) {
+        addButtons(box, choices, key);
+        addButtons(colours, tints, key + "Tint");
+      }
+      addButtons("emblems", EMBLEMS, "emblem");
+      addButtons("sizes", SIZES, "size");
+      addButtons("zooms", ZOOMS, "zoom", (zoom) => (state.zoom = zoom));
       addButtons("skins", SKINS, "skin");
       addButtons("hair-colours", HAIR_COLOURS, "hair");
       const weaponButtons = addButtons("weapons", Object.fromEntries(Object.keys(WEAPONS).map((name) => [name, name])), "weapons", (weapons) => change({ weapons }));
       addButtons("animations", Object.fromEntries(Object.entries(ANIMATIONS).map(([id, { name }]) => [name, id])), "animation", (animation) => change({ animation }));
 
-      function figure(extra = {}, { type, build, face, style, beard, skin, hair, weapons, facing, animation, frame } = state) {
-        const doll = new PaperDoll({ type, build, face, skin });
+      function figure(extra = {}, look = state) {
+        const { type, build, face, style, beard, skin, hair, weapons, facing, animation, frame, emblem } = look, doll = new PaperDoll({ type, build, face, skin });
         for (const id of [beard, style]) if (id !== NONE) doll.wear("head", id, hair);
+        for (const { slot, key } of CLOTHES) if (look[key] !== NONE) doll.wear(slot, look[key], look[key + "Tint"]);
+        if (emblem !== NONE) doll.emblem = { id: "wolf", tint: emblem };
         for (const [hand, id] of Object.entries(WEAPONS[weapons])) doll.wear(hand, id);
         return compose(doll, { facing, animation, frame, attackHand: weapons === "Short Sword (Off hand)" ? "offHand" : "mainHand", ...extra });
       }
-      function drawRow(id, count, zoom, baseline, make) {
-        const canvas = $(id), ratio = devicePixelRatio || 1;
+      function drawRow(id, count, zoom, baseline, make, ratio = devicePixelRatio || 1) {
+        const canvas = $(id);
         const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
         if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
         const cell = canvas.clientWidth / count, view = views[id];
@@ -202,16 +265,16 @@
           shownSheets = key;
           state.part = Math.min(state.part, names.length - 1);
           $("parts").replaceChildren(...names.map((name, i) => {
-            const [part, look, file] = name.split("/"), text = part[0].toUpperCase() + part.slice(1) + (part === "weapon" ? ": " + EQUIPMENT[sheets[i].art].name : "");
+            const [part, look, file] = name.split("/"), item = EQUIPMENT[sheets[i].art]?.name, text = part[0].toUpperCase() + part.slice(1).replace("-", " ") + (item ? ": " + item : "");
             return Object.assign(document.createElement("button"), { textContent: text, title: look + "/" + file, onclick: () => (state.part = i) });
           }));
         }
-        const name = names[state.part], { width, height } = NV.SHEETS.sheets[name];
+        const name = names[state.part], { width, height } = sheetOf(name), file = sheetFile(name);
         [...$("parts").children].forEach((b, i) => b.classList.toggle("on", i === state.part));
-        if (name !== shownFile) {
-          shownFile = name;
-          document.querySelector("#sheet img").src = NV.SHEETS_FOLDER + name + ".png";
-          $("sheet-text").textContent = `sheets/${name}.png, ${width * FRAME_COUNT} x ${height * FACINGS.length}. Rows are Facings, columns are frames.`;
+        if (file !== shownFile) {
+          shownFile = file;
+          document.querySelector("#sheet img").src = file;
+          $("sheet-text").textContent = `${file}, ${width * FRAME_COUNT} x ${height * FACINGS.length}. Rows are Facings, columns are frames.`;
         }
         Object.assign($("cell").style, { left: state.frame * 6.25 + "%", top: state.facing * 12.5 + "%" });
       }
@@ -227,7 +290,9 @@
           state.frame = frameAt(state.animation, state.seconds);
         }
         const main = figure();
-        drawRow("stage", 1, 3.6, 355, (i, at) => ({ ...main, at }));
+        // Pixel for pixel, one pixel of a sheet is one pixel of the canvas.
+        const exact = state.zoom === "pixels", ratio = exact ? 1 : devicePixelRatio || 1;
+        drawRow("stage", 1, exact ? NV.SHEETS.sizes[state.size].scale : STAGE, 355, (i, at) => ({ ...main, at }), ratio);
         const others = compared(state);
         // Builds are shown whole, everything else close to the head.
         const [near, ground] = state.compare === "build" ? [1.6, 145] : [6.5, 425];
