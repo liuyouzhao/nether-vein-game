@@ -9,7 +9,8 @@ Sources: [combat-resolution](../../combat-resolution.md) §4–7, [magic-particl
 - The skill or projectile system validates space and faction before magic damage is resolved.
 - Whether a spell penetrates enemies is set by its configuration.
 - If the centre of an area spell is inside a solid wall, cast validation should reject it or follow the spell's rule.
-- A newly learned skill starts at 1. If the character's background gives a bonus to that skill, it starts at 2.
+- A character learns skills from scrolls and books that enemies drop, from merchants and as rewards. There are no skill points and no skill tree.
+- A skill has no value that grows. Blizzard (Level 1) and Blizzard (Level 2) are two different skills.
 
 Projectile, beam and area shapes are defined in [Projectile / Area Mask](../world-system/projectile-area-mask.md).
 
@@ -44,7 +45,5 @@ These are trial values, not formal rules.
 
 ## Not defined
 
-- Skill list and how skills are learned
-- What a skill value does and how it grows
-- Which skills each background affects
+- Skill list
 - Casting stages, interruption, final costs and cooldowns

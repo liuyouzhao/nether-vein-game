@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Character Viewer</title>
+    <style>
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; background: #15131d; color: #ece4d6; font: 13px/1.4 Arial, sans-serif; }
+      main { display: grid; grid-template-columns: 290px minmax(340px, 1fr) minmax(420px, 1.3fr); gap: 14px; padding: 14px; align-items: start; }
+      h1 { font: 22px Georgia, serif; color: #edc891; margin: 0 0 10px; }
+      h2 { font: 15px Georgia, serif; color: #edc891; margin: 18px 0 6px; }
+      h2:first-child { margin-top: 0; }
+      section { background: #1f1c29; border: 1px solid #3d3747; padding: 14px; min-width: 0; }
+      button, select, input { font: inherit; color: inherit; background: #2c2838; border: 1px solid #51495f; padding: 5px 9px; }
+      button { cursor: pointer; }
+      button:hover:enabled { background: #3a3549; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      button.on { background: #6b4d2a; border-color: #edc891; }
+      :focus-visible { outline: 2px solid #edc891; }
+      .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+      .note { color: #a89d8f; margin: 6px 0; }
+      .party { border: 1px solid #3d3747; padding: 8px; margin-bottom: 8px; }
+      .party .name { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+      .member { display: block; width: 100%; text-align: left; margin-top: 4px; }
+      .member small, .party small { color: #a89d8f; }
+      .dead { opacity: 0.6; }
+      canvas { display: block; width: 100%; background: #2b2837; }
+      #stage { height: 440px; margin: 10px 0; }
+      #facings { height: 150px; cursor: pointer; }
+      table { border-collapse: collapse; width: 100%; }
+      td { padding: 4px 6px 4px 0; border-top: 1px solid #332e3e; vertical-align: top; }
+      td:first-child { color: #a89d8f; width: 34%; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+      .item { border-top: 1px solid #332e3e; padding: 6px 0; }
+      .item small { color: #a89d8f; display: block; margin: 2px 0 4px; }
+      .item button, .item select { padding: 2px 7px; }
+      .warning { color: #ff9c7a; }
+      pre { max-height: 420px; overflow: auto; background: #15131d; padding: 10px; margin: 6px 0 0; font-size: 11px; }
+      dialog { background: #1f1c29; color: inherit; border: 1px solid #edc891; padding: 14px; width: 290px; margin: 14px; }
+      dialog::backdrop { background: transparent; }
+      dialog label { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; margin-bottom: 8px; }
+      #message { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #6b2f2a; border: 1px solid #ff9c7a; padding: 8px 14px; z-index: 3; }
+      @media (max-width: 1150px) { main { grid-template-columns: 270px 1fr; } #details { grid-column: 1 / -1; } }
+      @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Character Viewer</h1>
+        <div class="row">
+          <button id="save">Save</button>
+          <button id="load">Load</button>
+          <button id="reset">Start again</button>
+        </div>
+        <p class="note" id="saved" role="status"></p>
+        <h2>Parties</h2>
+        <div id="parties"></div>
+        <div class="row">
+          <button id="create">New character</button>
+          <button id="new-party">New Party</button>
+          <button id="import">Import character</button>
+          <input id="file" type="file" accept=".json" hidden />
+        </div>
+      </section>
+      <section>
+        <div class="row" id="animations"></div>
+        <canvas id="stage"></canvas>
+        <h2>8 Facings (click to choose)</h2>
+        <canvas id="facings"></canvas>
+        <p class="note" id="picture-note">Equipment and weapons are not drawn yet.</p>
+      </section>
+      <section id="details"></section>
+    </main>
+    <p id="message" role="alert" hidden></p>
+    <dialog id="creator"><form method="dialog"></form></dialog>
+
+    <script src="paper-doll/animations.js"></script>
+    <script src="paper-doll/equipment.js"></script>
+    <script src="paper-doll/paper-doll.js"></script>
+    <script src="rendering/render-system.js"></script>
+    <script src="rendering/sheet-adapter.js"></script>
+    <script src="sheets/index.js"></script>
+    <script src="character/attributes.js"></script>
+    <script src="character/items.js"></script>
+    <script src="character/character.js"></script>
+    <script src="character/party.js"></script>
+    <script src="character/save-store.js"></script>
+    <script src="character/demo-data.js"></script>
+    <script>
+      const { ANIMATIONS, FACINGS, FRAME_COUNT, HAIRSTYLES, BEARDS, PaperDoll, RenderSystem, SheetAdapter, loadSheets, compose, frameAt } = NV;
+      const { ATTRIBUTES, LOADS, LOOKS, SKILLS, BACKGROUNDS, TEMPLATES, ENCHANTMENTS, BUFFS, UNARMED, Party, Roster, SaveStore, makeItem, enchant, weightOf, experienceToNext, firstLook, newCharacter, fillWithSamples } = NV;
+      const $ = (id) => document.getElementById(id);
+      const title = (id) => id.replace(/([A-Z])/g, " $1").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+      const NONE = "none", store = new SaveStore();
+      let roster = new Roster(), chosen = null, unsaved = false;
+
+      // ---- Small pieces of the page ----
+      function el(tag, props = {}, ...children) {
+        const e = Object.assign(document.createElement(tag), props);
+        e.append(...children.flat().filter((c) => c !== null && c !== false));
+        return e;
+      }
+      const row = (...children) => el("div", { className: "row" }, ...children);
+      const note = (text, className = "note") => el("p", { className, textContent: text });
+      const table = (rows) => el("table", {}, el("tbody", {}, rows.map(([name, value]) => el("tr", {}, el("td", { textContent: name }), el("td", {}, value)))));
+      const button = (text, action, disabled = false) => el("button", { type: "button", textContent: text, disabled, onclick: () => act(action) });
+      // choices: { id: name }
+      function choice(choices, value, choose, label) {
+        const select = el("select", { onchange: () => choose(select.value) }, Object.entries(choices).map(([id, name]) => el("option", { value: id, textContent: name })));
+        select.setAttribute("aria-label", label);
+        select.value = value ?? NONE;
+        return select;
+      }
+      const withNone = (choices) => ({ ...choices, [NONE]: "None" });
+      const names = (list) => Object.fromEntries(Object.keys(list).map((id) => [id, title(id)]));
+
+      function say(text) {
+        $("message").textContent = text;
+        $("message").hidden = false;
+        clearTimeout(say.timer);
+        say.timer = setTimeout(() => ($("message").hidden = true), 4000);
+      }
+      // Does something with the data and shows the result. Rules that are broken throw an
+      // error, and its text is shown.
+      function act(action) {
+        try {
+          if (action() !== false) unsaved = true;
+          for (const c of roster.characters.values()) if (c.alive) c.limitState(roster.items, UNARMED);
+        } catch (error) {
+          say(error.message);
+        }
+        show();
+      }
+
+      // ---- Parties ----
+      function showParties() {
+        $("parties").replaceChildren(...[...roster.parties.values()].map((party) => {
+          const status = !party.members.length ? "Empty" : !roster.isAlive(party) ? "All dead" : roster.canEnterGame(party) ? "Ready" : "Needs a playable character";
+          return el("div", { className: "party" }, el("div", { className: "name" }, el("b", { textContent: party.name }), el("small", { textContent: status })),
+            roster.membersOf(party).map((c) => {
+              const text = c.alive ? `${c.type === "playable" ? "Playable" : "Non-playable"}, level ${c.progression.level}` : `Dead, ${c.death.depth}`;
+              return el("button", { className: "member" + (c === chosen ? " on" : "") + (c.alive ? "" : " dead"), onclick: () => ((chosen = c), show()) }, c.profile.name + " ", el("small", { textContent: text }));
+            }));
+        }));
+        $("saved").textContent = unsaved ? "There are changes that are not saved." : "Everything is saved in this browser.";
+      }
+
+      // ---- The chosen character ----
+      const percent = (v) => Math.round(v * 1000) / 10 + "%";
+      function modifiersText(modifiers) {
+        const rate = /Rate|Resistance/;
+        return Object.entries(modifiers).map(([key, v]) => `${v > 0 ? "+" : ""}${rate.test(key) ? percent(v) : v} ${title(key).toLowerCase()}`).join(", ");
+      }
+      function itemText(item) {
+        const w = item.weapon, parts = [title(item.category), "weight " + weightOf(item)];
+        if (w) parts.push(`damage ${w.minDamage}-${w.maxDamage}`);
+        if (item.equipment) parts.push(modifiersText(item.equipment.modifiers));
+        if (item.consumable) parts.push(modifiersText(item.consumable.effects));
+        if (item.scroll) parts.push("teaches " + SKILLS[item.scroll.skillId]);
+        for (const e of item.enchantments) parts.push(`${e.name}: ${modifiersText(e.modifiers)}`);
+        return parts.filter(Boolean).join(" · ");
+      }
+      const itemBox = (item, ...actions) => el("div", { className: "item" }, el("b", { textContent: item.name + (item.count > 1 ? " × " + item.count : "") }), el("small", { textContent: itemText(item), title: item.id }), row(...actions));
+      const enchantButton = (item) => item.equipment && button("Enchant", () => enchant(item, ENCHANTMENTS[item.enchantments.length % ENCHANTMENTS.length]));
+
+      function movementText({ load, runSpeed, walkSpeed }) {
+        if (!LOADS[load].canMove) return "Cannot move";
+        return LOADS[load].canRun ? `Run ${runSpeed.toFixed(0)}, walk ${walkSpeed.toFixed(0)}` : `Walk ${walkSpeed.toFixed(0)}, cannot run`;
+      }
+
+      function showDetails() {
+        const c = chosen, box = $("details");
+        if (!c) return box.replaceChildren(note("Choose or create a character."));
+        const { items } = roster, party = roster.partyOf(c), { gender } = c.profile, look = c.appearance, p = c.progression, s = c.stats(items, UNARMED);
+        const live = c.alive, others = [...roster.parties.values()].filter((other) => other !== party);
+        const change = (key) => (value) => act(() => c.changeAppearance({ [key]: value === NONE ? null : value }));
+
+        const partyPart = [
+          el("h2", { textContent: c.profile.name }),
+          !live && note(c.death.body === "lying" ? `Dead. The body lies at ${c.death.depth} with everything it had.` : "Dead and buried. The grave is beside the camp.", "warning"),
+          row(
+            live && button("Make playable", () => roster.promote(c), !!roster.playableOf(party)),
+            live && others.length > 0 && choice({ "": "Move to Party", ...Object.fromEntries(others.map((o) => [o.id, o.name])) }, "", (id) => id && act(() => roster.move(c, roster.parties.get(id))), "Move to Party"),
+            live && button("Die", () => roster.kill(c, { gameId: "trial-game", depth: "B3", time: Date.now() })),
+            !live && c.death.body === "lying" && choice({ "": "Items taken by", ...Object.fromEntries([...roster.characters.values()].filter((o) => o.alive).map((o) => [o.id, o.profile.name])) }, "", (id) => id && act(() => roster.takeFromBody(c, roster.characters.get(id))), "Items taken by"),
+          ),
+        ];
+        const profile = [
+          el("h2", { textContent: "Profile and appearance" }),
+          table([
+            ["Gender", title(gender)],
+            ["Background", BACKGROUNDS[c.profile.background]],
+            ["Build", LOOKS.builds[gender][look.build]],
+            ["Face", LOOKS.faces[look.face]],
+            ["Skin colour", title(look.skinColor)],
+            ["Hairstyle", live ? choice(withNone(HAIRSTYLES[gender]), look.hairstyle, change("hairstyle"), "Hairstyle") : HAIRSTYLES[gender][look.hairstyle] ?? "None"],
+            ["Hair colour", live ? choice(names(LOOKS.hairColors), look.hairColor, change("hairColor"), "Hair colour") : title(look.hairColor)],
+            ...(gender === "male" ? [["Beard", live ? choice(withNone(BEARDS), look.beard, change("beard"), "Beard") : BEARDS[look.beard] ?? "None"]] : []),
+          ]),
+        ];
+        const bonusText = (key) => (s[key] === c.attributes[key] ? String(c.attributes[key]) : `${s[key]} (${c.attributes[key]} without items and buffs)`);
+        const attributes = [
+          el("h2", { textContent: "Progression and attributes" }),
+          table([
+            ["Level", `${p.level}, experience ${p.experience} / ${p.level < NV.MAX_LEVEL ? experienceToNext(p.level) : "-"}`],
+            ["Points to spend", String(p.unspentPoints)],
+            ...ATTRIBUTES.map((key) => [title(key), row(bonusText(key), live && p.unspentPoints > 0 && button("+1", () => c.spendPoint(key)))]),
+          ]),
+          live && row(button("+100 experience", () => c.gainExperience(100, experienceToNext))),
+          live && el("div", { className: "two", style: "margin-top: 8px" },
+            table([
+              ["HP", `${Math.floor(c.state.hp)} / ${s.maxHp}`],
+              ["MP", `${Math.floor(c.state.mp)} / ${s.maxMp}`],
+              ["SP", `${Math.floor(c.state.sp)} / ${s.maxSp}`],
+              ["Physical damage", `${s.physicalMin}-${s.physicalMax}`],
+              ["Magic damage", String(s.magicDamage)],
+              ["Attack speed", s.attackSpeed.toFixed(2) + " per second"],
+            ]),
+            table([
+              ["Armour", String(s.armour)],
+              ["Magic resistance", percent(s.magicResistance)],
+              ["Dodge rate", percent(s.dodgeRate)],
+              ["Hit rate", percent(s.hitRate)],
+              ["Critical strike", percent(s.criticalRate)],
+              ["Movement", movementText(s)],
+            ])),
+          live && el("p", { className: s.load === "normal" ? "note" : "warning", textContent: `Weight ${s.weight} / ${s.carryCapacity}: ${LOADS[s.load].name}` }),
+        ];
+        const unknown = Object.fromEntries(Object.entries(SKILLS).filter(([id]) => !c.skills.includes(id)));
+        const skills = [
+          el("h2", { textContent: "Skills" }),
+          note(c.skills.map((id) => SKILLS[id]).join(", ") || "None"),
+          live && Object.keys(unknown).length > 0 && choice({ "": "Learn a skill", ...unknown }, "", (id) => id && act(() => c.learn(id)), "Learn a skill"),
+        ];
+        const buffs = live && [
+          el("h2", { textContent: "Buffs (never saved)" }),
+          ...c.state.buffs.map((b) => el("p", { className: "note", id: "buff-" + b.id }, `${b.id}: ${modifiersText(b.modifiers)}, `, el("span", { textContent: Math.ceil(b.remainingTime) }), " s")),
+          row(BUFFS.map((b) => button(b.id, () => (c.addBuff(b), false)))),
+        ];
+        const worn = Object.entries(c.equipments).flatMap(([slot, layers]) => Object.entries(layers).map(([layer, id]) => [slot, layer, items.get(id)]));
+        const equipments = [
+          el("h2", { textContent: "Equipments" }),
+          worn.length ? null : note("None"),
+          ...worn.map(([slot, layer, item]) => el("div", {}, itemBox(item, title(slot), live && button("Take off", () => c.unequip(slot, layer)), live && enchantButton(item)))),
+        ];
+        const inventory = [
+          el("h2", { textContent: `Inventory, ${c.inventory.gold} gold` }),
+          c.inventory.itemIds.length ? null : note("Empty"),
+          ...c.inventory.itemIds.map((id) => items.get(id)).map((item) => itemBox(item,
+            ...(live ? [
+              ...(item.equipment?.slots ?? []).map((slot) => button("Wear: " + title(slot), () => c.equip(item, slot))),
+              enchantButton(item) ?? null,
+              button("To stash", () => roster.toStash(c, item.id)),
+            ] : []))),
+          live && row(
+            choice({ "": "Make an item", ...Object.fromEntries(Object.entries(TEMPLATES).map(([id, t]) => [id, t.name])) }, "", (id) => id && act(() => c.receive({ itemIds: [roster.items.add(makeItem(TEMPLATES[id])).id] })), "Make an item"),
+            button("+10 gold", () => c.receive({ gold: 10 }))),
+        ];
+        const stash = [
+          el("h2", { textContent: `Stash of ${party.name}, ${party.stash.gold} gold` }),
+          party.stash.itemIds.length ? null : note("Empty"),
+          ...party.stash.itemIds.map((id) => itemBox(items.get(id), live && button("Take", () => roster.fromStash(c, id)))),
+        ];
+        const h = c.history, list = (o) => Object.entries(o).map(([k, v]) => `${title(k)}: ${v}`).join(", ") || "None";
+        const history = [
+          el("h2", { textContent: "History" }),
+          table([["Counters", list(h.counters)], ["Boss kills", list(h.bossKills)], ["Achievements", h.achievements.map((a) => a.id).join(", ") || "None"], ["Play time", Math.round(h.playTime / 60) + " min"]]),
+          live && row(button("Kill a skeleton", () => (c.count("kills"), c.count("skeletonKills"))), button("Kill a boss", () => (c.count("kills"), c.countBossKill("the-ember-king")))),
+        ];
+        const open = box.querySelector("details")?.open ?? false, text = store.characterText(c, items);
+        const file = [
+          el("h2", { textContent: "Save file" }),
+          el("details", { open }, el("summary", { textContent: `characters/${c.id.slice(0, 18)}….json` }), el("pre", { textContent: text })),
+          el("div", { className: "row", style: "margin-top: 6px" }, button("Export", () => (download(c.profile.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json", text), false))),
+        ];
+        box.replaceChildren(...[partyPart, profile, attributes, skills, buffs, equipments, inventory, stash, history, file].filter(Boolean).flat().filter(Boolean));
+      }
+      function download(name, text) {
+        const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+        el("a", { href: url, download: name }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function show() {
+        showParties();
+        showDetails();
+        choosePicture();
+      }
+
+      // ---- New character ----
+      const draft = { name: "", gender: "male", background: "farmer", type: "playable", party: NONE, ...firstLook("male") };
+      function showCreator() {
+        const field = (text, key, choices, after = () => {}) => {
+          const select = choice(choices, draft[key], (value) => {
+            draft[key] = value === NONE && key !== "party" ? null : value;
+            after();
+            choosePicture();
+          }, text);
+          return el("label", {}, text, select);
+        };
+        const input = el("input", { value: draft.name, maxLength: 24, required: true, oninput: () => (draft.name = input.value) });
+        const { gender } = draft;
+        $("creator").firstElementChild.replaceChildren(...[
+          el("h1", { textContent: "New character" }),
+          el("label", {}, "Name", input),
+          field("Gender", "gender", { male: "Male", female: "Female" }, () => (Object.assign(draft, firstLook(draft.gender)), showCreator())),
+          field("Background", "background", BACKGROUNDS),
+          field("Build", "build", LOOKS.builds[gender]),
+          field("Face", "face", LOOKS.faces),
+          field("Skin colour", "skinColor", names(LOOKS.skinColors)),
+          field("Hairstyle", "hairstyle", withNone(HAIRSTYLES[gender])),
+          field("Hair colour", "hairColor", names(LOOKS.hairColors)),
+          gender === "male" && field("Beard", "beard", withNone(BEARDS)),
+          field("Type", "type", { playable: "Playable", nonPlayable: "Non-playable" }),
+          field("Party", "party", { [NONE]: "A new Party", ...Object.fromEntries([...roster.parties.values()].map((p) => [p.id, p.name])) }),
+          note("Name, gender, background, build, face and skin colour never change."),
+          row(el("button", { type: "button", textContent: "Create", onclick: create }), el("button", { type: "button", textContent: "Cancel", onclick: () => $("creator").close() })),
+        ].filter(Boolean));
+      }
+      const draftLook = () => Object.fromEntries(["build", "face", "skinColor", "hairstyle", "hairColor", "beard"].map((key) => [key, draft[key]]));
+      function create() {
+        act(() => {
+          const name = draft.name.trim();
+          if (!name) throw new Error("Please enter a name");
+          const c = newCharacter(draft.type, { name, gender: draft.gender, background: draft.background }, draftLook());
+          roster.addCharacter(c, roster.parties.get(draft.party));
+          c.resetState(roster.items, UNARMED);
+          chosen = c;
+          $("creator").close();
+        });
+      }
+      $("creator").onclose = () => choosePicture();
+      // The dialog is at the side, so that the character stays visible.
+      $("create").onclick = () => {
+        Object.assign(draft, { name: "", party: NONE });
+        showCreator();
+        $("creator").showModal();
+        choosePicture();
+      };
+
+      // ---- Pictures ----
+      const picture = { figure: null, wanted: 0, animation: "idle", facing: 1, seconds: 0 };
+      const views = Object.fromEntries(["stage", "facings"].map((id) => [id, new RenderSystem(new SheetAdapter($(id)))]));
+      function figureOf(gender, look, animation) {
+        const doll = new PaperDoll({ type: gender, build: look.build, face: look.face, skin: LOOKS.skinColors[look.skinColor] });
+        for (const id of [look.beard, look.hairstyle]) if (id) doll.wear("head", id, LOOKS.hairColors[look.hairColor]);
+        return compose(doll, { facing: 0, animation, frame: 0 });
+      }
+      // The new picture is shown when its sheets are loaded. Only the last choice counts.
+      async function choosePicture(restart = false) {
+        if (!NV.SHEETS) return ($("picture-note").textContent = "There are no sheets yet. Run: node demos/tools/make-sheets.mjs");
+        const mine = ++picture.wanted, creating = $("creator").open, dead = !creating && chosen && !chosen.alive;
+        const next = creating ? figureOf(draft.gender, draftLook(), picture.animation) : chosen && figureOf(chosen.profile.gender, chosen.appearance, dead ? "death" : picture.animation);
+        if (next) await loadSheets(next).catch(() => say("A sheet could not be loaded"));
+        if (mine !== picture.wanted) return;
+        Object.assign(picture, { figure: next, lying: dead, ...(restart ? { seconds: 0 } : {}) });
+        for (const b of $("animations").children) {
+          b.classList.toggle("on", b.value === (dead ? "death" : picture.animation));
+          b.disabled = dead;
+        }
+      }
+      $("animations").append(...Object.entries(ANIMATIONS).map(([id, { name }]) => el("button", { value: id, textContent: name, onclick: () => ((picture.animation = id), choosePicture(true)) })));
+      $("facings").onclick = (e) => (picture.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
+
+      function drawRow(id, count, zoom, baseline, make) {
+        const canvas = $(id), ratio = devicePixelRatio || 1, cell = canvas.clientWidth / count, view = views[id];
+        const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
+        if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
+        view.begin({ x: 0, y: baseline * ratio, zoom: zoom * ratio });
+        if (picture.figure) for (let i = 0; i < count; i++) view.submit(make(i, { x: ((i + 0.5) * cell) / zoom, y: 0 }));
+        view.end();
+      }
+      let last = performance.now();
+      function draw(now) {
+        const dt = Math.min(0.1, (now - last) / 1000), { figure } = picture;
+        last = now;
+        if (figure) {
+          const { loop, seconds } = ANIMATIONS[figure.animation];
+          picture.seconds += dt;
+          if (!loop && picture.seconds > seconds + 0.6) picture.seconds = 0;
+        }
+        const frame = !figure ? 0 : picture.lying ? FRAME_COUNT - 1 : frameAt(figure.animation, picture.seconds);
+        drawRow("stage", 1, 3.6, 330, (i, at) => ({ ...figure, facing: picture.facing, frame, at }));
+        drawRow("facings", FACINGS.length, 1, 100, (facing, at) => ({ ...figure, facing, frame, at }));
+        const c = $("facings").getContext("2d"), w = $("facings").width / FACINGS.length;
+        c.fillStyle = "#edc891";
+        c.fillRect(picture.facing * w + 4, $("facings").height - 4, w - 8, 4);
+        for (const other of roster.characters.values()) {
+          if (other.alive && other.tickBuffs(dt)) act(() => false);
+        }
+        for (const b of chosen?.state.buffs ?? []) {
+          const text = document.querySelector(`#details [id="buff-${b.id}"] span`), left = String(Math.ceil(b.remainingTime));
+          if (text && text.textContent !== left) text.textContent = left;
+        }
+        requestAnimationFrame(draw);
+      }
+
+      // ---- Saving ----
+      function enter(next, saved) {
+        roster = next;
+        for (const c of roster.characters.values()) if (c.alive) c.resetState(roster.items, UNARMED);
+        chosen = roster.characters.get(chosen?.id) ?? [...roster.characters.values()].find((c) => c.type === "playable") ?? null;
+        unsaved = !saved;
+        show();
+      }
+      function samples() {
+        const fresh = new Roster();
+        fillWithSamples(fresh);
+        return fresh;
+      }
+      $("save").onclick = () => act(() => {
+        store.save(roster);
+        unsaved = false;
+        return false;
+      });
+      $("load").onclick = () => {
+        try {
+          const saved = store.load();
+          if (!saved.characters.size) return say("Nothing is saved yet");
+          enter(saved, true);
+        } catch (error) {
+          say(error.message);
+        }
+      };
+      $("reset").onclick = () => confirm("Replace all characters and Parties on this page with the samples? The saved ones stay until you press Save.") && enter(samples(), false);
+      $("new-party").onclick = () => {
+        const name = prompt("Name of the Party")?.trim();
+        if (name) act(() => void roster.addParty(new Party({ name })));
+      };
+      $("import").onclick = () => $("file").click();
+      $("file").onchange = async () => {
+        const [file] = $("file").files, text = await file.text();
+        $("file").value = "";
+        act(() => {
+          chosen = store.importCharacter(text, roster);
+          if (chosen.alive) chosen.resetState(roster.items, UNARMED);
+        });
+      };
+
+      // Starts with what is saved, or with the samples.
+      let start = null;
+      try {
+        start = store.load();
+      } catch (error) {
+        say(error.message);
+      }
+      start?.characters.size ? enter(start, true) : enter(samples(), false);
+      requestAnimationFrame(draw);
+    </script>
+  </body>
+</html>
