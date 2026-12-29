@@ -33,8 +33,9 @@
     "full-helmet": kind("Full helmet", ["head"], "headgear", true),
     "wizard-hat": kind("Wizard hat", ["head"], "headgear"),
     shirt: kind("Long-Sleeved Shirt", ["torso"], "shirt"),
-    // Only the Real adapter draws this one, and the trousers.
+    // Only the Real adapter draws these two, and the trousers.
     "short-sleeved-shirt": kind("Short-Sleeved Shirt", ["torso"], "shirt"),
+    "cropped-shirt": kind("Cropped Shirt", ["torso"], "shirt"),
     "mail-shirt": kind("Mail shirt", ["torso"], "mail", true),
     "plate-armour": kind("Plate armour", ["torso"], "plate"),
     robe: kind("Robe", ["torso"], "robe", true),

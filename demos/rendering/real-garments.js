@@ -96,7 +96,9 @@
   // The rows of a shirt from the neck down to the hem: { points, y, kind }. Around the
   // chest it is stretched over the body, and below the waist over both thighs, wherever
   // they are.
-  function shirtRows(m, { loose, hem }) {
+  // hem is how far the shirt reaches down the thighs, as a share of their length. A cropped
+  // shirt ends just below the waist.
+  function shirtRows(m, { loose, hem, cropped }) {
     const { size, female } = m, [low, high] = NV.realTrunk.ends(size), tall = high - low, waist = waistOf(m);
     const TOP = female ? 0.93 : 0.945, STEP = 0.8, rows = [];
     const upper = Math.round(((TOP - waist) * tall) / STEP), HANG = 0.4;
@@ -129,7 +131,7 @@
       }) });
     }
     // Below the waist. The rows go from the waist down along both thighs.
-    const below = waist * tall + hem * size.thigh, lower = Math.round(below / STEP), legs = SIDES.map((s) => legShape(m, s));
+    const below = cropped ? 0.045 * size.height : waist * tall + hem * size.thigh, lower = Math.round(below / STEP), legs = SIDES.map((s) => legShape(m, s));
     const thigh = ({ joints: [hip, knee], radius, moved }, u) => {
       const way = unit(sub(knee, hip)), front = unit(add([1, 0, 0], way, -way[0])), side = cross(way, front), middle = add(hip, sub(knee, hip), u);
       return Array.from({ length: 20 }, (_, k) => {
@@ -139,9 +141,9 @@
       });
     };
     for (let j = 1; j <= lower; j++) {
-      const v = j / lower, u = -0.12 + (hem + 0.12) * step(0.15, 1, v), t = Math.max(0.15, waist * (1 - v * 1.25)), points = [];
+      const v = j / lower, u = cropped ? -1 : -0.12 + (hem + 0.12) * step(0.15, 1, v), t = cropped ? waist - (v * below) / tall : Math.max(0.15, waist * (1 - v * 1.25)), points = [];
       if (u > 0) for (const leg of legs) points.push(...thigh(leg, u));
-      const deep = points.reduce((sum, p) => sum + p[2] / points.length, 0), trunkShare = 1 - 0.3 * step(0.6, 1, v);
+      const deep = points.reduce((sum, p) => sum + p[2] / points.length, 0), trunkShare = cropped ? 1 : 1 - 0.3 * step(0.6, 1, v);
       // The widest part of the hip stays covered. Its cloth hangs down with the rest.
       for (let k = 0; k < COLUMNS; k++) {
         const [f, r, z] = m.unlean(trunkAt(m, t, (k / COLUMNS) * TAU));
@@ -176,7 +178,7 @@
       return grow > 1 ? m.lean([f * grow, r * grow, z], 0) : p;
     };
     // Behind a body that bends forward, the hem hangs down.
-    const start = m.lean([0, 0, low + waist * tall])[2], end = m.legs[1].hip[2] * 0.5 + m.legs[-1].hip[2] * 0.5 - hem * size.thigh * 0.9, upright = 1 - Math.min(1, Math.abs(m.pose.fall) * 1.5);
+    const start = m.lean([0, 0, low + waist * tall])[2], end = cropped ? start - below : m.legs[1].hip[2] * 0.5 + m.legs[-1].hip[2] * 0.5 - hem * size.thigh * 0.9, upright = 1 - Math.min(1, Math.abs(m.pose.fall) * 1.5);
     soft.forEach((row, j) => {
       const { v, centre } = row;
       row.points = smooth[j].map(({ r, z }, k) => {
@@ -190,8 +192,8 @@
     return rows;
   }
 
-  function shirt(m, tint, { sleeve }) {
-    const color = rgb(tint), rows = shirtRows(m, { loose: 0.36, hem: 0.3 }), last = rows.at(-1), first = rows[0];
+  function shirt(m, tint, { sleeve, cropped = false }) {
+    const color = rgb(tint), rows = shirtRows(m, { loose: 0.36, hem: 0.3, cropped }), last = rows.at(-1), first = rows[0];
     // The upper edge goes in to the neck, and the lower one is closed inside.
     const inward = (row, share, down) => ({ ...row, inside: true, points: row.points.map(({ at }) => {
       const middle = row.points.reduce((sum, p) => add(sum, p.at, 1 / COLUMNS), [0, 0, 0]);
@@ -207,25 +209,31 @@
       }));
     for (const s of SIDES) {
       const arm = armShape(m, s), shoulder = shoulderShape(m, s), long = sleeve > 1;
-      cloth(m, (note) =>
-        m.limb(shoulder.joints, [1, 0, 0], (t, angle) => {
-          note(fromFront(angle) * shoulder.most * m.size.height, t * 6);
-          return shoulder.radius(t, angle).map((r) => r + 0.36 * step(0, 0.25, t));
-        }, (t, angle) => ({ color: dyed(color, angle, t * 6, 0.7), shine: 0.03 }), null, 24, 30));
       // The cloth is stretched from the neck to the joint of the shoulder.
       const { size, female } = m, h = size.height, joint = add(m.arms[s].shoulder, [0, 0, -0.008 * h]), ball = shoulder.most * 0.9 * h + 0.32;
       const neck = m.lean([0, size.shoulderWidth * 0.54 * s, size.shoulder + (female ? 0.008 : 0.01) * h]), small = (female ? 0.017 : 0.021) * h, way = sub(joint, neck), length = Math.hypot(...way), along = unit(way);
       const front = unit(add([1, 0, 0], along, -along[0])), up = cross(along, front);
+      // Without a sleeve, the cloth is cut from the top of the shoulder down to the armpit.
+      // beyond is how far a place is on the outer side of this cut. There the cloth goes
+      // into the skin, so the edge is clean.
+      const cut = unit(add(along, unit(sub(m.arms[s].elbow, m.arms[s].shoulder)), 0.45));
+      const beyond = (at) => (sleeve ? -1 : dot(sub(at, joint), cut) + 0.1 * ball), inside = (at) => Math.min(1, Math.max(0, beyond(at) * 2.5)) * 0.9;
+      const look = (at, angle, y) => ({ at, color: dyed(color, angle, y, 0.7, 0.45 * step(-0.55, -0.25, beyond(at))), shine: 0.03 });
       cloth(m, (note) =>
-        m.surface(28, 24, (t, angle) => {
+        m.limb(shoulder.joints, [1, 0, 0], (t, angle) => {
+          note(fromFront(angle) * shoulder.most * h, t * 6);
+          return shoulder.radius(t, angle).map((r) => r + 0.36 * step(0, 0.25, t));
+        }, (t, angle) => ({ color: dyed(color, angle, t * 6, 0.7), shine: 0.03 }), (t, at, out) => add(at, out, -inside(at)), sleeve ? 24 : 40, sleeve ? 30 : 56));
+      cloth(m, (note) =>
+        m.surface(sleeve ? 28 : 56, sleeve ? 24 : 40, (t, angle) => {
           // Round at both ends, and straight between them.
           const lean = Math.asin(Math.min(0.9, (small - ball) / length)), first = -Math.PI / 2, x = t * 3;
           const a = x < 1 ? first + (lean - first) * x : x < 2 ? lean : lean + (Math.PI / 2 - lean) * (x - 2), end = x < 1 ? 0 : x < 2 ? x - 1 : 1, r = small + (ball - small) * end;
-          const at = add(add(add(neck, way, end), along, Math.sin(a) * r), front, Math.cos(angle) * Math.max(0.01, Math.cos(a)) * r);
+          const middle = add(neck, way, end), at = add(add(add(middle, along, Math.sin(a) * r), front, Math.cos(angle) * Math.max(0.01, Math.cos(a)) * r), up, Math.sin(angle) * Math.max(0.01, Math.cos(a)) * r);
           note(fromFront(angle) * ball, t * 9);
-          return { at: add(at, up, Math.sin(angle) * Math.max(0.01, Math.cos(a)) * r), color: dyed(color, angle, t * 9, 0.7), shine: 0.03 };
+          return { ...look(at, angle, t * 9), at: add(at, unit(sub(at, middle)), -inside(at)) };
         }));
-      tube(m, arm, [0.04, sleeve], {
+      if (sleeve) tube(m, arm, [0.04, sleeve], {
         color, arm: true,
         loose: (t) => (long ? 0.2 + 0.16 * step(0.4, 0.9, t) + 0.3 * bump(t, 1.62, 0.22) - 0.12 * step(1.8, 1.9, t) : 0.2 + 0.35 * step(0.25, sleeve, t)),
         // Folds around the elbow, and where a long sleeve is pushed up at the wrist.
@@ -273,6 +281,7 @@
   Object.assign(NV.REAL_ART, {
     shirt: pressed({ sleeve: 1.93 }),
     "short-sleeved-shirt": pressed({ sleeve: 0.72 }),
+    "cropped-shirt": pressed({ sleeve: 0, cropped: true }),
     trousers: (m, tint) => trousers(m, tint, { leg: 1.93 }),
     shorts: (m, tint) => trousers(m, tint, { leg: 0.5 }),
   });
