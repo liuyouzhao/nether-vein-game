@@ -11,6 +11,8 @@
   // Lengths are pixels of a body that is 60 high, and times are seconds.
   const GRAVITY = 340, DRAG = 0.0125, SLOWING = 1.1;
   const STEP = 0.012, REPEATS = 9;
+  const OVER = 6; // This many rows lie on the shoulders.
+  const RISE = 0.6; // How far the other rows stay below them, as a share of their length.
   const GAP = 0.45; // Between the cloth and the skin.
   // How fast the air comes from the front.
   const WIND = { walk: 60, run: 150 };
@@ -88,6 +90,9 @@
     const link = (a, b, rest, strength) => links.push([a, b, rest, strength]);
     // The width of a piece between two columns, and how much of it is lost in folds.
     const widths = top.slice(1).map((p, i) => Math.hypot(...sub(p, top[i]))), even = (1.04 * Math.hypot(...sub(top[COLUMNS - 1], top[0]))) / (COLUMNS - 1);
+    // A body with narrow shoulders and wide hips needs more cloth at the sides, so that
+    // it covers the arms.
+    const COVERED = 0.57, need = Math.abs(m.arms[1].wrist[1]) / (even * (COLUMNS - 1)), more = 0.85 + 7 * Math.max(0, need - COVERED);
     const place = (i, j) => {
       // The upper back is flat, so that the emblem can be read.
       const v = j / (rows - 1), y = (j * down) / m.size.height, pieces = step(0, 0.1, y), wide = 1 + 0.42 * v;
@@ -96,7 +101,7 @@
     const piece = (i, j) => {
       // Both sides are wider, so that the cloth falls over the arms.
       const { pieces, wide, sides } = place(i, j), side = step(0.45, 0.75, Math.abs((2 * i + 1) / (COLUMNS - 1) - 1));
-      return (widths[i] + (even - widths[i]) * pieces) * wide * (1 + 0.85 * side * sides);
+      return (widths[i] + (even - widths[i]) * pieces) * wide * (1 + more * side * sides);
     };
     for (let j = 0; j < rows; j++)
       for (let i = 0; i < COLUMNS; i++) {
@@ -124,7 +129,7 @@
     for (let j = 0; j < rows; j++)
       for (let i = 0; i < COLUMNS; i++) {
         // Over the shoulder first, and then down.
-        const OVER = 6, [f, r, z] = top[i], v = j / (rows - 1), wave = [0, 1, 0, -1][i % FOLD] * 0.9 * step(0, 0.5, v), behind = Math.min(1, j / OVER);
+        const [f, r, z] = top[i], v = j / (rows - 1), wave = [0, 1, 0, -1][i % FOLD] * 0.9 * step(0, 0.5, v), behind = Math.min(1, j / OVER);
         start.set([f + (-7 - f) * behind + wave, r * (1 + 0.25 * v), z + 3.5 * Math.sin(Math.PI * behind) - Math.max(0, j - OVER) * down], at(i, j) * 3);
       }
     return {
@@ -214,6 +219,13 @@
         const k = most / d;
         x[o] = x[a] + dx * k; x[o + 1] = x[a + 1] + dy * k; x[o + 2] = x[a + 2] + dz * k;
       }
+      // Heavy cloth never flies up to the shoulders. The part that lies on the shoulders
+      // is free, and so is the cloth of a body that falls.
+      if (!body.falling)
+        for (let o = (OVER + 1) * fixed; o < n; o += 3) {
+          const p = o / 3, i = p % COLUMNS, highest = x[i * 3 + 2] - RISE * ((p - i) / COLUMNS - OVER) * down;
+          if (x[o + 2] > highest) x[o + 2] += (highest - x[o + 2]) * 0.5;
+        }
       if (turn % 3 === 2) for (let o = fixed; o < n; o += 3) if (pushOut(x, o, body)) touched[o / 3] = 1;
     }
     for (let o = fixed; o < n; o++) v[o] = (x[o] - old[o]) / dt;
@@ -233,7 +245,8 @@
       const m = new NV.RealFigure({ ...figure, frame }, true);
       return { top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m) };
     });
-    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0 }, true), long);
+    // The size of a cloak depends on the body only, and not on what the hands hold.
+    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0, layers: [] }, true), long);
     const state = { x: cloth.start.slice(), old: new Float64Array(cloth.count * 3), v: new Float64Array(cloth.count * 3), touched: new Uint8Array(cloth.count) };
     // From one frame to the next one.
     const between = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
@@ -253,7 +266,7 @@
       for (let i = 1; i <= steps; i++) {
         const t = i / steps, a = frames[from], b = frames[to], turned = b.fall - a.fall;
         if (turned) turnWith(a.fall + (turned * (i - 1)) / steps, a.fall + turned * t);
-        advance(cloth, state, between(a.top, b.top, t), { slices: between(a.slices, b.slices, t), cones: between(a.cones, b.cones, t) }, wind, time / steps, slowing);
+        advance(cloth, state, between(a.top, b.top, t), { slices: between(a.slices, b.slices, t), cones: between(a.cones, b.cones, t), falling: figure.animation === "death" }, wind, time / steps, slowing);
       }
     };
     const time = seconds / FRAME_COUNT, shapes = [];

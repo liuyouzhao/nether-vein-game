@@ -49,7 +49,7 @@
     <div id="loading">
       <h1>Paper Doll</h1>
       <progress max="1" value="0"></progress>
-      <p role="status">Loading</p>
+      <p role="status">Rendering</p>
     </div>
     <div id="preparing" hidden>
       <progress max="1" value="0"></progress>
@@ -172,6 +172,8 @@
         // The mage fights with the rapier in the Off hand.
         $("hand").value = state.attackHand = id === "mage" ? "offHand" : "mainHand";
         doll = TEST_CHARACTERS[id].create();
+        // On this page everybody starts with a cloak.
+        if (!doll.worn.back.cloak) doll.wear("back", "cloak", CLOAK_COLOURS.Purple);
         hairColour = cloakColour = "";
         showBody();
         showHair();
@@ -425,7 +427,7 @@
       function showProgress({ done, total, animation }) {
         const box = $(loading ? "loading" : "preparing"), percent = Math.floor((done / total) * 100);
         box.querySelector("progress").value = done / total;
-        box.querySelector("p").textContent = (animation ? ANIMATIONS[animation].name : "Loading") + "  " + percent + "%";
+        box.querySelector("p").textContent = "Rendering " + (animation ? ANIMATIONS[animation].name : "") + "  " + percent + "%";
         box.hidden = done === total;
         if (done === total && loading) {
           loading = false;

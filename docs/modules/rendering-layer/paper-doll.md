@@ -4,7 +4,7 @@ Module: Rendering Layer (Raylib)
 
 Source: [rendering-system](../../rendering-system.md) §1, §7 and §8
 
-HTML: `demos/paper-doll/`, test page `demos/paper-doll-demo.html`
+HTML: `demos/paper-doll/`, test page `demos/paper-doll-renderer.html`
 
 C++: `paper-doll`, `equipment` and `animations` in `src/rendering-layer/`, test program `paper-doll`
 
