@@ -68,7 +68,7 @@
     // inner side is behind them. So the body never comes through the cloth.
     m.surfaces.push({ points, normals, colors, shines, rings: down, sides, fine: false, lift: LIFT, places });
     const { emblem } = m.figure;
-    m.print = { emblem: emblem ? { ...NV.emblemMask(emblem.id), ink: rgb(emblem.tint), down: EMBLEM.down * h, half: EMBLEM.half * width } : null };
+    m.print = { places, emblem: emblem ? { ...NV.emblemMask(emblem.id), ink: rgb(emblem.tint), down: EMBLEM.down * h, half: EMBLEM.half * width } : null };
   }
 
   // ---- Fur ----

@@ -22,11 +22,16 @@
     for (const layer of figure.layers) REAL_ART[layer.art]?.(model, layer.tint, layer.slot);
     const surfaces = [], values = new Float32Array(model.surfaces.reduce((sum, s) => sum + s.points.length, 0) * 10);
     let o = 0;
+    // Cloth has threads, and a cloak can have an emblem. Every point of cloth has a
+    // place on it.
     let print = null;
     for (const { points, normals, colors, shines, rings, sides, fine, lift = 0, places } of model.surfaces) {
       surfaces.push({ start: o / 10, rings, sides, fine, lift });
-      // Cloth has threads, and it can have an emblem.
-      if (places) print = { ...model.print, first: o / 10, places: Float32Array.from(places) };
+      if (places) {
+        print ??= { ...model.print, places: new Float32Array(values.length / 5).fill(NaN) };
+        print.places.set(places, o / 5);
+        if (places === model.print?.places) Object.assign(print, { first: o / 10, end: o / 10 + points.length });
+      }
       for (let i = 0; i < points.length; i++) {
         const p = points[i], n = normals[i], c = colors[i];
         values[o++] = p[0];

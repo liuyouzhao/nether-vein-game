@@ -1,6 +1,6 @@
 // How the Real adapter draws each art. Every entry adds its surfaces to a
-// RealFigure. Here are the body and the hair. Weapons are in real-weapons.js, and
-// the other equipment comes later.
+// RealFigure. Here are the body and the hair. Weapons are in real-weapons.js,
+// clothes in real-garments.js, and cloaks in real-clothes.js.
 ((NV) => {
   const { curve, bump, step, add, sub, unit, cross, dot } = NV.realMath, move = add;
   const SIDES = [1, -1];
@@ -55,47 +55,73 @@
     return t < 0 ? Math.hypot(Math.max(0, away), low - z) : away;
   }
 
+  // A place on the trunk. extra is how far it is outside of the skin.
+  function trunkAt(m, t, angle, extra = 0) {
+    const { size, female } = m, [low, high] = trunkEnds(size), [depth, width] = trunkSection(m, t, angle);
+    const at = m.lean([Math.cos(angle) * (depth + extra), Math.sin(angle) * (width + extra), low + (high - low) * t]);
+    if (!female || t >= 0.4) return at;
+    const out = sub(at, m.lean([0, 0, low + (high - low) * Math.max(0.1, t)]));
+    return add(at, unit(out), fillet(fromThighs(m, at).distance, size.build.hipBlend * size.height));
+  }
+  // The shapes of a leg, an arm and a shoulder, for m.limb.
+  function legShape(m, s) {
+    const { size, female } = m, { build } = size, h = size.height, { hip, knee, ankle } = m.legs[s];
+    return {
+      joints: [hip, knee, add(ankle, unit(sub(ankle, knee)), 0.012 * h)],
+      radius(t, angle) {
+        const r = curve(size.limbs.leg, t) * curve(build.leg, t) * h, back = Math.max(0, -Math.cos(angle));
+        const calf = build.calfBack * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
+        // Seen from the front, a strong calf stands out to both sides. The inner
+        // half is fuller and ends a little lower than the outer one.
+        const inner = Math.sin(angle) * s > 0, sides = build.calfSide * h * (inner ? 1.1 * bump(t, 1.36, 0.27) : bump(t, 1.3, 0.26));
+        return [r + calf + cap, r * 0.94 + sides];
+      },
+      moved: female ? (t, at, out) => (t < 0.5 ? add(at, out, fillet(fromTrunk(m, at), build.hipBlend * h)) : at) : null,
+    };
+  }
+  function armShape(m, s) {
+    const { size, female } = m, { build } = size, h = size.height, { shoulder, elbow, wrist } = m.arms[s];
+    return {
+      joints: [shoulder, elbow, wrist],
+      radius(t, angle) {
+        const r = curve(size.limbs.arm, t) * curve(build.arm, t) * h, muscle = (female ? 0.002 : 0.006) * build.muscle * h * bump(t, 0.55, 0.2) * Math.abs(Math.cos(angle));
+        return [r + muscle, r];
+      },
+    };
+  }
+  // The shoulder muscle starts inside the chest, so the arm grows out of it.
+  function shoulderShape(m, s) {
+    const { size, female } = m, h = size.height, { shoulder, elbow } = m.arms[s], most = (female ? 0.025 : 0.036) * size.build.shoulder;
+    return {
+      most,
+      joints: [m.lean([0, size.shoulderWidth * 0.3 * s, size.shoulder - 0.014 * h]), add(shoulder, [0, 0, -0.012 * h]), add(shoulder, sub(elbow, shoulder), 0.62)],
+      radius(t) {
+        const r = curve([[0, 0.002], [0.1, most * 0.45], [0.5, most * 0.82], [0.9, most * 0.97], [1.1, most], [1.3, most * 0.98], [1.8, most * 0.7], [2, 0.004]], t) * h;
+        return [r, r];
+      },
+    };
+  }
+
   function trunk(m, skin) {
-    const { size, female } = m, [low, high] = trunkEnds(size), blend = size.build.hipBlend * size.height;
+    const { female } = m;
     // Fine enough for a clean edge of the underwear on the thighs.
     m.surface(female ? 52 : 44, female ? 44 : 36, (share, angle) => {
-      const t = female ? curve([[0, 0], [0.45, 0.25], [1, 1]], share) : share, cloth = underwear(female, t), [depth, width] = trunkSection(m, t, angle);
-      let at = m.lean([Math.cos(angle) * depth, Math.sin(angle) * width, low + (high - low) * t]);
-      if (female && t < 0.4) {
-        const out = sub(at, m.lean([0, 0, low + (high - low) * Math.max(0.1, t)]));
-        at = add(at, unit(out), fillet(fromThighs(m, at).distance, blend));
-      }
-      return { at, color: cloth ? CLOTH : skin, shine: cloth ? 0.05 : 0.3 };
+      const t = female ? curve([[0, 0], [0.45, 0.25], [1, 1]], share) : share, cloth = underwear(female, t);
+      return { at: trunkAt(m, t, angle), color: cloth ? CLOTH : skin, shine: cloth ? 0.05 : 0.3 };
     });
   }
 
   function limbs(m, skin) {
-    const { size, female } = m, shape = size.limbs, { build } = size, h = size.height, blend = build.hipBlend * h;
+    const { size, female } = m, h = size.height;
     for (const s of SIDES) {
-      const { hip, knee, ankle } = m.legs[s], { shoulder, elbow, wrist } = m.arms[s];
+      const leg = legShape(m, s), arm = armShape(m, s), shoulder = shoulderShape(m, s), look = () => ({ color: skin, shine: 0.3 });
       const short = female ? 0 : 0.42; // The underwear of a female body ends at the trunk.
-      m.limb([hip, knee, add(ankle, unit(sub(ankle, knee)), 0.012 * h)], [1, 0, 0], (t, angle) => {
-        const r = curve(shape.leg, t) * curve(build.leg, t) * h, back = Math.max(0, -Math.cos(angle));
-        const calf = build.calfBack * h * bump(t, 1.28, 0.2) * back, cap = 0.005 * h * bump(t, 1, 0.09) * Math.max(0, Math.cos(angle));
-        const cloth = t < short ? 0.004 * h : 0;
-        // Seen from the front, a strong calf stands out to both sides. The inner
-        // half is fuller and ends a little lower than the outer one.
-        const inner = Math.sin(angle) * s > 0, sides = build.calfSide * h * (inner ? 1.1 * bump(t, 1.36, 0.27) : bump(t, 1.3, 0.26));
-        return [r + calf + cap + cloth, r * 0.94 + sides + cloth];
-      }, (t) => ({ color: t < short ? CLOTH : skin, shine: t < short ? 0.05 : 0.3 }), female ? (t, at, out) => (t < 0.5 ? add(at, out, fillet(fromTrunk(m, at), blend)) : at) : null, female ? 20 : 16, female ? 40 : 28);
-      m.limb([shoulder, elbow, wrist], [1, 0, 0], (t, angle) => {
-        const r = curve(shape.arm, t) * curve(build.arm, t) * h, muscle = (female ? 0.002 : 0.006) * build.muscle * h * bump(t, 0.55, 0.2) * Math.abs(Math.cos(angle));
-        return [r + muscle, r];
-      }, () => ({ color: skin, shine: 0.3 }));
-      // The shoulder muscle starts inside the chest, so the arm grows out of it.
-      const inside = m.lean([0, size.shoulderWidth * 0.3 * s, size.shoulder - 0.014 * h]), size0 = (female ? 0.025 : 0.036) * build.shoulder;
-      m.limb([inside, add(shoulder, [0, 0, -0.012 * h]), add(shoulder, sub(elbow, shoulder), 0.62)], [1, 0, 0], (t) => {
-        const r = curve([[0, 0.002], [0.1, size0 * 0.45], [0.5, size0 * 0.82], [0.9, size0 * 0.97], [1.1, size0], [1.3, size0 * 0.98], [1.8, size0 * 0.7], [2, 0.004]], t) * h;
-        return [r, r];
-      }, () => ({ color: skin, shine: 0.3 }));
+      m.limb(leg.joints, [1, 0, 0], (t, angle) => leg.radius(t, angle).map((r) => r + (t < short ? 0.004 * h : 0)), (t) => ({ color: t < short ? CLOTH : skin, shine: t < short ? 0.05 : 0.3 }), leg.moved, female ? 20 : 16, female ? 40 : 28);
+      m.limb(arm.joints, [1, 0, 0], arm.radius, look);
+      m.limb(shoulder.joints, [1, 0, 0], shoulder.radius, look);
       // A ball in the joint closes the back of the shoulder when the arm is in front
       // of the chest. It is just below the skin in all other positions.
-      const middle = add(shoulder, [0, 0, -0.008 * h]), ball = size0 * 0.9 * h;
+      const middle = add(m.arms[s].shoulder, [0, 0, -0.008 * h]), ball = shoulder.most * 0.9 * h;
       m.surface(12, 16, (t, angle) => {
         const round = Math.sin(Math.PI * Math.min(0.99, Math.max(0.01, t))) * ball;
         return { at: add(middle, [Math.cos(angle) * round, Math.sin(angle) * round, -Math.cos(Math.PI * t) * ball]), color: skin, shine: 0.3 };
@@ -687,5 +713,5 @@
     "full-beard": beard("full-beard", fullBeard),
   };
 
-  Object.assign(NV, { realTrunk: { ends: trunkEnds, section: trunkSection }, REAL_ART: ART, REAL_PARTS: PARTS, UNDERWEAR: CLOTH, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
+  Object.assign(NV, { realTrunk: { ends: trunkEnds, section: trunkSection }, realShapes: { trunkAt, legShape, armShape, shoulderShape }, REAL_ART: ART, REAL_PARTS: PARTS, UNDERWEAR: CLOTH, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
 })((globalThis.NV ??= {}));

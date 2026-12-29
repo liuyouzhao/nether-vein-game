@@ -206,19 +206,37 @@
       const h = z - 4 * Math.abs(Math.sin(a));
       return [f * Math.cos(a) + h * Math.sin(a), r, h * Math.cos(a) - f * Math.sin(a)];
     }
-    // Moves a position to the outer side of the cloak, if it is close to it.
-    overCloth(p, gap) {
-      const { points, columns, rows } = this.cloth, q = this.fall(p), REACH = 3.5;
-      let best = REACH * REACH, at = -1;
+    // The closest place of the cloak, if there is one within reach: which way is out, and
+    // how far q is outside. q is a position after the fall.
+    nearCloth(q, reach) {
+      const { points, columns, rows } = this.cloth;
+      let best = reach * reach, at = -1;
       for (let j = 1; j < rows - 1; j++)
         for (let i = 1; i < columns - 1; i++) {
           const o = (j * columns + i) * 3, d = (points[o] - q[0]) ** 2 + (points[o + 1] - q[1]) ** 2 + (points[o + 2] - q[2]) ** 2;
           if (d < best) [best, at] = [d, o];
         }
-      if (at < 0) return p;
-      const get = (o) => [points[o], points[o + 1], points[o + 2]], n = unit(cross(sub(get(at + 3), get(at - 3)), sub(get(at + columns * 3), get(at - columns * 3))));
-      const missing = gap - dot(sub(q, get(at)), n);
-      return missing > 0 ? this.unfall(add(q, n, missing)) : p;
+      if (at < 0) return null;
+      const get = (o) => [points[o], points[o + 1], points[o + 2]], out = unit(cross(sub(get(at + 3), get(at - 3)), sub(get(at + columns * 3), get(at - columns * 3))));
+      const outside = dot(sub(q, get(at)), out);
+      return { out, outside, beside: Math.sqrt(Math.max(0, best - outside * outside)) };
+    }
+    // Moves a position to the outer side of the cloak, if it is close to it.
+    overCloth(p, gap) {
+      const q = this.fall(p), near = this.nearCloth(q, 3.5), missing = near ? gap - near.outside : 0;
+      return missing > 0 ? this.unfall(add(q, near.out, missing)) : p;
+    }
+    // The cloak lies on the clothes and presses them to the body. What is a little outside
+    // of it moves to its inner side. What is far outside, as a raised arm, stays there, and
+    // also what is beside the edge of the cloak. The clothes never go into the skin: most
+    // is how far they can move. from is the first surface of the clothes.
+    pressClothes(from, gap = 0.15, reach = 2.5, most = 1.2) {
+      if (!this.cloth) return;
+      for (const { points } of this.surfaces.slice(from))
+        points.forEach((q, i) => {
+          const near = this.nearCloth(q, reach);
+          if (near && near.beside < 1.5 && near.outside > -gap) points[i] = add(q, near.out, -Math.min(most, gap + near.outside));
+        });
     }
 
     // ---- Surfaces ----
@@ -253,7 +271,8 @@
     // A limb over a middle joint. radius(t) gives [to the front, to the side],
     // and t is 1 at the joint and 2 at the end. The joint is a little round.
     // moved(t, at, out) may move a finished point. out is the way to the outside.
-    limb([a, b, c], front, radius, look, moved = null, sides = 16, rings = 28) {
+    // Only the part between the two places in range is made.
+    limb([a, b, c], front, radius, look, moved = null, sides = 16, rings = 28, range = [0, 2]) {
       const ROUND = 0.22, first = sub(b, a), second = sub(c, b);
       const centre = (t) => {
         if (Math.abs(t - 1) >= ROUND) return t < 1 ? add(a, first, t) : add(b, second, t - 1);
@@ -261,7 +280,7 @@
         return add(add(add([0, 0, 0], from, (1 - x) ** 2), b, 2 * x * (1 - x)), to, x * x);
       };
       this.surface(rings, sides, (share, angle) => {
-        const t = share * 2, bent = step(1 - ROUND, 1 + ROUND, t);
+        const t = range[0] + share * (range[1] - range[0]), bent = step(1 - ROUND, 1 + ROUND, t);
         const along = unit(add(add([0, 0, 0], unit(first), 1 - bent), unit(second), bent));
         const u = unit(add(front, along, -dot(front, along))), v = cross(along, u), [rf, rs] = radius(t, angle);
         const at = add(add(centre(t), u, Math.cos(angle) * rf), v, Math.sin(angle) * rs);

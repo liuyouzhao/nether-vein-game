@@ -75,6 +75,16 @@
         </div>
         <h2>Hair colour</h2>
         <div class="row" id="hair-colours"></div>
+        <div id="clothes">
+          <h2>Shirt</h2>
+          <div class="row" id="shirts"></div>
+          <h2>Shirt colour</h2>
+          <div class="row" id="shirt-colours"></div>
+          <h2>Legs</h2>
+          <div class="row" id="trousers"></div>
+          <h2>Legs colour</h2>
+          <div class="row" id="trouser-colours"></div>
+        </div>
         <div id="cloak">
           <h2>Cloak</h2>
           <div class="row" id="cloaks"></div>
@@ -144,6 +154,7 @@
     <script src="rendering/real-weapons.js"></script>
     <script src="rendering/real-cloth.js"></script>
     <script src="rendering/real-clothes.js"></script>
+    <script src="rendering/real-garments.js"></script>
     <script src="rendering/real-painter.js"></script>
     <script src="rendering/real-adapter.js"></script>
     <script>
@@ -177,8 +188,12 @@
         // On this page everybody starts with a cloak.
         if (!doll.worn.back.cloak) doll.wear("back", "cloak", CLOAK_COLOURS.Purple);
         hairColour = cloakColour = "";
+        clothColours = {};
+        // And with trousers.
+        if (state.adapter === "real") doll.wear("legs", "trousers", doll.worn.legs.shorts?.tint ?? CLOTHES.shorts.tints.Brown);
         showBody();
         showHair();
+        showClothes();
         showCloak();
         takeWeapons();
       }
@@ -238,6 +253,28 @@
           hairColour = tint;
           for (const layer of BODY_LAYERS) if (doll.worn.head[layer]) wear(layer)(doll.worn.head[layer].id);
         });
+      }
+      // Clothes that players can dye. The outer Layers of a slot are not drawn by the Real
+      // adapter yet, so they do not hide these.
+      const CLOTHES = {
+        shirt: { slot: "torso", box: "shirts", colours: "shirt-colours", kinds: { shirt: "Long Sleeves", "short-sleeved-shirt": "Short Sleeves" }, tints: { Linen: "#b8a888", White: "#cfc7b4", Brown: "#7a5a40", Rust: "#8a4a36", Green: "#56603f", Blue: "#4a5a70", Grey: "#77736c", Black: "#35323a" } },
+        shorts: { slot: "legs", box: "trousers", colours: "trouser-colours", kinds: { trousers: "Trousers", shorts: "Shorts" }, tints: { Brown: "#5a4836", Leather: "#6e4e34", Grey: "#5c5a55", Green: "#454b35", Blue: "#3c4860", Black: "#2e2b31", Linen: "#9a8b70" } },
+      };
+      let clothColours = {};
+      function showClothes() {
+        for (const [layer, { slot, box, colours, kinds, tints }] of Object.entries(CLOTHES)) {
+          const wear = (id) => {
+            if (id === NONE) doll.remove(slot, layer);
+            else doll.wear(slot, id, clothColours[layer]);
+            showDoll();
+          };
+          clothColours[layer] ??= doll.worn[slot][layer]?.tint ?? Object.values(tints)[0];
+          showChoices(box, { ...kinds, [NONE]: "None" }, doll.worn[slot][layer]?.id ?? NONE, wear);
+          showColours(colours, tints, clothColours[layer], (tint) => {
+            clothColours[layer] = tint;
+            if (doll.worn[slot][layer]) wear(doll.worn[slot][layer].id);
+          });
+        }
       }
       const CLOAKS = { "short-cloak": "Short", cloak: "Long", "fur-cloak": "Fur" }, FUR = "fur-cloak";
       const CLOAK_COLOURS = { Red: "#6e2a24", Rust: "#7a4a2a", Brown: "#4a3a2e", Green: "#39452f", Blue: "#2c3c52", Purple: "#443050", Grey: "#5a5753", Black: "#25232a" };
@@ -314,21 +351,24 @@
       function chooseAdapter(id) {
         state.adapter = id;
         // The Greybox has only one Build and one Face.
-        $("body").hidden = $("cloak").hidden = id !== "real";
-        // The Greybox has only one cloak.
-        const { cloak } = doll.worn.back;
-        if (cloak && !(cloak.id in ADAPTERS[id].art)) doll.wear("back", "cloak", cloak.tint);
+        $("body").hidden = $("cloak").hidden = $("clothes").hidden = id !== "real";
+        // The Greybox has only one cloak, one shirt and one pair of shorts.
+        for (const [slot, layer] of [["back", "cloak"], ["torso", "shirt"], ["legs", "shorts"]]) {
+          const item = doll.worn[slot][layer];
+          if (item && !(item.id in ADAPTERS[id].art)) doll.wear(slot, layer, item.tint);
+        }
         for (const animation of REAL_ONLY) {
           animationButtons[animation].disabled = id !== "real";
           if (id !== "real" && state.animation === animation) chooseAnimation("melee");
         }
         for (const [view, system] of Object.entries(views)) system.useAdapter(new ADAPTERS[id].create($(view)));
         showHair();
+        showClothes();
         showCloak();
         takeWeapons(true);
         mark(adapterButtons, id);
         preparedLook = "";
-        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, the cloak with its emblem, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
+        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, shirts, trousers, the cloak with its emblem, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
       }
       function chooseAnimation(id) {
         Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });
@@ -349,7 +389,7 @@
             const text = document.createElement("span"), list = document.createElement("select");
             text.textContent = layers.length > 1 && slot !== "head" ? name + ": " + layer : name;
             list.add(new Option("None", ""));
-            for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer && (!["held", "cloak"].includes(layer) || id in ADAPTERS[state.adapter].art)) list.add(new Option(kind.name, id));
+            for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer && (!["held", "cloak", "shirt", "shorts"].includes(layer) || id in ADAPTERS[state.adapter].art)) list.add(new Option(kind.name, id));
             const worn = doll.worn[slot][layer];
             list.value = worn?.id ?? "";
             list.onchange = () => {
@@ -357,6 +397,7 @@
               else doll.remove(slot, layer);
               if (layer === "held") fitWeapons(slot, list.value);
               if (layer === "cloak") showCloak();
+              if (layer in CLOTHES) showClothes();
               showLayers();
             };
             line.append(text, list);
@@ -366,6 +407,7 @@
       // The colour the character already uses for this item, or a neutral one.
       function tintFor(slot, layer, id) {
         if (layer === "cloak" && cloakColour) return id === FUR ? furColour : cloakColour;
+        if (clothColours[layer]) return clothColours[layer];
         const own = TEST_CHARACTERS[state.character].create().worn;
         const same = own[slot][layer] ?? (id === "robe" || id === "cloak" ? own.head.headgear : null);
         return same?.tint ?? "#8a7a66";
@@ -517,6 +559,7 @@
       $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
       showBody();
       chooseAdapter("real");
+      chooseCharacter("hero");
       requestAnimationFrame(draw);
     </script>
   </body>

@@ -22,9 +22,10 @@
     // A surface with lift is painted as if it was this much closer where its outer side
     // is seen, and this much farther away where its inner side is seen.
     //
-    // print is what is on cloth: first is its first point, places are two numbers for
-    // every point: across from the middle, and down from the upper edge. emblem is null
-    // or { size, cover, ink, down, half }: its pixels, colour, middle and half its size.
+    // print is what is on cloth. places are two numbers for every point: across from the
+    // middle, and down from the upper edge. They are NaN where there is no cloth. emblem
+    // is null or { size, cover, ink, down, half }: its pixels, colour, middle and half its
+    // size. It is only on the points from first to end.
     const NUMBERS = 10;
     function project({ surfaces, values }, facing, scale) {
       const angle = (facing * Math.PI) / 4, a = (Math.cos(angle) - Math.sin(angle)) * HALF_ROOT, b = (Math.cos(angle) + Math.sin(angle)) * HALF_ROOT;
@@ -121,10 +122,10 @@
         // Direction, colour and shine follow each other in both lists.
         for (let c = 0; c < 7; c++) data[at * SIZE + c] = u * points[p + 3 + c] + v * points[q + 3 + c] + w * points[r + 3 + c];
         data[at * SIZE + 7] = fines[at];
-        const first = print ? p / NUMBERS - print.first : -1;
-        if (first < 0 || first * 2 >= print.places.length) continue;
-        const { places } = print, second = q / NUMBERS - print.first, third = r / NUMBERS - print.first;
-        printOn(data, at * SIZE + 3, print.emblem, u * places[first * 2] + v * places[second * 2] + w * places[third * 2], u * places[first * 2 + 1] + v * places[second * 2 + 1] + w * places[third * 2 + 1], scale);
+        if (!print) continue;
+        const { places } = print, first = p / NUMBERS, second = q / NUMBERS, third = r / NUMBERS;
+        if (places[first * 2] !== places[first * 2]) continue;
+        printOn(data, at * SIZE + 3, first >= print.first && first < print.end ? print.emblem : null, u * places[first * 2] + v * places[second * 2] + w * places[third * 2], u * places[first * 2 + 1] + v * places[second * 2 + 1] + w * places[third * 2 + 1], scale);
       }
       // The colours and the shine of the same surfaces in other colours.
       const recolour = (values) => {

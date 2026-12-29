@@ -24,6 +24,9 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 
 - The body wears underwear and is always drawn.
 - Hair is a replaceable part of the body.
+- There are two shirts, Long-Sleeved Shirt and Short-Sleeved Shirt. Both reach the top of the thigh, outside the trousers. A mail shirt has the same length.
+- Shorts and Trousers are on the same Layer, so only one of them can be worn.
+- Players can only dye cloth: linen cloaks, shirts, trousers, shoes and boots. The colours of all other equipment belong to its definition.
 - There are three cloaks: Short Cloak, Long Cloak and Fur Cloak. Only the two linen ones show the emblem of the Party.
 
 ## hide_lower_layers
