@@ -91,6 +91,11 @@
           <div class="row" id="mail-shirts-colours"></div>
           <div class="row" id="mail-leggings"></div>
           <div class="row" id="mail-leggings-colours"></div>
+          <h2>Plate</h2>
+          <div class="row" id="plates"></div>
+          <div class="row" id="plates-colours"></div>
+          <div class="row" id="plate-leggings"></div>
+          <div class="row" id="plate-leggings-colours"></div>
         </div>
         <div id="cloak">
           <h2>Cloak</h2>
@@ -162,6 +167,7 @@
     <script src="rendering/real-cloth.js"></script>
     <script src="rendering/real-clothes.js"></script>
     <script src="rendering/real-garments.js"></script>
+    <script src="rendering/real-armour.js"></script>
     <script src="rendering/real-painter.js"></script>
     <script src="rendering/real-adapter.js"></script>
     <script>
@@ -197,7 +203,11 @@
         hairColour = cloakColour = "";
         clothColours = {};
         // And with trousers.
-        if (state.adapter === "real") doll.wear("legs", "trousers", doll.worn.legs.shorts?.tint ?? clothesOn("legs", "shorts").tints.Brown);
+        if (state.adapter === "real") {
+          doll.wear("legs", "trousers", doll.worn.legs.shorts?.tint ?? clothesOn("legs", "shorts").tints.Brown);
+          // Plate has the colour of a metal here.
+          for (const slot of ["torso", "legs"]) if (doll.worn[slot].plate) doll.worn[slot].plate.tint = METALS.Iron;
+        }
         showBody();
         showHair();
         showClothes();
@@ -261,7 +271,7 @@
           for (const layer of BODY_LAYERS) if (doll.worn.head[layer]) wear(layer)(doll.worn.head[layer].id);
         });
       }
-      // Players can dye cloth. The colours of mail belong to the definition of an item, and
+      // Players can dye cloth. The colours of mail and plate belong to the definition of an item, and
       // here they show what the tint can do.
       const METALS = { Iron: "#8b8e94", "Dark Iron": "#5b5e64", Steel: "#b4b9c2", Rusty: "#7a5a44", Bronze: "#94713f", Gold: "#c29a45", Black: "#3a3b42" };
       const CLOTHES = [
@@ -269,6 +279,8 @@
         { slot: "legs", layer: "shorts", box: "trousers", kinds: { trousers: "Trousers", shorts: "Shorts" }, tints: { Brown: "#5a4836", Leather: "#6e4e34", Grey: "#5c5a55", Green: "#454b35", Blue: "#3c4860", Black: "#2e2b31", Linen: "#9a8b70" } },
         { slot: "torso", layer: "mail", box: "mail-shirts", kinds: { "mail-shirt": "Mail Shirt" }, tints: METALS },
         { slot: "legs", layer: "mail", box: "mail-leggings", kinds: { "mail-leggings": "Mail Leggings" }, tints: METALS },
+        { slot: "torso", layer: "plate", box: "plates", kinds: { breastplate: "Breastplate", "plate-armour": "Full Plate" }, tints: METALS },
+        { slot: "legs", layer: "plate", box: "plate-leggings", kinds: { "plate-leggings": "Plate Leggings" }, tints: METALS },
       ];
       const clothesOn = (slot, layer) => CLOTHES.find((c) => c.slot === slot && c.layer === layer);
       let clothColours = {};
@@ -387,7 +399,7 @@
         takeWeapons(true);
         mark(adapterButtons, id);
         preparedLook = "";
-        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, shirts, trousers, mail, the cloak with its emblem, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
+        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, shirts, trousers, mail, plate, the cloak with its emblem, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
       }
       function chooseAnimation(id) {
         Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });

@@ -684,15 +684,23 @@
     placeOnHead(m, once([name, bodyType, face, skin, tint].join(), () => shapes((add) => make(add, (t, angle) => onFace(bodyType, FACES[face], rgb(skin), t, (angle + 2 * Math.PI) % (2 * Math.PI)), rgb(tint)))));
   };
 
+  // No clothes lie on these surfaces. See real-painter.js.
+  const bare = (m, from) => m.surfaces.slice(from).forEach((surface) => (surface.bare = true));
   // The body in two parts, because they are separate pictures in the sheets.
   const PARTS = {
     body(m, tint) {
       const skin = rgb(tint);
       trunk(m, skin);
       limbs(m, skin);
+      const from = m.surfaces.length;
       neck(m, skin);
+      bare(m, from);
     },
-    head: (m, tint) => head(m, rgb(tint)),
+    head(m, tint) {
+      const from = m.surfaces.length;
+      head(m, rgb(tint));
+      bare(m, from);
+    },
   };
   const ART = {
     body(m, tint) {

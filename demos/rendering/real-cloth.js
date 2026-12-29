@@ -17,17 +17,23 @@
   // How fast the air comes from the front.
   const WIND = { walk: 60, run: 150 };
 
+  // Full Plate makes the body larger, so the cloak needs more room: on the trunk, on the
+  // shoulders, and on the upper arms. All other equipment fits below every cloak.
+  const PLATE = { trunk: 0.8, shoulder: 1.5, arm: 0.8 }, NONE = { trunk: 0, shoulder: 0, arm: 0 };
+  const wearsPlate = ({ layers }) => layers.some((l) => l.art === "plate-armour");
+  const roomFor = (figure) => (wearsPlate(figure) ? PLATE : NONE);
+
   // ---- What the cloth hangs on ----
   // The upper edge, from the left shoulder over the back of the neck to the right one.
   function edgeOf(m) {
-    const { size } = m, h = size.height, thick = size.trunkUnit * 0.29 * size.build.neck + 0.7;
+    const { size } = m, h = size.height, room = roomFor(m.figure), thick = size.trunkUnit * 0.29 * size.build.neck + 0.7;
     const back = [-thick - 0.5, 0, size.neck - 0.002 * h];
     const shoulder = (s) => {
       const { shoulder: joint, elbow } = m.arms[s], arm = unit(sub(elbow, joint)), raised = Math.min(1, Math.max(0, arm[2] + 1));
       // In front of the shoulder, so that the cloth covers it. A raised arm pushes it back.
       let way = m.direction([0.95 - 1.5 * raised, 0.42 * s, 0.15 + 0.6 * raised]);
       way = unit(add(way, arm, -Math.max(0, dot(way, arm))));
-      return add(joint, way, curve(size.limbs.arm, 0.12) * curve(size.build.arm, 0.12) * h + GAP);
+      return add(joint, way, curve(size.limbs.arm, 0.12) * curve(size.build.arm, 0.12) * h + GAP + room.shoulder);
     };
     const ends = { 1: shoulder(1), "-1": shoulder(-1) }, points = [];
     for (let i = 0; i < COLUMNS; i++) {
@@ -47,7 +53,7 @@
   // so that the shape between two frames is only a mix of both.
   const SLICES = 9;
   function bodyOf(m, thick = 0) {
-    const { size, arms, legs, palms } = m, h = size.height, slices = [], cones = [];
+    const { size, arms, legs, palms } = m, h = size.height, room = roomFor(m.figure), slices = [], cones = [];
     const [low, high] = NV.realTrunk.ends(size);
     for (let i = 0; i < SLICES; i++) {
       const t = 0.04 + (0.9 * i) / (SLICES - 1), z = low + (high - low) * t;
@@ -58,14 +64,14 @@
         width = Math.max(width, w);
       }
       const at = m.fall(m.lean([0, 0, z])), front = unit(sub(m.fall(m.lean([1, 0, z])), at)), right = unit(sub(m.fall(m.lean([0, 1, z])), at));
-      slices.push(...at, ...front, ...right, depth + GAP + thick, width + GAP + thick);
+      slices.push(...at, ...front, ...right, depth + GAP + thick + room.trunk, width + GAP + thick + room.trunk);
     }
     const cone = (a, b, ra, rb) => cones.push(...m.fall(a), ...m.fall(b), ra + GAP + thick, rb + GAP + thick);
     const arm = (t) => curve(size.limbs.arm, t) * curve(size.build.arm, t) * h, leg = (t) => curve(size.limbs.leg, t) * curve(size.build.leg, t) * h;
     for (const s of [1, -1]) {
       const thickest = add(arms[s].shoulder, sub(arms[s].elbow, arms[s].shoulder), 0.3);
-      cone(arms[s].shoulder, thickest, arm(0.06) + ROUND, arm(0.3) + ROUND * 0.5);
-      cone(thickest, arms[s].elbow, arm(0.3), arm(1));
+      cone(arms[s].shoulder, thickest, arm(0.06) + ROUND + room.shoulder, arm(0.3) + ROUND * 0.5 + room.arm);
+      cone(thickest, arms[s].elbow, arm(0.3) + room.arm, arm(1));
       cone(arms[s].elbow, arms[s].wrist, arm(1.2), arm(1.8));
       cone(arms[s].wrist, add(arms[s].wrist, palms[s].along, 0.05 * h), arm(1.9), 1);
       cone(legs[s].hip, legs[s].knee, leg(0.3), leg(1));
@@ -273,8 +279,8 @@
       const m = new NV.RealFigure({ ...figure, frame }, true);
       return { top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m, cloak.thick), swinging };
     });
-    // The size of a cloak depends on the body only, and not on what the hands hold.
-    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0, layers: [] }, true), cloak);
+    // The size of a cloak depends on the body and on plate, and not on what the hands hold.
+    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0, layers: figure.layers.filter((l) => l.slot === "torso") }, true), cloak);
     cloth.drag = cloak.drag;
     const state = { x: cloth.start.slice(), old: new Float64Array(cloth.count * 3), v: new Float64Array(cloth.count * 3), touched: new Uint8Array(cloth.count) };
     // From one frame to the next one.
@@ -343,7 +349,7 @@
   const known = new Map(), started = new Map(), MOST = 80;
   function keyOf(figure) {
     const { bodyType, build, animation, attackHand, layers } = figure, held = layers.filter((l) => l.slot === "mainHand" || l.slot === "offHand").map((l) => l.slot + l.art).sort();
-    return [bodyType, build, animation, attackHand, figure.layers.find((l) => l.slot === "back").art, ...held].join();
+    return [bodyType, build, animation, attackHand, figure.layers.find((l) => l.slot === "back").art, wearsPlate(figure), ...held].join();
   }
   // Works on the cloth of a figure for some milliseconds. Returns true when it is ready.
   function prepareCloth(figure, milliseconds) {

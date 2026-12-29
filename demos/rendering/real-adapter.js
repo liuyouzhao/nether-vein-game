@@ -13,7 +13,7 @@
 //
 // RealAdapter.preload() paints many Animations before they are needed.
 ((NV) => {
-  const { BEARDS, RealFigure, CLOAKS, REAL_ART, FRAME_COUNT, FACINGS, realPainter } = NV;
+  const { BEARDS, EQUIPMENT, RealFigure, CLOAKS, REAL_ART, FRAME_COUNT, FACINGS, realPainter } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53;
   const MAX_CACHED_PIXELS = 24e6, MAX_THREADS = 6;
 
@@ -30,7 +30,7 @@
   }
   // What real-painter.js calls a part, or null when it belongs to the part before it.
   const KINDS = { body: "body", back: "cloak", head: "hair", mainHand: "held", offHand: "held" };
-  const kindOf = ({ slot, art }) => (BEARDS[art] ? null : (KINDS[slot] ?? "worn"));
+  const kindOf = ({ slot, art }) => (BEARDS[art] ? null : slot === "torso" && EQUIPMENT[art]?.layer === "plate" ? "plate" : (KINDS[slot] ?? "worn"));
 
   // ---- Models ----
   // The surfaces of a figure as lists of numbers, as real-painter.js needs them.
@@ -50,12 +50,12 @@
     // Cloth has threads, mail has rings, and a cloak can have an emblem. Every point of
     // cloth and mail has a place on it.
     let print = null;
-    for (const { points, normals, colors, shines, rings, sides, fine, lift = 0, places, mail, part } of model.surfaces) {
-      surfaces.push({ start: o / 10, rings, sides, fine, lift, part });
+    for (const { points, normals, colors, shines, rings, sides, fine, lift = 0, places, mail, plate, part, arm = false, bare = false } of model.surfaces) {
+      surfaces.push({ start: o / 10, rings, sides, fine, lift, part, arm, bare });
       if (places) {
         print ??= { ...model.print, places: new Float32Array(values.length / 5).fill(NaN), mail: new Uint8Array(values.length / 10) };
         print.places.set(places, o / 5);
-        if (mail) print.mail.fill(1, o / 10, o / 10 + points.length);
+        if (mail || plate) print.mail.fill(mail ? 1 : 2, o / 10, o / 10 + points.length);
         if (places === model.print?.places) Object.assign(print, { first: o / 10, end: o / 10 + points.length });
       }
       for (let i = 0; i < points.length; i++) {

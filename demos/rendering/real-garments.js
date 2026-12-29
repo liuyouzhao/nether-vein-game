@@ -96,12 +96,14 @@
   // The rows of a shirt from the neck down to the hem: { points, y, kind }. Around the
   // chest it is stretched over the body, and below the waist over both thighs, wherever
   // they are.
+  // gap is the distance of two rows, slope is how fast it gets narrower below the chest, and
+  // neckline gives the upper edge for every angle.
   // hem is how far the shirt reaches down the thighs, as a share of their length. A cropped
   // shirt ends just below the waist.
-  function shirtRows(m, { loose, hem, cropped, folds, thick }) {
+  function shirtRows(m, { loose, hem, cropped, folds, thick, gap = 0.8, slope = 0.4, neckline }) {
     const { size, female } = m, [low, high] = NV.realTrunk.ends(size), tall = high - low, waist = waistOf(m);
-    const TOP = female ? 0.93 : 0.945, STEP = 0.8, rows = [];
-    const upper = Math.round(((TOP - waist) * tall) / STEP), HANG = 0.4;
+    const TOP = female ? 0.93 : 0.945, STEP = gap, rows = [];
+    const upper = Math.round(((TOP - waist) * tall) / STEP), HANG = slope;
     const section = (t) => Array.from({ length: COLUMNS }, (_, k) => {
       const angle = (k / COLUMNS) * TAU, [depth, width] = NV.realTrunk.section(m, t, angle);
       return [Math.cos(angle) * depth, Math.sin(angle) * width, low + tall * t];
@@ -113,7 +115,7 @@
       return outlines[n][k] + (outlines[n + 1][k] - outlines[n][k]) * (x - n);
     };
     // The neckline is lower in front.
-    const topAt = (angle) => TOP - (female ? 0.085 : 0.075) * (0.5 + 0.5 * Math.cos(angle)) ** 1.6;
+    const topAt = neckline ?? ((angle) => TOP - (female ? 0.085 : 0.075) * (0.5 + 0.5 * Math.cos(angle)) ** 1.6);
     let before = null;
     for (let j = 0; j <= upper; j++) {
       const share = j / upper, tied = step(2.6 / (upper * STEP), 0, 1 - share), t = TOP + (waist - TOP) * share;
@@ -226,6 +228,7 @@
           note(fromFront(angle) * shoulder.most * h, t * 6);
           return shoulder.radius(t, angle).map((r) => r + 0.36 * step(0, 0.25, t));
         }, (t, angle) => ({ color: dyed(color, angle, t * 6, 0.7), shine: 0.03 }), (t, at, out) => add(at, out, -inside(at)), sleeve ? 24 : 40, sleeve ? 30 : 56));
+      m.surfaces.at(-1).arm = true;
       cloth(m, (note) =>
         m.surface(sleeve ? 28 : 56, sleeve ? 24 : 40, (t, angle) => {
           // Round at both ends, and straight between them.
@@ -245,6 +248,8 @@
         },
         dirt: (t) => (long ? 0.25 * step(1.6, 1.93, t) : 0),
       });
+      // The arms can be in front of a breastplate that is worn over the shirt.
+      if (sleeve) m.surfaces.at(-1).arm = true;
     }
   }
 
@@ -283,6 +288,7 @@
     for (const surface of m.surfaces.slice(from)) Object.assign(surface, { mail: true, shines: surface.shines.map(() => 0.75) });
   };
 
+  NV.realGarments = { COLUMNS, shirtRows, waistOf, around, cloud };
   Object.assign(NV.REAL_ART, {
     "mail-shirt": mail((m, tint) => shirt(m, tint, { sleeve: 1.9, folds: 0.45, thick: 0.3 })),
     "mail-leggings": mail((m, tint) => trousers(m, tint, { leg: 1.9, folds: 0.45 })),

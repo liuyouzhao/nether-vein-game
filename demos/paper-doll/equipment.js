@@ -37,12 +37,14 @@
     "short-sleeved-shirt": kind("Short-Sleeved Shirt", ["torso"], "shirt"),
     "cropped-shirt": kind("Cropped Shirt", ["torso"], "shirt"),
     "mail-shirt": kind("Mail Shirt", ["torso"], "mail", true),
-    "plate-armour": kind("Plate armour", ["torso"], "plate"),
+    // Only the Real adapter draws the breastplate.
+    breastplate: kind("Breastplate", ["torso"], "plate"),
+    "plate-armour": kind("Full Plate", ["torso"], "plate"),
     robe: kind("Robe", ["torso"], "robe", true),
     shorts: kind("Shorts", ["legs"], "shorts"),
     trousers: kind("Trousers", ["legs"], "shorts"),
     "mail-leggings": kind("Mail Leggings", ["legs"], "mail", true),
-    "plate-leggings": kind("Plate leggings", ["legs"], "plate"),
+    "plate-leggings": kind("Plate Leggings", ["legs"], "plate"),
     boots: kind("Boots", ["feet"], "footwear"),
     shoes: kind("Shoes", ["feet"], "footwear"),
     // The emblem of the Party is only on linen cloaks.

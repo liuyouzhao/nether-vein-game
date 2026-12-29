@@ -26,6 +26,7 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - Hair is a replaceable part of the body.
 - There are three shirts, and all are outside the trousers. The Long-Sleeved Shirt and the Short-Sleeved Shirt reach the top of the thigh. The Cropped Shirt has almost no sleeves and ends just below the waist.
 - A mail shirt has the same length as the Long-Sleeved Shirt, so it covers all shirts. Mail leggings are very tight.
+- There are two kinds of plate for the torso. The Breastplate has no arms. Full Plate is the same breastplate with round shoulders and plates on the upper arms, and the forearms stay free. Both have a skirt of plates that covers half of the thigh. Plate Leggings cover the thigh, the knee and the shin.
 - Shorts and Trousers are on the same Layer, so only one of them can be worn.
 - Players can only dye cloth: linen cloaks, shirts, trousers, shoes and boots. The colours of all other equipment belong to its definition.
 - There are three cloaks: Short Cloak, Long Cloak and Fur Cloak. Only the two linen ones show the emblem of the Party.
@@ -64,7 +65,9 @@ The Real adapter does not need the Facing. It paints every part alone, and a par
 3. Legs, feet, torso, each from the inside to the outside
 4. In front of the body: cloak, hair, held items
 
-So long hair always lies on the cloak.
+So long hair always lies on the cloak. Sleeves that are in front of a breastplate are drawn again after it.
+
+Every cloak has two versions: one with more room for the shoulders of Full Plate, and one for everything else. This doubles the number of cloak pictures. It can be optimized later.
 
 ## Animations
 

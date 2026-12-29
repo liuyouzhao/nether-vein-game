@@ -27,7 +27,8 @@
     //
     // print is what is on cloth. places are two numbers for every point: across from the
     // middle, and down from the upper edge. They are NaN where there is no cloth.
-    // mail is 1 for every point of mail, which has iron rings in the place of threads. emblem
+    // mail is 1 for every point of mail, which has iron rings in the place of threads, and 2
+    // for every point of plate, which has dents and scratches. emblem
     // is null or { size, cover, ink, down, half }: its pixels, colour, middle and half its
     // size. It is only on the points from first to end.
     const NUMBERS = 10;
@@ -87,13 +88,32 @@
       data[o + 6] *= 1 + visible * (1.9 * wire - 1);
     }
 
+    // Plate was made with a hammer, and it was used: flat dents, thin scratches, and small
+    // stains.
+    const smoothNoise = (x, y) => {
+      const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+      const top = noise(i, j) + (noise(i + 1, j) - noise(i, j)) * a, low = noise(i, j + 1) + (noise(i + 1, j + 1) - noise(i, j + 1)) * a;
+      return top + (low - top) * b;
+    };
+    function dentsOn(data, o, x, y, scale) {
+      const DENT = 0.13, visible = Math.min(1, scale / 5);
+      data[o] += DENT * (smoothNoise(x * 0.75 + 3, y * 0.75) - 0.5);
+      data[o + 2] += DENT * (smoothNoise(x * 0.75 + 41, y * 0.75 + 17) - 0.5);
+      let shade = 0.93 + 0.14 * smoothNoise(x * 2.6, y * 2.6 + 9) - 0.25 * Math.max(0, smoothNoise(x * 0.9 + 70, y * 1.3) - 0.62) / 0.38;
+      for (const [a, b, seed] of [[0.8, 0.6, 5], [0.35, -0.94, 23]]) {
+        const across = x * a + y * b, along = x * b - y * a, line = Math.floor(across / 0.1), long = noise(line, Math.floor(along / 2.1) + seed);
+        if (long > 0.985) shade += (long > 0.993 ? 0.22 : -0.2) * visible;
+      }
+      for (let c = 3; c < 6; c++) data[o + c] *= shade;
+    }
+
     // For every pixel: depth, and direction (3), colour (3), shine and fine of the
     // closest surface. First only the closest triangle of every pixel is found.
     const SIZE = 8, EMPTY = -1e9;
     function rasterize(surfaces, { points, box }, width, height, named = false, print = null, scale = 1) {
       const n = width * height, depth = new Float32Array(n).fill(EMPTY), data = new Float32Array(n * SIZE);
-      const parts = named ? new Uint8Array(n) : null;
-      let part = 0;
+      const parts = named ? new Uint8Array(n) : null, arms = surfaces.some((s) => s.arm) ? new Uint8Array(n) : null;
+      let part = 0, onArm = 0;
       const corners = new Int32Array(n * 3), shares = new Float32Array(n * 2), fines = new Uint8Array(n);
       const triangle = (p, q, r, fine) => {
         const px = points[p] - box.left, qx = points[q] - box.left, rx = points[r] - box.left;
@@ -114,6 +134,7 @@
             if (d <= depth[at]) continue;
             depth[at] = d;
             if (parts) parts[at] = part;
+            if (arms) arms[at] = onArm;
             corners[at * 3] = p;
             corners[at * 3 + 1] = q;
             corners[at * 3 + 2] = r;
@@ -122,8 +143,9 @@
             fines[at] = fine;
           }
       };
-      for (const { start, rings, sides, fine, part: name = 0 } of surfaces) {
+      for (const { start, rings, sides, fine, part: name = 0, arm } of surfaces) {
         part = name;
+        onArm = arm ? 1 : 0;
         for (let i = 0; i < rings; i++)
           for (let k = 0; k < sides; k++) {
             const first = start + i * sides, a = (first + k) * NUMBERS, b = (first + ((k + 1) % sides)) * NUMBERS, c = a + sides * NUMBERS, d = b + sides * NUMBERS;
@@ -142,7 +164,7 @@
         if (places[first * 2] !== places[first * 2]) continue;
         const X = u * places[first * 2] + v * places[second * 2] + w * places[third * 2], Y = u * places[first * 2 + 1] + v * places[second * 2 + 1] + w * places[third * 2 + 1];
         if (print.mail[first]) {
-          ringsOn(data, at * SIZE, X, Y, scale);
+          (print.mail[first] === 1 ? ringsOn : dentsOn)(data, at * SIZE, X, Y, scale);
           continue;
         }
         printOn(data, at * SIZE + 3, first >= print.first && first < print.end ? print.emblem : null, X, Y, scale);
@@ -155,7 +177,7 @@
           for (let c = 3; c < 7; c++) data[at * SIZE + c] = u * values[p + 3 + c] + v * values[q + 3 + c] + w * values[r + 3 + c];
         }
       };
-      return { depth, data, parts, recolour };
+      return { depth, data, parts, arms, recolour };
     }
 
     // The 25 pixels around a pixel, up to this distance: [right, down, right, ...].
@@ -285,6 +307,19 @@
           const mirrored = nx * HALF[0] + ny * HALF[1] + nz * HALF[2];
           // Below this, the gloss cannot be seen.
           const gloss = mirrored > 0.7 ? data[o + 6] * mirrored ** 26 * (1 - shadow) * 0.4 : 0;
+          // Polished metal has a shine of 2. It mirrors the bright sky, the dark ground, and
+          // the light.
+          const metal = data[o + 6] >= 1.95;
+          if (metal) {
+            const twice = 2 * eye, up = twice * nz - EYE[2], right = twice * nx, toViewer = twice * ny - EYE[1];
+            const sky = Math.max(0, Math.min(1, (up + 0.25) / 1.1)), sun = Math.max(0, right * LIGHT[0] + toViewer * LIGHT[1] + up * LIGHT[2]);
+            const mirror = 0.1 + 0.42 * sky * sky * (3 - 2 * sky) + (1 - 0.85 * shadow) * (0.75 * sun ** 5 + 1.5 * sun ** 40);
+            for (let c = 0; c < 3; c++) {
+              const base = lookUp(LINEAR, Math.max(0, data[o + 3 + c])), sum = base * (WARM[c] * (0.3 * lit + mirror * 0.95) + SKY[c] * open) * (0.35 + 0.65 * open) + COLD[c] * rim * (0.2 + base) * 0.7 * open * open;
+              color[at * 3 + c] = lookUp(SHOWN, Math.sqrt((sum * (1 + sum * 0.35)) / (1 + sum)));
+            }
+            continue;
+          }
           const grey = (data[o + 3] + data[o + 4] + data[o + 5]) / 3;
           for (let c = 0; c < 3; c++) {
             // Colours are a little grey, as in poor light.
@@ -406,8 +441,11 @@
     //   body, legs, feet, torso      from the inside to the outside
     //   cloak, hair, held items      only what is in front of the body
     //
+    // Sleeves can be in front of a breastplate, so they are drawn again after it. Their
+    // surfaces have arm: true.
+    //
     // model.parts are the kinds of the parts, from the inside to the outside: "body",
-    // "worn", "cloak", "hair" or "held". Every surface has the number of its part.
+    // "worn", "plate", "cloak", "hair" or "held". Every surface has the number of its part.
     paint.doll = (model, facing, scale) => {
       const smooth = smoothFor(scale), shape = project(model, facing, scale * smooth), { box } = shape, [w, h] = roundBox(box, smooth);
       const width = w * smooth, height = h * smooth, unitSize = scale * smooth, n = width * height;
@@ -440,13 +478,16 @@
         return out;
       };
       const only = (kind) => parts.filter((p) => p.kind === kind), body = closest([parts[0]]);
-      // Clothes are a little wider than the body, so beside the body its edge counts. Hair
-      // is only behind the body when it is clearly behind this edge.
-      const [beside, close] = widened(body, width, height, [5 * unitSize, 1.2 * unitSize]), cloak = closest(only("cloak")), held = closest(only("held")), aroundHeld = closest([...only("cloak"), ...only("hair")]);
+      // Clothes are a little wider than the body, so beside the body its edge counts. Only
+      // the head and the neck, which are bare, have no clothes. Hair is only behind the body
+      // when it is clearly behind this edge.
+      const dressed = { place: parts[0].place, pixels: rasterize(model.surfaces.filter((s) => s.part === 0 && !s.bare), { points: shape.points, box: parts[0].place }, parts[0].place.w * smooth, parts[0].place.h * smooth) };
+      const [edge] = widened(closest([dressed]), width, height, [5 * unitSize]), [beside, close] = widened(body, width, height, [5 * unitSize, 1.2 * unitSize]), cloak = closest(only("cloak")), held = closest(only("held")), aroundHeld = closest([...only("cloak"), ...only("hair")]);
       const FRONT = {
         body: () => true,
         worn: (d, at) => d >= body[at],
-        cloak: (d, at) => d >= beside[at],
+        plate: (d, at) => d >= body[at],
+        cloak: (d, at) => d >= (body[at] === EMPTY ? edge[at] : body[at]),
         hair: (d, at) => d >= (body[at] === EMPTY ? beside[at] - 2.5 : body[at]),
         held: (d, at) => d >= close[at] && d >= aroundHeld[at],
       };
@@ -455,12 +496,19 @@
       const pictures = [], add = (part, test) => {
         const { pixels: { depth }, place, kind } = part, W = place.w * smooth, shown = new Uint8Array(depth.length);
         for (let y = 0, at = 0; y < place.h * smooth; y++)
-          for (let x = 0, to = (y + place.y * smooth) * width + place.x * smooth; x < W; x++, at++, to++) if (depth[at] !== EMPTY && (kind !== "held" || depth[at] >= held[to]) && test(depth[at], to)) shown[at] = 1;
+          for (let x = 0, to = (y + place.y * smooth) * width + place.x * smooth; x < W; x++, at++, to++) if (depth[at] !== EMPTY && (kind !== "held" || depth[at] >= held[to]) && test(depth[at], to, at)) shown[at] = 1;
         pictures.push({ part, shown });
       };
-      for (const part of [...parts].reverse()) if (part.kind !== "body" && part.kind !== "worn") add(part, () => true);
+      for (const part of [...parts].reverse()) if (["cloak", "hair", "held"].includes(part.kind)) add(part, () => true);
       for (const part of only("held")) add(part, (d, at) => d >= cloak[at]);
-      for (const part of parts) add(part, FRONT[part.kind]);
+      parts.forEach((part, i) => {
+        add(part, FRONT[part.kind]);
+        if (part.kind !== "plate") return;
+        // The plate on an arm is always outside of the sleeve of the same arm.
+        const plate = closest([part]), OTHER_ARM = 2.5, { arms } = part.pixels, W = part.place.w * smooth;
+        if (arms) for (let y = 0, at = 0; y < part.place.h * smooth; y++) for (let x = 0, to = (y + part.place.y * smooth) * width + part.place.x * smooth; x < W; x++, at++, to++) if (arms[at]) plate[to] += OTHER_ARM;
+        for (const inner of parts.slice(1, i)) if (inner.pixels.arms) add(inner, (d, to, at) => inner.pixels.arms[at] && d >= body[to] && d >= plate[to]);
+      });
 
       // From front to back: only what no other picture covers needs light.
       const covered = new Uint8Array(w * h);
