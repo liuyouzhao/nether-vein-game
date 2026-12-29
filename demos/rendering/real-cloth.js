@@ -13,6 +13,7 @@
   const STEP = 0.012, REPEATS = 9;
   const OVER = 6; // This many rows lie on the shoulders.
   const RISE = 0.6; // How far the other rows stay below them, as a share of their length.
+  const ROUND = 0.5; // More room on the round shoulder, where the grid is too coarse for it.
   const GAP = 0.45; // Between the cloth and the skin.
   // How fast the air comes from the front.
   const WIND = { walk: 60, run: 150 };
@@ -64,7 +65,7 @@
     const arm = (t) => curve(size.limbs.arm, t) * curve(size.build.arm, t) * h, leg = (t) => curve(size.limbs.leg, t) * curve(size.build.leg, t) * h;
     for (const s of [1, -1]) {
       const thickest = add(arms[s].shoulder, sub(arms[s].elbow, arms[s].shoulder), 0.3);
-      cone(arms[s].shoulder, thickest, arm(0.06), arm(0.3));
+      cone(arms[s].shoulder, thickest, arm(0.06) + ROUND, arm(0.3) + ROUND * 0.5);
       cone(thickest, arms[s].elbow, arm(0.3), arm(1));
       cone(arms[s].elbow, arms[s].wrist, arm(1.2), arm(1.8));
       cone(arms[s].wrist, add(arms[s].wrist, palms[s].along, 0.05 * h), arm(1.9), 1);
@@ -139,8 +140,28 @@
     };
   }
 
+  // The arms of a walking or running body swing back, and an elbow is thin enough to slip
+  // between two points. So all cloth behind an arm stays behind it.
+  const CONES = 6, ARM = 4; // Cones of one side of the body, and those of its arm.
+  function behindArms(x, o, cones) {
+    const AROUND = 1.1, DEEP = 9;
+    let touched = false;
+    for (let k = 0; k < CONES * 2; k++) {
+      if (k % CONES >= ARM) continue;
+      const c = k * 8, dy = cones[c + 4] - cones[c + 1], dz = cones[c + 5] - cones[c + 2];
+      const t = Math.min(1, Math.max(0, ((x[o + 1] - cones[c + 1]) * dy + (x[o + 2] - cones[c + 2]) * dz) / (dy * dy + dz * dz || 1)));
+      const r = cones[c + 6] + (cones[c + 7] - cones[c + 6]) * t + AROUND, d = (x[o + 1] - cones[c + 1] - dy * t) ** 2 + (x[o + 2] - cones[c + 2] - dz * t) ** 2;
+      if (d >= r * r) continue;
+      const behind = cones[c] + (cones[c + 3] - cones[c]) * t - Math.sqrt(r * r - d);
+      if (x[o] <= behind || x[o] > behind + DEEP) continue;
+      x[o] = behind;
+      touched = true;
+    }
+    return touched;
+  }
+
   // Moves a point out of the body. Returns true when it touched something.
-  function pushOut(x, o, { slices, cones }) {
+  function pushOut(x, o, { slices, cones, swinging }) {
     let touched = false, best = 1e9, bestK = 0, bestT = 0;
     const px = x[o], py = x[o + 1], pz = x[o + 2];
     // The closest place on the middle of the trunk.
@@ -174,6 +195,7 @@
       x[o + 2] += nz * grow;
       touched = true;
     }
+    if (swinging && o >= (OVER + 2) * COLUMNS * 3) touched = behindArms(x, o, cones) || touched;
     const FLOOR = 0.45;
     if (x[o + 2] < FLOOR) {
       x[o + 2] = FLOOR;
@@ -182,8 +204,9 @@
     return touched;
   }
 
-  // One short step. top is the upper edge, and body is what pushes.
-  function advance(cloth, state, top, body, wind, dt, slowing) {
+  // One short step. top is the upper edge, and body is what pushes. With rest, the cloth
+  // is also drawn to a shape: { shape, top, share }.
+  function advance(cloth, state, top, body, wind, dt, slowing, rest) {
     const { count, rows, down, first, second, rests, strengths } = cloth, { x, v } = state, n = count * 3, old = state.old;
     old.set(x);
     const keep = Math.exp(-slowing * dt);
@@ -204,7 +227,9 @@
         x[o + 2] += v[o + 2] * dt;
       }
     x.set(top);
-    const fixed = COLUMNS * 3, touched = state.touched.fill(0);
+    const fixed = COLUMNS * 3;
+    if (rest) for (let o = fixed * (OVER + 4); o < n; o++) x[o] += (rest.shape[o] + top[o % fixed] - rest.top[o % fixed] - x[o]) * rest.share;
+    const touched = state.touched.fill(0);
     for (let turn = 0; turn < REPEATS; turn++) {
       for (let k = 0; k < first.length; k++) {
         const a = first[k], b = second[k], dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
@@ -222,8 +247,8 @@
       // Heavy cloth never flies up to the shoulders. The part that lies on the shoulders
       // is free, and so is the cloth of a body that falls.
       if (!body.falling)
-        for (let o = (OVER + 1) * fixed; o < n; o += 3) {
-          const p = o / 3, i = p % COLUMNS, highest = x[i * 3 + 2] - RISE * ((p - i) / COLUMNS - OVER) * down;
+        for (let o = (OVER + 3) * fixed; o < n; o += 3) {
+          const p = o / 3, i = p % COLUMNS, highest = x[i * 3 + 2] - body.rise * ((p - i) / COLUMNS - OVER - 2) * down;
           if (x[o + 2] > highest) x[o + 2] += (highest - x[o + 2]) * 0.5;
         }
       if (turn % 3 === 2) for (let o = fixed; o < n; o += 3) if (pushOut(x, o, body)) touched[o / 3] = 1;
@@ -241,9 +266,11 @@
   // small parts: it yields after every frame.
   function* simulate(figure, long) {
     const { FRAME_COUNT, ANIMATIONS } = NV, { seconds, loop } = ANIMATIONS[figure.animation], wind = WIND[figure.animation] ?? 0;
+    // An attack must not throw the heavy cloth as high as the wind of a run.
+    const falling = figure.animation === "death", swinging = figure.animation in WIND, rise = loop ? RISE : 0.78;
     const frames = Array.from({ length: FRAME_COUNT }, (_, frame) => {
       const m = new NV.RealFigure({ ...figure, frame }, true);
-      return { top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m) };
+      return { top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m), swinging };
     });
     // The size of a cloak depends on the body only, and not on what the hands hold.
     const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0, layers: [] }, true), long);
@@ -261,12 +288,12 @@
         x[o + 2] = z * c + f * n + high(to);
       }
     };
-    const go = (from, to, time, slowing = SLOWING) => {
+    const go = (from, to, time, slowing = SLOWING, rest = null) => {
       const steps = Math.max(1, Math.round(time / STEP));
       for (let i = 1; i <= steps; i++) {
         const t = i / steps, a = frames[from], b = frames[to], turned = b.fall - a.fall;
         if (turned) turnWith(a.fall + (turned * (i - 1)) / steps, a.fall + turned * t);
-        advance(cloth, state, between(a.top, b.top, t), { slices: between(a.slices, b.slices, t), cones: between(a.cones, b.cones, t), falling: figure.animation === "death" }, wind, time / steps, slowing);
+        advance(cloth, state, between(a.top, b.top, t), { slices: between(a.slices, b.slices, t), cones: between(a.cones, b.cones, t), falling, swinging, rise }, wind, time / steps, slowing, rest);
       }
     };
     const time = seconds / FRAME_COUNT, shapes = [];
@@ -291,17 +318,16 @@
       const missing = state.x.map((value, k) => shapes[0][k] - value);
       shapes.forEach((shape, i) => shape.forEach((_, k) => (shape[k] += missing[k] * (i / FRAME_COUNT))));
     } else {
+      // At the end of an attack the cloth comes to rest, where the next Animation starts.
+      // It has more time for this than the body, and it is drawn to its first shape. The
+      // body still pushes it away.
+      const LAST = FRAME_COUNT - 1, ENDING = figure.animation === "death" ? LAST : LAST - 6;
       for (let i = 0; i < FRAME_COUNT; i++) {
         shapes.push(state.x.slice());
-        if (i < FRAME_COUNT - 1) go(i, i + 1, time);
+        if (i < ENDING) go(i, i + 1, time);
+        else if (i < LAST) go(i, i + 1, time * 2.5, 5, { shape: shapes[0], top: frames[0].top, share: 0.1 * step(ENDING, LAST, i + 1) });
         yield;
       }
-      // At the end of an attack the cloth comes to rest, where the next Animation starts.
-      if (figure.animation !== "death")
-        for (let i = FRAME_COUNT - 6; i < FRAME_COUNT; i++) {
-          const k = 0.9 * step(FRAME_COUNT - 7, FRAME_COUNT - 1, i);
-          shapes[i].forEach((value, n) => (shapes[i][n] = value + (shapes[0][n] - value) * k));
-        }
     }
     // Mixing two shapes can bring the cloth into the body again.
     shapes.forEach((shape, i) => {
