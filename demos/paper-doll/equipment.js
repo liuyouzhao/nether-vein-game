@@ -41,7 +41,9 @@
     "plate-leggings": kind("Plate leggings", ["legs"], "plate"),
     boots: kind("Boots", ["feet"], "footwear"),
     shoes: kind("Shoes", ["feet"], "footwear"),
-    cloak: kind("Cloak", ["back"], "cloak"),
+    cloak: kind("Long Cloak", ["back"], "cloak"),
+    // Only the Real adapter draws this one.
+    "short-cloak": kind("Short Cloak", ["back"], "cloak"),
     sword: kind("Short Sword", HANDS, "held"),
     // Only the Real adapter draws these two. The Off hand helps with the sword
     // while it strikes, and the Main hand draws the bow.

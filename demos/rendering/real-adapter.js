@@ -2,15 +2,15 @@
 // painted in background threads, so that the page never waits for a picture. Until
 // a picture is ready, it shows the closest one that is. See real-painter.js.
 //
-// Art that it does not know yet is not drawn. See real-art.js and
-// real-weapons.js.
+// Art that it does not know yet is not drawn. See real-art.js, real-weapons.js and
+// real-clothes.js. A figure may have an emblem, { id, tint }, which is on its cloak.
 //
 // A figure may have an id. It says which character this is, so that a character
 // with a new look keeps its old look until the new one is ready.
 //
 // RealAdapter.preload() paints many Animations before they are needed.
 ((NV) => {
-  const { RealFigure, REAL_ART, FRAME_COUNT, FACINGS, realPainter } = NV;
+  const { RealFigure, CLOAKS, REAL_ART, FRAME_COUNT, FACINGS, realPainter } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53;
   const MAX_CACHED_PIXELS = 24e6, MAX_THREADS = 6;
 
@@ -22,8 +22,11 @@
     for (const layer of figure.layers) REAL_ART[layer.art]?.(model, layer.tint, layer.slot);
     const surfaces = [], values = new Float32Array(model.surfaces.reduce((sum, s) => sum + s.points.length, 0) * 10);
     let o = 0;
-    for (const { points, normals, colors, shines, rings, sides, fine } of model.surfaces) {
-      surfaces.push({ start: o / 10, rings, sides, fine });
+    let print = null;
+    for (const { points, normals, colors, shines, rings, sides, fine, lift = 0, places } of model.surfaces) {
+      surfaces.push({ start: o / 10, rings, sides, fine, lift });
+      // Cloth has threads, and it can have an emblem.
+      if (places) print = { ...model.print, first: o / 10, places: Float32Array.from(places) };
       for (let i = 0; i < points.length; i++) {
         const p = points[i], n = normals[i], c = colors[i];
         values[o++] = p[0];
@@ -38,7 +41,7 @@
         values[o++] = shines[i];
       }
     }
-    return { surfaces, values, fall: Math.sin(model.pose.fall), height: model.size.height };
+    return { surfaces, values, print, fall: Math.sin(model.pose.fall), height: model.size.height };
   }
 
   // ---- Finished pictures ----
@@ -76,8 +79,8 @@
   // A series is one Animation of one look in one size. It has a picture for every
   // Facing and frame. The order of the layers is not the same for every Facing, but
   // here it has no effect.
-  function seriesOf({ animation, attackHand, bodyType, build, face, layers }, scale) {
-    const pose = [animation, attackHand, bodyType, build, face, ...layers.filter((l) => REAL_ART[l.art]).map((l) => l.slot + l.art + l.tint).sort()].join();
+  function seriesOf({ animation, attackHand, bodyType, build, face, emblem, layers }, scale) {
+    const pose = [animation, attackHand, bodyType, build, face, emblem?.id, emblem?.tint, ...layers.filter((l) => REAL_ART[l.art]).map((l) => l.slot + l.art + l.tint).sort()].join();
     return { pose, name: scale.toFixed(3) + "," + pose };
   }
   const keyOf = (series, facing, frame) => [series.name, facing, frame].join();
@@ -180,7 +183,10 @@
   function startNext() {
     const thread = threads.find((t) => !t.busy), items = thread && next();
     if (items) {
-      const { surfaces, values, ...rest } = modelOf(items[0].figure);
+      // The cloth of a cloak takes long, so without a hurry it is made in small parts.
+      const { figure } = items[0], cloak = CLOAKS[figure.layers.find((l) => l.slot === "back")?.art];
+      if (cloak && !hurry && !NV.prepareCloth(figure, cloak.long, 6)) return false;
+      const { surfaces, values, print, ...rest } = modelOf(figure);
       for (const { key } of items) {
         waiting.delete(key);
         painting.add(key);
@@ -196,7 +202,7 @@
         // The page may be in the background, where the screen is not drawn.
         if (hurry) look();
       };
-      thread.worker.postMessage({ model: { surfaces, values }, items: items.map(({ facing, scale }) => ({ facing, scale })) }, [values.buffer]);
+      thread.worker.postMessage({ model: { surfaces, values, print }, items: items.map(({ facing, scale }) => ({ facing, scale })) }, [values.buffer]);
     }
     return Boolean(items);
   }
@@ -261,7 +267,7 @@
       ctx.save();
       ctx.translate(X + along * (Math.cos(angle) - Math.sin(angle)) * HALF_ROOT * scale, Y + along * (Math.cos(angle) + Math.sin(angle)) * HALF_ROOT * FLATTEN * scale);
       ctx.scale(scale, scale * FLATTEN);
-      const r = 13 + 15 * fall, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      const r = 13 + 15 * Math.abs(fall), g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
       g.addColorStop(0, "#040308cc");
       g.addColorStop(0.45, "#04030888");
       g.addColorStop(1, "#04030800");

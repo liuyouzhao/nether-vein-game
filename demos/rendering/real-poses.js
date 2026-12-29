@@ -32,6 +32,31 @@
     }
   }
 
+  // How a body with a cloak dies: the knees give way, and it falls on its front, with
+  // the hands forward. The head lies on its cheek, and one arm lies beside it.
+  function fallForward(out, t, attackSide, size) {
+    const settle = (from, to) => {
+      const x = Math.min(1, Math.max(0, (t - from) / (to - from)));
+      return x * x * (3 - 2 * x);
+    };
+    const leg = size.thigh + size.shin, reach = size.upperArm + size.forearm, FRONT = 3;
+    const move = (from, to, k) => from.map((v, i) => v + (to[i] - v) * k);
+    const down = settle(0, 0.36) * (1 - settle(0.42, 0.8));
+    Object.assign(out, { ground: 1, lying: settle(0.45, 0.85), drop: 0.24 * leg * down, lean: 0.55 * down, nod: 0.35 * down, fall: (-Math.PI / 2) * settle(0.22, 0.78) ** 1.2, headTurn: 1.3 * -attackSide * settle(0.4, 0.78) });
+    for (const s of [1, -1]) {
+      const bent = s !== attackSide;
+      const caught = [reach * 0.62, size.shoulderWidth * 1.35 * s, size.shoulder - reach * 0.42];
+      const hand = bent ? [FRONT, (size.shoulderWidth + reach * 0.5) * s, size.shoulder + reach * 0.38] : [FRONT, (size.shoulderWidth + reach * 0.5) * s, size.shoulder - reach * 0.78];
+      const foot = bent ? [FRONT * 0.7, size.hipWidth * 2.5 * s, size.hip * 0.12] : [FRONT * 0.7, size.hipWidth * 1.5 * s, size.hip * -0.02];
+      out.hands[s] = move(move(out.hands[s], caught, settle(0.05, 0.4)), hand, settle(0.45, 0.88));
+      out.feet[s] = move(out.feet[s], foot, settle(0.45, 0.88));
+      // The falling hands stop on the ground.
+      const a = -out.fall, FLOOR = 2.4;
+      if (a > 0.3) out.hands[s][0] = Math.min(out.hands[s][0], (out.hands[s][2] * Math.cos(a) + 4 * Math.sin(a) - FLOOR) / Math.sin(a));
+      out.toes[s] = { out: (bent ? 0.5 : -0.2) * settle(0.5, 0.95), down: 1.2 * settle(0.3, 0.75) };
+    }
+  }
+
   // One turn of a running leg, as shares of the leg length: [time, forward, up,
   // toes down]. It lands a little behind the centre of the leaning body, pushes
   // back, swings the heel up behind, and brings the knee to the front.
@@ -292,11 +317,11 @@
     return front * size.height + size.ankle * Math.cos(down);
   }
 
-  function pose(animation, frame, attackSide, size, held = {}) {
+  function pose(animation, frame, attackSide, size, held = {}, cloak = false) {
     const p = NV.greyboxPose(animation, frame, {}, attackSide);
     const leg = size.hip / FROM.hip, arm = (size.upperArm + size.forearm) / FROM.arm;
     // Longer legs show a bent knee more, so breathing moves the hip less.
-    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, elbows: {}, lying: 0, twist: 0, side: 0, shift: [0, 0], ways: {}, bothHands: 0, arrow: false };
+    const out = { lean: p.lean, nod: p.nod, fall: p.fall, sway: p.sway, drop: p.drop * leg * (animation === "idle" ? 0.3 : 1), lift: p.lift * leg, feet: {}, hands: {}, toes: {}, grip: {}, elbows: {}, lying: 0, twist: 0, side: 0, shift: [0, 0], ways: {}, bothHands: 0, arrow: false, ground: -1, headTurn: 0 };
     for (const s of [1, -1]) {
       out.toes[s] = { out: 0, down: animation === "walk" ? walkingToes(frame / NV.FRAME_COUNT, s) : 0 };
       out.elbows[s] = [-0.8, 0.35 * s, -0.4]; // Where the elbow points.
@@ -325,7 +350,7 @@
         out.toes[s].bend = Math.max(0, down) * near;
       }
     if (blow || animation === "bowShoot") reachGround(out, size);
-    if (animation === "death") lieDown(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
+    if (animation === "death") (cloak ? fallForward : lieDown)(out, frame / (NV.FRAME_COUNT - 1), attackSide, size);
     return out;
   }
 

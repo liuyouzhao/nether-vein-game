@@ -216,7 +216,9 @@
         const { at, color, shine, loose = 0 } = points[Math.round(t * rings) * sides + Math.round((angle / (2 * Math.PI)) * sides)];
         const p = [at[0] * head - m.pose.sway * 0.1 * loose * loose, at[1] * head, chin + at[2] * head];
         if (loose > 0.3) p[0] = outsideTrunk(m, p, step(0.3, 0.7, loose));
-        return { at: loose <= 0 ? m.nod(p) : loose >= 1 ? m.lean(p) : mix(m.nod(p), m.lean(p), loose), color, shine };
+        const place = loose <= 0 ? m.nod(p) : loose >= 1 ? m.lean(p) : mix(m.nod(p), m.lean(p), loose);
+        // On the back, loose hair lies on the cloak.
+        return { at: loose > 0.3 && p[0] < 0 && m.cloth ? m.overCloth(place, 0.5 * step(0.3, 0.7, loose) + 0.25 * vary(Math.round(t * rings) + 0.1)) : place, color, shine };
       });
     }
     m.fine = false;
@@ -685,5 +687,5 @@
     "full-beard": beard("full-beard", fullBeard),
   };
 
-  Object.assign(NV, { REAL_ART: ART, REAL_PARTS: PARTS, UNDERWEAR: CLOTH, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
+  Object.assign(NV, { realTrunk: { ends: trunkEnds, section: trunkSection }, REAL_ART: ART, REAL_PARTS: PARTS, UNDERWEAR: CLOTH, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
 })((globalThis.NV ??= {}));

@@ -8,6 +8,7 @@
     // body: { type: "male" | "female", skin, build, face }. build and face are optional.
     constructor(body) {
       this.body = body;
+      this.emblem = null; // { id, tint }: the emblem of the Party. It is on the cloak.
       this.worn = {}; // worn[slot][layer] = { id, tint, off }
       for (const slot in SLOTS) this.worn[slot] = {};
     }
@@ -94,7 +95,8 @@
         ? [{ slot, art: "body", tint: doll.body.skin }]
         : visible.filter((l) => l.slot === slot).map((l) => ({ slot, art: l.id, tint: l.tint, place: HELD_PLACE[slot]?.[facing] })),
     );
-    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "face-1", layers };
+    const emblem = visible.some((l) => l.slot === "back") ? doll.emblem : null;
+    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "face-1", emblem, layers };
   }
 
   Object.assign(NV, { PaperDoll, compose });

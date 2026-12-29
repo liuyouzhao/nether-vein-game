@@ -14,12 +14,19 @@
     const HALF = unit(LIGHT.map((v, i) => v + EYE[i]));
     const WARM = [1.02, 0.79, 0.6], COLD = [0.3, 0.42, 0.62], SKY = [0.07, 0.08, 0.115], GROUND = [0.035, 0.024, 0.028];
 
-    // A model has a list of surfaces, { start, rings, sides, fine }, and one list of
+    // A model has a list of surfaces, { start, rings, sides, fine, lift }, and one list of
     // numbers for the points of all surfaces: position (3), direction (3), colour (3)
     // and shine. The result has the same numbers, but as positions on a picture with
     // this many pixels per unit, and with depth in the place of the height.
+    //
+    // A surface with lift is painted as if it was this much closer where its outer side
+    // is seen, and this much farther away where its inner side is seen.
+    //
+    // print is what is on cloth: first is its first point, places are two numbers for
+    // every point: across from the middle, and down from the upper edge. emblem is null
+    // or { size, cover, ink, down, half }: its pixels, colour, middle and half its size.
     const NUMBERS = 10;
-    function project({ values }, facing, scale) {
+    function project({ surfaces, values }, facing, scale) {
       const angle = (facing * Math.PI) / 4, a = (Math.cos(angle) - Math.sin(angle)) * HALF_ROOT, b = (Math.cos(angle) + Math.sin(angle)) * HALF_ROOT;
       const box = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 }, out = new Float64Array(values);
       for (let o = 0; o < values.length; o += NUMBERS) {
@@ -35,13 +42,39 @@
         out[o + 3] = nf * a - nr * b;
         out[o + 4] = nf * b + nr * a;
       }
+      for (const { start, rings, sides, lift } of surfaces) {
+        if (!lift) continue;
+        for (let o = start * NUMBERS, end = o + (rings + 1) * sides * NUMBERS; o < end; o += NUMBERS) out[o + 2] += lift * Math.max(-1, Math.min(1, 5 * (out[o + 4] * TILT + out[o + 5] * FLATTEN)));
+      }
       return { points: out, box };
+    }
+
+    // Coarse cloth has threads of different thickness. An emblem is printed on it, and
+    // the colour is worn off on some threads.
+    const noise = (x, y) => {
+      const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    function printOn(data, o, emblem, x, y, scale) {
+      const THREAD = 0.5, i = Math.floor(x / THREAD), j = Math.floor(y / THREAD), visible = Math.min(1, scale / 7);
+      const thick = 0.6 * noise(i, Math.floor(j / 9)) + 0.6 * noise(j + 50, Math.floor(i / 9)) - 0.6, woven = (i + j) & 1 ? 0.35 : -0.35;
+      const shade = 1 + visible * 0.16 * (thick + woven);
+      let ink = 0;
+      if (emblem) {
+        const { size, cover, down, half } = emblem, a = ((x / half + 1) / 2) * size - 0.5, b = (((y - down) / half + 1) / 2) * size - 0.5;
+        if (a >= 0 && b >= 0 && a < size - 1 && b < size - 1) {
+          const I = a | 0, J = b | 0, s = a - I, t = b - J, at = J * size + I;
+          ink = ((cover[at] * (1 - s) + cover[at + 1] * s) * (1 - t) + (cover[at + size] * (1 - s) + cover[at + size + 1] * s) * t) / 255;
+          ink *= 0.88 - 0.4 * Math.max(0, noise(i + 9, j) - 0.55) * visible;
+        }
+      }
+      for (let c = 0; c < 3; c++) data[o + c] = (data[o + c] + (ink ? (emblem.ink[c] * 0.92 - data[o + c]) * ink : 0)) * shade;
     }
 
     // For every pixel: depth, and direction (3), colour (3), shine and fine of the
     // closest surface. First only the closest triangle of every pixel is found.
     const SIZE = 8, EMPTY = -1e9;
-    function rasterize(surfaces, { points, box }, width, height, named = false) {
+    function rasterize(surfaces, { points, box }, width, height, named = false, print = null, scale = 1) {
       const n = width * height, depth = new Float32Array(n).fill(EMPTY), data = new Float32Array(n * SIZE);
       const parts = named ? new Uint8Array(n) : null;
       let part = 0;
@@ -88,6 +121,10 @@
         // Direction, colour and shine follow each other in both lists.
         for (let c = 0; c < 7; c++) data[at * SIZE + c] = u * points[p + 3 + c] + v * points[q + 3 + c] + w * points[r + 3 + c];
         data[at * SIZE + 7] = fines[at];
+        const first = print ? p / NUMBERS - print.first : -1;
+        if (first < 0 || first * 2 >= print.places.length) continue;
+        const { places } = print, second = q / NUMBERS - print.first, third = r / NUMBERS - print.first;
+        printOn(data, at * SIZE + 3, print.emblem, u * places[first * 2] + v * places[second * 2] + w * places[third * 2], u * places[first * 2 + 1] + v * places[second * 2 + 1] + w * places[third * 2 + 1], scale);
       }
       // The colours and the shine of the same surfaces in other colours.
       const recolour = (values) => {
@@ -269,7 +306,7 @@
       box.top = (Math.floor(box.top / smooth) - 1) * smooth;
       const w = Math.ceil((box.right - box.left) / smooth) + 1, h = Math.ceil((box.bottom - box.top) / smooth) + 1, width = w * smooth;
       const one = only !== null, depicted = (list) => (one ? model.surfaces.filter((s) => list.includes(s.part)) : model.surfaces);
-      const pixels = rasterize(depicted(among), shape, width, h * smooth, one);
+      const pixels = rasterize(depicted(among), shape, width, h * smooth, one, model.print, scale * smooth);
       const cover = shadedBy === among ? pixels.depth : rasterize(depicted(shadedBy), shape, width, h * smooth).depth;
       const lit = shapeOf(pixels, width, h * smooth, scale * smooth, only, cover);
       const picture = () => finish(light(pixels, lit, width, h * smooth, scale * smooth, only, cover));

@@ -121,7 +121,7 @@
     // It faces to the outside of the forearm, and it stays upright.
     const forearm = unit(sub(wrist, elbow)), upright = unit(mix(m.direction([0.05, 0, 1]), [0, 0, 1], lying));
     const outside = m.direction([0.4, s, 0]), wanted = unit(add(outside, forearm, -0.75 * dot(outside, forearm)));
-    const turned = mix(wanted, [1, 0, 0], lying), out = unit(add(turned, upright, -dot(turned, upright))), side = cross(upright, out);
+    const turned = mix(wanted, [-m.pose.ground, 0, 0], lying), out = unit(add(turned, upright, -dot(turned, upright))), side = cross(upright, out);
     // Far enough from the arm of every Build.
     const away = curve(m.size.limbs.arm, 1.3) * curve(m.size.build.arm, 1.3) * m.size.height + 1.3;
     // y: to the side, z: up. The board is curved around the arm.

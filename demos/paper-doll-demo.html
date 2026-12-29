@@ -75,6 +75,16 @@
         </div>
         <h2>Hair colour</h2>
         <div class="row" id="hair-colours"></div>
+        <div id="cloak">
+          <h2>Cloak</h2>
+          <div class="row" id="cloaks"></div>
+          <h2>Cloak colour</h2>
+          <div class="row" id="cloak-colours"></div>
+          <h2>Emblem</h2>
+          <div class="row" id="emblems"></div>
+          <h2>Emblem colour</h2>
+          <div class="row" id="emblem-colours"></div>
+        </div>
         <h2>Equipment</h2>
         <div id="equipment"></div>
         <div class="row">
@@ -116,6 +126,7 @@
     <!-- Paper Doll: what to draw. -->
     <script src="paper-doll/animations.js"></script>
     <script src="paper-doll/equipment.js"></script>
+    <script src="paper-doll/emblems.js"></script>
     <script src="paper-doll/paper-doll.js"></script>
     <script src="paper-doll/test-characters.js"></script>
     <!-- Rendering: how to draw it. -->
@@ -129,11 +140,13 @@
     <script src="rendering/real-figure.js"></script>
     <script src="rendering/real-art.js"></script>
     <script src="rendering/real-weapons.js"></script>
+    <script src="rendering/real-cloth.js"></script>
+    <script src="rendering/real-clothes.js"></script>
     <script src="rendering/real-painter.js"></script>
     <script src="rendering/real-adapter.js"></script>
     <script>
       // Only the controls of this test page.
-      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, HAIRSTYLES, BEARDS, FACES, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, GREYBOX_ART, REAL_ART, compose, frameAt } = NV;
+      const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT, TEST_CHARACTERS, BUILDS, HAIRSTYLES, BEARDS, FACES, EMBLEMS, PaperDoll, RenderSystem, GreyboxAdapter, RealAdapter, GREYBOX_ART, REAL_ART, compose, frameAt } = NV;
       const $ = (id) => document.getElementById(id);
       const state = { character: "hero", facing: 1, animation: "idle", frame: 0, seconds: 0, playing: true, speed: 1, attackHand: "mainHand", adapter: "greybox" };
       let doll = TEST_CHARACTERS.hero.create();
@@ -159,9 +172,10 @@
         // The mage fights with the rapier in the Off hand.
         $("hand").value = state.attackHand = id === "mage" ? "offHand" : "mainHand";
         doll = TEST_CHARACTERS[id].create();
-        hairColour = "";
+        hairColour = cloakColour = "";
         showBody();
         showHair();
+        showCloak();
         takeWeapons();
       }
       // One button for every choice: { id: name }.
@@ -221,6 +235,32 @@
           for (const layer of BODY_LAYERS) if (doll.worn.head[layer]) wear(layer)(doll.worn.head[layer].id);
         });
       }
+      const CLOAKS = { "short-cloak": "Short", cloak: "Long" };
+      const CLOAK_COLOURS = { Red: "#6e2a24", Rust: "#7a4a2a", Brown: "#4a3a2e", Green: "#39452f", Blue: "#2c3c52", Purple: "#443050", Grey: "#5a5753", Black: "#25232a" };
+      const EMBLEM_COLOURS = { Bone: "#d8c9a4", Gold: "#b8893a", Red: "#8a2f28", Blue: "#4a6a8a", Black: "#1c1a1e" };
+      let cloakColour = "", emblem = "wolf", emblemColour = EMBLEM_COLOURS.Bone;
+      function showCloak() {
+        const wear = (id) => {
+          if (id === NONE) doll.remove("back", "cloak");
+          else doll.wear("back", id, cloakColour);
+          showDoll();
+        };
+        const takeEmblem = () => (doll.emblem = emblem === NONE ? null : { id: emblem, tint: emblemColour });
+        cloakColour ||= doll.worn.back.cloak?.tint ?? CLOAK_COLOURS.Red;
+        showChoices("cloaks", { ...CLOAKS, [NONE]: "None" }, doll.worn.back.cloak?.id ?? NONE, wear);
+        showColours("cloak-colours", CLOAK_COLOURS, cloakColour, (tint) => {
+          cloakColour = tint;
+          if (doll.worn.back.cloak) wear(doll.worn.back.cloak.id);
+        });
+        showChoices("emblems", { ...namesOf(EMBLEMS), [NONE]: "None" }, emblem, (id) => {
+          emblem = id;
+          takeEmblem();
+        });
+        showColours("emblem-colours", EMBLEM_COLOURS, emblemColour, (tint) => {
+          emblemColour = tint;
+          takeEmblem();
+        });
+      }
       // Only the Real adapter has poses for these.
       const REAL_ONLY = ["twoHandedMelee", "bowShoot"];
       // The Real adapter has its own weapons for every kind of attack.
@@ -262,17 +302,21 @@
       function chooseAdapter(id) {
         state.adapter = id;
         // The Greybox has only one Build and one Face.
-        $("body").hidden = id !== "real";
+        $("body").hidden = $("cloak").hidden = id !== "real";
+        // The Greybox has only one cloak.
+        const { cloak } = doll.worn.back;
+        if (cloak && !(cloak.id in ADAPTERS[id].art)) doll.wear("back", "cloak", cloak.tint);
         for (const animation of REAL_ONLY) {
           animationButtons[animation].disabled = id !== "real";
           if (id !== "real" && state.animation === animation) chooseAnimation("melee");
         }
         for (const [view, system] of Object.entries(views)) system.useAdapter(new ADAPTERS[id].create($(view)));
         showHair();
+        showCloak();
         takeWeapons(true);
         mark(adapterButtons, id);
         preparedLook = "";
-        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
+        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, the cloak with its emblem, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
       }
       function chooseAnimation(id) {
         Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });
@@ -293,13 +337,14 @@
             const text = document.createElement("span"), list = document.createElement("select");
             text.textContent = layers.length > 1 && slot !== "head" ? name + ": " + layer : name;
             list.add(new Option("None", ""));
-            for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer && (layer !== "held" || id in ADAPTERS[state.adapter].art)) list.add(new Option(kind.name, id));
+            for (const [id, kind] of Object.entries(EQUIPMENT)) if (kind.slots.includes(slot) && kind.layer === layer && (!["held", "cloak"].includes(layer) || id in ADAPTERS[state.adapter].art)) list.add(new Option(kind.name, id));
             const worn = doll.worn[slot][layer];
             list.value = worn?.id ?? "";
             list.onchange = () => {
               if (list.value) doll.wear(slot, list.value, tintFor(slot, layer, list.value));
               else doll.remove(slot, layer);
               if (layer === "held") fitWeapons(slot, list.value);
+              if (layer === "cloak") showCloak();
               showLayers();
             };
             line.append(text, list);
@@ -308,6 +353,7 @@
       }
       // The colour the character already uses for this item, or a neutral one.
       function tintFor(slot, layer, id) {
+        if (layer === "cloak" && cloakColour) return cloakColour;
         const own = TEST_CHARACTERS[state.character].create().worn;
         const same = own[slot][layer] ?? (id === "robe" || id === "cloak" ? own.head.headgear : null);
         return same?.tint ?? "#8a7a66";
@@ -339,6 +385,7 @@
           shown.wear(slot, id, tint);
           if (off) shown.setShown(slot, layer, false);
         }
+        shown.emblem = doll.emblem;
         return shown;
       }
       function figure(extra) {
@@ -367,7 +414,7 @@
       let loading = true, preparedLook = "", changedAt = -1e9;
       function prepare(now) {
         if (state.adapter !== "real") return;
-        const { hair, beard } = doll.worn.head, look = JSON.stringify([state.character, doll.body, hair, beard, state.attackHand, devicePixelRatio]);
+        const { hair, beard } = doll.worn.head, look = JSON.stringify([state.character, doll.body, hair, beard, doll.worn.back.cloak, doll.worn.back.cloak && doll.emblem, state.attackHand, devicePixelRatio]);
         if (look !== preparedLook) [preparedLook, changedAt] = [look, now];
         else if (now - changedAt > SETTLED) {
           changedAt = Infinity;
@@ -438,6 +485,7 @@
 
       $("naked").onclick = () => {
         for (const slot in SLOTS) for (const layer of SLOTS[slot].layers) if (!BODY_LAYERS.includes(layer)) doll.remove(slot, layer);
+        showCloak();
         showDoll();
       };
       $("reset").onclick = () => chooseCharacter(state.character);

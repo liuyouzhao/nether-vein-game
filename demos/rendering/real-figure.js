@@ -46,18 +46,25 @@
     return { joint: add(add(a, n, along), out, side), end: add(a, n, length) };
   }
 
+  const CLOAKS = { cloak: { long: true }, "short-cloak": { long: false } };
+
   class RealFigure {
-    constructor(figure) {
+    // With bare, only the skeleton is needed.
+    constructor(figure, bare = false) {
       this.figure = figure;
       this.female = figure.bodyType === "female";
       this.size = NV.realBody(figure.bodyType, figure.build);
       // What each hand holds. Side 1 is right.
       this.held = {};
       for (const { slot, art } of figure.layers) if (slot === "mainHand" || slot === "offHand") this.held[slot === "mainHand" ? 1 : -1] = art;
-      this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size, this.held);
+      // A character with a cloak dies on its front, so that the cloak lies on top.
+      const cloak = figure.layers.find((l) => l.slot === "back" && l.art in CLOAKS);
+      this.pose = NV.realPose(figure.animation, figure.frame, figure.attackHand === "offHand" ? -1 : 1, this.size, this.held, cloak !== undefined);
       this.surfaces = [];
       this.fine = false;
       this.buildSkeleton();
+      // The cloak comes first, because loose hair lies on it.
+      if (cloak && !bare) this.cloth = NV.clothOf(figure, CLOAKS[cloak.art].long);
     }
 
     buildSkeleton() {
@@ -71,7 +78,7 @@
         const hip = [pose.shift[0], size.hipWidth * s + pose.shift[1], size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
         const leg = middleJoint(hip, foot, size.thigh, size.shin, bend([1, 0.12 * s, 0], [0.1, s, 0]));
         this.legs[s] = { hip, knee: leg.joint, ankle: leg.end };
-        this.reachFor(s, this.lean(pose.hands[s], 1), bend(turn(pose.elbows[s], pose.twist), [-0.45, 0.75 * s, -0.5]));
+        this.reachFor(s, this.lean(pose.hands[s], 1), bend(turn(pose.elbows[s], pose.twist), [0.45 * pose.ground, 0.75 * s, -0.5]));
       }
       this.takeWithBothHands();
       this.keepOverGround();
@@ -95,6 +102,7 @@
       if (held[s] && held[s] !== "shield") {
         way = this.restingWay(forearm, s);
         if (key) way = unit(add(add([0, 0, 0], way, 1 - key.share), this.direction(key.way), key.share));
+        if (pose.ground > 0 && pose.fall) way = this.onGround(way, wrist);
       } else if (both > 0.5) way = this.palms[1].way;
       if (way) {
         // The wrist bends, so that the thing lies across the fist as far as possible.
@@ -104,7 +112,7 @@
         thumb = unit(add(way, along, -dot(way, along)));
         palm = cross(along, thumb).map((v) => v * s);
       } else {
-        const inside = [-pose.lying, -s * (1 - pose.lying), 0];
+        const inside = [pose.lying * pose.ground, -s * (1 - pose.lying), 0];
         palm = unit(add(inside, along, -dot(inside, along)));
         thumb = cross(palm, along).map((v) => v * s);
       }
@@ -119,7 +127,18 @@
     // forearm and a little down. On the ground it lies beside the arm.
     restingWay(forearm, s) {
       const { lying } = this.pose, [f, , z] = forearm, front = unit([-z, 0.2 * s, f]), way = unit(add(front, forearm, 0.6));
-      return unit(way.map((v, i) => v + ([0.03, 0.75 * s, -0.65][i] - v) * lying));
+      // Below a body that fell on its front, a staff must not cross the other arm.
+      const beside = this.held[s] === "staff" && this.pose.ground > 0 ? [0.03, 0.15 * s, -0.98] : [0.03, 0.75 * s, -0.65];
+      return unit(way.map((v, i) => v + (beside[i] - v) * lying));
+    }
+    // A body that falls on its front has its weapon below it. The weapon turns, so that
+    // no end of it goes into the ground.
+    onGround(way, wrist) {
+      const a = this.pose.fall, up = [Math.sin(a), 0, Math.cos(a)], LONGEST = 0.7 * this.size.height;
+      const most = Math.min(1, Math.max(0, this.fall(wrist)[2] - 1.2) / LONGEST), steep = dot(way, up);
+      if (Math.abs(steep) <= most) return way;
+      const level = unit(add(way, up, -steep));
+      return add(level.map((v) => v * Math.sqrt(1 - most * most)), up, Math.sign(steep) * most);
     }
     // The left hand takes the grip of a two-handed sword below the right one.
     takeWithBothHands() {
@@ -160,13 +179,36 @@
     }
     // Head: also nods at the neck, and looks ahead while the shoulders turn.
     nod(p) {
-      const { nod, twist } = this.pose, { neck } = this.size, [f, r, z] = turn(p, twist * -0.75), h = z - neck;
+      const { nod, twist } = this.pose, { neck } = this.size, [f, r, z] = turn(p, twist * -0.75 + this.pose.headTurn), h = z - neck;
       return this.lean([f * Math.cos(nod) + h * Math.sin(nod), r, neck + h * Math.cos(nod) - f * Math.sin(nod)]);
     }
-    // The whole figure falls on its back when it dies.
+    // The whole figure falls when it dies: on its back, or on its front when fall is
+    // negative.
     fall([f, r, z]) {
       const a = this.pose.fall;
-      return a ? [f * Math.cos(a) - z * Math.sin(a), r, Math.max(0.3, z * Math.cos(a) + f * Math.sin(a) + 4 * Math.sin(a))] : [f, r, z];
+      return a ? [f * Math.cos(a) - z * Math.sin(a), r, Math.max(0.3, z * Math.cos(a) + f * Math.sin(a) + 4 * Math.abs(Math.sin(a)))] : [f, r, z];
+    }
+
+    // The opposite of fall.
+    unfall([f, r, z]) {
+      const a = this.pose.fall;
+      if (!a) return [f, r, z];
+      const h = z - 4 * Math.abs(Math.sin(a));
+      return [f * Math.cos(a) + h * Math.sin(a), r, h * Math.cos(a) - f * Math.sin(a)];
+    }
+    // Moves a position to the outer side of the cloak, if it is close to it.
+    overCloth(p, gap) {
+      const { points, columns, rows } = this.cloth, q = this.fall(p), REACH = 3.5;
+      let best = REACH * REACH, at = -1;
+      for (let j = 1; j < rows - 1; j++)
+        for (let i = 1; i < columns - 1; i++) {
+          const o = (j * columns + i) * 3, d = (points[o] - q[0]) ** 2 + (points[o + 1] - q[1]) ** 2 + (points[o + 2] - q[2]) ** 2;
+          if (d < best) [best, at] = [d, o];
+        }
+      if (at < 0) return p;
+      const get = (o) => [points[o], points[o + 1], points[o + 2]], n = unit(cross(sub(get(at + 3), get(at - 3)), sub(get(at + columns * 3), get(at - columns * 3))));
+      const missing = gap - dot(sub(q, get(at)), n);
+      return missing > 0 ? this.unfall(add(q, n, missing)) : p;
     }
 
     // ---- Surfaces ----
@@ -218,5 +260,5 @@
     }
   }
 
-  Object.assign(NV, { RealFigure, realMath: { curve, bump, step, add, sub, unit, cross, dot } });
+  Object.assign(NV, { CLOAKS, RealFigure, realMath: { curve, bump, step, add, sub, unit, cross, dot } });
 })((globalThis.NV ??= {}));
