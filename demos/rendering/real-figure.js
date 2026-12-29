@@ -46,7 +46,17 @@
     return { joint: add(add(a, n, along), out, side), end: add(a, n, length) };
   }
 
-  const CLOAKS = { cloak: { long: true }, "short-cloak": { long: false } };
+  // How the cloth of every cloak behaves:
+  //   drag      how much the air moves it
+  //   slowing   how fast it comes to rest
+  //   folds     how much of its width is lost in folds
+  //   stiff     how much it resists bending, from 0 to 1
+  //   wider     how much wider it is at its lower edge
+  //   thick     how far it stays away from the body
+  //   low       how far below the shoulders it stays when it flies up, from 0 to 1
+  const LINEN = { drag: 0.0125, slowing: 1.1, folds: 0.28, stiff: 0.25, wider: 0.42, thick: 0, low: 0.6 };
+  const FUR = { drag: 0.007, slowing: 2.6, folds: 0.1, stiff: 0.6, wider: 0.36, thick: 0.5, low: 0.8 };
+  const CLOAKS = { cloak: { long: true, ...LINEN }, "short-cloak": { long: false, ...LINEN }, "fur-cloak": { long: true, ...FUR } };
 
   class RealFigure {
     // With bare, only the skeleton is needed.
@@ -64,7 +74,7 @@
       this.fine = false;
       this.buildSkeleton();
       // The cloak comes first, because loose hair lies on it.
-      if (cloak && !bare) this.cloth = NV.clothOf(figure, CLOAKS[cloak.art].long);
+      if (cloak && !bare) this.cloth = NV.clothOf(figure);
     }
 
     buildSkeleton() {

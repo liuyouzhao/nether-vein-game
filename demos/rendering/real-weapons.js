@@ -123,7 +123,14 @@
     const outside = m.direction([0.4, s, 0]), wanted = unit(add(outside, forearm, -0.75 * dot(outside, forearm)));
     const turned = mix(wanted, [-m.pose.ground, 0, 0], lying), out = unit(add(turned, upright, -dot(turned, upright))), side = cross(upright, out);
     // Far enough from the arm of every Build.
-    const away = curve(m.size.limbs.arm, 1.3) * curve(m.size.build.arm, 1.3) * m.size.height + 1.3;
+    let away = curve(m.size.limbs.arm, 1.3) * curve(m.size.build.arm, 1.3) * m.size.height + 1.3;
+    // While a body falls on its front, the arm is no longer along the board. Then the board
+    // is so far away that the whole forearm and the hand are behind it.
+    if (m.pose.ground > 0 && m.pose.fall) {
+      const { along, palm } = m.palms[s], h = m.size.height, thick = away - 1.3, behind = (p, r) => dot(sub(p, middle), out) + (Math.abs(dot(sub(p, middle), side)) + r) ** 2 * 0.032 + r;
+      const needed = Math.max(...[0.3, 0.6, 0.8, 1].map((t) => behind(add(elbow, sub(wrist, elbow), t), thick)), ...[0.02, 0.05, 0.08, 0.1].map((d) => behind(add(add(wrist, along, d * h), palm, 0.01 * h), 0.026 * h)));
+      away += Math.max(0, needed + 1 - away) * Math.min(1, -m.pose.fall / 0.3);
+    }
     // y: to the side, z: up. The board is curved around the arm.
     const at = (y, z, x = 0) => add(add(add(middle, out, away + x - y * y * 0.032), side, y), upright, z);
     const { rings, sides } = BOARD;

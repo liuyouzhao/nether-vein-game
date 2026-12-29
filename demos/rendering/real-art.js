@@ -218,7 +218,7 @@
         if (loose > 0.3) p[0] = outsideTrunk(m, p, step(0.3, 0.7, loose));
         const place = loose <= 0 ? m.nod(p) : loose >= 1 ? m.lean(p) : mix(m.nod(p), m.lean(p), loose);
         // On the back, loose hair lies on the cloak.
-        return { at: loose > 0.3 && p[0] < 0 && m.cloth ? m.overCloth(place, 0.5 * step(0.3, 0.7, loose) + 0.25 * vary(Math.round(t * rings) + 0.1)) : place, color, shine };
+        return { at: loose > 0.3 && p[0] < 0 && m.cloth ? m.overCloth(place, m.cloth.thick * 4 + 0.5 * step(0.3, 0.7, loose) + 0.25 * vary(Math.round(t * rings) + 0.1)) : place, color, shine };
       });
     }
     m.fine = false;

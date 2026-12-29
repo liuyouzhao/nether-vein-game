@@ -9,10 +9,9 @@
   const COLUMNS = 29, FOLD = 4; // One fold is this many columns wide.
   const ROW = 1.6; // Distance between two rows.
   // Lengths are pixels of a body that is 60 high, and times are seconds.
-  const GRAVITY = 340, DRAG = 0.0125, SLOWING = 1.1;
+  const GRAVITY = 340;
   const STEP = 0.012, REPEATS = 9;
   const OVER = 6; // This many rows lie on the shoulders.
-  const RISE = 0.6; // How far the other rows stay below them, as a share of their length.
   const ROUND = 0.5; // More room on the round shoulder, where the grid is too coarse for it.
   const GAP = 0.45; // Between the cloth and the skin.
   // How fast the air comes from the front.
@@ -47,7 +46,7 @@
   // The trunk is a chain of flat ellipses, and the limbs are cones: lists of numbers,
   // so that the shape between two frames is only a mix of both.
   const SLICES = 9;
-  function bodyOf(m) {
+  function bodyOf(m, thick = 0) {
     const { size, arms, legs, palms } = m, h = size.height, slices = [], cones = [];
     const [low, high] = NV.realTrunk.ends(size);
     for (let i = 0; i < SLICES; i++) {
@@ -59,9 +58,9 @@
         width = Math.max(width, w);
       }
       const at = m.fall(m.lean([0, 0, z])), front = unit(sub(m.fall(m.lean([1, 0, z])), at)), right = unit(sub(m.fall(m.lean([0, 1, z])), at));
-      slices.push(...at, ...front, ...right, depth + GAP, width + GAP);
+      slices.push(...at, ...front, ...right, depth + GAP + thick, width + GAP + thick);
     }
-    const cone = (a, b, ra, rb) => cones.push(...m.fall(a), ...m.fall(b), ra + GAP, rb + GAP);
+    const cone = (a, b, ra, rb) => cones.push(...m.fall(a), ...m.fall(b), ra + GAP + thick, rb + GAP + thick);
     const arm = (t) => curve(size.limbs.arm, t) * curve(size.build.arm, t) * h, leg = (t) => curve(size.limbs.leg, t) * curve(size.build.leg, t) * h;
     for (const s of [1, -1]) {
       const thickest = add(arms[s].shoulder, sub(arms[s].elbow, arms[s].shoulder), 0.3);
@@ -85,7 +84,7 @@
     return size.neck - end + 0.02 * size.height;
   }
   // Everything that stays the same while the cloth moves.
-  function clothFor(m, long) {
+  function clothFor(m, { long, folds, stiff, wider }) {
     const top = edgeOf(m), length = lengthOf(m, long), rows = Math.round(length / ROW) + 1, down = length / (rows - 1), count = COLUMNS * rows;
     const links = [], at = (i, j) => j * COLUMNS + i;
     const link = (a, b, rest, strength) => links.push([a, b, rest, strength]);
@@ -96,8 +95,8 @@
     const COVERED = 0.57, need = Math.abs(m.arms[1].wrist[1]) / (even * (COLUMNS - 1)), more = 0.85 + 7 * Math.max(0, need - COVERED);
     const place = (i, j) => {
       // The upper back is flat, so that the emblem can be read.
-      const v = j / (rows - 1), y = (j * down) / m.size.height, pieces = step(0, 0.1, y), wide = 1 + 0.42 * v;
-      return { pieces, wide, lost: 0.28 * step(0.2, 0.5, y), sides: step(0.03, 0.16, y) };
+      const v = j / (rows - 1), y = (j * down) / m.size.height, pieces = step(0, 0.1, y), wide = 1 + wider * v;
+      return { pieces, wide, lost: folds * step(0.2, 0.5, y), sides: step(0.03, 0.16, y) };
     };
     const piece = (i, j) => {
       // Both sides are wider, so that the cloth falls over the arms.
@@ -112,7 +111,7 @@
           return sum;
         };
         if (i < COLUMNS - 1) link(at(i, j), at(i + 1, j), piece(i, j), 0.9);
-        if (i < COLUMNS - 2) link(at(i, j), at(i + 2, j), across(2) * (1 - lost * 0.7), 0.25);
+        if (i < COLUMNS - 2) link(at(i, j), at(i + 2, j), across(2) * (1 - lost * 0.7), stiff);
         if (i < COLUMNS - FOLD) link(at(i, j), at(i + FOLD, j), across(FOLD) * (1 - lost), 0.3);
         if (j < rows - 1) {
           link(at(i, j), at(i, j + 1), down, 1);
@@ -122,7 +121,7 @@
             link(at(i + 1, j), at(i, j + 1), slant, 0.12);
           }
         }
-        if (j < rows - 2) link(at(i, j), at(i, j + 2), down * 2, 0.25);
+        if (j < rows - 2) link(at(i, j), at(i, j + 2), down * 2, stiff);
       }
     const inner = links.filter(([a, b]) => b >= COLUMNS || a >= COLUMNS);
     // It starts as a folded curtain behind the back.
@@ -207,6 +206,7 @@
   // One short step. top is the upper edge, and body is what pushes. With rest, the cloth
   // is also drawn to a shape: { shape, top, share }.
   function advance(cloth, state, top, body, wind, dt, slowing, rest) {
+    const { drag } = cloth;
     const { count, rows, down, first, second, rests, strengths } = cloth, { x, v } = state, n = count * 3, old = state.old;
     old.set(x);
     const keep = Math.exp(-slowing * dt);
@@ -218,7 +218,7 @@
         let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
         const size = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
         nx /= size; ny /= size; nz /= size;
-        const flow = (-wind - v[o]) * nx - v[o + 1] * ny - v[o + 2] * nz, push = Math.max(-0.5 / dt, Math.min(0.5 / dt, DRAG * Math.abs(flow))) * flow * dt;
+        const flow = (-wind - v[o]) * nx - v[o + 1] * ny - v[o + 2] * nz, push = Math.max(-0.5 / dt, Math.min(0.5 / dt, drag * Math.abs(flow))) * flow * dt;
         v[o] = (v[o] + nx * push) * keep;
         v[o + 1] = (v[o + 1] + ny * push) * keep;
         v[o + 2] = (v[o + 2] + nz * push - GRAVITY * dt) * keep;
@@ -264,16 +264,18 @@
 
   // The cloth in every frame of an Animation. It takes a while, so it can be done in
   // small parts: it yields after every frame.
-  function* simulate(figure, long) {
+  const cloakOf = ({ layers }) => NV.CLOAKS[layers.find((l) => l.slot === "back").art];
+  function* simulate(figure) {
     const { FRAME_COUNT, ANIMATIONS } = NV, { seconds, loop } = ANIMATIONS[figure.animation], wind = WIND[figure.animation] ?? 0;
     // An attack must not throw the heavy cloth as high as the wind of a run.
-    const falling = figure.animation === "death", swinging = figure.animation in WIND, rise = loop ? RISE : 0.78;
+    const falling = figure.animation === "death", swinging = figure.animation in WIND, cloak = cloakOf(figure), rise = loop ? cloak.low : Math.max(cloak.low, 0.78);
     const frames = Array.from({ length: FRAME_COUNT }, (_, frame) => {
       const m = new NV.RealFigure({ ...figure, frame }, true);
-      return { top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m), swinging };
+      return { top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m, cloak.thick), swinging };
     });
     // The size of a cloak depends on the body only, and not on what the hands hold.
-    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0, layers: [] }, true), long);
+    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0, layers: [] }, true), cloak);
+    cloth.drag = cloak.drag;
     const state = { x: cloth.start.slice(), old: new Float64Array(cloth.count * 3), v: new Float64Array(cloth.count * 3), touched: new Uint8Array(cloth.count) };
     // From one frame to the next one.
     const between = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
@@ -288,7 +290,7 @@
         x[o + 2] = z * c + f * n + high(to);
       }
     };
-    const go = (from, to, time, slowing = SLOWING, rest = null) => {
+    const go = (from, to, time, slowing = cloak.slowing, rest = null) => {
       const steps = Math.max(1, Math.round(time / STEP));
       for (let i = 1; i <= steps; i++) {
         const t = i / steps, a = frames[from], b = frames[to], turned = b.fall - a.fall;
@@ -339,15 +341,15 @@
 
   // The cloth does not depend on the colour of anything, so few are kept.
   const known = new Map(), started = new Map(), MOST = 80;
-  function keyOf(figure, long) {
+  function keyOf(figure) {
     const { bodyType, build, animation, attackHand, layers } = figure, held = layers.filter((l) => l.slot === "mainHand" || l.slot === "offHand").map((l) => l.slot + l.art).sort();
-    return [bodyType, build, animation, attackHand, long, ...held].join();
+    return [bodyType, build, animation, attackHand, figure.layers.find((l) => l.slot === "back").art, ...held].join();
   }
   // Works on the cloth of a figure for some milliseconds. Returns true when it is ready.
-  function prepareCloth(figure, long, milliseconds) {
-    const key = keyOf(figure, long), end = performance.now() + milliseconds;
+  function prepareCloth(figure, milliseconds) {
+    const key = keyOf(figure), end = performance.now() + milliseconds;
     if (known.has(key)) return true;
-    if (!started.has(key)) started.set(key, simulate(figure, long));
+    if (!started.has(key)) started.set(key, simulate(figure));
     const work = started.get(key);
     do {
       const { done, value } = work.next();
@@ -359,10 +361,10 @@
     } while (performance.now() < end);
     return false;
   }
-  function clothOf(figure, long) {
-    prepareCloth(figure, long, Infinity);
-    const found = known.get(keyOf(figure, long));
-    return { ...found, points: found.shapes[figure.frame] };
+  function clothOf(figure) {
+    prepareCloth(figure, Infinity);
+    const found = known.get(keyOf(figure)), { thick } = cloakOf(figure);
+    return { ...found, thick, points: found.shapes[figure.frame] };
   }
 
   Object.assign(NV, { clothOf, prepareCloth, clothBody: bodyOf, clothPushOut: pushOut });

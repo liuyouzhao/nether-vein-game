@@ -41,9 +41,11 @@
     "plate-leggings": kind("Plate leggings", ["legs"], "plate"),
     boots: kind("Boots", ["feet"], "footwear"),
     shoes: kind("Shoes", ["feet"], "footwear"),
-    cloak: kind("Long Cloak", ["back"], "cloak"),
-    // Only the Real adapter draws this one.
-    "short-cloak": kind("Short Cloak", ["back"], "cloak"),
+    // The emblem of the Party is only on linen cloaks.
+    cloak: { ...kind("Long Cloak", ["back"], "cloak"), shows_emblem: true },
+    // Only the Real adapter draws these two.
+    "short-cloak": { ...kind("Short Cloak", ["back"], "cloak"), shows_emblem: true },
+    "fur-cloak": kind("Fur Cloak", ["back"], "cloak"),
     sword: kind("Short Sword", HANDS, "held"),
     // Only the Real adapter draws these two. The Off hand helps with the sword
     // while it strikes, and the Main hand draws the bow.

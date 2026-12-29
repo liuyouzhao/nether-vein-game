@@ -80,10 +80,12 @@
           <div class="row" id="cloaks"></div>
           <h2>Cloak colour</h2>
           <div class="row" id="cloak-colours"></div>
-          <h2>Emblem</h2>
-          <div class="row" id="emblems"></div>
-          <h2>Emblem colour</h2>
-          <div class="row" id="emblem-colours"></div>
+          <div id="emblem-choices">
+            <h2>Emblem</h2>
+            <div class="row" id="emblems"></div>
+            <h2>Emblem colour</h2>
+            <div class="row" id="emblem-colours"></div>
+          </div>
         </div>
         <h2>Equipment</h2>
         <div id="equipment"></div>
@@ -237,21 +239,29 @@
           for (const layer of BODY_LAYERS) if (doll.worn.head[layer]) wear(layer)(doll.worn.head[layer].id);
         });
       }
-      const CLOAKS = { "short-cloak": "Short", cloak: "Long" };
+      const CLOAKS = { "short-cloak": "Short", cloak: "Long", "fur-cloak": "Fur" }, FUR = "fur-cloak";
       const CLOAK_COLOURS = { Red: "#6e2a24", Rust: "#7a4a2a", Brown: "#4a3a2e", Green: "#39452f", Blue: "#2c3c52", Purple: "#443050", Grey: "#5a5753", Black: "#25232a" };
+      // The colour shows which animal the fur is from.
+      const FUR_COLOURS = { "Grey Wolf": "#8d8882", "White Wolf": "#cfc8bb", "Brown Bear": "#7a5436", "Black Bear": "#37302d" };
       const EMBLEM_COLOURS = { Bone: "#d8c9a4", Gold: "#b8893a", Red: "#8a2f28", Blue: "#4a6a8a", Black: "#1c1a1e" };
-      let cloakColour = "", emblem = "wolf", emblemColour = EMBLEM_COLOURS.Bone;
+      let cloakColour = "", furColour = FUR_COLOURS["Grey Wolf"], emblem = "wolf", emblemColour = EMBLEM_COLOURS.Bone;
       function showCloak() {
         const wear = (id) => {
+          const before = doll.worn.back.cloak?.id;
           if (id === NONE) doll.remove("back", "cloak");
-          else doll.wear("back", id, cloakColour);
-          showDoll();
+          else doll.wear("back", id, id === FUR ? furColour : cloakColour);
+          // Fur has other colours, and no emblem.
+          if ((id === FUR) !== (before === FUR)) showCloak();
+          else showDoll();
         };
         const takeEmblem = () => (doll.emblem = emblem === NONE ? null : { id: emblem, tint: emblemColour });
+        const fur = doll.worn.back.cloak?.id === FUR;
+        $("emblem-choices").hidden = fur;
         cloakColour ||= doll.worn.back.cloak?.tint ?? CLOAK_COLOURS.Red;
         showChoices("cloaks", { ...CLOAKS, [NONE]: "None" }, doll.worn.back.cloak?.id ?? NONE, wear);
-        showColours("cloak-colours", CLOAK_COLOURS, cloakColour, (tint) => {
-          cloakColour = tint;
+        showColours("cloak-colours", fur ? FUR_COLOURS : CLOAK_COLOURS, fur ? furColour : cloakColour, (tint) => {
+          if (fur) furColour = tint;
+          else cloakColour = tint;
           if (doll.worn.back.cloak) wear(doll.worn.back.cloak.id);
         });
         showChoices("emblems", { ...namesOf(EMBLEMS), [NONE]: "None" }, emblem, (id) => {
@@ -355,7 +365,7 @@
       }
       // The colour the character already uses for this item, or a neutral one.
       function tintFor(slot, layer, id) {
-        if (layer === "cloak" && cloakColour) return cloakColour;
+        if (layer === "cloak" && cloakColour) return id === FUR ? furColour : cloakColour;
         const own = TEST_CHARACTERS[state.character].create().worn;
         const same = own[slot][layer] ?? (id === "robe" || id === "cloak" ? own.head.headgear : null);
         return same?.tint ?? "#8a7a66";

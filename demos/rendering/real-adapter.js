@@ -185,7 +185,7 @@
     if (items) {
       // The cloth of a cloak takes long, so without a hurry it is made in small parts.
       const { figure } = items[0], cloak = CLOAKS[figure.layers.find((l) => l.slot === "back")?.art];
-      if (cloak && !hurry && !NV.prepareCloth(figure, cloak.long, 6)) return false;
+      if (cloak && !hurry && !NV.prepareCloth(figure, 6)) return false;
       const { surfaces, values, print, ...rest } = modelOf(figure);
       for (const { key } of items) {
         waiting.delete(key);

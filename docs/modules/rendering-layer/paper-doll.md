@@ -24,6 +24,7 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 
 - The body wears underwear and is always drawn.
 - Hair is a replaceable part of the body.
+- There are three cloaks: Short Cloak, Long Cloak and Fur Cloak. Only the two linen ones show the emblem of the Party.
 
 ## hide_lower_layers
 
