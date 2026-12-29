@@ -2,6 +2,9 @@
 // painted in background threads, so that the page never waits for a picture. Until
 // a picture is ready, it shows the closest one that is. See real-painter.js.
 //
+// Every part of a figure is painted alone and put on the others in the order of the paper
+// doll, as with sheets. The finished picture of all parts is kept.
+//
 // Art that it does not know yet is not drawn. See real-art.js, real-weapons.js and
 // real-clothes.js. A figure may have an emblem, { id, tint }, which is on its cloak.
 //
@@ -10,26 +13,49 @@
 //
 // RealAdapter.preload() paints many Animations before they are needed.
 ((NV) => {
-  const { RealFigure, CLOAKS, REAL_ART, FRAME_COUNT, FACINGS, realPainter } = NV;
+  const { BEARDS, RealFigure, CLOAKS, REAL_ART, FRAME_COUNT, FACINGS, realPainter } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53;
   const MAX_CACHED_PIXELS = 24e6, MAX_THREADS = 6;
+
+  // ---- Parts ----
+  // From the inside to the outside. A beard lies on the skin, so it belongs to the body.
+  const ORDER = ["body", "beard", "legs", "feet", "torso", "back", "head", "mainHand", "offHand"];
+  const placeOf = ({ slot, art }) => ORDER.indexOf(BEARDS[art] ? "beard" : slot);
+  const partsOf = ({ layers }) => layers.filter((l) => REAL_ART[l.art]).map((l, i) => [l, placeOf(l), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([l]) => l);
+  // The same order as names of art, from back to front, as real-painter.js puts the parts
+  // on each other. behind: true is for what is seen behind the body.
+  function drawOrder(figure) {
+    const parts = partsOf(figure), is = (...kinds) => parts.filter((l) => kinds.includes(kindOf(l)));
+    return [...is("cloak", "hair", "held").reverse().map(({ art }) => ({ art, behind: true })), ...parts.map(({ art }) => ({ art }))];
+  }
+  // What real-painter.js calls a part, or null when it belongs to the part before it.
+  const KINDS = { body: "body", back: "cloak", head: "hair", mainHand: "held", offHand: "held" };
+  const kindOf = ({ slot, art }) => (BEARDS[art] ? null : (KINDS[slot] ?? "worn"));
 
   // ---- Models ----
   // The surfaces of a figure as lists of numbers, as real-painter.js needs them.
   // They are the same for every Facing and every size.
   function modelOf(figure) {
-    const model = new RealFigure(figure);
-    for (const layer of figure.layers) REAL_ART[layer.art]?.(model, layer.tint, layer.slot);
+    const model = new RealFigure(figure), parts = [], { cloth } = model;
+    for (const layer of partsOf(figure)) {
+      const from = model.surfaces.length, kind = kindOf(layer);
+      // Only the cloak itself knows its cloth. All other parts look the same without it.
+      model.cloth = kind === "cloak" ? cloth : null;
+      REAL_ART[layer.art](model, layer.tint, layer.slot);
+      if (kind) parts.push(kind);
+      for (const surface of model.surfaces.slice(from)) surface.part = parts.length - 1;
+    }
     const surfaces = [], values = new Float32Array(model.surfaces.reduce((sum, s) => sum + s.points.length, 0) * 10);
     let o = 0;
-    // Cloth has threads, and a cloak can have an emblem. Every point of cloth has a
-    // place on it.
+    // Cloth has threads, mail has rings, and a cloak can have an emblem. Every point of
+    // cloth and mail has a place on it.
     let print = null;
-    for (const { points, normals, colors, shines, rings, sides, fine, lift = 0, places } of model.surfaces) {
-      surfaces.push({ start: o / 10, rings, sides, fine, lift });
+    for (const { points, normals, colors, shines, rings, sides, fine, lift = 0, places, mail, part } of model.surfaces) {
+      surfaces.push({ start: o / 10, rings, sides, fine, lift, part });
       if (places) {
-        print ??= { ...model.print, places: new Float32Array(values.length / 5).fill(NaN) };
+        print ??= { ...model.print, places: new Float32Array(values.length / 5).fill(NaN), mail: new Uint8Array(values.length / 10) };
         print.places.set(places, o / 5);
+        if (mail) print.mail.fill(1, o / 10, o / 10 + points.length);
         if (places === model.print?.places) Object.assign(print, { first: o / 10, end: o / 10 + points.length });
       }
       for (let i = 0; i < points.length; i++) {
@@ -46,7 +72,7 @@
         values[o++] = shines[i];
       }
     }
-    return { surfaces, values, print, fall: Math.sin(model.pose.fall), height: model.size.height };
+    return { surfaces, values, print, parts, fall: Math.sin(model.pose.fall), height: model.size.height };
   }
 
   // ---- Finished pictures ----
@@ -83,7 +109,7 @@
   // ---- What to paint ----
   // A series is one Animation of one look in one size. It has a picture for every
   // Facing and frame. The order of the layers is not the same for every Facing, but
-  // here it has no effect.
+  // here it has no effect: see drawOrder().
   function seriesOf({ animation, attackHand, bodyType, build, face, emblem, layers }, scale) {
     const pose = [animation, attackHand, bodyType, build, face, emblem?.id, emblem?.tint, ...layers.filter((l) => REAL_ART[l.art]).map((l) => l.slot + l.art + l.tint).sort()].join();
     return { pose, name: scale.toFixed(3) + "," + pose };
@@ -171,7 +197,7 @@
   function startThreads() {
     const text = `const paint = (${realPainter})();
       onmessage = ({ data: { model, items } }) => {
-        const done = items.map(({ facing, scale }) => paint(model, facing, scale));
+        const done = items.map(({ facing, scale }) => paint.doll(model, facing, scale));
         postMessage(done, done.map((p) => p.data.buffer));
       };`;
     const url = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
@@ -191,7 +217,7 @@
       // The cloth of a cloak takes long, so without a hurry it is made in small parts.
       const { figure } = items[0], cloak = CLOAKS[figure.layers.find((l) => l.slot === "back")?.art];
       if (cloak && !hurry && !NV.prepareCloth(figure, 6)) return false;
-      const { surfaces, values, print, ...rest } = modelOf(figure);
+      const { surfaces, values, print, parts, ...rest } = modelOf(figure);
       for (const { key } of items) {
         waiting.delete(key);
         painting.add(key);
@@ -207,7 +233,7 @@
         // The page may be in the background, where the screen is not drawn.
         if (hurry) look();
       };
-      thread.worker.postMessage({ model: { surfaces, values, print }, items: items.map(({ facing, scale }) => ({ facing, scale })) }, [values.buffer]);
+      thread.worker.postMessage({ model: { surfaces, values, print, parts }, items: items.map(({ facing, scale }) => ({ facing, scale })) }, [values.buffer]);
     }
     return Boolean(items);
   }
@@ -245,7 +271,7 @@
       if (this.wait && !pictures.has(key)) {
         const model = modelOf(figure);
         paintHere ??= realPainter();
-        keep(key, paintHere(model, facing, scale), model);
+        keep(key, paintHere.doll(model, facing, scale), model);
       }
       let picture = use(key);
       if (!this.wait) {
@@ -282,7 +308,7 @@
     }
     end() {}
   }
-  RealAdapter.preload = preload;
+  Object.assign(RealAdapter, { preload, drawOrder });
 
   Object.assign(NV, { RealAdapter });
 })((globalThis.NV ??= {}));

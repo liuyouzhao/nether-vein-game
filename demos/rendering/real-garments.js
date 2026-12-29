@@ -1,5 +1,5 @@
-// How the Real adapter draws shirts and trousers. They have the shape of the body below
-// them, a little larger, so they fit every Build. Cloaks are in real-clothes.js.
+// How the Real adapter draws shirts and trousers, of cloth and of mail. They have the shape
+// of the body below them, a little larger, so they fit every Build. Cloaks are in real-clothes.js.
 ((NV) => {
   const { bump, step, add, sub, unit, cross, dot } = NV.realMath, { trunkAt, legShape, armShape, shoulderShape } = NV.realShapes;
   const SIDES = [1, -1], TAU = 2 * Math.PI, LIFT = 0.3;
@@ -98,7 +98,7 @@
   // they are.
   // hem is how far the shirt reaches down the thighs, as a share of their length. A cropped
   // shirt ends just below the waist.
-  function shirtRows(m, { loose, hem, cropped }) {
+  function shirtRows(m, { loose, hem, cropped, folds, thick }) {
     const { size, female } = m, [low, high] = NV.realTrunk.ends(size), tall = high - low, waist = waistOf(m);
     const TOP = female ? 0.93 : 0.945, STEP = 0.8, rows = [];
     const upper = Math.round(((TOP - waist) * tall) / STEP), HANG = 0.4;
@@ -126,7 +126,7 @@
       rows.push({ y: (TOP - t) * tall, points: ring.map((r, k) => {
         const angle = (k / COLUMNS) * TAU, top = topAt(angle), z = low + tall * (top + (waist - top) * share);
         const fold = ridge(angle * 11 + 2.4 * around(angle, z * 0.12, 1.4, 9)) * (0.25 + 0.75 * step(0.45, 1, share)) * step(0.02, 0.25, share) * (0.5 + 0.5 * around(angle, z * 0.1, 2, 21));
-        const R = r + loose + 0.42 * fold + 0.35 * bump(1 - share, 0.13, 0.08) + 0.15 * tied + 0.12 * step(0.06, 0, share);
+        const R = r + loose + 0.42 * folds * fold + 0.35 * bump(1 - share, 0.13, 0.08) + 0.15 * tied + 0.12 * step(0.06, 0, share);
         return { fold, at: m.lean([Math.cos(angle) * R, Math.sin(angle) * R, z]) };
       }) });
     }
@@ -183,7 +183,7 @@
       const { v, centre } = row;
       row.points = smooth[j].map(({ r, z }, k) => {
         const angle = (k / COLUMNS) * TAU, fold = ridge(angle * 10 + 2 * around(angle, v * 1.2, 1.2, 60)) * (0.35 + 0.65 * around(angle, v, 1.6, 77));
-        const R = r + loose + 0.08 * step(0, 0.2, v) + (0.12 + 0.2 * v) * fold;
+        const R = r + loose + 0.08 * step(0, 0.2, v) + (0.12 + 0.2 * v) * folds * fold + thick * step(0.75, 1, v);
         const at = m.lean([centre[0] + Math.cos(angle) * R, centre[1] + Math.sin(angle) * R, z - 0.35 * v * around(angle, 2, 2.2, 90)], 0), hanging = start + (end - start) * v;
         at[2] += Math.min(0, hanging - at[2]) * upright * step(0.25, 0.7, v) * step(0.1, -0.5, Math.cos(angle));
         return { fold, at: v > 0.12 ? outOfThighs(outOfTrunk(at)) : at };
@@ -192,8 +192,10 @@
     return rows;
   }
 
-  function shirt(m, tint, { sleeve, cropped = false }) {
-    const color = rgb(tint), rows = shirtRows(m, { loose: 0.36, hem: 0.3, cropped }), last = rows.at(-1), first = rows[0];
+  // folds is how high the folds are, compared with those of a cloth shirt, and thick is how
+  // much thicker the lower edge is.
+  function shirt(m, tint, { sleeve, cropped = false, folds = 1, thick = 0 }) {
+    const color = rgb(tint), rows = shirtRows(m, { loose: 0.36, hem: 0.3, cropped, folds, thick }), last = rows.at(-1), first = rows[0];
     // The upper edge goes in to the neck, and the lower one is closed inside.
     const inward = (row, share, down) => ({ ...row, inside: true, points: row.points.map(({ at }) => {
       const middle = row.points.reduce((sum, p) => add(sum, p.at, 1 / COLUMNS), [0, 0, 0]);
@@ -234,7 +236,7 @@
           return { ...look(at, angle, t * 9), at: add(at, unit(sub(at, middle)), -inside(at)) };
         }));
       if (sleeve) tube(m, arm, [0.04, sleeve], {
-        color, arm: true,
+        color, arm: true, high: 0.35 * folds,
         loose: (t) => (long ? 0.2 + 0.16 * step(0.4, 0.9, t) + 0.3 * bump(t, 1.62, 0.22) - 0.12 * step(1.8, 1.9, t) : 0.2 + 0.35 * step(0.25, sleeve, t)),
         // Folds around the elbow, and where a long sleeve is pushed up at the wrist.
         fold: (t, angle) => {
@@ -248,18 +250,18 @@
 
   // ---- Trousers ----
   // They are tight. Folds are at the crotch, behind the knee and above the ankle.
-  function trousers(m, tint, { leg: end }) {
+  function trousers(m, tint, { leg: end, folds = 1 }) {
     const color = rgb(tint), { female } = m, top = waistOf(m) + 0.02, long = end > 1, [low, high] = NV.realTrunk.ends(m.size), LOOSE = 0.1;
     cloth(m, (note) =>
       m.surface(26, 44, (share, angle) => {
         const t = top * Math.min(1, share * (26 / 25)), a = fromFront(angle), band = t > top - 0.045, fold = 0.5 + 0.5 * ridge(a * 7 + t * 40) * bump(t, 0.1, 0.09);
         note(a * m.size.trunkUnit * 0.7, t * (high - low));
         const color1 = dyed(color, angle, t * 24, fold);
-        return { at: trunkAt(m, t, angle, share === 1 ? -0.4 : LOOSE + (band ? 0.12 : 0) + 0.12 * (fold - 0.5)), color: band ? mix(color1, [0, 0, 0], 0.3) : color1, shine: 0.03 };
+        return { at: trunkAt(m, t, angle, share === 1 ? -0.4 : LOOSE + (band ? 0.12 : 0) + 0.12 * folds * (fold - 0.5)), color: band ? mix(color1, [0, 0, 0], 0.3) : color1, shine: 0.03 };
       }));
     for (const s of SIDES)
       tube(m, legShape(m, s), [0, end], {
-        color, sides: 32, rings: long ? 72 : 30, high: 0.2,
+        color, sides: 32, rings: long ? 72 : 30, high: 0.2 * folds,
         // The underwear of a male body has a thickness.
         loose: (t) => LOOSE + under(m) * (1 - step(0.42, 0.5, t)),
         fold: (t, angle) => {
@@ -272,16 +274,21 @@
       });
   }
 
-  // Trousers are so tight that the cloak does not touch them.
-  const pressed = (options) => (m, tint) => {
+  // ---- Mail ----
+  // It has the shape of a cloth shirt or of trousers, but it is made of iron rings. It is
+  // heavy, so its folds are lower. Its rings are painted in real-painter.js.
+  const mail = (make) => (m, tint) => {
     const from = m.surfaces.length;
-    shirt(m, tint, options);
-    m.pressClothes(from);
+    make(m, tint ?? "#8b8e94");
+    for (const surface of m.surfaces.slice(from)) Object.assign(surface, { mail: true, shines: surface.shines.map(() => 0.75) });
   };
+
   Object.assign(NV.REAL_ART, {
-    shirt: pressed({ sleeve: 1.93 }),
-    "short-sleeved-shirt": pressed({ sleeve: 0.72 }),
-    "cropped-shirt": pressed({ sleeve: 0, cropped: true }),
+    "mail-shirt": mail((m, tint) => shirt(m, tint, { sleeve: 1.9, folds: 0.45, thick: 0.3 })),
+    "mail-leggings": mail((m, tint) => trousers(m, tint, { leg: 1.9, folds: 0.45 })),
+    shirt: (m, tint) => shirt(m, tint, { sleeve: 1.93 }),
+    "short-sleeved-shirt": (m, tint) => shirt(m, tint, { sleeve: 0.72 }),
+    "cropped-shirt": (m, tint) => shirt(m, tint, { sleeve: 0, cropped: true }),
     trousers: (m, tint) => trousers(m, tint, { leg: 1.93 }),
     shorts: (m, tint) => trousers(m, tint, { leg: 0.5 }),
   });

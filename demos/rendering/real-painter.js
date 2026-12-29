@@ -2,6 +2,9 @@
 // upper left, a cold light from behind, and soft shadows.
 // It can also calculate only one part of a figure, without what other parts cover.
 //
+// paint() makes one picture of a model. paint.doll() makes one picture of every part, and
+// puts them on each other in the order of the paper doll.
+//
 // realPainter() uses nothing from outside. So the adapter can give its text to
 // background threads, also when the page was opened as a local file.
 ((NV) => {
@@ -23,7 +26,8 @@
     // is seen, and this much farther away where its inner side is seen.
     //
     // print is what is on cloth. places are two numbers for every point: across from the
-    // middle, and down from the upper edge. They are NaN where there is no cloth. emblem
+    // middle, and down from the upper edge. They are NaN where there is no cloth.
+    // mail is 1 for every point of mail, which has iron rings in the place of threads. emblem
     // is null or { size, cover, ink, down, half }: its pixels, colour, middle and half its
     // size. It is only on the points from first to end.
     const NUMBERS = 10;
@@ -70,6 +74,17 @@
         }
       }
       for (let c = 0; c < 3; c++) data[o + c] = (data[o + c] + (ink ? (emblem.ink[c] * 0.92 - data[o + c]) * ink : 0)) * shade;
+    }
+
+    // Mail is rows of rings. Every second row is moved by half a ring, and every row lies
+    // on the next one. o is the first number of a pixel in data.
+    function ringsOn(data, o, x, y, scale) {
+      const WIDE = 1.12, HIGH = 0.8, visible = Math.min(1, scale / 6.5), j = Math.floor(y / HIGH), across = x / WIDE + (j & 1) * 0.5, i = Math.floor(across);
+      const u = (across - i) * 2 - 1, v = (y / HIGH - j) * 2 - 1, away = Math.abs(Math.hypot(u, v * 0.86) - 0.74);
+      const wire = Math.max(0, 1 - away / 0.4), lit = wire * (1 - 0.35 * v), old = 0.86 + 0.28 * noise(i + 31, j);
+      const shade = 1 + visible * ((0.4 + 1.05 * lit) * old - 1);
+      for (let c = 3; c < 6; c++) data[o + c] *= shade;
+      data[o + 6] *= 1 + visible * (1.9 * wire - 1);
     }
 
     // For every pixel: depth, and direction (3), colour (3), shine and fine of the
@@ -125,7 +140,12 @@
         if (!print) continue;
         const { places } = print, first = p / NUMBERS, second = q / NUMBERS, third = r / NUMBERS;
         if (places[first * 2] !== places[first * 2]) continue;
-        printOn(data, at * SIZE + 3, first >= print.first && first < print.end ? print.emblem : null, u * places[first * 2] + v * places[second * 2] + w * places[third * 2], u * places[first * 2 + 1] + v * places[second * 2 + 1] + w * places[third * 2 + 1], scale);
+        const X = u * places[first * 2] + v * places[second * 2] + w * places[third * 2], Y = u * places[first * 2 + 1] + v * places[second * 2 + 1] + w * places[third * 2 + 1];
+        if (print.mail[first]) {
+          ringsOn(data, at * SIZE, X, Y, scale);
+          continue;
+        }
+        printOn(data, at * SIZE + 3, first >= print.first && first < print.end ? print.emblem : null, X, Y, scale);
       }
       // The colours and the shine of the same surfaces in other colours.
       const recolour = (values) => {
@@ -151,15 +171,15 @@
 
     // Directions are averaged with their neighbours, so that a limb flows into the
     // body without a hard edge.
-    // With only, just the pixels of this part are calculated.
-    function soften({ depth, data, parts }, width, height, scale, only) {
+    // With wanted, just the pixels where it is 1 are calculated.
+    function soften({ depth, data }, width, height, scale, wanted) {
       const out = new Float32Array(depth.length * 3);
       // Fingers and toes are small, so there only a little.
       const wide = neighbours(Math.max(1, scale * 0.45)), narrow = neighbours(Math.max(1, scale * 0.1));
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d === EMPTY || (parts && parts[at] !== only)) continue;
+          if (d === EMPTY || (wanted && !wanted[at])) continue;
           const fine = data[at * SIZE + 7], around = fine ? narrow : wide, near = fine ? 0.18 : 0.9;
           let a = 0, b = 0, c = 0;
           for (let i = 0; i < 50; i += 2) {
@@ -183,7 +203,7 @@
     // body. Neighbours are averaged, so that the edge of a shadow is smooth.
     const STEPS = 14;
     // cover is the depth of everything that throws a shadow.
-    function shadows({ depth, parts }, width, height, scale, only, cover) {
+    function shadows({ depth }, width, height, scale, wanted, cover) {
       // The way towards the light, on the picture and in depth.
       const stepX = LIGHT[0], stepY = LIGHT[1] * FLATTEN - LIGHT[2], stepDepth = LIGHT[1] * TILT + LIGHT[2] * FLATTEN;
       const right = new Int32Array(STEPS + 1), down = new Int32Array(STEPS + 1);
@@ -191,34 +211,32 @@
         right[i] = Math.floor(stepX * i * 0.5 * scale);
         down[i] = Math.floor(stepY * i * 0.5 * scale);
       }
-      const hard = new Float32Array(depth.length), soft = new Float32Array(depth.length);
-      for (let y = 0; y < height; y++)
-        for (let x = 0; x < width; x++) {
-          const at = y * width + x, d = depth[at];
-          if (d === EMPTY) continue;
-          let most = 0;
-          for (let i = 1; i <= STEPS; i++) {
-            const weight = 1 - i / 22, X = x + right[i], Y = y + down[i];
-            // Later steps can only block less.
-            if (weight <= most) break;
-            if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
-            const over = cover[Y * width + X] - (d + stepDepth * i * 0.5);
-            if (over > 0.25 && over < 6) most = Math.max(most, Math.min(1, (over - 0.25) / 0.9) * weight);
-          }
-          hard[at] = most;
+      const hard = new Float32Array(depth.length).fill(-1), soft = new Float32Array(depth.length);
+      const blocked = (x, y, at) => {
+        const d = depth[at];
+        let most = 0;
+        for (let i = 1; i <= STEPS; i++) {
+          const weight = 1 - i / 22, X = x + right[i], Y = y + down[i];
+          // Later steps can only block less.
+          if (weight <= most) break;
+          if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
+          const over = cover[Y * width + X] - (d + stepDepth * i * 0.5);
+          if (over > 0.25 && over < 6) most = Math.max(most, Math.min(1, (over - 0.25) / 0.9) * weight);
         }
+        return (hard[at] = most);
+      };
       const around = neighbours(Math.max(1, scale * 0.55));
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d === EMPTY || (parts && parts[at] !== only)) continue;
+          if (d === EMPTY || (wanted && !wanted[at])) continue;
           let sum = 0, count = 0;
           for (let i = 0; i < 50; i += 2) {
             const X = x + around[i], Y = y + around[i + 1];
             if (X < 0 || Y < 0 || X >= width || Y >= height) continue;
             const o = Y * width + X, away = depth[o] - d;
             if (away > 0.9 || away < -0.9) continue;
-            sum += hard[o];
+            sum += hard[o] < 0 ? blocked(X, Y, o) : hard[o];
             count++;
           }
           soft[at] = sum / count;
@@ -241,15 +259,15 @@
     const AROUND = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 2.4) * (0.35 + 0.07 * i), Math.sin(i * 2.4) * (0.35 + 0.07 * i)]);
     const cornersAround = (reach) => Int32Array.from(AROUND.flatMap(([i, j]) => [Math.floor(i * reach), Math.floor(j * reach)]));
     // The part of the light that does not depend on colours.
-    const shapeOf = (pixels, width, height, scale, only, cover) => ({ normals: soften(pixels, width, height, scale, only), shade: shadows(pixels, width, height, scale, only, cover) });
-    function light(pixels, { normals, shade }, width, height, scale, only, cover) {
-      const { depth, data, parts } = pixels, color = new Float32Array(depth.length * 3);
+    const shapeOf = (pixels, width, height, scale, wanted, cover) => ({ normals: soften(pixels, width, height, scale, wanted), shade: shadows(pixels, width, height, scale, wanted, cover) });
+    function light(pixels, { normals, shade }, width, height, scale, wanted, cover) {
+      const { depth, data } = pixels, color = new Float32Array(depth.length * 3);
       // Corners get less light from around. Between fingers they are smaller.
       const FINE = 0.32, wide = cornersAround(2.6 * scale), narrow = cornersAround(2.6 * FINE * scale);
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           const at = y * width + x, d = depth[at];
-          if (d === EMPTY || (parts && parts[at] !== only)) continue;
+          if (d === EMPTY || (wanted && !wanted[at])) continue;
           const nx = normals[at * 3], ny = normals[at * 3 + 1], nz = normals[at * 3 + 2], o = at * SIZE;
           const size = data[o + 7] ? FINE : 1, around = data[o + 7] ? narrow : wide;
           let closed = 0;
@@ -279,6 +297,39 @@
       return color;
     }
 
+    // Small pictures are calculated twice as large, for smooth edges.
+    const smoothFor = (scale) => (scale > 5 ? 1 : 2);
+    // The finished picture of the pixels that are shown: { width, height, data, left, top }.
+    function finish(color, shown, w, h, smooth, box) {
+      const data = new Uint8ClampedArray(w * h * 4), width = w * smooth;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          let count = 0, r = 0, g = 0, b = 0;
+          for (let j = 0; j < smooth; j++)
+            for (let i = 0; i < smooth; i++) {
+              const at = (y * smooth + j) * width + x * smooth + i;
+              if (!shown(at)) continue;
+              count++;
+              r += color[at * 3];
+              g += color[at * 3 + 1];
+              b += color[at * 3 + 2];
+            }
+          if (!count) continue;
+          const o = (y * w + x) * 4;
+          data[o] = (r / count) * 255;
+          data[o + 1] = (g / count) * 255;
+          data[o + 2] = (b / count) * 255;
+          data[o + 3] = (count / smooth ** 2) * 255;
+        }
+      return { width: w, height: h, data, left: box.left / smooth, top: box.top / smooth };
+    }
+    // The edges of a picture that is this large, on whole pixels.
+    function roundBox(box, smooth) {
+      box.left = (Math.floor(box.left / smooth) - 1) * smooth;
+      box.top = (Math.floor(box.top / smooth) - 1) * smooth;
+      return [Math.ceil((box.right - box.left) / smooth) + 1, Math.ceil((box.bottom - box.top) / smooth) + 1];
+    }
+
     // A picture with this many pixels per unit: { width, height, data, left, top }.
     // left and top: from the ground point between the feet to its upper left corner.
     //
@@ -286,9 +337,8 @@
     // the part to paint, among are the parts that can cover it, and shadedBy are the
     // parts that throw a shadow on it. recoloured are the numbers of the same model in
     // other colours. Then the result is a list, with the picture of the model first.
-    return function paint(model, facing, scale, { only = null, among = [], shadedBy = among, recoloured = null } = {}) {
-      // Small pictures are calculated twice as large, for smooth edges.
-      const smooth = scale > 5 ? 1 : 2, shape = project(model, facing, scale * smooth), { box } = shape;
+    function paint(model, facing, scale, { only = null, among = [], shadedBy = among, recoloured = null } = {}) {
+      const smooth = smoothFor(scale), shape = project(model, facing, scale * smooth), { box } = shape;
       if (only !== null) {
         // Only the place of this part, and as much around it as can throw a shadow on it.
         const AROUND_PART = 8 * scale * smooth, { points } = shape;
@@ -303,44 +353,162 @@
           }
         }
       }
-      box.left = (Math.floor(box.left / smooth) - 1) * smooth;
-      box.top = (Math.floor(box.top / smooth) - 1) * smooth;
-      const w = Math.ceil((box.right - box.left) / smooth) + 1, h = Math.ceil((box.bottom - box.top) / smooth) + 1, width = w * smooth;
+      const [w, h] = roundBox(box, smooth), width = w * smooth;
       const one = only !== null, depicted = (list) => (one ? model.surfaces.filter((s) => list.includes(s.part)) : model.surfaces);
       const pixels = rasterize(depicted(among), shape, width, h * smooth, one, model.print, scale * smooth);
       const cover = shadedBy === among ? pixels.depth : rasterize(depicted(shadedBy), shape, width, h * smooth).depth;
-      const lit = shapeOf(pixels, width, h * smooth, scale * smooth, only, cover);
-      const picture = () => finish(light(pixels, lit, width, h * smooth, scale * smooth, only, cover));
+      const wanted = one ? pixels.parts.map((part, at) => (part === only && pixels.depth[at] !== EMPTY ? 1 : 0)) : null, lit = shapeOf(pixels, width, h * smooth, scale * smooth, wanted, cover);
+      const shown = (at) => pixels.depth[at] !== EMPTY && (!one || wanted[at] === 1);
+      const picture = () => finish(light(pixels, lit, width, h * smooth, scale * smooth, wanted, cover), shown, w, h, smooth, box);
       if (!recoloured) return picture();
       return [null, ...recoloured].map((values) => {
         if (values) pixels.recolour(values);
         return picture();
       });
+    }
 
-      function finish(color) {
-        const data = new Uint8ClampedArray(w * h * 4);
-        for (let y = 0; y < h; y++)
-          for (let x = 0; x < w; x++) {
-            let count = 0, r = 0, g = 0, b = 0;
+    // ---- The paper doll ----
+    // Beside the body, the depth of its closest edge, up to so many pixels away. There is
+    // one result for every reach.
+    function widened(depth, width, height, reaches) {
+      const from = new Int32Array(depth.length).fill(-1), out = reaches.map(() => Float32Array.from(depth));
+      for (let at = 0; at < depth.length; at++) if (depth[at] !== EMPTY) from[at] = at;
+      const away = (x, y, at) => (at < 0 ? 1e9 : (x - (at % width)) ** 2 + (y - Math.floor(at / width)) ** 2);
+      const look = (x, y, dx, dy) => {
+        const X = x + dx, Y = y + dy;
+        if (X < 0 || Y < 0 || X >= width || Y >= height) return;
+        const at = y * width + x, other = from[Y * width + X];
+        if (away(x, y, other) < away(x, y, from[at])) from[at] = other;
+      };
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) look(x, y, -1, 0), look(x, y, -1, -1), look(x, y, 0, -1), look(x, y, 1, -1);
+        for (let x = width - 1; x >= 0; x--) look(x, y, 1, 0);
+      }
+      for (let y = height - 1; y >= 0; y--) {
+        for (let x = width - 1; x >= 0; x--) look(x, y, 1, 0), look(x, y, 1, 1), look(x, y, 0, 1), look(x, y, -1, 1);
+        for (let x = 0; x < width; x++) look(x, y, -1, 0);
+      }
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const at = y * width + x;
+          if (depth[at] !== EMPTY) continue;
+          const far = away(x, y, from[at]);
+          reaches.forEach((reach, i) => far <= reach * reach && (out[i][at] = depth[from[at]]));
+        }
+      return out;
+    }
+
+    // Every part of a figure is painted alone, as in a sheet. It only knows the body, and
+    // not what else is worn. Then the pictures are put on each other, from back to front:
+    //
+    //   held items, hair and cloak   whole, because the body covers what is behind it
+    //   held items                   what is not behind the cloak
+    //   body, legs, feet, torso      from the inside to the outside
+    //   cloak, hair, held items      only what is in front of the body
+    //
+    // model.parts are the kinds of the parts, from the inside to the outside: "body",
+    // "worn", "cloak", "hair" or "held". Every surface has the number of its part.
+    paint.doll = (model, facing, scale) => {
+      const smooth = smoothFor(scale), shape = project(model, facing, scale * smooth), { box } = shape, [w, h] = roundBox(box, smooth);
+      const width = w * smooth, height = h * smooth, unitSize = scale * smooth, n = width * height;
+      // Every part only has its own place in the picture: { left, top, w, h, x, y }, with x
+      // and y from the corner of the whole picture. Around the body there is no space, but
+      // around the others there is as much as can throw a shadow on them.
+      const placeOf = (surfaces, around) => {
+        let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9];
+        for (const { start, rings, sides } of surfaces)
+          for (let o = start * NUMBERS, end = o + (rings + 1) * sides * NUMBERS; o < end; o += NUMBERS) {
+            const x = shape.points[o] - box.left, y = shape.points[o + 1] - box.top;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        const x = Math.max(0, Math.floor((x0 - around) / smooth)), y = Math.max(0, Math.floor((y0 - around) / smooth));
+        return { x, y, left: box.left + x * smooth, top: box.top + y * smooth, w: Math.max(1, Math.min(w, Math.ceil((x1 + around) / smooth) + 1) - x), h: Math.max(1, Math.min(h, Math.ceil((y1 + around) / smooth) + 1) - y) };
+      };
+      const parts = model.parts.map((kind, i) => {
+        const surfaces = model.surfaces.filter((s) => s.part === i), place = placeOf(surfaces, i ? 8 * unitSize : 0);
+        return { kind, place, pixels: rasterize(surfaces, { points: shape.points, box: place }, place.w * smooth, place.h * smooth, false, model.print, unitSize) };
+      });
+      // The depth of these parts in the whole picture.
+      const closest = (list) => {
+        const out = new Float32Array(n).fill(EMPTY);
+        for (const { pixels: { depth }, place } of list)
+          for (let y = 0, at = 0; y < place.h * smooth; y++)
+            for (let x = 0, to = (y + place.y * smooth) * width + place.x * smooth; x < place.w * smooth; x++, at++, to++) if (depth[at] > out[to]) out[to] = depth[at];
+        return out;
+      };
+      const only = (kind) => parts.filter((p) => p.kind === kind), body = closest([parts[0]]);
+      // Clothes are a little wider than the body, so beside the body its edge counts. Hair
+      // is only behind the body when it is clearly behind this edge.
+      const [beside, close] = widened(body, width, height, [5 * unitSize, 1.2 * unitSize]), cloak = closest(only("cloak")), held = closest(only("held")), aroundHeld = closest([...only("cloak"), ...only("hair")]);
+      const FRONT = {
+        body: () => true,
+        worn: (d, at) => d >= body[at],
+        cloak: (d, at) => d >= beside[at],
+        hair: (d, at) => d >= (body[at] === EMPTY ? beside[at] - 2.5 : body[at]),
+        held: (d, at) => d >= close[at] && d >= aroundHeld[at],
+      };
+      // The pictures from back to front: { part, shown }, with 1 in shown for every pixel
+      // that belongs to it.
+      const pictures = [], add = (part, test) => {
+        const { pixels: { depth }, place, kind } = part, W = place.w * smooth, shown = new Uint8Array(depth.length);
+        for (let y = 0, at = 0; y < place.h * smooth; y++)
+          for (let x = 0, to = (y + place.y * smooth) * width + place.x * smooth; x < W; x++, at++, to++) if (depth[at] !== EMPTY && (kind !== "held" || depth[at] >= held[to]) && test(depth[at], to)) shown[at] = 1;
+        pictures.push({ part, shown });
+      };
+      for (const part of [...parts].reverse()) if (part.kind !== "body" && part.kind !== "worn") add(part, () => true);
+      for (const part of only("held")) add(part, (d, at) => d >= cloak[at]);
+      for (const part of parts) add(part, FRONT[part.kind]);
+
+      // From front to back: only what no other picture covers needs light.
+      const covered = new Uint8Array(w * h);
+      for (const { part, shown } of [...pictures].reverse()) {
+        const { place } = part, W = place.w * smooth, wanted = (part.wanted ??= new Uint8Array(shown.length));
+        for (let y = 0; y < place.h; y++)
+          for (let x = 0; x < place.w; x++) {
+            const to = (y + place.y) * w + x + place.x;
+            if (covered[to]) continue;
+            let count = 0;
             for (let j = 0; j < smooth; j++)
               for (let i = 0; i < smooth; i++) {
-                const at = (y * smooth + j) * width + x * smooth + i;
-                if (pixels.depth[at] === EMPTY || (one && pixels.parts[at] !== only)) continue;
-                count++;
-                r += color[at * 3];
-                g += color[at * 3 + 1];
-                b += color[at * 3 + 2];
+                const at = (y * smooth + j) * W + x * smooth + i;
+                if (shown[at]) wanted[at] = 1, count++;
               }
-            if (!count) continue;
-            const o = (y * w + x) * 4;
-            data[o] = (r / count) * 255;
-            data[o + 1] = (g / count) * 255;
-            data[o + 2] = (b / count) * 255;
-            data[o + 3] = (count / smooth ** 2) * 255;
+            if (count === smooth ** 2) covered[to] = 1;
           }
-        return { width: w, height: h, data, left: box.left / smooth, top: box.top / smooth };
       }
+      for (const part of parts) {
+        const { pixels, kind, place, wanted } = part, { depth } = pixels, W = place.w * smooth, H = place.h * smooth;
+        // Its shadows come from itself and from the body, and hands can hold two items.
+        const cover = new Float32Array(depth.length);
+        for (let y = 0, at = 0; y < H; y++)
+          for (let x = 0, to = (y + place.y * smooth) * width + place.x * smooth; x < W; x++, at++, to++) cover[at] = Math.max(depth[at], body[to], kind === "held" ? held[to] : EMPTY);
+        part.color = light(pixels, shapeOf(pixels, W, H, unitSize, wanted, cover), W, H, unitSize, wanted, cover);
+      }
+
+      const canvas = new Float32Array(w * h * 4);
+      for (const { part: { color, place }, shown } of pictures) {
+        const { data } = finish(color, (at) => shown[at], place.w, place.h, smooth, place);
+        for (let y = 0, from = 0; y < place.h; y++)
+          for (let x = 0, o = ((y + place.y) * w + place.x) * 4; x < place.w; x++, from += 4, o += 4) {
+            const a = data[from + 3] / 255;
+            if (!a) continue;
+            for (let c = 0; c < 3; c++) canvas[o + c] = data[from + c] * a + canvas[o + c] * (1 - a);
+            canvas[o + 3] = a + canvas[o + 3] * (1 - a);
+          }
+      }
+      const data = new Uint8ClampedArray(canvas.length);
+      for (let o = 0; o < data.length; o += 4) {
+        const a = canvas[o + 3];
+        if (!a) continue;
+        for (let c = 0; c < 3; c++) data[o + c] = canvas[o + c] / a;
+        data[o + 3] = a * 255;
+      }
+      return { width: w, height: h, data, left: box.left / smooth, top: box.top / smooth };
     };
+    return paint;
   }
 
   Object.assign(NV, { realPainter });

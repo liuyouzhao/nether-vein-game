@@ -25,7 +25,7 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - The body wears underwear and is always drawn.
 - Hair is a replaceable part of the body.
 - There are three shirts, and all are outside the trousers. The Long-Sleeved Shirt and the Short-Sleeved Shirt reach the top of the thigh. The Cropped Shirt has almost no sleeves and ends just below the waist.
-- A mail shirt has the same length as the Long-Sleeved Shirt, so it covers all shirts.
+- A mail shirt has the same length as the Long-Sleeved Shirt, so it covers all shirts. Mail leggings are very tight.
 - Shorts and Trousers are on the same Layer, so only one of them can be worn.
 - Players can only dye cloth: linen cloaks, shirts, trousers, shoes and boots. The colours of all other equipment belong to its definition.
 - There are three cloaks: Short Cloak, Long Cloak and Fur Cloak. Only the two linen ones show the emblem of the Party.
@@ -56,6 +56,15 @@ From back to front: body, legs, feet, torso, head. The torso covers the legs, so
 - **Arm:** in front of the arm that holds the item, but behind the rest of the character, because this arm is on the far side.
 - **Behind:** behind the whole character.
 - A dead character lies on its cloak in every Facing.
+
+The Real adapter does not need the Facing. It paints every part alone, and a part never knows what else is worn. So one picture of a hairstyle or a shirt fits every other equipment. Every cloak, hairstyle and held item is divided into what is behind the body and what is in front of it. From back to front:
+
+1. Behind the body: held items, hair, cloak. What of the held items is in front of the cloak is drawn over it.
+2. Body, with the beard
+3. Legs, feet, torso, each from the inside to the outside
+4. In front of the body: cloak, hair, held items
+
+So long hair always lies on the cloak.
 
 ## Animations
 

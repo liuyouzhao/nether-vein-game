@@ -206,39 +206,6 @@
       const h = z - 4 * Math.abs(Math.sin(a));
       return [f * Math.cos(a) + h * Math.sin(a), r, h * Math.cos(a) - f * Math.sin(a)];
     }
-    // The closest place of the cloak, if there is one within reach: which way is out, and
-    // how far q is outside. q is a position after the fall.
-    nearCloth(q, reach) {
-      const { points, columns, rows } = this.cloth;
-      let best = reach * reach, at = -1;
-      for (let j = 1; j < rows - 1; j++)
-        for (let i = 1; i < columns - 1; i++) {
-          const o = (j * columns + i) * 3, d = (points[o] - q[0]) ** 2 + (points[o + 1] - q[1]) ** 2 + (points[o + 2] - q[2]) ** 2;
-          if (d < best) [best, at] = [d, o];
-        }
-      if (at < 0) return null;
-      const get = (o) => [points[o], points[o + 1], points[o + 2]], out = unit(cross(sub(get(at + 3), get(at - 3)), sub(get(at + columns * 3), get(at - columns * 3))));
-      const outside = dot(sub(q, get(at)), out);
-      return { out, outside, beside: Math.sqrt(Math.max(0, best - outside * outside)) };
-    }
-    // Moves a position to the outer side of the cloak, if it is close to it.
-    overCloth(p, gap) {
-      const q = this.fall(p), near = this.nearCloth(q, 3.5), missing = near ? gap - near.outside : 0;
-      return missing > 0 ? this.unfall(add(q, near.out, missing)) : p;
-    }
-    // The cloak lies on the clothes and presses them to the body. What is a little outside
-    // of it moves to its inner side. What is far outside, as a raised arm, stays there, and
-    // also what is beside the edge of the cloak. The clothes never go into the skin: most
-    // is how far they can move. from is the first surface of the clothes.
-    pressClothes(from, gap = 0.15, reach = 2.5, most = 1.2) {
-      if (!this.cloth) return;
-      for (const { points } of this.surfaces.slice(from))
-        points.forEach((q, i) => {
-          const near = this.nearCloth(q, reach);
-          if (near && near.beside < 1.5 && near.outside > -gap) points[i] = add(q, near.out, -Math.min(most, gap + near.outside));
-        });
-    }
-
     // ---- Surfaces ----
     // A closed tube. point(t, angle) gives { at, color, shine }, with t from 0
     // to 1 along the tube. Its first and last ring should be very small. Between

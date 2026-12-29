@@ -79,11 +79,18 @@
           <h2>Shirt</h2>
           <div class="row" id="shirts"></div>
           <h2>Shirt colour</h2>
-          <div class="row" id="shirt-colours"></div>
+          <div class="row" id="shirts-colours"></div>
+          <p class="note" id="shirts-hidden"></p>
           <h2>Legs</h2>
           <div class="row" id="trousers"></div>
           <h2>Legs colour</h2>
-          <div class="row" id="trouser-colours"></div>
+          <div class="row" id="trousers-colours"></div>
+          <p class="note" id="trousers-hidden"></p>
+          <h2>Mail</h2>
+          <div class="row" id="mail-shirts"></div>
+          <div class="row" id="mail-shirts-colours"></div>
+          <div class="row" id="mail-leggings"></div>
+          <div class="row" id="mail-leggings-colours"></div>
         </div>
         <div id="cloak">
           <h2>Cloak</h2>
@@ -190,7 +197,7 @@
         hairColour = cloakColour = "";
         clothColours = {};
         // And with trousers.
-        if (state.adapter === "real") doll.wear("legs", "trousers", doll.worn.legs.shorts?.tint ?? CLOTHES.shorts.tints.Brown);
+        if (state.adapter === "real") doll.wear("legs", "trousers", doll.worn.legs.shorts?.tint ?? clothesOn("legs", "shorts").tints.Brown);
         showBody();
         showHair();
         showClothes();
@@ -254,26 +261,38 @@
           for (const layer of BODY_LAYERS) if (doll.worn.head[layer]) wear(layer)(doll.worn.head[layer].id);
         });
       }
-      // Clothes that players can dye. The outer Layers of a slot are not drawn by the Real
-      // adapter yet, so they do not hide these.
-      const CLOTHES = {
-        shirt: { slot: "torso", box: "shirts", colours: "shirt-colours", kinds: { shirt: "Long Sleeves", "short-sleeved-shirt": "Short Sleeves", "cropped-shirt": "Cropped" }, tints: { Linen: "#b8a888", White: "#cfc7b4", Brown: "#7a5a40", Rust: "#8a4a36", Green: "#56603f", Blue: "#4a5a70", Grey: "#77736c", Black: "#35323a" } },
-        shorts: { slot: "legs", box: "trousers", colours: "trouser-colours", kinds: { trousers: "Trousers", shorts: "Shorts" }, tints: { Brown: "#5a4836", Leather: "#6e4e34", Grey: "#5c5a55", Green: "#454b35", Blue: "#3c4860", Black: "#2e2b31", Linen: "#9a8b70" } },
-      };
+      // Players can dye cloth. The colours of mail belong to the definition of an item, and
+      // here they show what the tint can do.
+      const METALS = { Iron: "#8b8e94", "Dark Iron": "#5b5e64", Steel: "#b4b9c2", Rusty: "#7a5a44", Bronze: "#94713f", Gold: "#c29a45", Black: "#3a3b42" };
+      const CLOTHES = [
+        { slot: "torso", layer: "shirt", box: "shirts", kinds: { shirt: "Long Sleeves", "short-sleeved-shirt": "Short Sleeves", "cropped-shirt": "Cropped" }, tints: { Linen: "#b8a888", White: "#cfc7b4", Brown: "#7a5a40", Rust: "#8a4a36", Green: "#56603f", Blue: "#4a5a70", Grey: "#77736c", Black: "#35323a" } },
+        { slot: "legs", layer: "shorts", box: "trousers", kinds: { trousers: "Trousers", shorts: "Shorts" }, tints: { Brown: "#5a4836", Leather: "#6e4e34", Grey: "#5c5a55", Green: "#454b35", Blue: "#3c4860", Black: "#2e2b31", Linen: "#9a8b70" } },
+        { slot: "torso", layer: "mail", box: "mail-shirts", kinds: { "mail-shirt": "Mail Shirt" }, tints: METALS },
+        { slot: "legs", layer: "mail", box: "mail-leggings", kinds: { "mail-leggings": "Mail Leggings" }, tints: METALS },
+      ];
+      const clothesOn = (slot, layer) => CLOTHES.find((c) => c.slot === slot && c.layer === layer);
       let clothColours = {};
       function showClothes() {
-        for (const [layer, { slot, box, colours, kinds, tints }] of Object.entries(CLOTHES)) {
+        for (const { slot, layer, box, kinds, tints } of CLOTHES) {
           const wear = (id) => {
             if (id === NONE) doll.remove(slot, layer);
-            else doll.wear(slot, id, clothColours[layer]);
+            else doll.wear(slot, id, clothColours[box]);
             showDoll();
+            showHidden();
           };
-          clothColours[layer] ??= doll.worn[slot][layer]?.tint ?? Object.values(tints)[0];
+          clothColours[box] ??= doll.worn[slot][layer]?.tint ?? Object.values(tints)[0];
           showChoices(box, { ...kinds, [NONE]: "None" }, doll.worn[slot][layer]?.id ?? NONE, wear);
-          showColours(colours, tints, clothColours[layer], (tint) => {
-            clothColours[layer] = tint;
+          showColours(box + "-colours", tints, clothColours[box], (tint) => {
+            clothColours[box] = tint;
             if (doll.worn[slot][layer]) wear(doll.worn[slot][layer].id);
           });
+        }
+      }
+      // Says why a shirt or trousers cannot be seen.
+      function showHidden() {
+        for (const { slot, layer, id, hiddenBy } of shownDoll().layers()) {
+          const line = $(clothesOn(slot, layer)?.box + "-hidden");
+          if (line) line.textContent = hiddenBy ? EQUIPMENT[id].name + ": hidden by " + EQUIPMENT[hiddenBy].name : "";
         }
       }
       const CLOAKS = { "short-cloak": "Short", cloak: "Long", "fur-cloak": "Fur" }, FUR = "fur-cloak";
@@ -368,7 +387,7 @@
         takeWeapons(true);
         mark(adapterButtons, id);
         preparedLook = "";
-        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, shirts, trousers, the cloak with its emblem, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
+        $("adapter").textContent = "Render adapter: " + ADAPTERS[id].name + (id === "real" ? ". The body, the hair, the beard, shirts, trousers, mail, the cloak with its emblem, and what the hands hold. Other equipment is not drawn yet. Every attack takes its own weapons." : "");
       }
       function chooseAnimation(id) {
         Object.assign(state, { animation: id, seconds: 0, frame: 0, playing: true });
@@ -397,7 +416,7 @@
               else doll.remove(slot, layer);
               if (layer === "held") fitWeapons(slot, list.value);
               if (layer === "cloak") showCloak();
-              if (layer in CLOTHES) showClothes();
+              if (clothesOn(slot, layer)) showClothes();
               showLayers();
             };
             line.append(text, list);
@@ -407,7 +426,8 @@
       // The colour the character already uses for this item, or a neutral one.
       function tintFor(slot, layer, id) {
         if (layer === "cloak" && cloakColour) return id === FUR ? furColour : cloakColour;
-        if (clothColours[layer]) return clothColours[layer];
+        const clothes = clothesOn(slot, layer);
+        if (clothes && clothColours[clothes.box]) return clothColours[clothes.box];
         const own = TEST_CHARACTERS[state.character].create().worn;
         const same = own[slot][layer] ?? (id === "robe" || id === "cloak" ? own.head.headgear : null);
         return same?.tint ?? "#8a7a66";
@@ -529,7 +549,7 @@
         $("frame").value = state.frame;
         $("frame-text").textContent = state.frame + 1 + " / " + FRAME_COUNT;
         $("speed-text").textContent = state.speed.toFixed(1) + "×";
-        const order = main.layers.map((l) => (l.art === "body" ? "Body" : EQUIPMENT[l.art].name)).join("|");
+        const order = (state.adapter === "real" ? RealAdapter.drawOrder(main) : main.layers).map((l) => (l.art === "body" ? "Body" : EQUIPMENT[l.art].name) + (l.behind ? " (behind the body)" : "")).join("|");
         if (order !== shownOrder) {
           shownOrder = order;
           $("order").replaceChildren(...order.split("|").map((t) => Object.assign(document.createElement("li"), { textContent: t })));
