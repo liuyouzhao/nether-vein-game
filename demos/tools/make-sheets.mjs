@@ -2,12 +2,13 @@
 // game or a page only has to load them. Needs nothing but Node:
 //
 //   node demos/tools/make-sheets.mjs                  everything
-//   node demos/tools/make-sheets.mjs female 180 run   only what has all these words
+//   node demos/tools/make-sheets.mjs female 180 run     only what has all these words
+//   node demos/tools/make-sheets.mjs run shield         only the shield in this Animation
 //
-// The words are a body type, a Build, a size, or a pose. All other sheets stay as they are.
+// The words are a body type, a Build, a size, an Animation, or an equipment. All other sheets stay as they are.
 //
-// A sheet is one picture with one part of a character in one pose: 8 rows for the
-// Facings and 16 columns for the frames. All cells of a sheet have the same size, and
+// A sheet is one picture with one part of a character in one Animation: 8 rows for the
+// Facings and one column for each frame. All cells of a sheet have the same size, and
 // each one has its picture in the upper left corner, without the empty space around
 // it. index.json says where that corner is, seen from the ground point between the feet.
 // index.js is the same for pages that are opened as local files.
@@ -16,25 +17,32 @@
 //
 // Everything with a tint is painted in a light colour, and gets its own colour when it is
 // shown. What lies on another part is a sheet of its own, so that it keeps its colour:
-// underwear, beards and the emblem.
+// underwear, beards, leather straps and the emblem. The trim of a dress is lighter than its cloth,
+// which cannot be seen in a light colour, so it is also a sheet of its own.
+//
+// Stockings are thin cloth. Their sheet is as dense as possible in relation to its edges, and the
+// opacity of the equipment makes it lighter when it is shown.
 //
 // ---- What is shared ----
 // A sheet does not know what else is worn. It is only cut by the body, and the rest comes
 // from the order of drawing: see rendering/sheet-adapter.js. All male Builds have the
-// same legs, and all female Builds are the same above the legs. So the names have
+// same legs, and all female Builds are the same above the hips. So the names have
 //
 //   lower   male, female-standard, female-athletic, female-attractive: for clothes on the legs
 //   upper   male-standard, male-slim, male-strong, female: for everything above
+//   fit     the same as upper, or female-<build> for clothes that cover the hips
 //
 // ---- Sheets ----
-//   body, underwear              <type>-<build>/<pose>      without the arms
+//   body, underwear              <type>-<build>/<pose>      the body has no arms
 //   head                         <type>-<face>/<pose>
 //   beard                        <type>-<face>-<art>/<pose>
 //   arms                         <upper>/<pose>
 //   hair-back, hair              <type>-<art>/<pose>        behind the body, and before it
 //   legs                         <lower>-<art>/<pose>
-//   torso                        <upper>-<art>/<pose>
-//   sleeves                      <upper>-<art>/<pose>       what is in front of a breastplate
+//   headgear-back, headgear      <type>-<art>/<pose>
+//   torso                        <fit>-<art>/<pose>         and <upper>-<art>-straps: leather
+//   trim                         <fit>-<art>/<pose>         the lighter edges and belt of a dress
+//   sleeves                      <fit>-<art>/<pose>         what is in front of a breastplate
 //   cloak-back, cloak, emblem    <upper>-<art>/<pose>
 //   held-back, held-middle, held-under, held                <upper>-<slot>-<art>/<pose>
 //                                behind everything; before the back part of a cloak; before the
@@ -49,27 +57,35 @@ import { deflateSync } from "node:zlib";
 
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), ".."), OUT = join(DEMOS, "sheets");
 const load = createRequire(import.meta.url);
-for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-armour", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
-const { ANIMATIONS, BEARDS, BUILDS, FACES, FACINGS, FRAME_COUNT, HAIRSTYLES, RealFigure, REAL_ART, REAL_PARTS, UNDERWEAR, emblemMask, realPainter, realPlate } = globalThis.NV;
+for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
+const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, HAIRSTYLES, framesOf, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, emblemMask, realPainter, realPlate } = globalThis.NV;
 
 // ---- What is made ----
 // Pixels per unit for every size. A standing man is almost 65 units high in a picture.
 const SIZES = { 130: 2.01, 180: 2.783, 233: 3.6 };
 const SKIN = "#f3d9c4", HAIR = "#d9d5cf", LIGHT = "#d8d5d0", EMBLEM = "wolf";
-// The poses of an Animation. A blow with the Off hand has its own.
-const POSES = Object.keys(ANIMATIONS).flatMap((animation) => (animation === "melee" ? [{ pose: "melee", animation }, { pose: "melee-off", animation, attackHand: "offHand" }] : [{ pose: animation, animation }]));
-const LEGS = ["shorts", "trousers", "mail-leggings", "plate-leggings"], SHIRTS = ["shirt", "short-sleeved-shirt", "cropped-shirt", "mail-shirt"], CLOAKS = ["cloak", "short-cloak", "fur-cloak"], WITH_EMBLEM = ["cloak", "short-cloak"];
-// The weapons, and the attacks that have them.
-const WEAPONS = [["mainHand", "sword", ["melee"]], ["offHand", "sword", ["melee-off"]], ["offHand", "shield", ["melee"]], ["mainHand", "two-handed-sword", ["twoHandedMelee"]], ["mainHand", "staff", ["shoot", "cast"]], ["offHand", "bow", ["bowShoot"]]];
-const ATTACKS = WEAPONS.flatMap(([, , poses]) => poses);
-const weaponsIn = (pose) => WEAPONS.filter(([, , poses]) => poses.includes(pose) || !ATTACKS.includes(pose));
-
+const LEGS = ["long-socks", "sheer-stockings", "shorts", "trousers", "mail-leggings", "plate-leggings"], HEADGEAR = ["open-helmet", "full-helmet"];
+// Clothes and plate for the torso. Those that cover the hips are made for every female Build.
+const SHIRTS = ["cropped-shirt", "mail-shirt", "short-shirt"], LONG_SHIRTS = ["shirt", "short-sleeved-shirt", "battle-dress", "strapped-bodysuit", "short-dress", "slit-dress"];
+// These have a trim.
+const TRIMMED = ["battle-dress", "slit-dress"];
+const PLATES = ["breastplate", "curved-breastplate", "chest-plate", "left-chest-plate"], LONG_PLATES = ["breastplate-front", "breastplate-skirt"];
+const fits = (type) => (art) => [undefined, type].includes(EQUIPMENT[art].body_type);
+// The opacity of thin cloth that is 1 in a sheet, for the usual opacity of the equipment.
+const SHEER = EQUIPMENT["sheer-stockings"].opacity, DENSEST = SHEER + (1 - SHEER) * 0.5;
+const CLOAKS = ["cloak", "short-cloak", "fur-cloak"], WITH_EMBLEM = ["cloak", "short-cloak"];
+const WEAPONS = [["mainHand", "sword"], ["offHand", "sword"], ["offHand", "shield"], ["mainHand", "two-handed-sword"], ["mainHand", "staff"], ["offHand", "bow"]];
+// The weapons that an Animation can have.
+const weaponsIn = (pose) => WEAPONS.filter(([slot, art]) => {
+  const { weapons, twoHanded } = ANIMATIONS[pose];
+  return weapons ? weapons[slot].includes(art) : !(twoHanded && art === "two-handed-sword");
+});
 const upperOf = (type, build) => (type === "male" ? "male-" + build : "female"), lowerOf = (type, build) => (type === "male" ? "male" : "female-" + build);
 function jobs() {
   const list = [];
   // The first Build of a type also makes everything that all Builds share.
   for (const [type, build] of [["male", "standard"], ["female", "standard"], ["male", "slim"], ["male", "strong"], ["female", "athletic"], ["female", "attractive"]])
-    for (const { pose } of POSES) list.push({ type, build, pose });
+    for (const pose of Object.keys(ANIMATIONS)) list.push({ type, build, pose });
   return list;
 }
 
@@ -124,8 +140,8 @@ function pureBeard(shown, onBlack) {
 
 // All parts of a character in one frame, and how each of them is cut into sheets.
 function sheetsOf({ type, build, pose }, frame) {
-  const { animation, attackHand = "mainHand" } = POSES.find((p) => p.pose === pose), shared = build === "standard", hasUpper = shared || type === "male", upper = upperOf(type, build), lower = lowerOf(type, build);
-  const figureWith = (more = {}, layers = []) => new RealFigure({ bodyType: type, build, face: "face-1", animation, frame, attackHand, emblem: null, ...more, layers: [{ slot: "body", art: "body", tint: SKIN }, ...layers] });
+  const shared = build === "standard", hasUpper = shared || type === "male", upper = upperOf(type, build), lower = lowerOf(type, build);
+  const figureWith = (more = {}, layers = []) => new RealFigure({ bodyType: type, build, face: "face-1", animation: pose, frame, attackHand: "mainHand", emblem: null, ...more, layers: [{ slot: "body", art: "body", tint: SKIN }, ...layers] });
   const parts = {}, sheets = [], figure = figureWith();
   // The surfaces that draw() adds to a figure.
   const drawnBy = (draw, m = figure) => {
@@ -138,15 +154,16 @@ function sheetsOf({ type, build, pose }, frame) {
   const sheet = (name, of, shown, more = {}) => sheets.push({ name: name + "/" + pose, part: of, shown, ...more });
 
   // ---- The body ----
-  const whole = drawnBy((m) => REAL_PARTS.body(m, SKIN)), body = part("body", whole.filter((s) => !s.limb));
+  const whole = drawnBy((m) => REAL_PARTS.body(m, SKIN));
+  part("body", whole.filter((s) => !s.limb));
   part("arms", whole.filter((s) => s.limb));
   part("dressed", whole.filter((s) => !s.bare));
   part("head", drawnBy((m) => REAL_PARTS.head(m, SKIN)));
   const BODY = ["body", "arms", "head"];
   const always = () => true;
   sheet(`body/${type}-${build}`, "body", () => always);
-  const only = (color, shine) => ({ values: recoloured(parts.body, body, () => [color, shine]) });
-  sheet(`underwear/${type}-${build}`, "body", () => always, { looks: [{}, only(rgb(SKIN), 0.3), only(UNDERWEAR, 0.05)], lifted: true });
+  part("underwear", drawnBy((m) => REAL_PARTS.underwear(m, UNDERWEAR)));
+  sheet(`underwear/${type}-${build}`, "underwear", ({ depth }) => ((under) => (d, at) => d >= under[at])(depth("body")));
   if (shared)
     for (const face of Object.keys(FACES)) {
       const m = figureWith({ face });
@@ -166,22 +183,46 @@ function sheetsOf({ type, build, pose }, frame) {
   const before = (...names) => ({ depth }) => ((under) => (d, at) => d >= under[at])(depth(...names));
   const clothes = (name, draw) => part(name, drawnBy(draw));
   if (shared || type === "female")
-    for (const art of LEGS) {
+    for (const art of LEGS.filter(fits(type))) {
       clothes(art, (m) => REAL_ART[art](m, LIGHT, "legs"));
-      sheet(`legs/${lower}-${art}`, art, before("body"));
+      sheet(`legs/${lower}-${art}`, art, before("body"), { sheer: Boolean(EQUIPMENT[art].opacity) });
     }
-  if (hasUpper) {
-    sheet(`arms/${upper}`, "arms", before("body", "head"));
-    for (const art of [...SHIRTS, "breastplate", "plate-shoulders"]) clothes(art, (m) => REAL_ART[art](m, LIGHT, "torso"));
-    clothes("plate-arms", (m) => realPlate.armPlates(m, LIGHT));
-    for (const art of SHIRTS) {
-      sheet(`torso/${upper}-${art}`, art, before(...BODY));
-      sheet(`sleeves/${upper}-${art}`, art, ({ depth, pixels, EMPTY }) => {
-        const under = depth(...BODY), plate = depth("breastplate"), { arms } = pixels(art);
+  // Shirts, dresses and the front of plate: fit says for whom, and arts which.
+  const SKIRT = "breastplate-skirt";
+  clothes(SKIRT, (m) => REAL_ART[SKIRT](m, LIGHT, "torso"));
+  // The trim of a dress, and how much of a pixel it is. It has the colour of the cloth, because its tint is lighter.
+  const trimLooks = (art, surfaces) => {
+    figure.plain = true;
+    const plain = drawnBy((m) => REAL_ART[art](m, LIGHT, "torso")), isTrim = (s, i, k) => s.colors[i].some((v, c) => v !== plain[k].colors[i][c]);
+    figure.plain = false;
+    const look = (pick) => ({ values: recoloured(parts[art], surfaces, (s, i, k) => [pick(s, i, k), s.shines[i]]) });
+    return [look((s, i, k) => (isTrim(s, i, k) ? plain[k].colors[i] : [0, 0, 0])), look(() => [0, 0, 0]), look((s, i, k) => plain[k].colors[i])];
+  };
+  const torso = (fit, shirts, plates) => {
+    for (const art of shirts.filter(fits(type))) {
+      const surfaces = clothes(art, (m) => REAL_ART[art](m, LIGHT, "torso"));
+      sheet(`torso/${fit}-${art}`, art, before(...BODY));
+      if (TRIMMED.includes(art)) sheet(`trim/${fit}-${art}`, art, before(...BODY), { looks: trimLooks(art, surfaces), lifted: true });
+      sheet(`sleeves/${fit}-${art}`, art, ({ depth, pixels, EMPTY }) => {
+        const under = depth(...BODY), plate = depth(SKIRT), { arms } = pixels(art);
         return (d, at, inPart) => arms?.[inPart] && plate[at] !== EMPTY && d >= under[at] && d >= plate[at];
       });
     }
-    sheet(`torso/${upper}-breastplate`, "breastplate", before(...BODY));
+    for (const art of plates.filter(fits(type))) {
+      const surfaces = drawnBy((m) => REAL_ART[art](m, LIGHT, "torso")), straps = surfaces.filter((s) => s.own);
+      part(art, surfaces.filter((s) => !s.own));
+      sheet(`torso/${fit}-${art}`, art, before(...BODY));
+      if (!straps.length) continue;
+      part(art + "-straps", straps);
+      sheet(`torso/${fit}-${art}-straps`, art + "-straps", before(...BODY, art));
+    }
+  };
+  torso(`${type}-${build}`, LONG_SHIRTS, LONG_PLATES);
+  if (hasUpper) {
+    sheet(`arms/${upper}`, "arms", before("body", "head"));
+    torso(upper, SHIRTS, PLATES);
+    clothes("plate-shoulders", (m) => REAL_ART["plate-shoulders"](m, LIGHT, "torso"));
+    clothes("plate-arms", (m) => realPlate.armPlates(m, LIGHT));
     sheet(`torso/${upper}-plate-arms`, "plate-arms", before(...BODY, "breastplate"));
     sheet(`torso/${upper}-plate-shoulders`, "plate-shoulders", before(...BODY, "breastplate", "plate-arms"));
 
@@ -206,16 +247,17 @@ function sheetsOf({ type, build, pose }, frame) {
     }
   }
 
-  // ---- Hair ----
+  // ---- Hair and headgear ----
   if (shared)
-    for (const art of Object.keys(HAIRSTYLES[type])) {
-      clothes(art, (m) => REAL_ART[art](m, HAIR, "head"));
-      const name = `hair/${type}-${art}`;
+    for (const art of [...Object.keys(HAIRSTYLES[type]), ...HEADGEAR]) {
+      const kind = HEADGEAR.includes(art) ? "headgear" : "hair";
+      clothes(art, (m) => REAL_ART[art](m, kind === "hair" ? HAIR : LIGHT, "head"));
+      const name = `${kind}/${type}-${art}`;
       sheet(name, art, ({ depth, widened, EMPTY }) => {
         const under = depth(...BODY), [beside] = widened(under, [5]);
         return (d, at) => d >= (under[at] === EMPTY ? beside[at] - 2.5 : under[at]);
       });
-      sheet(`hair-back/${type}-${art}`, art, () => always, { without: [name + "/" + pose, "body"] });
+      sheet(`${kind}-back/${type}-${art}`, art, () => always, { without: [name + "/" + pose, "body"] });
     }
 
   // ---- Weapons ----
@@ -226,9 +268,16 @@ function sheetsOf({ type, build, pose }, frame) {
     for (const [slot, art] of weaponsIn(pose)) {
       const of = slot + art, name = (place) => `${place}/${upper}-${slot}-${art}`;
       clothes(of, (m) => REAL_ART[art](m, null, slot));
-      const places = ({ depth, widened }) => {
+      // In walk-battle, the lower half of a bow reaches back between the legs.
+      const behindLegs = pose === "walkBattle" && art === "bow", hips = (figure.legs[1].hip[2] + figure.legs[-1].hip[2]) / 2;
+      if (behindLegs) part("bare-legs", whole.filter((s) => !s.limb && s.points.reduce((sum, p) => sum + p[2], 0) / s.points.length < hips));
+      const places = ({ depth, widened, facing, EMPTY }) => {
+        // Seen from behind, a bow is held in front of the body, so everything else is drawn over it.
+        if (behindLegs && FACINGS[facing] === "north") return { front: () => false, before: () => false, onCloak: () => false };
         const [close] = widened(depth(...BODY), [1.2]), cloak = depth("cloak"), around = depth("cloak", usual);
-        return { front: (d, at) => d >= close[at] && d >= around[at], before: (d, at) => d >= close[at], onCloak: (d, at) => d >= cloak[at] };
+        // From this side only its lower half is behind the body: the legs are drawn over it.
+        const [legs] = behindLegs && FACINGS[facing] === "north-east" ? widened(depth("bare-legs"), [1.2]) : [], free = (at) => !legs || legs[at] === EMPTY;
+        return { front: (d, at) => free(at) && d >= close[at] && d >= around[at], before: (d, at) => free(at) && d >= close[at], onCloak: (d, at) => free(at) && d >= cloak[at] };
       };
       sheet(name("held"), of, (tools) => places(tools).front, { near: true });
       sheet(name("held-under"), of, (tools) => ((p) => (d, at) => p.before(d, at) && !p.front(d, at))(places(tools)));
@@ -309,15 +358,15 @@ function png(width, height, data) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
 }
 
-// Writes one sheet from its 128 pictures. at: the corner of every cell, or nothing for an
+// Writes one sheet from its pictures, with some frames in a row. at: the corner of every cell, or nothing for an
 // empty one. An empty sheet is not written. near is only for what the hands hold: how
 // close it is to the viewer in every cell.
-function writeSheet(size, name, pictures, nears) {
+function writeSheet(size, name, count, pictures, nears) {
   if (!pictures.some((p) => p.width)) return null;
   const width = Math.max(...pictures.map((p) => p.width)), height = Math.max(...pictures.map((p) => p.height));
-  const W = width * FRAME_COUNT, H = height * FACINGS.length, data = new Uint8Array(W * H * 4);
+  const W = width * count, H = height * FACINGS.length, data = new Uint8Array(W * H * 4);
   pictures.forEach((p, i) => {
-    const X = (i % FRAME_COUNT) * width, Y = Math.floor(i / FRAME_COUNT) * height;
+    const X = (i % count) * width, Y = Math.floor(i / count) * height;
     for (let y = 0; y < p.height; y++) data.set(p.data.subarray(y * p.width * 4, (y + 1) * p.width * 4), ((Y + y) * W + X) * 4);
   });
   const file = png(W, H, data), path = join(OUT, String(size), name + ".png");
@@ -326,39 +375,45 @@ function writeSheet(size, name, pictures, nears) {
   return { name, width, height, at: pictures.map((p) => (p.width ? [p.left, p.top] : 0)), ...(nears && { near: nears.map((d) => +d.toFixed(1)) }), bytes: file.length };
 }
 
-// ---- One job: all sheets of one Build in one pose and one size ----
+// ---- One job: all sheets of one Build in one Animation ----
+// The models of a frame are the same for every size.
 const paint = isMainThread ? null : realPainter();
 const NOTHING = { width: 0, height: 0, data: new Uint8Array(0), left: 0, top: 0 };
 function make(job) {
-  const pictures = {}, nears = {}, frames = [], scale = SIZES[job.size];
-  for (let frame = 0; frame < FRAME_COUNT; frame++) {
-    const { figure, parts, sheets, BODY } = sheetsOf(job, frame);
+  const made = Object.fromEntries(job.sizes.map((size) => [size, { pictures: {}, nears: {} }])), frames = [], count = framesOf(job.pose);
+  for (let frame = 0; frame < count; frame++) {
+    const { figure, parts, sheets: all, BODY } = sheetsOf(job, frame), sheets = job.art ? all.filter(({ name }) => `${name.split("/")[1]}-`.includes(`-${job.art}-`)) : all;
     frames.push({ fall: Math.sin(figure.pose.fall), height: figure.size.height });
-    FACINGS.forEach((_, facing) => {
-      const at = facing * FRAME_COUNT + frame;
-      // Only the inner part of the body hides something, because the legs of other Builds
-      // can be slimmer.
-      const found = paint.sheets(parts, facing, scale, BODY, (tools) => {
-        const all = { ...tools, facing }, inside = tools.inside(tools.depth(...BODY), 0.9);
-        return sheets.map(({ shown, without = [], ...sheet }) => ({ ...sheet, shown: shown(all), without: without.map((other) => (other === "body" ? inside : other)) }));
+    for (const [size, { pictures, nears }] of Object.entries(made)) {
+      const scale = SIZES[size];
+      FACINGS.forEach((_, facing) => {
+        const at = facing * count + frame;
+        // Only the inner part of the body hides something, because the legs of other Builds
+        // can be slimmer.
+        const found = paint.sheets(parts, facing, scale, BODY, (tools) => {
+          const all = { ...tools, facing }, inside = tools.inside(tools.depth(...BODY), 0.9);
+          return sheets.map(({ shown, without = [], ...sheet }) => ({ ...sheet, shown: shown(all), without: without.map((other) => (other === "body" ? inside : other)) }));
+        });
+        for (const { name, lifted, sheer, near } of sheets) {
+          const { pictures: looks, near: depth } = found[name];
+          if (sheer && looks.length) paint.sheer(looks[0], scale, SHEER, DENSEST);
+          (pictures[name] ??= [])[at] = looks.length ? trimmed(lifted ? liftedFrom(looks) : looks[0]) : NOTHING;
+          if (near) (nears[name] ??= [])[at] = depth;
+        }
       });
-      for (const { name, lifted, near } of sheets) {
-        const { pictures: looks, near: depth } = found[name];
-        (pictures[name] ??= [])[at] = looks.length ? trimmed(lifted ? liftedFrom(looks) : looks[0]) : NOTHING;
-        if (near) (nears[name] ??= [])[at] = depth;
-      }
-    });
+    }
   }
-  return { job, frames, sheets: Object.entries(pictures).map(([name, list]) => writeSheet(job.size, name, list, nears[name])).filter(Boolean) };
+  const sheets = Object.fromEntries(Object.entries(made).map(([size, { pictures, nears }]) => [size, Object.entries(pictures).map(([name, list]) => writeSheet(size, name, count, list, nears[name])).filter(Boolean)]));
+  return { job, frames, sheets };
 }
 
 if (!isMainThread) parentPort.on("message", (job) => parentPort.postMessage(make(job)));
 else {
-  const started = Date.now(), words = process.argv.slice(2), file = join(OUT, "index.json");
-  const list = jobs().flatMap((job) => Object.keys(SIZES).map((size) => ({ ...job, size }))).filter((job) => words.every((word) => Object.values(job).includes(word))), total = list.length;
-  const old = words.length && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
-  const index = { skin: SKIN, hair: HAIR, light: LIGHT, animations: {}, ...old, sizes: Object.fromEntries(Object.entries(SIZES).map(([size, scale]) => [size, { sheets: {}, ...old.sizes?.[size], scale }])) };
-  if (!words.length) rmSync(OUT, { recursive: true, force: true });
+  const started = Date.now(), given = process.argv.slice(2), art = given.find((word) => word in EQUIPMENT), words = given.filter((word) => word !== art), file = join(OUT, "index.json");
+  const list = jobs().map((job) => ({ ...job, art, sizes: Object.keys(SIZES).filter((size) => words.every((word) => word === size || Object.values(job).includes(word))) })).filter(({ sizes }) => sizes.length), total = list.length;
+  const old = given.length && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  const index = { skin: SKIN, hair: HAIR, light: LIGHT, underwear: UNDERWEAR, sheer: DENSEST / SHEER, trim: TRIM, animations: {}, ...old, sizes: Object.fromEntries(Object.entries(SIZES).map(([size, scale]) => [size, { sheets: {}, ...old.sizes?.[size], scale }])) };
+  if (!given.length) rmSync(OUT, { recursive: true, force: true });
   let done = 0;
   // The index is written again and again, so that finished sheets can already be seen.
   const save = () => {
@@ -375,11 +430,11 @@ else {
       finished(worker.terminate());
     };
     worker.on("error", failed);
-    worker.on("message", ({ sheets, job: { type, build, pose, size }, frames }) => {
-      (index.animations[type] ??= {})[pose.replace("-off", "")] = frames;
-      for (const { name, ...sheet } of sheets) index.sizes[size].sheets[name] = sheet;
+    worker.on("message", ({ sheets, job: { type, build, pose }, frames }) => {
+      (index.animations[type] ??= {})[pose] = frames;
+      for (const [size, made] of Object.entries(sheets)) for (const { name, ...sheet } of made) index.sizes[size].sheets[name] = sheet;
       if (++done % 20 === 0) save();
-      console.log(`${done} / ${total}  ${type} ${build} ${pose} ${size}  ${((Date.now() - started) / 1000).toFixed(0)} s`);
+      console.log(`${done} / ${total}  ${type} ${build} ${pose}  ${((Date.now() - started) / 1000).toFixed(0)} s`);
       next();
     });
     next();

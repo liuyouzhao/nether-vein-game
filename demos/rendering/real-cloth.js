@@ -73,6 +73,11 @@
     }
     const chin = h - size.head;
     cone(m.lean([0, 0, size.neck - 1]), m.nod([0, 0, chin + size.head * 0.55]), size.trunkUnit * 0.27 * size.build.neck, size.head * 0.38);
+    // The buttocks of a female body. They come last, because behindArms() needs the others first.
+    if (m.female) for (const s of [1, -1]) {
+      const hip = add(legs[s].hip, m.direction([-1, 0, 0]), 0.018 * h);
+      cone(add(hip, m.direction([0, 0, 1]), 0.05 * h), hip, 0.03 * h, 0.052 * h);
+    }
     return { slices: Float64Array.from(slices), cones: Float64Array.from(cones), fall: m.pose.fall };
   }
 
@@ -203,7 +208,7 @@
   }
 
   // One short step. top is the upper edge, and body is what pushes. With rest, the cloth
-  // is also drawn to a shape: { shape, top, share }.
+  // is also drawn to a shape: { shape, top, share }. With top, the shape moves with the shoulders.
   function advance(cloth, state, top, body, wind, dt, slowing, rest) {
     const { drag } = cloth;
     const { count, rows, down, first, second, rests, strengths } = cloth, { x, v } = state, n = count * 3, old = state.old;
@@ -227,7 +232,7 @@
       }
     x.set(top);
     const fixed = COLUMNS * 3;
-    if (rest) for (let o = fixed * (OVER + 4); o < n; o++) x[o] += (rest.shape[o] + top[o % fixed] - rest.top[o % fixed] - x[o]) * rest.share;
+    if (rest) for (let o = fixed * (OVER + 4); o < n; o++) x[o] += (rest.shape[o] + (rest.top ? top[o % fixed] - rest.top[o % fixed] : 0) - x[o]) * rest.share;
     const touched = state.touched.fill(0);
     for (let turn = 0; turn < REPEATS; turn++) {
       for (let k = 0; k < first.length; k++) {
@@ -244,10 +249,10 @@
         x[o] = x[a] + dx * k; x[o + 1] = x[a + 1] + dy * k; x[o + 2] = x[a + 2] + dz * k;
       }
       // Heavy cloth never flies up to the shoulders. The part that lies on the shoulders
-      // is free, and so is the cloth of a body that falls.
-      if (!body.falling)
+      // is free, and so is the cloth of a body that falls or bends far down.
+      if (!body.falling && body.bent < 0.99)
         for (let o = (OVER + 3) * fixed; o < n; o += 3) {
-          const p = o / 3, i = p % COLUMNS, highest = x[i * 3 + 2] - body.rise * ((p - i) / COLUMNS - OVER - 2) * down;
+          const p = o / 3, i = p % COLUMNS, highest = x[i * 3 + 2] - body.rise * (1 - body.bent) * ((p - i) / COLUMNS - OVER - 2) * down;
           if (x[o + 2] > highest) x[o + 2] += (highest - x[o + 2]) * 0.5;
         }
       if (turn % 3 === 2) for (let o = fixed; o < n; o += 3) if (pushOut(x, o, body)) touched[o / 3] = 1;
@@ -263,19 +268,27 @@
 
   // The cloth in every frame of an Animation. It takes a while, so it can be done in
   // small parts: it yields after every frame.
+  // The cloth starts behind the body, also when the whole body is turned.
+  const turnedWith = (points, m) => {
+    const out = points.slice(), a = m.pose.turned ?? 0, c = Math.cos(a), n = Math.sin(a);
+    for (let o = 0; o < out.length; o += 3) [out[o], out[o + 1]] = [points[o] * c - points[o + 1] * n, points[o + 1] * c + points[o] * n];
+    return out;
+  };
   const cloakOf = ({ layers }) => NV.CLOAKS[layers.find((l) => l.slot === "back").art];
+  // The body stays on the ground at the end of these.
+  const STAYS = ["death", "falldown"];
   function* simulate(figure) {
-    const { FRAME_COUNT, ANIMATIONS } = NV, { seconds, loop } = ANIMATIONS[figure.animation], wind = WIND[figure.animation] ?? 0;
+    const { seconds, loop, wind: air, settle, after } = NV.ANIMATIONS[figure.animation], EARLIER = after ? NV.framesOf(after) : 0, FRAME_COUNT = EARLIER + NV.framesOf(figure.animation), wind = WIND[air] ?? 0;
     // An attack must not throw the heavy cloth as high as the wind of a run.
-    const falling = figure.animation === "death", swinging = figure.animation in WIND, cloak = cloakOf(figure), rise = loop ? cloak.low : Math.max(cloak.low, 0.78);
+    const falling = STAYS.includes(figure.animation) || Boolean(after), swinging = air in WIND, cloak = cloakOf(figure), rise = loop ? cloak.low : Math.max(cloak.low, 0.78);
     const frames = Array.from({ length: FRAME_COUNT }, (_, frame) => {
-      const m = new NV.RealFigure({ ...figure, frame }, true);
-      return { top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m, cloak.thick), swinging };
+      const m = new NV.RealFigure({ ...figure, ...(frame < EARLIER ? { animation: after, frame } : { frame: frame - EARLIER }) }, true);
+      return { m, bent: step(0.5, 1.2, m.pose.lean), top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m, cloak.thick), swinging };
     });
     // The size of a cloak depends on the body only, and not on what the hands hold.
-    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "idle", frame: 0, layers: [] }, true), cloak);
+    const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "standing", frame: 0, layers: [] }, true), cloak);
     cloth.drag = cloak.drag;
-    const state = { x: cloth.start.slice(), old: new Float64Array(cloth.count * 3), v: new Float64Array(cloth.count * 3), touched: new Uint8Array(cloth.count) };
+    const state = { x: turnedWith(cloth.start, frames[0].m), old: new Float64Array(cloth.count * 3), v: new Float64Array(cloth.count * 3), touched: new Uint8Array(cloth.count) };
     // From one frame to the next one.
     const between = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
     // The cloth lies on a body that falls and turns with it. On its own, its weight
@@ -294,15 +307,26 @@
       for (let i = 1; i <= steps; i++) {
         const t = i / steps, a = frames[from], b = frames[to], turned = b.fall - a.fall;
         if (turned) turnWith(a.fall + (turned * (i - 1)) / steps, a.fall + turned * t);
-        advance(cloth, state, between(a.top, b.top, t), { slices: between(a.slices, b.slices, t), cones: between(a.cones, b.cones, t), falling, swinging, rise }, wind, time / steps, slowing, rest);
+        advance(cloth, state, between(a.top, b.top, t), { slices: between(a.slices, b.slices, t), cones: between(a.cones, b.cones, t), falling, swinging, rise, bent: a.bent + (b.bent - a.bent) * t }, wind, time / steps, slowing, rest);
       }
     };
-    const time = seconds / FRAME_COUNT, shapes = [];
+    const time = seconds / (FRAME_COUNT - EARLIER), shapes = [];
     for (let i = 0; i < 13; i++) {
       go(0, 0, 0.1, 4);
       yield;
     }
     state.v.fill(0);
+    // In a deep blow the cloth lies on the back, and hangs down behind the hip. On its own it would
+    // slip off to a side, and come back in front of the body.
+    const calm = state.x.slice(), lyingOnBack = ({ m }) => {
+      const first = frames[0].m, { hip, shoulder } = m.size, out = calm.slice();
+      for (let o = 0; o < out.length; o += 3) {
+        const [f, r, z] = first.unlean([calm[o], calm[o + 1], calm[o + 2]]), a = -first.pose.twist * step(0.1, 0.9, (z - hip) / (shoulder - hip)), share = step(hip - 3, hip + 9, z);
+        const high = m.lean([f * Math.cos(a) - r * Math.sin(a), r * Math.cos(a) + f * Math.sin(a), z]), low = [calm[o] + m.pose.shift[0] - first.pose.shift[0], calm[o + 1], calm[o + 2] - m.pose.drop + first.pose.drop];
+        for (let c = 0; c < 3; c++) out[o + c] = low[c] + (high[c] - low[c]) * share;
+      }
+      return { shape: out, share: 0.16 };
+    };
     if (loop) {
       // Some turns until the movement repeats, and then the one that is shown.
       const TURNS = Math.max(2, Math.ceil(1.6 / seconds));
@@ -322,10 +346,11 @@
       // At the end of an attack the cloth comes to rest, where the next Animation starts.
       // It has more time for this than the body, and it is drawn to its first shape. The
       // body still pushes it away.
-      const LAST = FRAME_COUNT - 1, ENDING = figure.animation === "death" ? LAST : LAST - 6;
+      const LAST = FRAME_COUNT - 1, ENDING = STAYS.includes(figure.animation) ? LAST : settle ?? EARLIER + Math.round((LAST - EARLIER) * 0.6);
       for (let i = 0; i < FRAME_COUNT; i++) {
         shapes.push(state.x.slice());
-        if (i < ENDING) go(i, i + 1, time);
+        if (settle && i < LAST) go(i, i + 1, time, cloak.slowing, lyingOnBack(frames[i + 1]));
+        else if (i < ENDING) go(i, i + 1, time);
         else if (i < LAST) go(i, i + 1, time * 2.5, 5, { shape: shapes[0], top: frames[0].top, share: 0.1 * step(ENDING, LAST, i + 1) });
         yield;
       }
@@ -335,7 +360,7 @@
       for (let o = COLUMNS * 3; o < shape.length; o += 3) pushOut(shape, o, frames[i]);
       shape.set(frames[i].top);
     });
-    return { shapes, rows: cloth.rows, columns: COLUMNS, length: cloth.length, width: cloth.width };
+    return { shapes: shapes.slice(EARLIER), rows: cloth.rows, columns: COLUMNS, length: cloth.length, width: cloth.width };
   }
 
   // The cloth does not depend on the colour of anything, so few are kept.
@@ -366,5 +391,5 @@
     return { ...found, thick, points: found.shapes[figure.frame] };
   }
 
-  Object.assign(NV, { clothOf, prepareCloth, clothBody: bodyOf, clothPushOut: pushOut });
+  Object.assign(NV, { turnedWith, clothOf, prepareCloth, clothBody: bodyOf, clothPushOut: pushOut });
 })((globalThis.NV ??= {}));

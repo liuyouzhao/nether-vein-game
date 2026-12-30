@@ -90,7 +90,7 @@
     <script src="character/save-store.js"></script>
     <script src="character/demo-data.js"></script>
     <script>
-      const { ANIMATIONS, FACINGS, FRAME_COUNT, HAIRSTYLES, BEARDS, PaperDoll, RenderSystem, SheetAdapter, loadSheets, compose, frameAt } = NV;
+      const { ANIMATIONS, FACINGS, HAIRSTYLES, BEARDS, PaperDoll, RenderSystem, SheetAdapter, loadSheets, canPlay, compose, frameAt, framesOf, secondsOf } = NV;
       const { ATTRIBUTES, LOADS, LOOKS, SKILLS, BACKGROUNDS, TEMPLATES, ENCHANTMENTS, BUFFS, UNARMED, Party, Roster, SaveStore, makeItem, enchant, weightOf, experienceToNext, firstLook, newCharacter, fillWithSamples } = NV;
       const $ = (id) => document.getElementById(id);
       const title = (id) => id.replace(/([A-Z])/g, " $1").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -342,7 +342,7 @@
       };
 
       // ---- Pictures ----
-      const picture = { figure: null, wanted: 0, animation: "idle", facing: 1, seconds: 0 };
+      const picture = { figure: null, wanted: 0, animation: "idlePeace", facing: 1, seconds: 0 };
       const views = Object.fromEntries(["stage", "facings"].map((id) => [id, new RenderSystem(new SheetAdapter($(id)))]));
       function figureOf(gender, look, animation) {
         const doll = new PaperDoll({ type: gender, build: look.build, face: look.face, skin: LOOKS.skinColors[look.skinColor] });
@@ -362,7 +362,8 @@
           b.disabled = dead;
         }
       }
-      $("animations").append(...Object.entries(ANIMATIONS).map(([id, { name }]) => el("button", { value: id, textContent: name, onclick: () => ((picture.animation = id), choosePicture(true)) })));
+      // The characters are shown without weapons.
+      $("animations").append(...Object.entries(ANIMATIONS).filter(([id]) => canPlay(id, {})).map(([id, { name }]) => el("button", { value: id, textContent: name, onclick: () => ((picture.animation = id), choosePicture(true)) })));
       $("facings").onclick = (e) => (picture.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
 
       function drawRow(id, count, zoom, baseline, make) {
@@ -378,11 +379,11 @@
         const dt = Math.min(0.1, (now - last) / 1000), { figure } = picture;
         last = now;
         if (figure) {
-          const { loop, seconds } = ANIMATIONS[figure.animation];
+          const { loop } = ANIMATIONS[figure.animation];
           picture.seconds += dt;
-          if (!loop && picture.seconds > seconds + 0.6) picture.seconds = 0;
+          if (!loop && picture.seconds > secondsOf(figure.animation) + 0.6) picture.seconds = 0;
         }
-        const frame = !figure ? 0 : picture.lying ? FRAME_COUNT - 1 : frameAt(figure.animation, picture.seconds);
+        const frame = !figure ? 0 : picture.lying ? framesOf(figure.animation) - 1 : frameAt(figure.animation, picture.seconds);
         drawRow("stage", 1, 3.6, 330, (i, at) => ({ ...figure, facing: picture.facing, frame, at }));
         drawRow("facings", FACINGS.length, 1, 100, (facing, at) => ({ ...figure, facing, frame, at }));
         const c = $("facings").getContext("2d"), w = $("facings").width / FACINGS.length;

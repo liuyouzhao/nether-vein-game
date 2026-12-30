@@ -448,9 +448,25 @@
     // surfaces have arm: true.
     //
     // model.parts are the kinds of the parts, from the inside to the outside: "body",
-    // "worn", "plate", "extra", "shoulders", "cloak", "hair" or "held". An extra part
+    // "worn", "sheer", "plate", "extra", "shoulders", "cloak", "hair" or "held". A sheer part
+    // shows what is below it: model.opacity says how much of it can be seen. Headgear is "hair"
+    // that comes after the real hair. An extra part
     // is one more picture of the part before it, and that part can cover it. Every surface
     // has the number of its part.
+    // Thin cloth: the picture gets this opacity in its middle. It is denser close to its left and
+    // right edges, where one looks through more of it. most is the opacity that counts as 1.
+    const sheer = ({ width, height, data }, scale, opacity, most = 1) => {
+      const reach = Math.max(1, Math.round(scale * 0.9)), solid = (o) => data[o + 3] > 0, alphas = new Float32Array(width * height);
+      for (let y = 0, at = 0; y < height; y++)
+        for (let x = 0; x < width; x++, at++) {
+          if (!solid(at * 4)) continue;
+          let far = reach;
+          for (let k = 1; k <= reach; k++) if (x < k || x + k >= width || !solid((at - k) * 4) || !solid((at + k) * 4)) { far = k - 1; break; }
+          alphas[at] = (opacity + (1 - opacity) * 0.5 * (1 - far / reach)) / most;
+        }
+      alphas.forEach((alpha, at) => (data[at * 4 + 3] *= alpha));
+    };
+    paint.sheer = sheer;
     paint.doll = (model, facing, scale) => {
       const smooth = smoothFor(scale), shape = project(model, facing, scale * smooth), { box } = shape, [w, h] = roundBox(box, smooth);
       const width = w * smooth, height = h * smooth, unitSize = scale * smooth, n = width * height;
@@ -494,6 +510,7 @@
       const FRONT = {
         body: () => true,
         worn: (d, at) => d >= body[at],
+        sheer: (d, at) => d >= body[at],
         cloak: (d, at) => d >= (body[at] === EMPTY ? edge[at] + room : body[at]),
         hair: (d, at) => d >= (body[at] === EMPTY ? beside[at] - 2.5 : body[at]),
         held: (d, at) => d >= close[at] && d >= aroundHeld[at],
@@ -572,8 +589,9 @@
       }
 
       const canvas = new Float32Array(w * h * 4);
-      for (const { part: { color, place }, shown } of pictures) {
-        const { data } = finish(color, (at) => shown[at], place.w, place.h, smooth, place);
+      for (const { part: { color, place, kind }, shown } of pictures) {
+        const picture = finish(color, (at) => shown[at], place.w, place.h, smooth, place), { data } = picture;
+        if (kind === "sheer") sheer(picture, scale, model.opacity);
         for (let y = 0, from = 0; y < place.h; y++)
           for (let x = 0, o = ((y + place.y) * w + place.x) * 4; x < place.w; x++, from += 4, o += 4) {
             const a = data[from + 3] / 255;

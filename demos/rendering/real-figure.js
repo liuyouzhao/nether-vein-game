@@ -1,5 +1,5 @@
 // The Real figure: a skeleton, and curved surfaces around it. How each art
-// looks is in real-art.js, and light and pixels are in real-adapter.js.
+// looks is in real-art.js, and light and pixels are in real-painter.js.
 ((NV) => {
   const TAU = Math.PI * 2;
 
@@ -88,8 +88,9 @@
       this.palms = {};
       for (const s of [1, -1]) {
         const hip = [pose.shift[0], size.hipWidth * s + pose.shift[1], size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
-        const leg = middleJoint(hip, foot, size.thigh, size.shin, bend([1, 0.12 * s, 0], [0.1, s, 0]));
-        this.legs[s] = { hip, knee: leg.joint, ankle: leg.end };
+        const leg = middleJoint(hip, foot, size.thigh, size.shin, bend(pose.knees?.[s] ?? [1, 0.12 * s, 0], [0.1, s, 0]));
+        // front is where the knee points, when this is not simply to the front.
+        this.legs[s] = { hip, knee: leg.joint, ankle: leg.end, front: pose.knees?.[s] };
         this.reachFor(s, this.lean(pose.hands[s], 1), bend(turn(pose.elbows[s], pose.twist), [0.45 * pose.ground, 0.75 * s, -0.5]));
       }
       this.takeWithBothHands();
@@ -115,6 +116,7 @@
       // Two hands on one grip.
       if (s < 0 && this.posed[1] === "two-handed-sword") way = unit(mix(way, this.palms[1].way, pose.bothHands));
       if (pose.ground > 0 && pose.fall) way = this.onGround(way, wrist);
+      if (pose.level) way = unit(mix(way, this.onGround(way, wrist), pose.level));
       // The wrist bends, so that the thing lies across the fist as far as possible.
       const wanted = unit(add(forearm, way, -dot(forearm, way))), MOST = 0.75;
       const angle = Math.acos(Math.min(1, Math.max(-1, dot(forearm, wanted)))), part = Math.min(1, MOST / Math.max(angle, 1e-6));
@@ -143,8 +145,7 @@
       const beside = [0.03, 0.3 * s, -0.95];
       return unit(way.map((v, i) => v + (beside[i] - v) * lying));
     }
-    // A body that falls on its front has its weapon below it. The weapon turns, so that
-    // no end of it goes into the ground.
+    // The weapon of a body that falls turns, so that no end of it goes into the ground.
     onGround(way, wrist) {
       const a = this.pose.fall, up = [Math.sin(a), 0, Math.cos(a)], LONGEST = 0.7 * this.size.height;
       const most = Math.min(1, Math.max(0, this.fall(wrist)[2] - 1.2) / LONGEST), steep = dot(way, up);
@@ -196,15 +197,16 @@
     }
     // The whole figure falls when it dies: on its back, or on its front when fall is
     // negative.
-    fall([f, r, z]) {
-      const a = this.pose.fall;
+    fall(p) {
+      // An archer stands sideways: the whole body is turned to the right.
+      const a = this.pose.fall, [f, r, z] = turn(p, this.pose.turned ?? 0);
       return a ? [f * Math.cos(a) - z * Math.sin(a), r, Math.max(0.3, z * Math.cos(a) + f * Math.sin(a) + 4 * Math.abs(Math.sin(a)))] : [f, r, z];
     }
 
     // The opposite of fall.
     unfall([f, r, z]) {
       const a = this.pose.fall;
-      if (!a) return [f, r, z];
+      if (!a) return turn([f, r, z], -(this.pose.turned ?? 0));
       const h = z - 4 * Math.abs(Math.sin(a));
       return [f * Math.cos(a) + h * Math.sin(a), r, h * Math.cos(a) - f * Math.sin(a)];
     }
@@ -249,7 +251,8 @@
       });
     }
     // The places on a limb: (t, angle) => { at, out }, and out is the way out of it.
-    limbAt([a, b, c], front, radius, moved = null) {
+    limbAt(joints, ahead, radius, moved = null) {
+      const [a, b, c] = joints, front = joints.front ?? ahead;
       const ROUND = 0.22, first = sub(b, a), second = sub(c, b);
       const centre = (t) => {
         if (Math.abs(t - 1) >= ROUND) return t < 1 ? add(a, first, t) : add(b, second, t - 1);

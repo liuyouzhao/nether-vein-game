@@ -2,10 +2,11 @@
 // order they are drawn. It never draws anything itself: compose() returns a
 // description of the figure for the render system.
 ((NV) => {
-  const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, FRAME_COUNT } = NV;
+  const { SLOTS, EQUIPMENT, ANIMATIONS, FACINGS, framesOf } = NV;
 
   class PaperDoll {
-    // body: { type: "male" | "female", skin, build, face }. build and face are optional.
+    // body: { type: "male" | "female", skin, build, face, underwear }. underwear is its colour. It,
+    // build and face are optional.
     constructor(body) {
       this.body = body;
       this.emblem = null; // { id, tint }: the emblem of the Party. It is on the cloak.
@@ -19,6 +20,7 @@
       const kind = EQUIPMENT[id];
       if (!kind) throw new Error("Unknown equipment: " + id);
       if (!kind.slots.includes(slot)) throw new Error(kind.name + " does not fit the slot " + slot);
+      if (kind.body_type && kind.body_type !== this.body.type) throw new Error(kind.name + " is only for the body type " + kind.body_type);
       this.worn[slot][kind.layer] = { id, tint, ...(extraTints && { extraTints }) };
       return this;
     }
@@ -89,19 +91,20 @@
   function compose(doll, { facing, animation, frame, at = { x: 0, y: 0 }, scale = 1, attackHand = "mainHand" }) {
     if (!FACINGS[facing]) throw new Error("Unknown facing: " + facing);
     if (!ANIMATIONS[animation]) throw new Error("Unknown animation: " + animation);
-    if (!(Number.isInteger(frame) && frame >= 0 && frame < FRAME_COUNT)) throw new Error("Unknown frame: " + frame);
+    if (!(Number.isInteger(frame) && frame >= 0 && frame < framesOf(animation))) throw new Error("Unknown frame: " + frame);
     const visible = doll.layers().filter((l) => !l.off && !l.hiddenBy);
     const layers = slotOrder(facing, animation, frame).flatMap((slot) =>
       slot === "body"
         ? [{ slot, art: "body", tint: doll.body.skin }]
         : visible.filter((l) => l.slot === slot).map((l) => {
-            const layer = { slot, art: l.id, tint: l.tint, place: HELD_PLACE[slot]?.[facing] }, { extra_images } = EQUIPMENT[l.id];
+            const layer = { slot, art: l.id, tint: l.tint, place: HELD_PLACE[slot]?.[facing] }, { extra_images, opacity } = EQUIPMENT[l.id];
+            if (opacity) layer.opacity = opacity;
             if (extra_images) layer.extra_images = extra_images.map(({ art, tint }) => ({ slot, art, tint: l.extraTints?.[art] ?? tint ?? l.tint, of: l.id }));
             return layer;
           }),
     );
     const emblem = visible.some((l) => EQUIPMENT[l.id].shows_emblem) ? doll.emblem : null;
-    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "face-1", emblem, layers };
+    return { kind: "figure", at, scale, facing, animation, frame, attackHand, bodyType: doll.body.type, build: doll.body.build ?? "standard", face: doll.body.face ?? "face-1", underwear: doll.body.underwear ?? null, emblem, layers };
   }
 
   Object.assign(NV, { PaperDoll, compose });

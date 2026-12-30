@@ -1,10 +1,10 @@
 // How the Real adapter draws shirts and trousers, of cloth and of mail. They have the shape
 // of the body below them, a little larger, so they fit every Build. Cloaks are in real-clothes.js.
 ((NV) => {
-  const { bump, step, add, sub, unit, cross, dot } = NV.realMath, { trunkAt, legShape, armShape, shoulderShape } = NV.realShapes;
+  const { bump, step, add, sub, unit, cross, dot } = NV.realMath, { trunkAt, hipBand, haunchShape, HAUNCH, legShape, armShape, shoulderShape } = NV.realShapes;
   const SIDES = [1, -1], TAU = 2 * Math.PI, LIFT = 0.3;
   const THREADS = 1.6; // How much finer the threads are than those of a cloak.
-  const under = (m) => (m.female ? 0 : 0.22); // The underwear is part of the body.
+  const under = (m) => (m.female ? 0 : 0.3); // Room for the underwear.
   const room = (m) => (m.female ? 0.3 : 0.34); // Room for trousers below a shirt.
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -39,7 +39,7 @@
   }
   // Cloth around an arm or a leg, from one place to another one. loose(t, angle) is how
   // far it is from the skin, and fold(t, angle) from 0 to 1 is how high a fold is.
-  function tube(m, { joints, radius, moved }, [from, to], { loose, fold, high = 0.35, color, arm = false, dirt = () => 0, sides = 28, rings = 44, open = true }) {
+  function tube(m, { joints, radius, moved }, [from, to], { loose, fold, high = 0.35, color, arm = false, dirt = () => 0, sides = 28, rings = 44, open = true, place = (t) => t }) {
     const length = m.size.height * 0.25, [a, b, c] = joints;
     // Where an elbow or a knee is bent a lot, the cloth is stretched: it has no folds, and
     // it is a little farther from the skin.
@@ -52,10 +52,10 @@
       m.limb(joints, front, (t, angle) => {
         // The edge goes in to the skin, so that it has a thickness.
         const end = open && t > to - 1e-6 ? -0.4 : outer(t, angle);
-        note(fromFront(angle) * radius(t, angle)[0], t * length);
+        note(fromFront(angle) * radius(t, angle)[0], place(t) * length);
         const thickest = Math.max(...radius(t, 0));
         return radius(t, angle).map((r) => r + (thickest - r) * folded + end);
-      }, (t, angle) => ({ color: dyed(color, angle, t * length, fold(t, angle), dirt(t) + (open && t > to - 1e-6 ? 0.5 : 0)), shine: 0.03 }), moved, sides, rings, [from, to]));
+      }, (t, angle) => ({ color: dyed(color, angle, place(t) * length, fold(t, angle), dirt(t) + (open && t > to - 1e-6 ? 0.5 : 0)), shine: 0.03 }), moved, sides, rings, [from, to]));
   }
 
   // ---- Shirts ----
@@ -64,7 +64,9 @@
   // where the underwear ends.
   const armourHem = (m, long = 0.3) => (m.female ? 0.2 : long);
   const waistOf = (m) => (m.female ? 0.4 : 0.36);
-  const COLUMNS = 72;
+  const COLUMNS = 72, BEND = 0.76;
+  // Where short clothes for a female body end, as a share of the height of the trunk.
+  const BELOW_BUST = 0.51;
   // The outline that is stretched around these points, seen from above. The result has
   // one point for every angle around the middle.
   function stretched(points, middle) {
@@ -96,15 +98,43 @@
     });
   }
 
+  // Where the skin of a thigh comes through the cloth, the cloth around that place is pushed out.
+  // All other places stay as they are.
+  function coverSkin(m, rows, places, end) {
+    const NEAR = 2.2, ROOM = 0.35, normal = (j, k) => {
+      const at = (row, column) => rows[Math.min(rows.length - 1, Math.max(0, row))].points[(column + COLUMNS) % COLUMNS].at;
+      const n = unit(cross(sub(at(j, k + 1), at(j, k - 1)), sub(at(j - 1, k), at(j + 1, k)))), out = sub(at(j, k), rows[j].inner);
+      return dot(n, out) < 0 ? n.map((x) => -x) : n;
+    };
+    for (let pass = 0; pass < 3; pass++) {
+      for (const row of rows) row.inner = row.points.reduce((sum, p) => add(sum, p.at, 1 / COLUMNS), [0, 0, 0]);
+      const cloth = rows.flatMap((row, j) => row.points.map((point, k) => ({ point, n: normal(j, k), push: 0 })));
+      for (const place of places)
+        for (let t = 0.3; t <= end; t += 0.05)
+          for (let i = 0; i < 40; i++) {
+            const { at } = place(t, (i / 40) * TAU), near = [];
+            let best = 1e9, closest = null;
+            for (const c of cloth) {
+              const x = at[0] - c.point.at[0], y = at[1] - c.point.at[1], z = at[2] - c.point.at[2], d = x * x + y * y + z * z;
+              if (d < NEAR * NEAR) near.push([c, Math.sqrt(d)]);
+              if (d < best) (best = d), (closest = c);
+            }
+            const out = dot(sub(at, closest.point.at), closest.n);
+            if (out <= 0 || best > 4) continue;
+            for (const [c, d] of near) if (dot(c.n, closest.n) > 0.3) c.push = Math.max(c.push, (out + ROOM) * step(NEAR, 0.6, d));
+          }
+      for (const { point, n, push } of cloth) if (push) point.at = add(point.at, n, push);
+    }
+  }
   // The rows of a shirt from the neck down to the hem: { points, y, kind }. Around the
   // chest it is stretched over the body, and below the waist over both thighs, wherever
   // they are.
   // gap is the distance of two rows, slope is how fast it gets narrower below the chest, and
   // neckline gives the upper edge for every angle.
   // hem is how far the shirt reaches down the thighs, as a share of their length. A cropped
-  // shirt ends just below the waist.
-  function shirtRows(m, { loose, hem, cropped, folds, thick, gap = 0.8, slope = 0.4, neckline }) {
-    const { size, female } = m, [low, high] = NV.realTrunk.ends(size), tall = high - low, waist = waistOf(m);
+  // shirt ends just below the waist. A short one ends at the share bottom of the trunk, below the bust.
+  function shirtRows(m, { loose, hem, cropped, bottom, tight, folds, thick, gap = 0.8, slope = 0.4, neckline }) {
+    const { size, female } = m, [low, high] = NV.realTrunk.ends(size), tall = high - low, waist = bottom ?? waistOf(m);
     const TOP = female ? 0.93 : 0.945, STEP = gap, rows = [];
     const upper = Math.round(((TOP - waist) * tall) / STEP), HANG = slope;
     const section = (t) => Array.from({ length: COLUMNS }, (_, k) => {
@@ -131,28 +161,52 @@
       rows.push({ y: (TOP - t) * tall, points: ring.map((r, k) => {
         const angle = (k / COLUMNS) * TAU, top = topAt(angle), z = low + tall * (top + (waist - top) * share);
         const fold = ridge(angle * 11 + 2.4 * around(angle, z * 0.12, 1.4, 9)) * (0.25 + 0.75 * step(0.45, 1, share)) * step(0.02, 0.25, share) * (0.5 + 0.5 * around(angle, z * 0.1, 2, 21));
-        const R = r + loose + 0.42 * folds * fold + 0.35 * bump(1 - share, 0.13, 0.08) + 0.15 * tied + 0.12 * step(0.06, 0, share);
+        const R = r + loose + 0.42 * folds * fold + (tight ? 0 : 0.35 * bump(1 - share, 0.13, 0.08) + 0.15 * tied) + 0.12 * step(0.06, 0, share);
         return { fold, at: m.lean([Math.cos(angle) * R, Math.sin(angle) * R, z]) };
       }) });
     }
     // Below the waist. The rows go from the waist down along both thighs.
-    const below = cropped ? 0.045 * size.height : waist * tall + hem * size.thigh, lower = Math.round(below / STEP), legs = SIDES.map((s) => legShape(m, s, size.drapeBuild));
+    const below = bottom ? 0 : cropped ? 0.045 * size.height : waist * tall + hem * size.thigh, lower = Math.round(below / STEP), legs = SIDES.map((s) => legShape(m, s));
+    // Where the body is bent at the hips, the rows turn with it: they go around the trunk at the
+    // waist, and around the thighs at the hem. bend is this angle, and 0 for a small one,
+    // where the clothes cover the hips without it.
+    const ways = SIDES.map((s) => unit(sub(m.legs[s].knee, m.legs[s].hip))), way = add(ways[0], ways[1]), bent = Math.atan2(way[0], -way[2]) + m.pose.lean;
+    const bend = cropped || bottom ? 0 : Math.sign(bent) * Math.max(0, Math.min(Math.abs(bent) - 0.5, 4 * (Math.abs(bent) - BEND))), pivot = m.legs[1].hip.map((x, i) => (x + m.legs[-1].hip[i]) / 2);
+    const turned = ([f, r, z], a) => {
+      if (!a) return [f, r, z];
+      const x = f - pivot[0], y = z - pivot[2];
+      return [pivot[0] + x * Math.cos(a) - y * Math.sin(a), r, pivot[2] + y * Math.cos(a) + x * Math.sin(a)];
+    };
+    const bendAt = (v) => bend * step(0.05, 0.75, v), flat = (p, v) => m.unlean(turned(p, -bendAt(v))), placed = (p, v) => turned(m.lean(p, 0), bendAt(v));
+    // The hips and buttocks of a female body belong to the thighs. A shirt that covers them is
+    // made for one Build, and a cropped one fits all Builds.
+    const haunches = female ? (cropped ? Object.values(NV.BUILDS.female) : [size.build]).flatMap((build) => SIDES.map((s) => haunchShape(m, s, build))) : [];
+    const around1 = Array.from({ length: 24 }, (_, k) => (k / 24) * TAU), onHaunch = haunches.map(({ joints, radius, moved }) => m.limbAt(joints, [1, 0, 0], (t, a) => radius(t, a).map((v) => v + room(m)), moved));
+    const hips = onHaunch.flatMap((place) => Array.from({ length: 28 }, (_, n) => around1.map((a) => place(0.04 + n * 0.04, a).at)).flat());
+    // Where it is bent, everything of the trunk that is at the height of a row is inside of it.
+    const lowest = bend && !female ? Array.from({ length: 14 }, (_, n) => around1.map((a) => trunkAt(m, 0.01 + (n / 13) * (waist - 0.01), a, room(m), size.build))).flat() : [];
     const thigh = ({ joints: [hip, knee], radius, moved }, u) => {
       const way = unit(sub(knee, hip)), front = unit(add([1, 0, 0], way, -way[0])), side = cross(way, front), middle = add(hip, sub(knee, hip), u);
       return Array.from({ length: 20 }, (_, k) => {
         const a = (k / 20) * TAU, [rf, rs] = radius(Math.max(0.1, u), a);
         const at = add(add(middle, front, Math.cos(a) * (rf + room(m))), side, Math.sin(a) * (rs + room(m)));
-        return m.unlean(moved ? moved(Math.max(0.1, u), at, unit(sub(at, middle))) : at);
+        return moved ? moved(Math.max(0.1, u), at, unit(sub(at, middle))) : at;
       });
     };
     for (let j = 1; j <= lower; j++) {
       const v = j / lower, u = cropped ? -1 : -0.12 + (hem + 0.12) * step(0.15, 1, v), t = cropped ? waist - (v * below) / tall : Math.max(0.15, waist * (1 - v * 1.25)), points = [];
-      if (u > 0) for (const leg of legs) points.push(...thigh(leg, u));
-      const deep = points.reduce((sum, p) => sum + p[2] / points.length, 0), trunkShare = cropped ? 1 : 1 - 0.3 * step(0.6, 1, v);
+      if (female && u > -0.1) for (const place of onHaunch) points.push(...around1.map((a) => flat(place(Math.min(2, 1 + u / HAUNCH), a).at, v)));
+      else if (u > 0) for (const leg of legs) points.push(...thigh(leg, u).map((p) => flat(p, v)));
+      else if (female) points.push(...hips.map((p) => flat(p, v)).filter((p) => Math.abs(p[2] - low - tall * t) < STEP * 0.7));
+      const deep = points.reduce((sum, p) => sum + p[2] / points.length, 0), trunkShare = cropped || (bend && !female) ? 1 : 1 - 0.3 * step(0.6, 1, v);
       // The widest part of the hip stays covered. Its cloth hangs down with the rest.
       for (let k = 0; k < COLUMNS; k++) {
-        const [f, r, z] = m.unlean(trunkAt(m, t, (k / COLUMNS) * TAU));
+        const [f, r, z] = flat(trunkAt(m, t, (k / COLUMNS) * TAU, 0, size.build), v);
         points.push([f * trunkShare, r * trunkShare, points.length && u > 0 ? z + (deep - z) * step(0.3, 0.7, v) : z]);
+      }
+      if (bend && !female) {
+        const level = points.reduce((sum, p) => sum + p[2] / points.length, 0);
+        points.push(...lowest.map((p) => flat(p, v)).filter((p) => Math.abs(p[2] - level) < 1.5));
       }
       const middle = [0, 0, 0];
       for (const p of points) for (const i of [0, 1, 2]) middle[i] += p[i] / points.length;
@@ -166,6 +220,15 @@
     }));
     // Pushes a place out of both thighs.
     const outOfThighs = (p) => {
+      for (const { joints, radius } of haunches)
+        for (const i of [0, 1]) {
+          const way = sub(joints[i + 1], joints[i]), u = dot(sub(p, joints[i]), way) / dot(way, way);
+          if (u < 0 || u > 1) continue;
+          const middle = add(joints[i], way, u), off = sub(p, middle), away = Math.hypot(...off), along = unit(way), front = unit(add([1, 0, 0], along, -along[0])), side = cross(along, front);
+          const angle = (Math.atan2(dot(off, side), dot(off, front)) + TAU) % TAU, [rf, rs] = radius(i + u, angle), least = Math.hypot(Math.cos(angle) * rf, Math.sin(angle) * rs) + loose + room(m);
+          if (away < least && away > 0.01) p = add(middle, off, least / away);
+        }
+      if (female && hem < HAUNCH) return p;
       for (const { joints: [hip, knee], radius } of legs) {
         const way = sub(knee, hip), u = dot(sub(p, hip), way) / dot(way, way);
         if (u < 0 || u > 1) continue;
@@ -179,7 +242,7 @@
       const [f, r, z] = m.unlean(p), t = (z - low) / tall;
       if (t < 0.01 || t > waist) return p;
       const [depth, width] = NV.realTrunk.section(m, t, Math.atan2(r, f) + (r < 0 ? TAU : 0)), angle = (Math.atan2(r / width, f / depth) + TAU) % TAU;
-      const [least, across] = m.unlean(trunkAt(m, t, angle, loose + room(m))), grow = Math.hypot(least, across) / Math.hypot(f, r);
+      const [least, across] = m.unlean(trunkAt(m, t, angle, loose + room(m), size.build)), grow = Math.hypot(least, across) / Math.hypot(f, r);
       return grow > 1 ? m.lean([f * grow, r * grow, z], 0) : p;
     };
     // Behind a body that bends forward, the hem hangs down.
@@ -189,18 +252,19 @@
       row.points = smooth[j].map(({ r, z }, k) => {
         const angle = (k / COLUMNS) * TAU, fold = ridge(angle * 10 + 2 * around(angle, v * 1.2, 1.2, 60)) * (0.35 + 0.65 * around(angle, v, 1.6, 77));
         const R = r + loose + 0.08 * step(0, 0.2, v) + (0.12 + 0.2 * v) * folds * fold + thick * step(0.75, 1, v);
-        const at = m.lean([centre[0] + Math.cos(angle) * R, centre[1] + Math.sin(angle) * R, z - 0.35 * v * around(angle, 2, 2.2, 90)], 0), hanging = start + (end - start) * v;
-        at[2] += Math.min(0, hanging - at[2]) * upright * step(0.25, 0.7, v) * step(0.1, -0.5, Math.cos(angle));
+        const at = placed([centre[0] + Math.cos(angle) * R, centre[1] + Math.sin(angle) * R, z - 0.35 * v * around(angle, 2, 2.2, 90)], v), hanging = start + (end - start) * v;
+        at[2] += Math.min(0, hanging - at[2]) * upright * step(0.5, 0, Math.abs(bend)) * step(0.25, 0.7, v) * step(0.1, -0.5, Math.cos(angle));
         return { fold, at: v > 0.12 ? outOfThighs(outOfTrunk(at)) : at };
       });
     });
+    if (female && !cropped && !bottom) coverSkin(m, soft, haunches.map(({ joints, radius, moved }) => m.limbAt(joints, [1, 0, 0], radius, moved)), 1 + (hem - 0.03) / HAUNCH);
     return rows;
   }
 
   // folds is how high the folds are, compared with those of a cloth shirt, and thick is how
   // much thicker the lower edge is.
-  function shirt(m, tint, { sleeve, cropped = false, hem = 0.3, folds = 1, thick = 0 }) {
-    const color = rgb(tint), rows = shirtRows(m, { loose: 0.36, hem, cropped, folds, thick }), last = rows.at(-1), first = rows[0];
+  function shirt(m, tint, { sleeve, cropped = false, bottom, hem = 0.3, folds = 1, thick = 0, slope, neckline, tight = false }) {
+    const color = rgb(tint), rows = shirtRows(m, { hem, cropped, bottom, folds, thick, slope, neckline, tight, loose: tight ? 0.2 : 0.36 }), last = rows.at(-1), first = rows[0];
     // The upper edge goes in to the neck, and the lower one is closed inside.
     const inward = (row, share, down) => ({ ...row, inside: true, points: row.points.map(({ at }) => {
       const middle = row.points.reduce((sum, p) => add(sum, p.at, 1 / COLUMNS), [0, 0, 0]);
@@ -259,23 +323,35 @@
   // ---- Trousers ----
   // They are tight. Folds are at the crotch, behind the knee and above the ankle.
   function trousers(m, tint, { leg: end, folds = 1 }) {
-    const color = rgb(tint), { female } = m, top = waistOf(m) + 0.02, long = end > 1, [low, high] = NV.realTrunk.ends(m.size), LOOSE = 0.1;
+    const color = rgb(tint), { female } = m, top = waistOf(m) + 0.02, long = end > 1, [low, high] = NV.realTrunk.ends(m.size), LOOSE = m.female ? 0.16 : 0.1;
+    // Room for the underwear. The briefs of a female body go straight over the hollow place at the side.
+    const side = (t, a) => (female ? 0.3 * bump(t, 0.25, 0.075) * Math.sin(a) ** 2 : under(m) * (1 - step(0.27, 0.33, t)));
     cloth(m, (note) =>
-      m.surface(26, 44, (share, angle) => {
-        const t = top * Math.min(1, share * (26 / 25)), a = fromFront(angle), band = t > top - 0.045, fold = 0.5 + 0.5 * ridge(a * 7 + t * 40) * bump(t, 0.1, 0.09);
+      m.surface(26, 72, (share, angle) => {
+        const t = top * Math.min(1, Math.max(0, (share * 26 - 1) / 24)), a = fromFront(angle), band = t > top - 0.045, fold = 0.5 + 0.5 * ridge(a * 7 + t * 40) * bump(t, 0.1, 0.09);
         note(a * m.size.trunkUnit * 0.7, t * (high - low));
         const color1 = dyed(color, angle, t * 24, fold);
-        return { at: trunkAt(m, t, angle, share === 1 ? -0.4 : LOOSE + (band ? 0.12 : 0) + 0.12 * folds * (fold - 0.5)), color: band ? mix(color1, [0, 0, 0], 0.3) : color1, shine: 0.03 };
+        // Closed at its lower end.
+        return { at: share === 0 ? m.lean([0, 0, low - LOOSE]) : trunkAt(m, t, angle, share === 1 ? -0.4 : LOOSE + side(t, a) + (band ? 0.12 : 0) + 0.12 * folds * (fold - 0.5), m.size.build), color: band ? mix(color1, [0, 0, 0], 0.3) : color1, shine: 0.03 };
       }));
+    // On a female body, the hip and the buttock move with the thigh.
+    const groinFold = (t, angle, s) => bump(t, 0.2, 0.17) * ridge(t * 26 - 2.6 * Math.sin(angle) * s) * (0.4 + 0.3 * (1 + Math.cos(angle)));
+    if (female) cloth(m, (note) => {
+      hipBand(m, 0.32, 0.055 * m.size.height, { color: dyed(color, 0, 8, 0.5), shine: 0.03 });
+      const { points } = m.surfaces.at(-1);
+      points.forEach((_, i) => note(fromFront(((i % 96) / 96) * TAU) * m.size.trunkUnit * 0.7, 8 + Math.floor(i / 96)));
+    });
+    if (female) for (const s of SIDES)
+      tube(m, haunchShape(m, s), [0.02, 1.96], { color, sides: 56, rings: 52, high: 0.2 * folds, open: false, place: (t) => HAUNCH * (t - 1), loose: () => LOOSE, fold: (t, angle) => Math.max(0.08, 0.6 * groinFold(HAUNCH * (t - 1), angle, s)) });
     for (const s of SIDES)
-      tube(m, legShape(m, s), [0, end], {
-        color, sides: 32, rings: long ? 72 : 30, high: 0.2 * folds,
+      tube(m, legShape(m, s), [female ? 0.4 : 0, end], {
+        color, sides: 56, rings: long ? 72 : female ? 10 : 30, high: 0.2 * folds,
         // The underwear of a male body has a thickness.
         loose: (t) => LOOSE + under(m) * (1 - step(0.42, 0.5, t)),
         fold: (t, angle) => {
           const back = 0.5 - 0.5 * Math.cos(angle), front = 1 - back;
           const knee = bump(t, 1.02, 0.17) * ridge(t * 40 + 1.6 * Math.cos(angle * 2 + s)) * (0.35 + 0.65 * back), ankle = bump(t, 1.84, 0.13) * ridge(t * 62 + 1.4 * Math.cos(angle + s));
-          const groin = bump(t, 0.2, 0.17) * ridge(t * 26 - 2.6 * Math.sin(angle) * s) * (0.4 + 0.6 * front), shin = 0.45 * bump(t, 1.45, 0.25) * ridge(angle * 2 + t * 9);
+          const groin = groinFold(t, angle, s), shin = 0.45 * bump(t, 1.45, 0.25) * ridge(angle * 2 + t * 9);
           return Math.max(0.08, knee, long ? ankle : 0, groin * (female ? 0.6 : 0.8), shin);
         },
         dirt: (t) => (long ? 0.35 * step(1.5, 1.93, t) + 0.2 * bump(t, 1, 0.12) : 0),
@@ -291,13 +367,14 @@
     for (const surface of m.surfaces.slice(from)) Object.assign(surface, { mail: true, shines: surface.shines.map(() => 0.75) });
   };
 
-  NV.realGarments = { COLUMNS, shirtRows, waistOf, armourHem, around, cloud };
+  NV.realGarments = { shirt, tube, cloth, dyed, COLUMNS, shirtRows, waistOf, armourHem, around, cloud };
   Object.assign(NV.REAL_ART, {
-    "mail-shirt": mail((m, tint) => shirt(m, tint, { hem: armourHem(m), sleeve: 1.9, folds: 0.45, thick: 0.3 })),
+    "mail-shirt": mail((m, tint) => shirt(m, tint, m.female ? { bottom: BELOW_BUST, sleeve: 0.5, folds: 0.3 } : { hem: armourHem(m), sleeve: 1.9, folds: 0.45, thick: 0.3 })),
     "mail-leggings": mail((m, tint) => trousers(m, tint, { leg: 1.9, folds: 0.45 })),
     shirt: (m, tint) => shirt(m, tint, { sleeve: 1.93 }),
     "short-sleeved-shirt": (m, tint) => shirt(m, tint, { sleeve: 0.72 }),
     "cropped-shirt": (m, tint) => shirt(m, tint, { sleeve: 0, cropped: true }),
+    "short-shirt": (m, tint) => shirt(m, tint, { sleeve: 1.93, bottom: BELOW_BUST, folds: 0.6 }),
     trousers: (m, tint) => trousers(m, tint, { leg: 1.93 }),
     shorts: (m, tint) => trousers(m, tint, { leg: 0.5 }),
   });

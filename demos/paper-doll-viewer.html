@@ -8,31 +8,32 @@
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
       body { margin: 0; background: #15131d; color: #ece4d6; font: 13px/1.4 Arial, sans-serif; }
-      main { display: grid; grid-template-columns: 270px minmax(420px, 1fr); gap: 14px; padding: 14px; min-height: 100vh; align-items: start; }
-      h1 { font: 22px Georgia, serif; color: #edc891; margin: 0 0 10px; }
+      main { display: grid; grid-template-columns: 420px minmax(420px, 1fr); gap: 14px; padding: 14px; align-items: start; }
+      h1 { font: 22px Georgia, serif; color: #edc891; margin: 0 0 6px; }
       h2 { font: 15px Georgia, serif; color: #edc891; margin: 16px 0 6px; }
       section { background: #1f1c29; border: 1px solid #3d3747; padding: 14px; min-width: 0; }
-      button { font: inherit; color: inherit; background: #2c2838; border: 1px solid #51495f; padding: 5px 9px; cursor: pointer; }
-      button:hover { background: #3a3549; }
+      button, select { font: inherit; color: inherit; background: #2c2838; border: 1px solid #51495f; padding: 5px 9px; }
+      button { cursor: pointer; }
+      button:hover:enabled, select:hover:enabled { background: #3a3549; }
       button.on { background: #6b4d2a; border-color: #edc891; }
+      button:disabled { color: #6f687a; background: #211e2a; border-color: #342f3f; cursor: not-allowed; }
       :focus-visible { outline: 2px solid #edc891; }
-      .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-      canvas { display: block; width: 100%; background: #2b2837; }
-      #stage { height: 500px; margin-top: 10px; }
-      #all { height: 190px; cursor: pointer; }
-      #facings { height: 160px; cursor: pointer; }
-      #frames { height: 116px; cursor: pointer; }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .choice { display: grid; grid-template-columns: 82px minmax(0, 1fr) 90px 12px; gap: 6px; align-items: center; margin-top: 5px; }
+      .choice select { width: 100%; min-width: 0; }
+      .choice .wide { grid-column: 2 / -1; }
+      .swatch { height: 20px; border: 1px solid #51495f; }
+      .choice .note { grid-column: 2 / -1; margin: 0; }
       label { display: flex; gap: 8px; align-items: center; }
       input[type="range"] { flex: 1; accent-color: #edc891; min-width: 60px; }
-      .colours { margin-top: 5px; }
-      .note { color: #a89d8f; margin: 8px 0 0; }
-      #sheet { position: relative; background: #2b2837; margin-top: 6px; }
-      #sheet img { display: block; width: 100%; }
-      #cell { position: absolute; width: 6.25%; height: 12.5%; outline: 1px solid #edc891; }
+      canvas { display: block; width: 100%; background: #666677; }
+      #plays { min-height: 29px; }
+      #stage { height: 470px; margin: 10px 0; }
+      #facings { height: 170px; cursor: pointer; }
+      #frames { height: 130px; cursor: pointer; }
+      .note { color: #a89d8f; margin: 6px 0 0; }
       #loading { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; gap: 14px; background: #0d0b12; text-align: center; }
-      #loading h1 { font-size: 30px; margin: 0; }
-      #loading p { margin: 0; color: #a89d8f; }
-      @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+      @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
     </style>
   </head>
   <body>
@@ -43,73 +44,33 @@
     <main>
       <section>
         <h1>Paper Doll Viewer</h1>
-        <p class="note">Everything here is shown from finished sheets. All parts are separate pictures.</p>
-        <h2>Body type</h2>
-        <div class="row" id="types"></div>
-        <h2>Build</h2>
-        <div class="row" id="builds"></div>
-        <h2>Face</h2>
-        <div class="row" id="faces"></div>
-        <h2>Hairstyle</h2>
-        <div class="row" id="hairstyles"></div>
-        <div id="beard">
-          <h2>Beard</h2>
-          <div class="row" id="beards"></div>
-        </div>
-        <h2>Skin</h2>
-        <div class="row" id="skins"></div>
-        <h2>Hair colour</h2>
-        <div class="row" id="hair-colours"></div>
-        <h2>Shirt</h2>
-        <div class="row" id="shirts"></div>
-        <div class="row colours" id="shirt-colours"></div>
-        <h2>Mail</h2>
-        <div class="row" id="mails"></div>
-        <div class="row colours" id="mail-colours"></div>
-        <h2>Plate</h2>
-        <div class="row" id="plates"></div>
-        <div class="row colours" id="plate-colours"></div>
-        <h2>Legs</h2>
-        <div class="row" id="legs"></div>
-        <div class="row colours" id="leg-colours"></div>
-        <h2>Mail on the legs</h2>
-        <div class="row" id="leg-mails"></div>
-        <div class="row colours" id="leg-mail-colours"></div>
-        <h2>Plate on the legs</h2>
-        <div class="row" id="leg-plates"></div>
-        <div class="row colours" id="leg-plate-colours"></div>
-        <h2>Cloak</h2>
-        <div class="row" id="cloaks"></div>
-        <div class="row colours" id="cloak-colours"></div>
-        <h2>Emblem (not on fur)</h2>
-        <div class="row" id="emblems"></div>
+        <p class="note">Everything here is shown from finished sheets.</p>
+        <h2>Body</h2>
+        <div id="body"></div>
         <h2>Weapons</h2>
-        <div class="row" id="weapons"></div>
-        <p class="note">An attack can only be shown with its own weapons, or without any.</p>
+        <div id="weapons"></div>
+        <h2>Equipment</h2>
+        <div id="equipment"></div>
       </section>
       <section>
         <div class="row" id="animations"></div>
-        <div class="row" style="margin-top: 10px"><span>Sheets</span><div class="row" id="sizes"></div></div>
-        <div class="row" style="margin-top: 10px"><span>Shown</span><div class="row" id="zooms"></div></div>
+        <div class="row" id="plays" style="margin-top: 8px"></div>
         <canvas id="stage"></canvas>
-        <div class="row" style="margin: 10px 0">
+        <div class="row">
           <button id="play"></button>
           <button id="previous">Previous frame</button>
           <button id="next">Next frame</button>
-          <label style="flex: 1">Frame <input id="frame" type="range" min="0" max="15" /><b id="frame-text"></b></label>
+          <label style="flex: 1">Frame <input id="frame" type="range" min="0" /><b id="frame-text"></b></label>
           <label>Speed <input id="speed" type="range" min="0.1" max="1.5" step="0.1" value="1" /><b id="speed-text"></b></label>
         </div>
-        <h2>Compare</h2>
-        <div class="row" id="compares"></div>
-        <canvas id="all" style="margin-top: 6px"></canvas>
+        <div class="row" style="margin-top: 10px">
+          <label>Sheets <select id="size"></select></label>
+          <label>Shown <select id="zoom"></select></label>
+        </div>
         <h2>8 Facings (click to choose)</h2>
         <canvas id="facings"></canvas>
-        <h2>16 frames (click to choose)</h2>
+        <h2>Frames (click to choose)</h2>
         <canvas id="frames"></canvas>
-        <h2>Sheets of this Animation</h2>
-        <div class="row" id="parts"></div>
-        <div id="sheet"><img alt="The chosen sheet" /><div id="cell"></div></div>
-        <p class="note" id="sheet-text"></p>
       </section>
     </main>
 
@@ -120,224 +81,238 @@
     <script src="rendering/sheet-adapter.js"></script>
     <script src="sheets/index.js"></script>
     <script>
-      const { ANIMATIONS, BEARDS, EQUIPMENT, FACINGS, HAIRSTYLES, FRAME_COUNT, PaperDoll, RenderSystem, SheetAdapter, sheetsOf, sheetOf, sheetFile, loadSheets, useSheetSize, compose, frameAt } = NV;
+      const { ANIMATIONS, BEARDS, EQUIPMENT, FACINGS, HAIRSTYLES, SLOTS, PaperDoll, RenderSystem, SheetAdapter, canPlay, compose, frameAt, framesOf, loadSheets, playOf, secondsOf, sheetOf, sheetsOf, useSheetSize } = NV;
       const $ = (id) => document.getElementById(id);
-      const SKINS = { Pale: "#f3d9c4", Fair: "#f0c8a2", Light: "#e8b991", Olive: "#d3a277", Tan: "#c98f67", Brown: "#96603f", "Dark Brown": "#6b432e", Deep: "#4a2f23" };
-      const HAIR_COLOURS = { Black: "#1f1b1d", "Dark Brown": "#3b271d", Brown: "#5b3a26", Auburn: "#7d3b22", Red: "#b5572f", Blond: "#c9a05c", Grey: "#8b8783", White: "#d9d5cf" };
-      const WEAPONS = {
-        "Short Sword + Shield": { mainHand: "sword", offHand: "shield" },
-        "Two-Handed Sword": { mainHand: "two-handed-sword" },
-        Staff: { mainHand: "staff" },
-        Bow: { offHand: "bow" },
-        "Short Sword (Off hand)": { offHand: "sword" },
-        None: {},
+      const NONE = "none";
+
+      // ---- Choices: { id: name } ----
+      const TYPES = { male: "Male", female: "Female" };
+      const BUILDS = { male: { standard: "Standard", slim: "Slim", strong: "Strong" }, female: { standard: "Standard", athletic: "Athletic", attractive: "Attractive" } };
+      const FACES = { "face-1": "Face 1", "face-2": "Face 2" };
+      const SKINS = { "#f3d9c4": "Pale", "#f0c8a2": "Fair", "#e8b991": "Light", "#d3a277": "Olive", "#c98f67": "Tan", "#96603f": "Brown", "#6b432e": "Dark Brown", "#4a2f23": "Deep" };
+      const HAIR_COLOURS = { "#5b3a26": "Brown", "#1f1b1d": "Black", "#3b271d": "Dark Brown", "#7d3b22": "Auburn", "#b5572f": "Red", "#c9a05c": "Blond", "#8b8783": "Grey", "#d9d5cf": "White" };
+      const METALS = { "#8b8e94": "Iron", "#5b5e64": "Dark Iron", "#b4b9c2": "Steel", "#7a5a44": "Rusty", "#94713f": "Bronze", "#c29a45": "Gold", "#3a3b42": "Black" };
+      const CLOTH = { "#b8a888": "Linen", "#cfc7b4": "White", "#7a5a40": "Brown", "#8a4a36": "Rust", "#8a2f34": "Red", "#d8b020": "Yellow", "#56603f": "Green", "#4a5a70": "Blue", "#77736c": "Grey", "#35323a": "Black" };
+      const LEATHER = { "#5a4836": "Brown", "#6e4e34": "Leather", "#5c5a55": "Grey", "#454b35": "Green", "#3c4860": "Blue", "#2e2b31": "Black", "#9a8b70": "Linen" };
+      const SOCKS = { "#2a2628": "Black", "#e8e4dc": "White", "#b98a68": "Skin", "#4a3a34": "Brown", "#77736c": "Grey", "#7a2c30": "Red", "#34405c": "Blue" };
+      const CLOAKS = { "#6e2a24": "Red", "#7a4a2a": "Rust", "#4a3a2e": "Brown", "#39452f": "Green", "#2c3c52": "Blue", "#443050": "Purple", "#5a5753": "Grey", "#25232a": "Black", "#8d8882": "Grey Wolf", "#cfc8bb": "White Wolf", "#7a5436": "Brown Bear", "#37302d": "Black Bear" };
+      const UNDERWEAR = { "#e6e2da": "White", "#2e2b31": "Black", "#77736c": "Grey", "#c99f80": "Skin", "#8a2f34": "Red", "#4a5a70": "Blue" };
+      const EMBLEMS = { "#d8c9a4": "Bone", "#b8893a": "Gold", "#8a2f28": "Red", "#4a6a8a": "Blue", "#1c1a1e": "Black", [NONE]: "None" };
+      const SIZES = { 130: "130 px", 180: "180 px", 233: "233 px" }, ZOOMS = { pixels: "Pixel for pixel", same: "Same size" };
+
+      // Everything that can be worn: one row for every Layer of a slot. What is in a list comes from
+      // EQUIPMENT and from the sheets, so new equipment is here as soon as it has sheets.
+      const ROWS = [
+        { slot: "head", layer: "headgear", name: "Headgear", tints: METALS },
+        { slot: "torso", layer: "robe", name: "Robe", tints: CLOTH },
+        { slot: "torso", layer: "plate", name: "Plate", tints: METALS },
+        { slot: "torso", layer: "mail", name: "Mail", tints: METALS },
+        { slot: "torso", layer: "shirt", name: "Shirt, dress", tints: CLOTH },
+        { slot: "legs", layer: "plate", name: "Leg plate", tints: METALS },
+        { slot: "legs", layer: "mail", name: "Leg mail", tints: METALS },
+        { slot: "legs", layer: "shorts", name: "Trousers", tints: LEATHER },
+        { slot: "legs", layer: "stockings", name: "Socks", tints: SOCKS },
+        { slot: "feet", layer: "footwear", name: "Footwear", tints: LEATHER },
+        { slot: "back", layer: "cloak", name: "Cloak", tints: CLOAKS },
+      ].map((row) => ({ ...row, key: row.slot + "-" + row.layer }));
+      const HANDS = { mainHand: "Main hand", offHand: "Off hand" };
+      // With one of these, the other hand is empty.
+      const NEEDS_BOTH_HANDS = ["two-handed-sword", "bow"];
+      // An Animation for two-handed weapons has no button. It takes the place of its other one.
+      const REPLACING = Object.values(ANIMATIONS).map(({ twoHanded }) => twoHanded);
+      const BUTTONS = Object.keys(ANIMATIONS).filter((id) => !REPLACING.includes(id));
+      const STAGE = 4.4, BREAK = 0.8;
+
+      const has = (id, type) => {
+        const { slots, body_type } = EQUIPMENT[id], figure = { facing: 1, animation: "idlePeace", frame: 0 };
+        return (!body_type || body_type === type) && sheetsOf(compose(new PaperDoll({ type, skin: "#e8b991" }).wear(slots.at(-1), id, "#888888"), figure)).some(({ art }) => art === id);
       };
-      const ATTACKS = { melee: ["Short Sword + Shield", "Short Sword (Off hand)"], twoHandedMelee: ["Two-Handed Sword"], shoot: ["Staff"], cast: ["Staff"], bowShoot: ["Bow"] };
-      const CARRIED = Object.keys(WEAPONS).filter((name) => name !== "Short Sword (Off hand)");
-      const NONE = "none", TYPES = { Male: "male", Female: "female" };
-      const BUILDS = { male: { Standard: "standard", Slim: "slim", Strong: "strong" }, female: { Standard: "standard", Athletic: "athletic", Attractive: "attractive" } };
-      const FACES = { "Face 1": "face-1", "Face 2": "face-2" };
-      // { name: id } from { id: name }, with None at the end.
-      const named = (list) => ({ ...Object.fromEntries(Object.entries(list).map(([id, name]) => [name, id])), None: NONE });
-      const HAIR = { male: named(HAIRSTYLES.male), female: named(HAIRSTYLES.female) }, BEARD = named(BEARDS);
-      // What can be worn: the Layer of a slot, its choices and its colours.
-      const METALS = { Iron: "#8b8e94", "Dark Iron": "#5b5e64", Steel: "#b4b9c2", Rusty: "#7a5a44", Bronze: "#94713f", Gold: "#c29a45", Black: "#3a3b42" };
-      const CLOTH = { Linen: "#b8a888", White: "#cfc7b4", Brown: "#7a5a40", Rust: "#8a4a36", Green: "#56603f", Blue: "#4a5a70", Grey: "#77736c", Black: "#35323a" };
-      const TROUSERS = { Brown: "#5a4836", Leather: "#6e4e34", Grey: "#5c5a55", Green: "#454b35", Blue: "#3c4860", Black: "#2e2b31", Linen: "#9a8b70" };
-      const CLOAK_COLOURS = { Red: "#6e2a24", Rust: "#7a4a2a", Brown: "#4a3a2e", Green: "#39452f", Blue: "#2c3c52", Purple: "#443050", Grey: "#5a5753", Black: "#25232a", "Grey Wolf": "#8d8882", "White Wolf": "#cfc8bb", "Brown Bear": "#7a5436", "Black Bear": "#37302d" };
-      const CLOTHES = [
-        { slot: "torso", key: "shirt", box: "shirts", colours: "shirt-colours", tints: CLOTH, choices: { "Long Sleeves": "shirt", "Short Sleeves": "short-sleeved-shirt", Cropped: "cropped-shirt", None: NONE } },
-        { slot: "torso", key: "mail", box: "mails", colours: "mail-colours", tints: METALS, choices: { "Mail Shirt": "mail-shirt", None: NONE } },
-        { slot: "torso", key: "plate", box: "plates", colours: "plate-colours", tints: METALS, choices: { Breastplate: "breastplate", "Full Plate": "plate-armour", None: NONE } },
-        { slot: "legs", key: "legs", box: "legs", colours: "leg-colours", tints: TROUSERS, choices: { Trousers: "trousers", Shorts: "shorts", None: NONE } },
-        { slot: "legs", key: "legMail", box: "leg-mails", colours: "leg-mail-colours", tints: METALS, choices: { "Mail Leggings": "mail-leggings", None: NONE } },
-        { slot: "legs", key: "legPlate", box: "leg-plates", colours: "leg-plate-colours", tints: METALS, choices: { "Plate Leggings": "plate-leggings", None: NONE } },
-        { slot: "back", key: "cloak", box: "cloaks", colours: "cloak-colours", tints: CLOAK_COLOURS, choices: { Short: "short-cloak", Long: "cloak", Fur: "fur-cloak", None: NONE } },
-      ];
-      const EMBLEMS = { Bone: "#d8c9a4", Gold: "#b8893a", Red: "#8a2f28", Blue: "#4a6a8a", Black: "#1c1a1e", None: NONE };
-      // The size of the sheets, and how large they are shown. The first way is pixel for pixel.
-      const SIZES = { "130 px": "130", "180 px": "180", "233 px": "233" };
-      const ZOOMS = { "Pixel for pixel": "pixels", "Same size": "same" };
-      const STAGE = 3.6;
-      const state = {
-        shirt: "shirt", shirtTint: CLOTH.Linen, mail: NONE, mailTint: METALS.Iron, plate: NONE, plateTint: METALS.Iron, legs: "trousers", legsTint: TROUSERS.Brown, legMail: NONE, legMailTint: METALS.Iron, legPlate: NONE, legPlateTint: METALS.Iron,
-        cloak: NONE, cloakTint: CLOAK_COLOURS.Red, emblem: EMBLEMS.Bone, size: "180", zoom: "pixels",
-        type: "male", build: "standard", face: "face-1", style: "short-hair", beard: NONE, compare: "build", skin: SKINS.Light, hair: HAIR_COLOURS.Brown, weapons: "Short Sword + Shield", animation: "idle", facing: 1, frame: 0, seconds: 0, playing: true, speed: 1, part: 0 };
-      const views = Object.fromEntries(["stage", "all", "facings", "frames"].map((id) => [id, new RenderSystem(new SheetAdapter($(id)))]));
+      const known = {};
+      function choicesOf(slot, layer, type) {
+        return (known[[slot, layer, type]] ??= Object.fromEntries([
+          [NONE, slot in HANDS ? "Empty" : "None"],
+          ...Object.keys(EQUIPMENT).filter((id) => EQUIPMENT[id].layer === layer && EQUIPMENT[id].slots.includes(slot) && has(id, type)).map((id) => [id, EQUIPMENT[id].name]),
+        ]));
+      }
 
-      // Buttons for { name: value }. The chosen one is marked in every picture.
-      const groups = new Map();
-      function addButtons(box, choices, key, choose = (value) => change({ [key]: value })) {
-        $(box).textContent = "";
-        const buttons = Object.entries(choices).map(([name, value]) => {
-          const b = Object.assign(document.createElement("button"), { textContent: name, onclick: () => choose(value) });
-          $(box).append(b);
-          return [b, value];
-        });
-        const mark = () => buttons.forEach(([b, value]) => b.classList.toggle("on", state[key] === value));
-        groups.set(box, mark);
-        return buttons;
-      }
-      const possible = (animation) => (ATTACKS[animation] ? [...ATTACKS[animation], "None"] : CARRIED);
-      // The new Animation starts when its sheets are loaded. Only the last choice counts.
-      const CHOICES = ["type", "build", "face", "style", "beard", "skin", "hair", "compare", "animation", "weapons", "emblem", "size", ...CLOTHES.flatMap(({ key }) => [key, key + "Tint"])];
-      let wanted = 0, latest = {};
-      async function change(next) {
-        const mine = ++wanted, all = { ...state, ...latest, ...next };
-        // Men and women have different Builds and Hairstyles.
-        if (!Object.values(BUILDS[all.type]).includes(all.build)) all.build = "standard";
-        if (!Object.values(HAIR[all.type]).includes(all.style)) all.style = Object.values(HAIR[all.type])[0];
-        if (all.type === "female") all.beard = NONE;
-        if (!possible(all.animation).includes(all.weapons)) all.weapons = possible(all.animation)[0];
-        latest = Object.fromEntries(CHOICES.map((key) => [key, all[key]]));
-        // The sheets of the new size are loaded while the old ones are still shown.
-        const looks = [all, ...compared(all).map((other) => ({ ...all, ...other }))].map((look) => figure({}, look));
-        useSheetSize(all.size);
-        const loading = looks.map(loadSheets);
-        useSheetSize(state.size);
-        await Promise.all(loading);
-        if (mine !== wanted) return;
-        useSheetSize(all.size);
-        const { type } = state;
-        for (const key of CHOICES) state[key] = all[key];
-        if (type !== state.type) showBody();
-        if (next.animation) Object.assign(state, { seconds: 0, frame: 0, playing: true });
-      }
-      function chooseFrame(frame) {
-        Object.assign(state, { frame: (frame + FRAME_COUNT) % FRAME_COUNT, playing: false });
-      }
-      // The lists that are different for men and women.
-      function showBody() {
-        addButtons("builds", BUILDS[state.type], "build");
-        addButtons("hairstyles", HAIR[state.type], "style");
-        $("beard").hidden = state.type !== "male";
-      }
-      // One row with everything of one kind, on the same character.
-      const COMPARE = { "All Builds": "build", "All Faces": "face", "All Hairstyles": "style", "All Beards": "beard" };
-      function compared({ type, compare }) {
-        const lists = { build: BUILDS[type], face: FACES, style: HAIR[type], beard: type === "male" ? BEARD : { None: NONE } };
-        return Object.values(lists[compare]).map((id) => ({ [compare]: id }));
-      }
-      addButtons("types", TYPES, "type");
-      showBody();
-      addButtons("faces", FACES, "face");
-      addButtons("beards", BEARD, "beard");
-      addButtons("compares", COMPARE, "compare");
-      for (const { key, box, colours, choices, tints } of CLOTHES) {
-        addButtons(box, choices, key);
-        addButtons(colours, tints, key + "Tint");
-      }
-      addButtons("emblems", EMBLEMS, "emblem");
-      addButtons("sizes", SIZES, "size");
-      addButtons("zooms", ZOOMS, "zoom", (zoom) => (state.zoom = zoom));
-      addButtons("skins", SKINS, "skin");
-      addButtons("hair-colours", HAIR_COLOURS, "hair");
-      const weaponButtons = addButtons("weapons", Object.fromEntries(Object.keys(WEAPONS).map((name) => [name, name])), "weapons", (weapons) => change({ weapons }));
-      addButtons("animations", Object.fromEntries(Object.entries(ANIMATIONS).map(([id, { name }]) => [name, id])), "animation", (animation) => change({ animation }));
+      // look is what must be loaded before it can be shown. The rest changes at once.
+      let look = {
+        type: "male", build: "standard", face: "face-1", hairstyle: "short-hair", beard: NONE, skin: "#e8b991", hair: "#5b3a26", underwear: "#e6e2da", emblem: "#d8c9a4",
+        mainHand: "sword", offHand: "shield", button: "idlePeace", size: "180", worn: { "torso-shirt": "shirt", "legs-shorts": "trousers" },
+        tints: Object.fromEntries(ROWS.map(({ key, tints }) => [key, Object.keys(tints)[0]])),
+      };
+      const show = { facing: 1, frame: 0, seconds: 0, playing: true, speed: 1, play: null, zoom: "same" };
+      const views = Object.fromEntries(["stage", "facings", "frames"].map((id) => [id, new RenderSystem(new SheetAdapter($(id)))]));
 
-      function figure(extra = {}, look = state) {
-        const { type, build, face, style, beard, skin, hair, weapons, facing, animation, frame, emblem } = look, doll = new PaperDoll({ type, build, face, skin });
-        for (const id of [beard, style]) if (id !== NONE) doll.wear("head", id, hair);
-        for (const { slot, key } of CLOTHES) if (look[key] !== NONE) doll.wear(slot, look[key], look[key + "Tint"]);
+      // ---- The character ----
+      const holding = ({ mainHand, offHand }) => ({ mainHand: mainHand === NONE ? null : mainHand, offHand: offHand === NONE ? null : offHand });
+      function animationOf(button, held) {
+        const { twoHanded } = ANIMATIONS[button];
+        return twoHanded && canPlay(twoHanded, held) ? twoHanded : button;
+      }
+      // Why an Animation cannot be played, or nothing when it can.
+      function missing(l, button) {
+        const held = holding(l), animation = animationOf(button, held);
+        if (!canPlay(animation, held)) return "Not with these weapons";
+        return sheetOf(`body/${l.type}-${l.build}/${animation}`) ? "" : "It has no sheets yet";
+      }
+      function dollOf({ type, build, face, skin, underwear, hairstyle, beard, hair, worn, tints, emblem, ...hands }) {
+        const doll = new PaperDoll({ type, build, face, skin, underwear });
+        for (const id of [hairstyle, beard]) if (id !== NONE) doll.wear("head", id, hair);
+        for (const { key, slot } of ROWS) if (key in worn) doll.wear(slot, worn[key], tints[key]);
+        for (const [hand, id] of Object.entries(holding(hands))) if (id) doll.wear(hand, id);
         if (emblem !== NONE) doll.emblem = { id: "wolf", tint: emblem };
-        for (const [hand, id] of Object.entries(WEAPONS[weapons])) doll.wear(hand, id);
-        return compose(doll, { facing, animation, frame, attackHand: weapons === "Short Sword (Off hand)" ? "offHand" : "mainHand", ...extra });
+        return doll;
       }
-      function drawRow(id, count, zoom, baseline, make, ratio = devicePixelRatio || 1) {
-        const canvas = $(id);
-        const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
+      const figureOf = (l) => compose(dollOf(l), { facing: show.facing, animation: animationOf(l.button, holding(l)), frame: 0 });
+      let figure = null;
+
+      // ---- Changes ----
+      // The new look is shown when its sheets are loaded. Only the last choice counts.
+      let wanted = 0, latest = look;
+      async function change(next) {
+        const mine = ++wanted, l = { ...latest, ...next, worn: { ...latest.worn, ...next.worn }, tints: { ...latest.tints, ...next.tints } };
+        // Men and women have different Builds, Hairstyles and equipment.
+        if (!(l.build in BUILDS[l.type])) l.build = "standard";
+        if (l.hairstyle !== NONE && !(l.hairstyle in HAIRSTYLES[l.type])) l.hairstyle = Object.keys(HAIRSTYLES[l.type])[0];
+        if (l.type === "female") l.beard = NONE;
+        for (const { key, slot, layer } of ROWS) if (l.worn[key] === NONE || !(l.worn[key] in choicesOf(slot, layer, l.type))) delete l.worn[key];
+        // The hand that was changed last keeps its weapon.
+        const [last, other] = next.offHand ? ["offHand", "mainHand"] : ["mainHand", "offHand"];
+        if (l[last] !== NONE && [l[last], l[other]].some((id) => NEEDS_BOTH_HANDS.includes(id))) l[other] = NONE;
+        if (missing(l, l.button)) l.button = "idlePeace";
+        latest = l;
+        showChoices();
+        const made = figureOf(l);
+        // The sheets of the new size are loaded while the old ones are still shown.
+        useSheetSize(l.size);
+        const loading = loadSheets(made);
+        useSheetSize(look.size);
+        await loading;
+        if (mine !== wanted) return;
+        if (made.animation !== figure?.animation || next.button) Object.assign(show, { seconds: 0, frame: 0, playing: true, ...(l.button !== look.button ? { play: null } : {}) });
+        useSheetSize(l.size);
+        look = l;
+        figure = made;
+        showPlays();
+      }
+      const failed = () => ($("loading").hidden = false, message("A sheet could not be loaded. " + HELP));
+      const choose = (next) => change(next).catch(failed);
+
+      // ---- Controls ----
+      function el(tag, props = {}, ...children) {
+        const e = Object.assign(document.createElement(tag), props);
+        e.append(...children);
+        return e;
+      }
+      function dropdown(name, choices, value, action, props = {}) {
+        const e = el("select", { ariaLabel: name, onchange: () => action(e.value), ...props }, ...Object.entries(choices).map(([id, text]) => new Option(text, id)));
+        e.value = value;
+        return e;
+      }
+      const choice = (name, choices, value, action) => el("div", { className: "choice" }, el("span", { textContent: name }), dropdown(name, choices, value, action, { className: "wide" }));
+      const colour = (name, tints, value, action) => {
+        const swatch = el("span", { className: "swatch" });
+        swatch.style.background = value === NONE ? "none" : value;
+        return [dropdown(name + ", colour", tints, value, action), swatch];
+      };
+      const withColour = (name, choices, value, action, colours) => el("div", { className: "choice" }, el("span", { textContent: name }), dropdown(name, choices, value, action, { className: colours.length ? "" : "wide" }), ...colours);
+      // The lists are made again, because they depend on the body type. The one in use keeps the focus.
+      function fill(id, ...children) {
+        const focused = $(id).contains(document.activeElement) ? document.activeElement.ariaLabel : null;
+        $(id).replaceChildren(...children);
+        if (focused) [...$(id).querySelectorAll("select")].find((e) => e.ariaLabel === focused)?.focus();
+      }
+      function showChoices() {
+        const l = latest, { type } = l, one = (key) => (value) => choose({ [key]: value });
+        const hidden = Object.fromEntries(dollOf(l).layers().map(({ slot, layer, hiddenBy }) => [slot + "-" + layer, hiddenBy]));
+        fill("body",
+          choice("Body type", TYPES, type, one("type")),
+          choice("Build", BUILDS[type], l.build, one("build")),
+          choice("Face", FACES, l.face, one("face")),
+          withColour("Hairstyle", { ...HAIRSTYLES[type], [NONE]: "None" }, l.hairstyle, one("hairstyle"), colour("Hair", HAIR_COLOURS, l.hair, one("hair"))),
+          ...(type === "male" ? [choice("Beard", { [NONE]: "None", ...BEARDS }, l.beard, one("beard"))] : []),
+          choice("Skin", SKINS, l.skin, one("skin")),
+          choice("Underwear", UNDERWEAR, l.underwear, one("underwear")));
+        fill("weapons", ...Object.entries(HANDS).map(([hand, name]) => choice(name, choicesOf(hand, "held", type), l[hand], one(hand))));
+        fill("equipment", ...ROWS.flatMap(({ key, slot, layer, name, tints }) => {
+          const choices = choicesOf(slot, layer, type), id = l.worn[key] ?? NONE;
+          if (Object.keys(choices).length < 2) return [];
+          const row = withColour(name, choices, id, (value) => choose({ worn: { [key]: value } }), id === NONE ? [] : colour(name, tints, l.tints[key], (tint) => choose({ tints: { [key]: tint } })));
+          if (hidden[key]) row.append(el("p", { className: "note", textContent: "Hidden by " + EQUIPMENT[hidden[key]].name }));
+          return EQUIPMENT[id]?.shows_emblem ? [row, choice("Emblem", EMBLEMS, l.emblem, one("emblem"))] : [row];
+        }));
+        fill("animations", ...BUTTONS.map((id) => el("button", { textContent: ANIMATIONS[id].name, className: id === l.button ? "on" : "", disabled: missing(l, id) !== "", title: missing(l, id), onclick: () => choose({ button: id }) })));
+      }
+      function showPlays() {
+        const names = Object.keys(ANIMATIONS[figure.animation].plays ?? {});
+        $("plays").replaceChildren(...(names.length < 2 ? [] : names).map((name, i) => el("button", { textContent: name, className: name === (show.play ?? names[0]) ? "on" : "", onclick: () => (Object.assign(show, { play: names[i], seconds: 0, playing: true }), showPlays()) })));
+      }
+      const chooseFrame = (frame) => Object.assign(show, { frame: (frame + framesOf(figure.animation)) % framesOf(figure.animation), playing: false });
+      $("play").onclick = () => {
+        // Goes on from the shown frame, if this way to play the Animation has it.
+        const list = playOf(figure.animation, show.play), i = list.findIndex(([frame]) => frame === show.frame + 1);
+        show.seconds = list.slice(0, Math.max(0, i)).reduce((sum, [, time]) => sum + time, 0) / 1000;
+        show.playing = !show.playing;
+      };
+      $("previous").onclick = () => chooseFrame(show.frame - 1);
+      $("next").onclick = () => chooseFrame(show.frame + 1);
+      $("frame").oninput = (e) => chooseFrame(+e.target.value);
+      $("speed").oninput = (e) => (show.speed = +e.target.value);
+      const clicked = (e, count) => Math.min(count - 1, Math.floor((e.offsetX / e.target.clientWidth) * count));
+      $("facings").onclick = (e) => (show.facing = clicked(e, FACINGS.length));
+      $("frames").onclick = (e) => chooseFrame(clicked(e, framesOf(figure.animation)));
+      for (const [id, text] of Object.entries(SIZES)) $("size").append(new Option(text, id, false, id === look.size));
+      for (const [id, text] of Object.entries(ZOOMS)) $("zoom").append(new Option(text, id, false, id === show.zoom));
+      $("size").onchange = (e) => choose({ size: e.target.value });
+      $("zoom").onchange = (e) => (show.zoom = e.target.value);
+
+      // ---- Pictures ----
+      // The order of the Layers depends on the Facing, so every Facing is composed.
+      const seen = (facing, frame, at) => compose(dollOf(look), { facing, frame, at, animation: figure.animation });
+      function drawRow(id, count, zoom, ground, make, chosen, ratio = devicePixelRatio || 1) {
+        const canvas = $(id), w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
         if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
         const cell = canvas.clientWidth / count, view = views[id];
-        view.begin({ x: 0, y: baseline * ratio, zoom: zoom * ratio });
+        view.begin({ x: 0, y: canvas.clientHeight * ground * ratio, zoom: zoom * ratio });
         for (let i = 0; i < count; i++) view.submit(make(i, { x: ((i + 0.5) * cell) / zoom, y: 0 }));
         view.end();
-      }
-      function underline(id, count, chosen) {
-        const canvas = $(id), c = canvas.getContext("2d"), w = canvas.width / count;
+        if (chosen === undefined) return;
+        const c = canvas.getContext("2d");
         c.fillStyle = "#edc891";
-        c.fillRect(chosen * w + 4, canvas.height - 4, w - 8, 4);
+        c.fillRect((chosen * w) / count + 4, h - 4, w / count - 8, 4);
       }
-      // The picture file of one part, with a frame around the current cell.
-      let shownSheets = "", shownFile = "";
-      function showSheet(sheets) {
-        const names = sheets.map((s) => s.name), key = names.join();
-        if (key !== shownSheets) {
-          shownSheets = key;
-          state.part = Math.min(state.part, names.length - 1);
-          $("parts").replaceChildren(...names.map((name, i) => {
-            const [part, look, file] = name.split("/"), item = EQUIPMENT[sheets[i].art]?.name, text = part[0].toUpperCase() + part.slice(1).replace("-", " ") + (item ? ": " + item : "");
-            return Object.assign(document.createElement("button"), { textContent: text, title: look + "/" + file, onclick: () => (state.part = i) });
-          }));
-        }
-        const name = names[state.part], { width, height } = sheetOf(name), file = sheetFile(name);
-        [...$("parts").children].forEach((b, i) => b.classList.toggle("on", i === state.part));
-        if (file !== shownFile) {
-          shownFile = file;
-          document.querySelector("#sheet img").src = file;
-          $("sheet-text").textContent = `${file}, ${width * FRAME_COUNT} x ${height * FACINGS.length}. Rows are Facings, columns are frames.`;
-        }
-        Object.assign($("cell").style, { left: state.frame * 6.25 + "%", top: state.facing * 12.5 + "%" });
-      }
-
       let last = performance.now();
       function draw(now) {
-        const dt = Math.min(0.1, (now - last) / 1000), { loop, seconds } = ANIMATIONS[state.animation];
+        const dt = Math.min(0.1, (now - last) / 1000), { animation } = figure, count = framesOf(animation);
         last = now;
-        if (state.playing) {
-          state.seconds += dt * state.speed;
+        if (show.playing) {
+          show.seconds += dt * show.speed;
           // An Animation that does not loop starts again after a short break.
-          if (!loop && state.seconds > seconds + 0.6) state.seconds = 0;
-          state.frame = frameAt(state.animation, state.seconds);
+          if (!ANIMATIONS[animation].loop && show.seconds > secondsOf(animation, show.play) + BREAK) show.seconds = 0;
+          show.frame = frameAt(animation, show.seconds, show.play);
         }
-        const main = figure();
         // Pixel for pixel, one pixel of a sheet is one pixel of the canvas.
-        const exact = state.zoom === "pixels", ratio = exact ? 1 : devicePixelRatio || 1;
-        drawRow("stage", 1, exact ? NV.SHEETS.sizes[state.size].scale : STAGE, 355, (i, at) => ({ ...main, at }), ratio);
-        const others = compared(state);
-        // Builds are shown whole, everything else close to the head.
-        const [near, ground] = state.compare === "build" ? [1.6, 145] : [6.5, 425];
-        drawRow("all", others.length, near, ground, (i, at) => figure({ at }, { ...state, ...others[i] }));
-        underline("all", others.length, others.findIndex((other) => other[state.compare] === state[state.compare]));
-        drawRow("facings", FACINGS.length, 1, 104, (facing, at) => figure({ facing, at }));
-        underline("facings", FACINGS.length, state.facing);
-        drawRow("frames", FRAME_COUNT, 0.7, 76, (frame, at) => figure({ frame, at }));
-        underline("frames", FRAME_COUNT, state.frame);
-        showSheet(sheetsOf(main));
-
-        for (const mark of groups.values()) mark();
-        weaponButtons.forEach(([b, name]) => (b.disabled = !possible(state.animation).includes(name)));
-        $("play").textContent = state.playing ? "Pause" : "Play";
-        $("frame").value = state.frame;
-        $("frame-text").textContent = state.frame + 1 + " / " + FRAME_COUNT;
-        $("speed-text").textContent = state.speed.toFixed(1) + "×";
+        const exact = show.zoom === "pixels";
+        drawRow("stage", 1, exact ? NV.SHEETS.sizes[look.size].scale : STAGE, 0.73, (i, at) => seen(show.facing, show.frame, at), undefined, exact ? 1 : undefined);
+        drawRow("facings", FACINGS.length, 1.25, 0.68, (facing, at) => seen(facing, show.frame, at), show.facing);
+        drawRow("frames", count, 0.95, 0.7, (frame, at) => seen(show.facing, frame, at), show.frame);
+        $("play").textContent = show.playing ? "Pause" : "Play";
+        $("frame").max = count - 1;
+        $("frame").value = show.frame;
+        $("frame-text").textContent = show.frame + 1 + " / " + count;
+        $("speed-text").textContent = show.speed.toFixed(1) + "×";
         requestAnimationFrame(draw);
       }
-      $("play").onclick = () => {
-        state.seconds = (state.frame / FRAME_COUNT) * ANIMATIONS[state.animation].seconds;
-        state.playing = !state.playing;
-      };
-      $("previous").onclick = () => chooseFrame(state.frame - 1);
-      $("next").onclick = () => chooseFrame(state.frame + 1);
-      $("frame").oninput = (e) => chooseFrame(+e.target.value);
-      $("speed").oninput = (e) => (state.speed = +e.target.value);
-      $("all").onclick = (e) => {
-        const others = compared(state);
-        change(others[Math.min(others.length - 1, Math.floor((e.offsetX / e.target.clientWidth) * others.length))]);
-      };
-      $("facings").onclick = (e) => (state.facing = Math.min(7, Math.floor((e.offsetX / e.target.clientWidth) * 8)));
-      $("frames").onclick = (e) => chooseFrame(Math.min(15, Math.floor((e.offsetX / e.target.clientWidth) * 16)));
 
       const message = (text) => (document.querySelector("#loading p").textContent = text);
       const HELP = "Run: node demos/tools/make-sheets.mjs";
       if (!NV.SHEETS) message("There are no sheets yet. " + HELP);
       else
-        change({}).then(
-          () => {
-            $("loading").hidden = true;
-            requestAnimationFrame(draw);
-          },
-          () => message("A sheet could not be loaded. " + HELP),
-        );
+        change({}).then(() => {
+          $("loading").hidden = true;
+          requestAnimationFrame(draw);
+        }, failed);
     </script>
   </body>
 </html>

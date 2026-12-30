@@ -95,6 +95,9 @@
 
   // ---- Shield ----
   // It is flat at the top and pointed at the bottom, and strapped to the forearm.
+  // The anchor of the shield: how far it is from the arm, and how far its lower end is turned to the
+  // outside. It is the same in all Animations, so that the shield only moves with the arm.
+  const ANCHOR = { away: { male: 3, female: 4 }, turn: 0.15 };
   const SHIELD = { up: 10.5, down: 15.5, wide: 8.4 }, GAP = rgb("#0f0b09"), CUT_WOOD = rgb("#7d6348");
   const half = (z) => SHIELD.wide * (z > 0 ? 1 : Math.sqrt(Math.max(0, 1 - (-z / SHIELD.down) ** 1.9)));
   const PLANKS = 5, plank = (y) => ((y / SHIELD.wide + 1) / 2) * PLANKS;
@@ -117,19 +120,21 @@
   }
   let board = null;
   function shield(m, s) {
-    const { elbow, wrist } = m.arms[s], { lying } = m.pose, middle = add(elbow, sub(wrist, elbow), 0.62);
+    const { elbow, wrist } = m.arms[s], { flat: lying = m.pose.lying } = m.pose, middle = add(elbow, sub(wrist, elbow), 0.62);
     // It faces to the outside of the forearm, and it stays upright.
-    const forearm = unit(sub(wrist, elbow)), upright = unit(mix(m.direction([0.05, 0, 1]), [0, 0, 1], lying));
-    const outside = m.direction([0.4, s, 0]), wanted = unit(add(outside, forearm, -0.75 * dot(outside, forearm)));
-    const turned = mix(wanted, [-m.pose.ground, 0, 0], lying), out = unit(add(turned, upright, -dot(turned, upright))), side = cross(upright, out);
+    const forearm = unit(sub(wrist, elbow)), upright = unit(mix(m.direction([0.05 - 0.4 * ANCHOR.turn, -s * ANCHOR.turn, 1]), [0, 0, 1], lying));
+    const outside = m.direction([0.4, s, 0]), { faces } = m.pose, wanted = faces ? unit([faces[0], faces[1] * s, 0]) : unit(add(outside, forearm, -0.75 * dot(outside, forearm)));
+    const sky = m.pose.flat ? [Math.sin(m.pose.fall), 0, Math.cos(m.pose.fall)] : [-m.pose.ground, 0, 0], turned = mix(wanted, sky, lying), out = unit(add(turned, upright, -dot(turned, upright))), side = cross(upright, out);
     // Far enough from the arm of every Build.
-    let away = curve(m.size.limbs.arm, 1.3) * curve(m.size.build.arm, 1.3) * m.size.height + 1.3;
-    // While a body falls on its front, the arm is no longer along the board. Then the board
+    // On the ground the anchor is close to the arm.
+    const anchor = ANCHOR.away[m.female ? "female" : "male"] * (1 - Math.min(1, Math.max(0, lying)));
+    let away = curve(m.size.limbs.arm, 1.3) * curve(m.size.build.arm, 1.3) * m.size.height + 1.3 + anchor;
+    // While a body falls, the arm is no longer along the board. Then the board
     // is so far away that the whole forearm and the hand are behind it.
-    if (m.pose.ground > 0 && m.pose.fall) {
-      const { along, palm } = m.palms[s], h = m.size.height, thick = away - 1.3, behind = (p, r) => dot(sub(p, middle), out) + (Math.abs(dot(sub(p, middle), side)) + r) ** 2 * 0.032 + r;
+    if (m.pose.flat || (m.pose.ground > 0 && m.pose.fall)) {
+      const { along, palm } = m.palms[s], h = m.size.height, thick = away - 1.3 - anchor, behind = (p, r) => dot(sub(p, middle), out) + (Math.abs(dot(sub(p, middle), side)) + r) ** 2 * 0.032 + r;
       const needed = Math.max(...[0.3, 0.6, 0.8, 1].map((t) => behind(add(elbow, sub(wrist, elbow), t), thick)), ...[0.02, 0.05, 0.08, 0.1].map((d) => behind(add(add(wrist, along, d * h), palm, 0.01 * h), 0.026 * h)));
-      away += Math.max(0, needed + 1 - away) * Math.min(1, -m.pose.fall / 0.3);
+      away += Math.max(0, needed + 1 - away) * (m.pose.flat ?? Math.min(1, -m.pose.fall / 0.3));
     }
     // y: to the side, z: up. The board is curved around the arm.
     const at = (y, z, x = 0) => add(add(add(middle, out, away + x - y * y * 0.032), side, y), upright, z);
@@ -174,10 +179,13 @@
 
   // ---- Bow ----
   const BOW = 27.5; // Half its length.
+  // How far a bow turns around the hand, seen from above, so that its lower half is beside the hip.
+  const BOW_OUT = { male: 0.314, female: 0.454 };
   function bow(m, s) {
     const palm = m.palms[s];
     if (!palm.way) return;
-    const { grip, way, along } = palm, other = m.palms[-s].grip, { arrow } = m.pose;
+    const { grip } = palm, other = m.palms[-s].grip, { arrow, bowOut = 0 } = m.pose, angle = -s * bowOut * BOW_OUT[m.female ? "female" : "male"];
+    const turned = ([f, r, z]) => (angle ? [f * Math.cos(angle) - r * Math.sin(angle), r * Math.cos(angle) + f * Math.sin(angle), z] : [f, r, z]), way = turned(palm.way), along = turned(palm.along);
     // The bow and its string are in one plane. The string is on the side of the body.
     const back = arrow ? sub(other, grip) : along.map((v) => -v), belly = unit(add(back, way, -dot(back, way))), flat = cross(way, belly);
     const at = (x, y = 0, z = 0) => add(add(add(grip, way, x), belly, y), flat, z);
