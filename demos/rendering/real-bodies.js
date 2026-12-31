@@ -97,6 +97,7 @@
     // A leg is a little longer than the way down, so the knee is never locked.
     const leg = (hip - ankle) * 1.004;
     return {
+      type,
       // How much further out loose hands hang, so that they are beside the widest hips.
       hangOut: type === "female" ? 0.042 * h : 0.012 * h,
       height: h, hip, ankle, head: h / b.heads,

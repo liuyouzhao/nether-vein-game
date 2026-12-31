@@ -208,18 +208,26 @@
     const [from, low] = at(i), [to, high] = at(i + 1), long = to - from, x = (t - from) / long, y = 1 - x;
     return low * y * y * (1 + 2 * x) + high * x * x * (3 - 2 * x) + long * x * y * (rise(i) * y - rise(i + 1) * x);
   }
+  // The numbers of the walk of each body type. shift: how far the hips go to the side. against: how much the shoulders stay in the
+  // middle meanwhile; below 0 they go further than the hips. twist: how far the shoulders turn. turn and sink: of the hips.
+  // apart: how far the feet are from the middle. out: the toes. arms: how far the hands are from the body. swing: of the arms.
+  const WALKS = {
+    male: { shift: 0.009, against: 0.1, twist: 0.11, turn: 0.035, sink: 0.003, apart: 1.12, out: 0.18, arms: 0.035, swing: 0.25 },
+    female: { shift: 0.02, against: 0.75, twist: 0.085, turn: 0.075, sink: 0.012, apart: 0.82, out: 0.12, arms: 0, swing: 0.24 },
+  };
   // A loose walk. The hips lead: they go over the leg that carries the body, turn with the leg that steps to the front, and sink
   // a little on its side. The shoulders turn against them, and the head stays quiet. The arms swing against the legs, the
   // forearms a little later than the upper arms, and take with them what they hold.
   function stroll(out, loop, size) {
+    const walk = WALKS[size.type];
     const leg = size.thigh + size.shin, a = 2 * Math.PI * loop, DEGREE = Math.PI / 180;
     stand(out, STANCES.peace, 0, size);
     out.lean = 0.035;
-    out.shift = [0, 0.02 * leg * Math.cos(a)];
-    out.side = (-0.75 * out.shift[1]) / (size.neck - size.hip);
-    out.twist -= Math.sin(a - 0.3) * 0.085;
+    out.shift = [0, walk.shift * leg * Math.cos(a)];
+    out.side = (-walk.against * out.shift[1]) / (size.neck - size.hip);
+    out.twist -= Math.sin(a - 0.3) * walk.twist;
     // The right leg is behind at a quarter of the loop.
-    out.hips = { turn: 0.075 * Math.sin(a), sink: 0.012 * leg * Math.cos(a) };
+    out.hips = { turn: walk.turn * Math.sin(a), sink: walk.sink * leg * Math.cos(a) };
     // Where the ankles are, from the hips. The foot that is lowest stands on the ground, and this gives the height of the hips.
     const legs = [1, -1].map((s) => {
       const t = (loop + (s > 0 ? 0.25 : 0.75)) % 1, [hip, knee, foot] = ["hip", "knee", "foot"].map((name) => around(GAIT[name], t) * DEGREE);
@@ -228,10 +236,10 @@
     const high = Math.max(...legs.map(({ below, down }) => below + overGround(down, size)));
     out.drop = size.hip - high;
     for (const { s, down, along, below } of legs) {
-      out.feet[s] = [along, 0.82 * size.hipWidth * s, high - below];
-      out.toes[s] = { out: 0.12, down };
-      const swing = (late) => 0.24 * Math.sin(a - late) * s, upper = swing(0.1) - 0.03, bent = swing(0.65) + 0.2 + 0.1 * Math.max(0, Math.sin(a - 0.65) * s);
-      out.hands[s] = [size.upperArm * Math.sin(upper) + size.forearm * Math.sin(bent), out.hands[s][1], size.shoulder - (size.upperArm * Math.cos(upper) + size.forearm * Math.cos(bent)) * 0.985];
+      out.feet[s] = [along, walk.apart * size.hipWidth * s, high - below];
+      out.toes[s] = { out: walk.out, down };
+      const swing = (late) => walk.swing * Math.sin(a - late) * s, upper = swing(0.1) - 0.03, bent = swing(0.65) + 0.2 + 0.1 * Math.max(0, Math.sin(a - 0.65) * s);
+      out.hands[s] = [size.upperArm * Math.sin(upper) + size.forearm * Math.sin(bent), out.hands[s][1] + walk.arms * (size.upperArm + size.forearm) * s, size.shoulder - (size.upperArm * Math.cos(upper) + size.forearm * Math.cos(bent)) * 0.985];
       // Behind the body the wrist holds back, or a long sword would go into the ground.
       const [f, , z] = out.ways[s].way, angle = swing(0.65), turned = angle * (angle < 0 ? 0.25 : 1);
       out.ways[s] = { way: [f * Math.cos(turned) - z * Math.sin(turned), out.ways[s].way[1], z * Math.cos(turned) + f * Math.sin(turned)], share: 1 };
