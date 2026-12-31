@@ -32,7 +32,7 @@
   // opacity is only for thin cloth. step is its step in the draw order.
   function sheetsOf(figure) {
     const { bodyType: type, build, face, facing, frame, animation: pose, underwear, emblem, layers } = figure, male = type === "male";
-    const own = type + "-" + build, upper = male ? own : "female", lower = male ? "male" : own, { stance } = NV.SHEETS.animations[type][pose][frame];
+    const own = type + "-" + build, upper = male ? own : "female", lower = male ? "male" : own, stance = { ...NV.SHEETS.animations[type][pose][frame].stance, animation: pose, frame };
     const layer = (slot) => layers.filter((l) => l.slot === slot), of = (slot, kind) => layer(slot).filter(({ art }) => EQUIPMENT[art].layer === kind);
     const skin = layer("body")[0]?.tint, [hair] = of("head", "hair"), [headgear] = of("head", "headgear"), decorations = of("head", "decoration"), [cloak] = layer("back"), [belt] = of("waist", "belt"), [thing] = of("waist", "hanging");
     const plates = of("torso", "plate"), shirts = layer("torso").filter((l) => !plates.includes(l)), hidden = hiddenParts(layers.map((l) => l.art), hair?.art);
@@ -175,7 +175,7 @@
   // Unpacked sheets are large. So only a few are kept, and the others are loaded from
   // their files again. The one that was not wanted for the longest time goes first.
   const MAX_SHEETS = 160, loaded = new Map();
-  const fileOf = (name) => NV.SHEETS_FOLDER + size + "/" + name + ".png";
+  const fileOf = (name) => NV.SHEETS_FOLDER + size + "/" + name + ".png?" + sheetOf(name).version;
   async function load(file) {
     const image = new Image();
     image.src = file;

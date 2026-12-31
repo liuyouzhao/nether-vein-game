@@ -186,6 +186,8 @@ const before = (...names) => ({ depth }) => ((under) => (d, at) => d >= under[at
 // In front of these parts, and in front of the other pictures of the same equipment.
 const among = (under, images) => (images.length > 1 ? ({ depth }) => ((body, all) => (d, at) => d >= body[at] && d >= all[at])(depth(...under), depth(...images)) : before(...under));
 
+// The numbers of one pixel of a picture, and where its colour begins.
+const NUMBERS = 8, COLOUR = 3;
 function itemsOf({ type, build, pose }) {
   const shared = build === "standard", hasUpper = shared || type === "male", hasLower = shared || type === "female", own = `${type}-${build}`, upper = upperOf(type, build), lower = lowerOf(type, build);
   const items = {}, fits = ({ type: only }) => [undefined, type].includes(only), fitting = (art) => fits({ type: EQUIPMENT[art]?.body_type });
@@ -321,26 +323,32 @@ function itemsOf({ type, build, pose }) {
         c.part(bodies[i], whole);
         c.part(dressed[i], whole.filter((s) => !s.bare));
       });
-      const front = ({ depth, wide, EMPTY, facing }) => {
+      // Which side of the cloth is seen: white is the outer side, and black the inner side.
+      for (const art of images) {
+        c.part(art + "-side", shapes[art].map((s) => ({ ...s, places: null, colors: s.colors.map((_, i) => (s.lift && i % s.sides >= s.sides / 2 ? [0, 0, 0] : [1, 1, 1])) })));
+      }
+      // Seen from the front, the inner side belongs to the back of the cloth. It is behind everything else, or it would cover the
+      // skirt of a coat between the legs.
+      const front = (art) => ({ depth, wide, pixels, EMPTY, facing }) => {
+        const inner = facing <= 2 ? ((data) => (inPart) => data[inPart * NUMBERS + COLOUR] < 0.5)(pixels(art + "-side").data) : () => false;
         const under = depth(...BODY, ...bodies), edge = wide(["dressed", ...dressed], 5), room = robe ? -ROBE_ROOM[facing] : facing <= 2 ? 1.5 : 0, all = images.length > 1 ? depth(...images) : null;
-        return (d, at) => d >= (under[at] === EMPTY ? edge[at] + room : under[at] - (robe ? 1.5 : 0)) && (!all || d >= all[at] - 0.9);
+        return (d, at, inPart) => !inner(inPart) && d >= (under[at] === EMPTY ? edge[at] + room : under[at] - (robe ? 1.5 : 0)) && (!all || d >= all[at] - 0.9);
       };
       for (const art of images) {
         const name = `cloak/${upper}-${art}`;
-        c.sheet(name, art, front);
+        c.sheet(name, art, front(art));
         // The part in front of a thing at the waist. It is only needed close to such a thing. The outer side of the cloth always
         // covers the thing, also when the cloth lies so close that the thing would come through it. The inner side is behind it.
-        c.part(art + "-side", shapes[art].map((s) => ({ ...s, places: null, colors: s.colors.map((_, i) => (s.lift && i % s.sides >= s.sides / 2 ? [0, 0, 0] : [1, 1, 1])) })));
         c.sheet(`cloak-over/${upper}-${art}`, art, (tools) => {
           if (!waistInCloak(tools.facing, c.stance)) return () => false;
-          const seen = front(tools), plate = tools.wide(["waist-plate"], 10), { EMPTY } = tools, { data } = tools.pixels(art + "-side"), NUMBERS = 8, COLOUR = 3;
-          return (d, at, inPart) => plate[at] !== EMPTY && (data[inPart * NUMBERS + COLOUR] > 0.5 || d >= plate[at]) && seen(d, at);
+          const seen = front(art)(tools), plate = tools.wide(["waist-plate"], 10), { EMPTY } = tools, { data } = tools.pixels(art + "-side");
+          return (d, at, inPart) => plate[at] !== EMPTY && (data[inPart * NUMBERS + COLOUR] > 0.5 || d >= plate[at]) && seen(d, at, inPart);
         });
         c.sheet(`cloak-back/${upper}-${art}`, art, () => always, { without: [name + "/" + pose, "body"] });
       }
       if (!withEmblem) return;
       const inked = { ...c.parts[id].print, emblem: prints[id].emblem }, values = recoloured(c.parts[id], shapes[id], () => [rgb(LIGHT).map((v) => v * 0.92), 0]);
-      c.sheet(`emblem/${upper}-${id}`, id, front, { looks: [{ print: inked }, {}, { values }], lifted: true });
+      c.sheet(`emblem/${upper}-${id}`, id, front(id), { looks: [{ print: inked }, {}, { values }], lifted: true });
     });
 
   // ---- Head ----
@@ -574,7 +582,8 @@ else {
     for (const file of readdirSync(JOBS).filter((name) => name.endsWith(".json") && statSync(join(JOBS, name)).size)) {
       const { type, pose, size, frames, sheets } = JSON.parse(readFileSync(join(JOBS, file), "utf8"));
       (index.animations[type] ??= {})[pose] = frames;
-      for (const { name, bytes, ...sheet } of sheets) index.sizes[size].sheets[name] = sheet;
+      // The version changes when a sheet is made again. Without it, a browser can show an old picture with the new numbers.
+      for (const { name, bytes, ...sheet } of sheets) index.sizes[size].sheets[name] = { ...sheet, version: Math.round(statSync(join(out, size, name + ".png")).mtimeMs / 1000).toString(36) };
     }
     const text = JSON.stringify(index);
     writeFileSync(join(out, "index.json"), text);

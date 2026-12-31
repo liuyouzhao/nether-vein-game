@@ -79,6 +79,35 @@
   // Where a cloak or robe lies over the item in the hand that is farther away, so that this item comes just before the cloak.
   // The item in the hand that is closer stays before the cloak.
   const HELD_BELOW_CLOAK = { mainHand: [3, 4, 5], offHand: [5, 6, 7] };
+  // Animations in which the body turns, so that a hand is on another side of the cloak than usual. "below" the cloak or "above" it
+  // in all frames, or one letter for each frame.
+  const HELD_IN_ANIMATION = {
+    death: { mainHand: { "south-west": "abbbbbbb", "north-east": "bbbbbbaa" }, offHand: { "south-east": "aaabbbaa", north: "bbbbbbaa", east: "abbbbbbb" } },
+    dodge: { mainHand: { "north-east": "below" }, offHand: { east: "aaaabaaa" } },
+    dodgeTwoHanded: { mainHand: { "north-east": "below" } },
+    doubleHandParry: { mainHand: { "north-east": "below" } },
+    falldown: { mainHand: { "south-west": "below", north: "bbbaaaaa", "north-east": "bbbaaaaa" }, offHand: { north: "bbbaaaaa" } },
+    getUp: { mainHand: { "south-west": "bbbbaaaa", "north-east": "below" }, offHand: { "north-west": "abbbbbbb" } },
+    hurt: { mainHand: { "north-east": "below" }, offHand: { "north-west": "below", east: "above" } },
+    hurtTwoHanded: { mainHand: { "north-east": "below" } },
+    idleBattle: { mainHand: { "north-east": "below" }, offHand: { "north-west": "below", east: "above" } },
+    idleBattleTwoHanded: { mainHand: { "north-east": "below" } },
+    kicking: { mainHand: { "north-east": "below" }, offHand: { "north-west": "below", east: "aabbbbaa" } },
+    magicShoot: { mainHand: { "south-west": "aaaaaaaaaabbbbba", "north-east": "bbbbbbbbbbaaaabb", east: "baaaaaaaabbbbbbb" }, offHand: { "north-west": "below", east: "aaaaaaaaaabbbbaa" } },
+    mainHandAttack: { mainHand: { "south-west": "aaaaaaaaaaaaaabbbbbbbbba", "north-east": "bbbbbaaaaaaabbbbaaaabbbb", east: "aaaaaaaaaaaabbbbbbbbaaaa" }, offHand: { "south-east": "aaaaaaaaaaaabbbbbbbbbbba", west: "aaaaaaaabbaaaaaaaaaaaaaa", "north-west": "bbbbbbabbbbaaaaaaaaaaaab", east: "aaaaaaaaaabbbbbbbbbbbbbb" } },
+    offHandAttack: { mainHand: { "north-east": "below" }, offHand: { "north-west": "bbbbbbaaaaaaaaabbbbbbbbb", east: "above" } },
+    offHandParry: { mainHand: { "north-east": "below" } },
+    shieldBlock: { mainHand: { "north-east": "below" } },
+    twoHandedAttack: { mainHand: { "north-east": "baaaaaaaaaaaaaabbbbbbbbb" } },
+    walkBattle: { mainHand: { "north-east": "below" }, offHand: { "north-west": "below", east: "above" } },
+    walkBattleTwoHanded: { mainHand: { "north-east": "below" } },
+  };
+  // Whether a held item comes before the cloak or robe, and is covered by it.
+  function heldBelowCloak(hand, facing, stance) {
+    const own = HELD_IN_ANIMATION[stance.animation]?.[hand]?.[NV.FACINGS[facing]];
+    if (own) return own === "below" || (own !== "above" && own[stance.frame] === "b");
+    return HELD_BELOW_CLOAK[hand].includes(placeOf(facing, stance).own);
+  }
 
   // The hole in a robe beside the body, for each Facing: how far the robe may be behind the edge of the body and is still
   // drawn. Clothes are wider than the body there. From the side and from behind, the robe is before all of them.
@@ -95,7 +124,7 @@
     const { way, own } = placeOf(facing, stance);
     const order = ORDERS[way][own].filter((step) => !(step === "waist" && stance.cloak && HIDDEN_BY_CLOAK[way].includes(own)));
     if (!stance.cloak) return order;
-    const below = (step) => HELD_BELOW_CLOAK[step]?.includes(own);
+    const below = (step) => step in HELD_BELOW_CLOAK && heldBelowCloak(step, facing, stance);
     const inside = waistInCloak(facing, stance);
     return order.flatMap((step) => (step === "cloak" ? [...order.filter(below), step, ...(inside ? ["waist", "cloakOver"] : [])] : below(step) || (inside && step === "waist") ? [] : [step]));
   }
@@ -106,7 +135,7 @@
   // the picture behind the body is whole.
   const HELD_ROOM = { standing: [5, 5, 5, 16, 16, 16, 16, 16], onItsBack: Array(8).fill(5), onItsFront: Array(8).fill(16) };
   const heldRoom = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return HELD_ROOM[way][own]; };
-  const behindOrder = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); const hands = ["mainHand", "offHand"], below = (hand) => HELD_BELOW_CLOAK[hand].includes(own); return [...hands.filter(below), ...BEHIND[way][own], ...hands.filter((hand) => !below(hand))]; };
+  const behindOrder = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); const hands = ["mainHand", "offHand"], below = (hand) => heldBelowCloak(hand, facing, stance); return [...hands.filter(below), ...BEHIND[way][own], ...hands.filter((hand) => !below(hand))]; };
   const onlyHairBehind = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return ONLY_HAIR_BEHIND[way].includes(own); };
-  Object.assign(NV, { heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, WAIST_IN_CLOAK, waistInCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
+  Object.assign(NV, { heldBelowCloak, heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, WAIST_IN_CLOAK, waistInCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
 })((globalThis.NV ??= {}));

@@ -88,7 +88,10 @@
     <script src="paper-doll/paper-doll.js"></script>
     <script src="rendering/render-system.js"></script>
     <script src="rendering/sheet-adapter.js"></script>
-    <script src="sheets/index.js"></script>
+    <script>
+      // Always the newest index: it has the versions of all sheets.
+      document.write(`<script src="sheets/index.js?${Date.now()}"><\/script>`);
+    </script>
     <script>
       const { ANIMATIONS, BEARDS, EQUIPMENT, FACINGS, HAIRSTYLES, SLOTS, PaperDoll, RenderSystem, SheetAdapter, canPlay, compose, frameAt, framesOf, heldLike, hiddenParts, loadSheets, playOf, secondsOf, sheetOf, sheetsOf, trembleAt, useSheetSize } = NV;
       const $ = (id) => document.getElementById(id);
