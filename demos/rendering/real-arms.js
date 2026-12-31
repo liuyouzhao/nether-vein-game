@@ -17,11 +17,22 @@
   }
 
   NV.downward = downward;
+  NV.handTools = (...all) => tools(...all);
+
+  // The way to the edge of a broad weapon. In the hand of a body on the ground, the weapon turns until it lies on its flat side.
+  function lying(m, s, way, edge) {
+    if (!m.pose.fall) return edge;
+    const from = m.fall(m.palms[s].grip), world = (v) => sub(m.fall(add(add(m.palms[s].grip, [0, 0, 0]), v)), from), much = step(16, 6, from[2]);
+    const w = world(way), long = Math.hypot(w[0], w[1]); if (!much || long < 0.2) return edge;
+    const old = world(edge), level = [-w[1] / long, w[0] / long, 0], side = dot(old, level) < 0 ? -1 : 1, to = unit(add(old.map((v) => v * (1 - much)), level, side * much));
+    const back = sub(m.unfall(add(from, to)), m.unfall(from));
+    return unit(add(back, way, -dot(back, way)));
+  }
 
   // Everything that a weapon needs to draw itself: at(x, y, z) is along it, to the knuckles, and out of the palm.
-  function tools(m, s, tint, down) {
-    const { grip, way: up, along, palm } = m.palms[s], color = rgb(tint), way = down ? downward(m.palms[s], m.pose) : up;
-    const edge = unit(add(along, way, -dot(along, way))), flat = cross(way, edge), side = dot(flat, palm) < 0 ? -1 : 1;
+  function tools(m, s, tint, down, lies = false) {
+    const { grip, way: up, along, palm } = m.palms[s], color = rgb(tint), way = typeof down === "function" ? down(m.palms[s], m.pose, m) : down ? downward(m.palms[s], m.pose) : up;
+    const to = Math.abs(dot(along, way)) > 0.999 ? palm : along, edge = lies ? lying(m, s, way, unit(add(to, way, -dot(to, way)))) : unit(add(to, way, -dot(to, way))), flat = cross(way, edge), side = dot(flat, palm) < 0 ? -1 : 1;
     const at = (x, y = 0, z = 0) => add(add(add(grip, way, x), edge, y), flat, z * side);
     // Worn metal: bright at an edge, dark in a hollow place, with old stains.
     const metal = (x, y, { bright = 0, dark = 0 } = {}) => {
@@ -87,6 +98,14 @@
 
   const ARMS = {
     dagger: { down: true, handle: grip(-2.4, 2), metal: (k) => { k.blade(straight(2, 14), pointed(1.15, 0.35, 0.55, 1.3), pointed(1.15, 0.35, 0.55, 1.3), { till: 0.5 }); guard(k, 2.1, 2.3, 0.4); k.ball(-2.9, 0.75); } },
+    // Its blade is bent to and fro like a flame, and less so to its point.
+    "ritual-dagger": { down: true, handle: grip(-2.6, 2, "wrap", 0.44), metal: (k) => {
+      const wave = (t) => 0.8 * Math.sin(t * 2.5 * TAU) * step(0, 0.14, t) * (1 - 0.6 * t);
+      k.blade((t) => [2.2 + 15.3 * t, wave(t)], pointed(1.3, 0.45, 0.86, 1.2), pointed(1.3, 0.45, 0.86, 1.2), { till: 0.82, thick: 0.36, rings: 110, broad: 0.12 });
+      k.across(2.2, -2.5, 2.5, (y) => 0.36 + 0.16 * bump(Math.abs(y), 2.4, 0.3), k.metal, { bend: (y) => 0.17 * y * y });
+      k.bar(1.8, 3, () => [0.72, 0.52], k.metal, { rings: 6, sharp: 7 });
+      k.ball(-3, 0.62); k.bar(-4.6, -3.3, (x) => 0.34 * ((x + 4.7) / 1.4) + 0.03, k.metal, { rings: 8 });
+    } },
     spike: { down: true, handle: grip(-2.4, 2), metal: (k) => { k.bar(2, 16, (x) => 0.62 * (1 - ((x - 2) / 14) ** 1.3) + 0.03, (x, a) => k.metal(x, a, { bright: step(0.8, 1, Math.abs(Math.cos(2 * a))) }), { rings: 40, sides: 12, power: 0.7 }); k.bar(1.8, 2.3, () => 1.25, k.metal, { rings: 5, sharp: 8 }); k.ball(-2.7, 0.6); } },
     "hunting-knife": { down: true, handle: (k) => k.bar(-3.2, 2.1, (x) => [0.6 + 0.12 * Math.cos(x * 1.7) + 0.16 * bump(x, -3, 0.7), 0.42], k.wood, { rings: 26 }), metal: (k) => { k.blade((t) => [2 + 12 * t, 0.15 * t], (t) => 1.25 * (1 + 0.25 * bump(t, 0.55, 0.3)) * Math.max(0, 1 - Math.max(0, (t - 0.55) / 0.45) ** 2.2) + 0.004, (t) => 0.75 * (1 - 1.05 * step(0.6, 0.98, t)) + 0.01, { thick: 0.32 }); k.bar(1.8, 2.3, () => [0.95, 0.5], k.metal, { rings: 5, sharp: 8 }); } },
     "samurai-short-blade": { handle: samuraiGrip(-3.2), metal: (k) => { k.blade(bent(2.8, 16.5, 0.9), ...single(0.85, 0.86), { thick: 0.34 }); tsuba(k, 1.25); cap(k, -3.3); } },
@@ -103,6 +122,13 @@
     "samurai-second-blade": { handle: samuraiGrip(-4.2), metal: (k) => { k.blade(bent(2.8, 22.5, 1.7), ...single(0.92, 0.9), { thick: 0.34 }); tsuba(k, 1.55); cap(k, -4.3); } },
     "ninja-straight-blade": { handle: samuraiGrip(-4), metal: (k) => { k.blade(straight(2.8, 22.5), ...single(0.85, 0.92, 1), { thick: 0.32 }); tsuba(k, 1.45, 0.3); cap(k, -4.1); } },
     axe: { handle: shaft(-7, 18.4), metal: (k) => { k.axeHead(15.4, 8.6, (t) => 1.1 + 4.7 * t ** 2.1, { round: 2.6, slope: -1.5, thick: 0.8 }); k.bar(13.6, 17.2, () => [1, 0.9], k.metal, { rings: 8, power: 0.6, sharp: 10 }); k.across(15.4, -5, -0.4, (y) => [1.05 * ((y + 5) / 4.6) ** 0.8 + 0.03, 0.6 * ((y + 5) / 4.6) ** 0.8 + 0.03], k.metal, { rings: 16, power: 0.7, bend: (y) => -0.05 * y * y }); k.bar(17, 21, (x) => 0.55 * (1 - (x - 17) / 4) + 0.03, k.metal, { rings: 12, power: 0.7 }); } },
+    // One long, bent piece of iron: a point on one side and a narrow edge on the other.
+    "miners-pickaxe": { handle: shaft(-7, 18.2, 0.6), metal: (k) => {
+      const share = (y) => Math.min(1, Math.abs(y) / 9.6);
+      k.across(16.2, -8.2, 9.6, (y) => (y > 0 ? [0.95 * (1 - share(y) ** 1.5) + 0.05, 0.85 * (1 - share(y) ** 1.4) + 0.05] : [0.95 - 0.75 * share(y) ** 1.6, 0.85 + 0.75 * share(y) ** 2]), (y, a) => k.metal(y, a * 2, { bright: step(0.8, 1, share(y)) }), { rings: 60, sides: 20, power: 0.65, bend: (y) => -0.034 * y * y });
+      k.bar(14.6, 17.8, (x) => [1.35, 1.15], k.metal, { rings: 10, power: 0.55, sharp: 10 });
+      k.bar(17.4, 18.7, () => [0.8, 0.7], k.metal, { rings: 5, power: 0.6, sharp: 8 });
+    } },
     "double-axe": { handle: shaft(-7, 18.6), metal: (k) => { for (const s of [1, -1]) k.axeHead(15.2, 8.2, (t) => 1.3 + 5.3 * Math.sin((Math.PI / 2) * t) ** 1.7, { round: 4.1, s, thick: 0.8 }); k.bar(13.4, 17, () => [1, 0.9], k.metal, { rings: 8, power: 0.6, sharp: 10 }); k.bar(16.8, 19.6, (x) => 0.55 * (1 - (x - 16.8) / 2.8) + 0.03, k.metal, { rings: 10, power: 0.7 }); } },
     hammer: { handle: shaft(-7, 17.4), metal: (k) => { const near = (y) => step(3.3, 3.5, Math.abs(y)); k.across(15.2, -5.7, 5.7, (y) => [2.6 + 0.42 * near(y), 2.4 + 0.42 * near(y)], (y, a) => k.metal(y, a * 2, { bright: 0.6 * step(5.2, 5.6, Math.abs(y)), dark: bump(Math.abs(y), 3.35, 0.15) }), { rings: 40, sides: 32, power: 0.28, sharp: 24 }); k.bar(17.6, 18.6, () => 0.85, k.metal, { rings: 6, sharp: 6 }); } },
     mace: { handle: grip(-6, 5, "wrap", 0.48), metal: (k) => { k.bar(4.8, 13, () => 0.5, k.metal, { rings: 20, sides: 12 }); k.bar(4.6, 5.3, () => 0.85, k.metal, { rings: 6, sharp: 6 }); k.m.surface(30, 48, (t, a) => { const b = Math.PI * Math.min(0.99, Math.max(0.01, t)), rib = 0.5 + 0.5 * Math.cos(6 * a), r = Math.sin(b) ** 0.75 * (2.75 + 0.75 * rib ** 3); return { at: k.at(15.6 - Math.cos(b) * 3.7, Math.cos(a) * r, Math.sin(a) * r), ...k.metal(t * 6, a * 2, { bright: 0.7 * rib ** 6, dark: 0.7 * (1 - rib) ** 2 }) }; }); k.bar(19, 20.6, (x) => 0.65 * (1 - (x - 19) / 1.7) + 0.05, k.metal, { rings: 8, sharp: 8 }); k.ball(-6.4, 0.75); } },
@@ -129,6 +155,7 @@
   const longShaft = (from, to) => (k) => k.bar(from, to, (x) => 0.66 + 0.05 * Math.sin(x * 0.6) + 0.14 * bump(x, from, 1.4), k.wood, { rings: 70, sides: 14 });
   const collar = (k, from, to, r = 1.2) => k.bar(from, to, () => [r, r * 0.9], k.metal, { rings: 8, power: 0.6, sharp: 10 });
   const spikeUp = (k, from, to) => k.bar(from, to, (x) => 0.66 * (1 - (x - from) / (to - from)) + 0.03, k.metal, { rings: 12, power: 0.7 });
+  NV.armShapes = { straight, bent, pointed, guard, grip, shaft, single, bone, through, lozenge, longShaft, collar, ends, pow, crooked, rod, BELOW };
   Object.assign(ARMS, {
     // Only one picture: wood with a gnarled root as its upper end, and a leather cord below it.
     staff: {

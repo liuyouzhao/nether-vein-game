@@ -133,11 +133,11 @@
         { slot: "feet", layer: "footwear", name: "Footwear", tints: LEATHER },
       ].map((row) => ({ ...row, key: row.slot + "-" + row.layer }));
       // These begin with a colour of cloth or leather, and not with the first one of their row.
-      const isCloth = (id) => /-coat$|-hat$|-hood$|-veil$|-mitre$|headscarf|eye-patch|antler|cloth-|plague|leather|samurai-(gauntlets|boots)/.test(id);
+      const isCloth = (id) => /-coat$|-hat$|-hood$|-veil$|-mitre$|headscarf|eye-patch|antler|cloth-|plague|leather|corset|samurai-(gauntlets|boots)/.test(id);
       const ALL_TINTS = { ...METALS, ...CLOTH, ...WOODS, ...STONES };
       const HANDS = { mainHand: "Main hand", offHand: "Off hand" };
       // The groups of weapons in a list, by the item that they are held like.
-      const HELD_GROUPS = { "One-handed": ["sword"], Magic: ["staff", "wand"], "Two-handed": ["two-handed-sword"], Bows: ["bow"], Shields: ["shield"], Arrows: ["arrow"] };
+      const HELD_GROUPS = { "One-handed": ["sword"], Magic: ["staff", "wand"], "Two-handed": ["two-handed-sword"], Bows: ["bow"], Shields: ["shield"], "Only for the Off hand": ["censer"], Arrows: ["arrow"] };
       // With one of these, the other hand is empty. Only an arrow goes together with a bow.
       const needsBothHands = (id, hand) => ["two-handed-sword", "bow"].includes(heldLike(id, hand));
       // An Animation for two-handed weapons has no button. It takes the place of its other one.
@@ -174,7 +174,12 @@
         "wolf-tooth-necklace": "#cfc6b0", "sword-necklace": "#b4b9c2", "crescent-necklace": "#b4b9c2", "triangle-necklace": "#b4b9c2", "eagle-necklace": "#b4b9c2", "rune-necklace": "#77736c", "ring-necklace": "#c29a45", "horn-necklace": "#5a4c3c", "hexagram-necklace": "#b4b9c2", "bat-necklace": "#5b5e64",
         "pentagram-staff": "#b4b9c2", "great-cross-staff": "#c8b070", "bone-hand-staff": "#cbbf9f", "horned-skull-staff": "#8b8e94", "twisted-root-staff": "#6b4a2e", "crystal-gem": "#7a5ac8", "orb-gem": "#b02a2a", "skull-gem": "#cbbf9f",
         "goat-skull-helmet": "#cbbf9f", "leather-helmet": "#6b4a30", "bishop-crown": "#b8a468", "bishop-mitre": "#d8cdb0", "straw-hat": "#a88c58", "inquisitor-hat": "#35302e", headscarf: "#6e2a24", "antler-headdress": "#5a4030", "eye-patch": "#3a2c22", "demon-mask": "#7a1f1a",
-        "bishop-robe": "#d8d0c0", "bishop-coat": "#d8d0c0", "priest-coat": "#2e2a2a", "high-vampire-robe": "#7a1a1c", "high-vampire-coat": "#7a1a1c", "high-vampire-count-robe": "#7a1a1c", "high-vampire-count-coat": "#7a1a1c" };
+        "bishop-robe": "#d8d0c0", "bishop-coat": "#d8d0c0", "priest-coat": "#2e2a2a", "high-vampire-robe": "#7a1a1c", "high-vampire-coat": "#7a1a1c", "high-vampire-count-robe": "#7a1a1c", "high-vampire-count-coat": "#7a1a1c",
+        "gourd-bottle": "#a07840", "grappling-hook": "#8a7452", "corset-dress": "#5a2a2a", "rib-breastplate": "#cbbf9f", "studded-leather-armour": "#5a4030", "short-boots": "#4a3426", "hide-boots": "#6a5038", "shroud-robe": "#a89c84", "leaf-robe": "#5c5a34", "bloodstained-cloak": "#6a5a48",
+        "spine-whip-sword": "#cbbf9f", "fractured-phase-blade": "#7d7873", "censer-flail": "#8a6a40", "skull-heap-mace": "#bdb08f", "spine-and-skull-blade": "#cbbf9f", "inquisitors-handaxe": "#7f8288", "iron-shod-cudgel": "#77706a",
+        swordbreaker: "#83858a", "jawbone-greatsword": "#cbbf9f", "executioners-crescent-axe": "#7d8086", "closed-hook-axe": "#7d8086", "jawbone-double-axe": "#cbbf9f", "branding-hammer": "#74382f", "reapers-bone-scythe": "#cbbf9f", "recurved-bone-blade": "#d8cfb8",
+        "penitents-quarterstaff": "#77706a", "clerical-iron-staff": "#6c6e73", "bishops-serpent-cross-staff": "#a6a8ab", "archbishops-crown-staff": "#a08447",
+        censer: "#94713f", "soul-lantern": "#5b5a5c", chalice: "#94713f", handbell: "#94713f", astrolabe: "#94713f", hourglass: "#6d6a68", "prism-crystal": "#77609c", "reliquary-finger-cage": "#94713f", "bound-twig-cross": "#4a3b30", "stoppered-spell-jar": "#5f7a4e", "overflowing-chalice": "#9a9a9c", "fang-and-bone-fetish": "#cbbf9f" };
       const usualTint = (id, tints) => (id in USUAL ? USUAL[id] : SHIELD_OF_WOOD.test(id) || OF_WOOD.test(id) ? "#6a4a32" : isCloth(id) ? "#7a5a40" : id.startsWith("samurai-armour") ? "#3a3b42" : Object.keys(tints)[0]);
       const tintOf = (l, key, id, tints) => l.tints[key] ?? usualTint(id, tints);
       const show = { facing: 1, frame: 0, seconds: 0, playing: true, speed: 1, play: null, zoom: "same" };

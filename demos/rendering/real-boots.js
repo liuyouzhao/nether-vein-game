@@ -89,6 +89,50 @@
     }
   }
 
+  // ---- Short boots ----
+  // Soft, worn leather over two fifths of the shin, laced in front.
+  function short(m, tint) {
+    const color = rgb(tint), TOP = 1.6;
+    for (const s of SIDES) {
+      const shape = { long: 0.128, ...FOOT };
+      upper(m, s, { ...shape, look: (t, a) => {
+        const over = Math.cos(a), crease = (bump(t, 0.52, 0.02) + bump(t, 0.6, 0.018)) * step(0.1, 0.7, over), seam = 0.8 * bump(t, 0.24 + 0.05 * over, 0.012) * step(0.9, 0.6, over);
+        return { color: hide(color, a, t * 9, 241, 0.55 * crease, seam, 0.5 * step(0.85, 1, t)), shine: LEATHER };
+      } });
+      sole(m, s, { ...shape, color });
+      // The upper edge is uneven, and the shaft has sunk down a little at the ankle.
+      const edge = (a) => TOP + 0.035 + 0.012 * Math.sin(2 * a + s) - 0.02 * Math.cos(a), ankle = (t, a) => bump(t, 1.85, 0.035) + 0.8 * bump(t, 1.77 + 0.02 * Math.cos(a), 0.028);
+      shaft(m, s, TOP, (t, a) => 0.29 + 0.13 * step(edge(a), edge(a) - 0.015, t) + 0.1 * ankle(t, a), (t, a) => {
+        const x = a > Math.PI ? a - TAU : a, low = t > edge(a) + 0.02, row = ((t - TOP) * 15) % 1;
+        const lace = !low || t > 1.93 ? 0 : Math.max(step(0.05, 0.02, Math.abs(Math.abs(x) - 0.3)) * 0.4, step(0.33, 0.29, Math.abs(x)) * step(0.15, 0.08, Math.abs(Math.abs(row - 0.5) - (Math.abs(x) / 0.3) * 0.42)));
+        const seam = 0.7 * step(0.05, 0.025, Math.abs(Math.abs(x) - 1.75));
+        return { color: hide(color, a, t * 14, 243, 0.45 * ankle(t, a), Math.max(0.65 * lace, low ? seam : 0, 0.8 * bump(t, edge(a), 0.007)), 0.4 * step(edge(a), edge(a) - 0.02, t)), shine: LEATHER };
+      }, { rings: 90 });
+    }
+  }
+
+  // ---- Hide boots ----
+  // Rough hide up to the calf with the fur inside, so that it comes out at the upper edge. Cords hold it on the leg.
+  function hideBoots(m, tint) {
+    const color = rgb(tint), TOP = 1.3, chance = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (const s of SIDES) {
+      const shape = { long: 0.13, wide: FOOT.wide.map(([t, w]) => [t, w * 1.04]), top: FOOT.top }, { at } = onLeg(m, s);
+      upper(m, s, { ...shape, look: (t, a) => {
+        const over = Math.cos(a), sewn = bump(t, 0.62 + 0.03 * Math.cos(a * 2), 0.014) * step(0, 0.3, over), stitch = sewn * (0.5 + 0.5 * Math.sin(a * 26));
+        return { out: 0.0012 * step(0.6, 0.66, t), color: hide(color, a, t * 9, 251, 0.4 * bump(t, 0.5, 0.025) * step(0.1, 0.7, over), Math.max(0.5 * sewn, stitch), 0.5 * step(0.85, 1, t)), shine: 0.08 };
+      } });
+      sole(m, s, { ...shape, color, heel: 0.002 });
+      const uneven = (t, a) => 0.1 * around(a, t * 6, 2, 253), CORDS = [1.44, 1.6, 1.76], cut = (t) => Math.max(...CORDS.map((c) => bump(t, c, 0.03)));
+      shaft(m, s, TOP, (t, a) => 0.42 + uneven(t, a) - 0.13 * cut(t), (t, a) => { const x = a > Math.PI ? a - TAU : a; return { color: hide(color, a, t * 14, 255, 0.4 * cut(t), 0.7 * step(0.06, 0.03, Math.abs(x - 0.5 * s + 0.1 * Math.sin(t * 20))), 0.2), shine: 0.08 }; }, { rings: 90 });
+      for (const c of CORDS) strip(m, 48, (x, y, z) => at(c + 0.012 * y + 0.03 * Math.sin(x * TAU + c * 9), x * TAU, 0.42 + 0.12 * z), (t, q) => ({ color: mix(mix(color, DARK, 0.6), [0, 0, 0], 0.25 + 0.25 * Math.sin(t * 90 + q)), shine: 0.05 }));
+      // Locks of the fur: they stand up a little, and then fall over the edge.
+      for (let row = 0; row < 3; row++) for (let k = 0; k < 34; k++) {
+        const id = k + row * 50 + (s > 0 ? 200 : 0), a = ((k + 0.5 * (row % 2) + 0.5 * chance(id, 1)) / 34) * TAU, long = 0.1 + 0.07 * chance(id, 2), start = TOP + 0.012 * row - 0.015, turn = 0.35 * (chance(id, 3) - 0.5), shade = 0.35 * chance(id, 4);
+        m.surface(6, 6, (t, q) => { const w = 0.125 * (0.7 + 0.6 * t) * (1 - t) ** 0.6 + 0.004; return { at: at(start + long * (t - 0.32 * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (row ? 0.4 : 1)), a + turn * t + w * Math.cos(q), 0.35 + 0.75 * Math.sin(Math.PI * Math.min(1, 0.15 + 0.6 * t)) - 0.08 * row + 0.1 * Math.sin(q)), color: mix(mix(mix(color, [1, 0.96, 0.9], 0.5), [0, 0, 0], 0.38 * (1 - t) ** 1.4), DARK, shade), shine: 0.05 }; });
+      }
+    }
+  }
+
   // ---- Wizard boots ----
   // A long pointed toe that goes up a little, and a soft, wide shaft with folds.
   function wizard(m, tint) {
@@ -244,5 +288,5 @@
 
   NV.realFeet = { onLeg, onFoot, upper, FOOT, strip };
   Object.assign(NV.REAL_ART, { "knee-guards": kneeGuards, greaves, sandals, "wooden-clogs": clogs, "wooden-clogs-straps": clogStraps });
-  Object.assign(NV.REAL_ART, { shoes, "ranger-boots": ranger, "wizard-boots": wizard, "knight-boots": knight });
+  Object.assign(NV.REAL_ART, { shoes, "ranger-boots": ranger, "short-boots": short, "hide-boots": hideBoots, "wizard-boots": wizard, "knight-boots": knight });
 })((globalThis.NV ??= {}));

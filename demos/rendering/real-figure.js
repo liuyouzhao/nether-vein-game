@@ -56,7 +56,7 @@
   //   low       how far below the shoulders it stays when it flies up, from 0 to 1
   const LINEN = { drag: 0.0125, slowing: 1.1, folds: 0.28, stiff: 0.25, wider: 0.42, thick: 0, low: 0.6 };
   const FUR = { drag: 0.007, slowing: 2.6, folds: 0.1, stiff: 0.6, wider: 0.36, thick: 0.5, low: 0.8 };
-  const CLOAKS = { cloak: { long: true, ...LINEN }, "short-cloak": { long: false, ...LINEN }, "pointed-cloak": { long: 0.55, sides: 0.55, ...LINEN }, "fur-cloak": { long: true, ...FUR }, "samurai-cloak": { long: 0.97, ...LINEN, folds: 0.34, wider: 0.85, hips: 2.2 } };
+  const CLOAKS = { cloak: { long: true, ...LINEN }, "short-cloak": { long: false, ...LINEN }, "pointed-cloak": { long: 0.55, sides: 0.55, ...LINEN }, "bloodstained-cloak": { long: 0.94, ...LINEN }, "fur-cloak": { long: true, ...FUR }, "samurai-cloak": { long: 0.97, ...LINEN, folds: 0.34, wider: 0.85, hips: 2.2 } };
 
   class RealFigure {
     // With bare, only the skeleton is needed.

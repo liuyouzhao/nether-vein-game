@@ -19,6 +19,7 @@ All equipment that can be seen on the [Paper Doll](paper-doll.md), and how far e
 - Decoration is a separate picture with its own colour.
 - Every picture can have a tint, so that the game can use all of them freely.
 - Classic shapes, simple and used. Small weapons have a clear, slightly exaggerated outline.
+- Everything that moves by itself, such as glow, smoke, sparks or running sand, is an effect of the game. Old blood does not move, so it is painted in the picture.
 - Torch and Lantern are drawn unlit. Fire and light are effects of the game, not a part of the Paper Doll.
 - Who can dye what is a rule of the game, and is not decided here.
 
@@ -67,6 +68,8 @@ The Pointed Hat, the Round Hat and the Wizard Hood have one shape for all levels
 | Ranger Boots | Leather with quiet seams and laces | painted |
 | Wizard Boots | Pointed toe, some folds in the shaft | painted |
 | Shoes | Plain cloth or leather | painted |
+| Short Boots | Leather, cover two fifths of the shin | painted |
+| Hide Boots | Rough hide up to the calf, held by cords, with an edge of fur. One tint | painted |
 | Greaves | A plate in front of the shin with a sharp edge down its middle, two rings around the calf, and a metal shoe. One tint. Ends below the knee, and never overlaps the Knee Guards | painted |
 | Sandals | A flat sole and three straps: toes, instep and ankle | painted |
 | Wooden Clogs | A wooden board on two blocks, about 5 cm high. The straps have a picture and a tint of their own | painted |
@@ -86,11 +89,12 @@ On the Layer of plate in the Legs slot: a figure wears Knee Guards or Plate Legg
 | Equipment | Notes | State |
 | --- | --- | --- |
 | Pointed Cloak | One point at the back, ends a little above the middle of the calf. Shows the emblem like the other linen cloaks | painted |
+| Bloodstained Cloak | A long cloak of linen with a torn lower edge. The old blood is a part of the picture. Shows the emblem like the other linen cloaks | painted |
 | Samurai Cloak | Wider than the other cloaks, ends at the knee, open in front, torn lower edge. Shows the emblem. Two very large, wide shoulder plates reach from the shoulder almost to the elbow and move with the arms. They have the same size for all Builds of men, and are only a little smaller for women. A collar of rows of the same plates hangs from the neck down on the chest and belongs to the cloak. Three picture groups, each with its own tint: cloth; shoulder and chest plates; cords of the shoulder and chest plates | painted |
 
 ## 4. Weapons
 
-All one-handed weapons except the long staffs can also be held in the Off hand. A staff can also strike. Dagger, Spike and Hunting Knife are held with the point down, in every frame of a blow. Every blade except the Sickle and the Scythe has a clear groove.
+All one-handed weapons except the long staffs can also be held in the Off hand. A staff can also strike. Dagger, Spike, Hunting Knife and Ritual Dagger are held with the point down, in every frame of a blow. Every blade except the Sickle and the Scythe has a clear groove.
 
 | Group | Equipment | State |
 | --- | --- | --- |
@@ -105,6 +109,14 @@ All one-handed weapons except the long staffs can also be held in the Off hand. 
 | Two-handed others | Axe, Giant Axe, Square Hammer, Scythe | painted |
 | Bows | Two of wood and two of metal, short and long. The string is a picture of its own | painted |
 | Arrow | In the Main hand while the Off hand holds a bow | painted |
+| Tools and rituals | Ritual Dagger: a wavy blade. Miner's Pickaxe: one-handed | painted |
+| One-handed blades of hunters and inquisitors | Flame-Bladed Sword, Heretic's Fork-Blade, Fractured Phase-Blade, Spine and Skull Blade | painted |
+| Whip | Spine Whip-Sword: vertebrae with edges on a cord. It is carried in a coil, and a blow throws it out like a whip | painted |
+| More one-handed axes and blunt weapons | Inquisitor's Handaxe, Skull-Heap Mace, Holy Hammer, Iron-Shod Cudgel, Morning Star | painted |
+| Heads on a chain | Censer Flail, Flail. The head hangs down, and in a blow it follows a little later than the handle | painted |
+| More two-handed blades | Swordbreaker: teeth like a saw on its back. Jawbone Greatsword. Recurved Bone Blade: two bones that are tied to each other | painted |
+| More two-handed others | Executioner's Crescent Axe, Closed Hook Axe: two bows of steel that form a ring, Jawbone Double Axe, Branding Hammer, Reaper's Bone Scythe: larger than the Scythe | painted |
+| Staffs of the church | Penitent's Quarterstaff, Clerical Iron Staff, Bishop's Serpent Cross Staff: a cross with a snake around it, Archbishop's Crown Staff: gold and silver each have their own tint, and its stone is always red. The names do not say who can hold them | painted |
 | Light | Torch: a rough stick with burnt rags and a wire. Like every other one-handed weapon | painted |
 
 ### Shields
@@ -146,6 +158,23 @@ Every robe and coat has a trim of its own shape. It gets the same tint, only lig
 | Priest's Coat | no | narrow, down to the ankles, with a row of small buttons, a pale collar and a sash | painted |
 | Leather Coat | no | with sleeves | painted |
 
+Robes and dresses that have no coat of their own:
+
+| Equipment | Notes | State |
+| --- | --- | --- |
+| Shroud Robe | Strips of old linen, down to the calf | painted |
+| Leaf Robe | Rows of dry leaves, down to the calf | painted |
+| Corset Dress | Only for women. A laced corset over a long dress, on the Layer of shirts | painted |
+
+### Armour of leather and bone
+
+On the Layer of coats and plate.
+
+| Equipment | Notes | State |
+| --- | --- | --- |
+| Studded Leather Armour | Without sleeves. Leather and studs each have their own tint | painted |
+| Breastplate of Ribs | Leather straps hold it, as with the Chest Plate | painted |
+
 ## 6. At the waist
 
 An Equipment slot of its own at the left hip, with a belt and a cord. It swings only a little, and must not go through a cloak.
@@ -156,6 +185,8 @@ An Equipment slot of its own at the left hip, with a belt and a cord. It swings 
 | Preserved Head in a Bottle, Preserved Head, Skull, Urn | painted |
 | Cross, Holy Water, Potions | painted |
 | Quiver | painted |
+| Gourd Bottle | painted |
+| Grappling Hook: three thin loops of rope with an iron hook. Rope and hook each have their own tint | painted |
 | Pouch: a classic small money bag, between cloth and leather. Its tint gives the material | painted |
 | Lantern: a small metal lantern of the Middle Ages, with a pointed roof, bars and a candle | painted |
 | Belts: thin or wide leather, each without a buckle or with one (small on the thin belt, large on the wide one). Leather and buckle each have their own tint. Can be worn alone, and always covers the belt of a coat | painted |
@@ -233,15 +264,26 @@ The other parts of the set are Samurai Cloak (section 3), Samurai Helmet (sectio
 | Samurai Armour | Horizontal rows of narrow lacquered scales, with a cord along every row. No shoulder plates. Five large, stiff pieces around the hips cover a little more than a third of the thigh: the front one lies over the two at the sides, and those over the two behind. Two picture groups, each with its own tint: scales, cords | painted |
 | Samurai Boots | Cloth around the shin with narrow lacquered iron plates in front, a straw shoe, and a light tie at the ankle. Two picture groups, each with its own tint: plates; cloth, straw and ties. The pictures are almost white everywhere, with only light tones for cloth, straw and ties | painted |
 
-## 12. Still to make
+## 12. Only for the Off hand
+
+These things are held like a shield in every Animation, also while the Main hand strikes or shoots magic. They cannot attack, parry or block, so there is no Shield Block with them, and they cannot be held in the Main hand. What hangs swings a little. What stands up is turned up in the hand of a hanging arm. Light, smoke, running sand and turning rings are effects of the game.
 
 | Equipment | Notes | State |
 | --- | --- | --- |
-| Ritual dagger | A wavy blade | to do |
-| Miner's pickaxe | One-handed | to do |
-| Censer | On a chain, in the Off hand. It cannot attack, block or parry, and only swings lightly. Its smoke is an effect | to do |
-| Studded leather armour, breastplate of ribs, corset dress (only for women) | | to do |
-| Shroud robe, cloak with blood stains, robe of leaves | Tattered. The blood is a part of the one picture | to do |
-| Rope with a grappling hook, gourd bottle | At the waist | to do |
-| Hide boots | With an edge of fur | to do |
-| Wide trousers | | to do |
+| Censer | On chains | painted |
+| Soul Lantern | Narrow, with tall panes. Metal and glass each have their own tint | painted |
+| Chalice, Overflowing Chalice | One tint each. The Chalice is empty. The other one is full of blood, which has dried on its outer side | painted |
+| Handbell | Bell and handle each have their own tint | painted |
+| Astrolabe | Rings inside of each other. Metal and handle each have their own tint | painted |
+| Hourglass | Held at its narrow middle. Frame and sand each have their own tint | painted |
+| Prism Crystal | One tint | painted |
+| Reliquary Finger-Cage | A square cage of iron bars on all sides, with a bent, dry finger in it. Two tints | painted |
+| Bound Twig Cross | Twigs that are bound with rope. Two tints | painted |
+| Stoppered Spell-Jar | A round bottle with a long, straight neck, a cork and wax. Bottle and fittings each have their own tint | painted |
+| Fang and Bone Fetish | Bones and herbs each have their own tint | painted |
+
+## 13. Not made
+
+| Equipment | Reason |
+| --- | --- |
+| Wide trousers | They do not fit the style of the game |

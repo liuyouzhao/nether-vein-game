@@ -24,27 +24,30 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 | Feet | footwear |
 | Back | cloak or robe |
 | Main hand | gem, weapon |
-| Off hand | weapon or shield |
+| Off hand | weapon, shield, or a thing that only the Off hand can hold |
 
 - The body is always drawn. Underwear is not equipment: it is a picture of its own over the body, and players can dye it.
 - Some equipment has `body_type: "female"`. Only female characters can wear it.
 - Hair is a replaceable part of the body.
 - All shirts are outside the trousers. The Long-Sleeved Shirt reaches the top of the thigh. The Cropped Shirt has almost no sleeves and ends just below the waist. The Short-Sleeved Shirt is as long as the Long-Sleeved Shirt, and only for men.
-- Only for women, on the same Layer as the shirts: Short Shirt, Battle Dress, Strapped Bodysuit, Short Dress and Slit Dress. Mail and plate can be worn over them.
+- Only for women, on the same Layer as the shirts: Short Shirt, Battle Dress, Strapped Bodysuit, Short Dress, Slit Dress and Corset Dress. Mail and plate can be worn over them.
 - Long Socks and Sheer Stockings are on the innermost Layer of the legs, so trousers and shoes go over them. Long Socks end below the knee of a woman, and above the ankle of a man. Only women wear Sheer Stockings. They have an `opacity`, so the skin shows through.
 - On a male body, the Mail Shirt is as long as the Long-Sleeved Shirt. On a female body, it ends below the chest and has short sleeves. Both cover the collarbones and have a short collar around the neck. Mail leggings are very tight.
 - The Breastplate has no arms. Full Plate is the same breastplate with round shoulders and plates on the upper arms, and the forearms stay free. Both exist without a skirt and with a skirt of plates, and for women also with only the front of the skirt. Each of these is its own equipment.
-- The Curved Breastplate, the Chest Plate and the Left Chest Plate cover only the chest. Leather straps hold them, and always have the same colour.
+- The Studded Leather Armour is on the Layer of plate and has no sleeves. So the sleeves of a shirt are in front of it, as with a Breastplate.
+- The Curved Breastplate, the Chest Plate, the Left Chest Plate and the Breastplate of Ribs cover only the chest. Leather straps hold them, and always have the same colour.
 - The Open Helmet and the Full Helmet have the same shape for everybody. They are drawn after the hair, so long hair can be seen below them.
 - Plate Leggings cover the thigh, the knee and the shin.
 - Shorts and Trousers are on the same Layer, so only one of them can be worn.
 - Every picture has a tint, except for small fittings, strings and arrows, which are `fixed` in `equipment.js`. Who can dye what is a rule of the game, and is not decided here.
-- There are five cloaks: Short Cloak, Long Cloak, Pointed Cloak, Fur Cloak and Samurai Cloak. All except the Fur Cloak show the emblem of the Party. They hang behind the arms, so that they do not go through a shield. A robe never shows the emblem.
+- There are six cloaks: Short Cloak, Long Cloak, Pointed Cloak, Bloodstained Cloak, Fur Cloak and Samurai Cloak. All except the Fur Cloak show the emblem of the Party. They hang behind the arms, so that they do not go through a shield. A robe never shows the emblem.
 - Some equipment has more than one picture, and each one has its own colour. These are its `extra_images`. The round shoulder plates of Full Plate are one of them, because they lie on the cloak. `shoulder_plates` says what a cloak does with them: they are below the Fur Cloak and the Samurai Cloak, and a robe hides them.
 - A thing at the waist hangs on the belt that is worn, or on a thin belt when there is none.
 - A decoration of headgear only `fits` some headgear, and is not drawn with any other. In the same way, a gem only `fits` the Staff with a Socket. It is chosen on its own and has its own tint.
 - The clothes of the High Vampires are black with a pattern, an edge and a lining in the tint. This is one picture: its ground is so dark that every tint leaves it black.
 - A weapon is held `like` another one: a Dagger like the Short Sword, for example. It has the same Animations.
+- Some things are only for the Off hand and are held like the Censer. They have the Animations of a shield, except Shield Block.
+- The Flails and the Spine Whip-Sword change their shape in a blow. This is a part of their pictures. The pose is the same as with every other weapon.
 - [Equipment List](equipment-list.md) describes every equipment.
 
 ## hide_lower_layers

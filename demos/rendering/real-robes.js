@@ -198,6 +198,34 @@
       drape(m, c, "calf", { tear: 1.6, cut: rag, trim: (x, y, low, side) => Math.max(0.6 * line(side, 0.4, 0.3), 0.45 * line(side, 1.4, 0.12), 0.4 * line(low, 0.4, 0.35)) });
       drape(m, mix(c, BLACK, 0.2), "calf", { to: 0.3, off: 0.45, tear: 1, seed: 4, cut: (x) => 0.45 * rag(x + 3), trim: (x, y, low, side) => Math.max(0.6 * line(side, 0.4, 0.3), 0.45 * line(low, 0.4, 0.35)) });
     },
+    // Strips of old linen, as they are wound around the dead. Their ends hang down in long threads.
+    shroud: () => (m, tint) => {
+      const c = rgb(tint), { cloud } = NV.realGarments, strips = (n, lean) => (x, y) => { const q = y + lean * x + 0.8 * Math.sin(x * 0.23 + n), H = 3.6, r = q / H - Math.floor(q / H), id = Math.floor(q / H); return Math.min(0.75, 0.5 * step(0.2, 0, r) + 0.18 * step(0.9, 1, r) + 0.22 * chance(id, n) + 0.2 * step(0.5, 0.85, cloud(x * 0.5 + id * 5, y * 0.4))); };
+      const threads = (x) => 7 * step(0.35, 0.8, cloud(x * 0.7, 31)) + 3.5 * chance(Math.round(x * 1.3), 7);
+      drape(m, c, "calf", { tear: 2.2, cut: threads, shade: strips(1, 0.12), trim: (x, y, low, side) => 0.25 * line(side, 0.4, 0.3) });
+      drape(m, mix(c, BLACK, 0.08), "calf", { to: 0.42, off: 0.45, tear: 1.8, seed: 7, cut: (x) => 0.6 * threads(x + 9), shade: strips(4, -0.2), trim: (x, y, low, side) => 0.25 * line(side, 0.4, 0.3) });
+    },
+    // Rows of dry leaves that lie on each other like tiles, down to a ragged lower edge.
+    leaf: () => (m, tint) => {
+      const c = rgb(tint), WIDE = 4.6, HIGH = 4.4, half = WIDE / 2;
+      // Where a place is on the leaf that is seen there: how dark it is, and how light.
+      const leaf = (seed) => (x, y) => {
+        let best = null;
+        for (let n = Math.floor(y / HIGH) + 1; n >= Math.floor(y / HIGH) - 1 && !best; n--) for (const d of [0, -1, 1]) {
+          const at = Math.round(x / WIDE + 0.5 * (n & 1)) + d, id = at * 7 + n * 31 + seed, u = x - (at - 0.5 * (n & 1)) * WIDE - 1.1 * (chance(id, 1) - 0.5), v = (y - n * HIGH + HIGH * 0.9 - 1.3 * chance(id, 2)) / (HIGH * 1.75), lean = u - (chance(id, 3) - 0.5) * 1.6 * v;
+          const wide = half * 1.18 * Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.75) ** 0.8;
+          if (v > 0 && v < 1 && Math.abs(lean) < wide) { best = { id, lean, v, rim: wide - Math.abs(lean) }; break; }
+        }
+        return best;
+      };
+      const parts = (seed) => { const at = leaf(seed); return {
+        shade: (x, y) => { const l = at(x, y); return l ? Math.min(0.85, 0.42 * chance(l.id, 5) + 0.5 * step(0.55, 0.1, l.rim) + 0.35 * step(0.45, 0, l.v)) : 0.85; },
+        trim: (x, y) => { const l = at(x, y); return l ? Math.max(0.42 * line(l.lean, 0, 0.17), 0.25 * line(every(l.v * 7 - Math.abs(l.lean) * 0.7, 1), 0, 0.12) * step(0.2, 0.5, l.rim), 0.25 * chance(l.id, 8) * step(0.6, 1, l.v)) : 0; } }; };
+      const points = (x) => 3.6 * (Math.abs(2 * every(x, WIDE)) / WIDE) ** 1.3 + 2.4 * chance(Math.round(x / WIDE), 3);
+      drape(m, c, "calf", { tear: 1.4, cut: points, ...parts(1) });
+      drape(m, c, "calf", { to: 0.55, off: 0.5, tear: 0.9, seed: 3, cut: points, ...parts(5) });
+      drape(m, c, "calf", { to: 0.27, off: 1, tear: 0.6, seed: 5, cut: points, ...parts(9) });
+    },
     // Leaves are sewn along the edges, and the shoulder piece ends in leaves.
     ranger: () => (m, tint) => {
       const c = rgb(tint), leaf = (along, d) => { const q = every(along, 4.4) / 2.2, w = 0.85 * (1 - q * q); return d > 0.7 && d < 3.6 ? Math.max(0.6 * line(Math.abs(d - 2.1), w, 0.17), 0.5 * line(d - 2.1, 0, 0.09)) : 0; };
@@ -362,6 +390,63 @@
       buckle(m, "#857c69", 1.05);
     },
   };
+  // ---- Leather with studs ----
+  // Stiff leather without sleeves, in three pieces that overlap. The studs are a picture of their own.
+  function studdedLeather(m, tint) {
+    const from = m.surfaces.length, sewn = (d) => Math.max(0.3 * line(d, 0, 0.12), 0);
+    coat(m, tint, { sleeve: 0, long: 0.4, flare: 0.22, pleats: 5, deep: 0.08, folds: 0.25, tear: 0.012, accent: mix(rgb(tint), BLACK, 0.6), neckline: () => 0.925, upperTrim: (x, y, v, a) => Math.max(0.8 * line(y - 8.6, 0, 0.16), Math.abs(a) > 1.35 && Math.abs(a) < 1.8 ? 0.7 * line(Math.abs(a) - 1.57, 0, 0.02) : 0), trim: (x, y, low, a) => Math.max(0.7 * line(low, 0.7, 0.16), 0.8 * line(Math.abs(every(a + Math.PI / 8, Math.PI / 4)), 0, 0.025)) });
+    m.surfaces.slice(from).forEach((s) => (s.shines = s.shines.map(() => 0.34)));
+    belt(m, "#" + mix(rgb(tint), BLACK, 0.5).map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join(""), 0.03, 0.35, { shine: 0.35 });
+    return m.surfaces.slice(from);
+  }
+  function studs(m, tint) {
+    const from = m.surfaces.length, made = studdedLeather(m, "#6b4a30"), color = rgb(tint ?? "#8b8e94"), [body] = made, skirts = made.filter((s) => s.sides !== body.sides && s.lift === 0.7);
+    m.surfaces.splice(from);
+    const put = (s, i, k) => {
+      const n = i * s.sides + (k % s.sides), at = s.points[n], out = s.normals[n], side = unit(cross(out, Math.abs(out[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), up = cross(out, side), R = 0.46;
+      m.surface(6, 10, (t, a) => { const b = Math.PI * Math.min(0.98, Math.max(0.02, t)); return { at: m.unfall(add(add(add(at, out, 0.05 + Math.cos(b) * R * 0.7), side, Math.cos(a) * Math.sin(b) * R), up, Math.sin(a) * Math.sin(b) * R)), color: mix(color, BLACK, 0.15 + 0.3 * NV.realGarments.cloud(k, i)), shine: 1.2 }; });
+    };
+    m.fine = true;
+    // The studs of a row are as far from each other everywhere.
+    const row = (s, i, from, to, far, shift = 0) => {
+      let gone = far * shift, last = null;
+      for (let k = from; k <= to; k++) { const p = s.points[i * s.sides + (k % s.sides)]; if (last) gone += Math.hypot(...sub(p, last)); last = p; if (gone >= far) (gone -= far), put(s, i, k); }
+    };
+    for (let i = 7, odd = 0; i < body.rings - 6; i += 11, odd++) row(body, i, 0, body.sides, 3, odd % 2 ? 0.5 : 0);
+    for (const s of skirts) row(s, Math.round(s.rings * 0.88), 0, s.sides / 2 - 1, 2.6, 0.5);
+    m.fine = false;
+  }
+  // ---- Corset dress ----
+  // Only for women. A stiff corset over a long dress with narrow sleeves. The corset is darker and laced in front.
+  function corsetDress(m, tint) {
+    const c = rgb(tint), low = NV.skirtWaist - 0.06, high = 0.665, deepAt = (a) => low - 0.07 * Math.exp(-((a / 0.4) ** 2));
+    coat(m, tint, { long: 1.36, flare: 0.62, pleats: 15, deep: 0.34, folds: 0.9, tear: 0.07, neckline: (a) => 0.925 - 0.075 * (0.5 + 0.5 * Math.cos(a)) ** 1.4, upperTrim: () => 0, trim: (x, y, d) => 0.55 * line(d, 1.1, 0.3), sleeveTrim: (x, y) => 0.55 * line(y, -0.4, 0.3) });
+    m.fine = true;
+    m.surface(60, 144, (t, angle) => {
+      const a = signed(angle), y = Math.min(1, Math.max(0, (t * 60 - 1) / 58)), top = high + 0.02 * Math.cos(a * 2), at = top + (deepAt(a) - top) * y, end = t === 0 || t === 1, bone = Math.abs(every(a + 0.21, 0.42)), gap = Math.abs(a) < 0.1, rim = Math.max(line(y, 0.02, 0.025), line(y, 0.98, 0.025));
+      const laces = gap ? Math.max(...[1, -1].map((s) => 1 - step(0.02, 0.055, Math.abs(every(y * 7 + s * a * 5, 1)) * 0.3))) : 0, base = mix(c, BLACK, gap ? 0.85 : 0.5 + 0.2 * NV.realGarments.cloud(a * 5 + 9, y * 6));
+      return { at: trunkAt(m, at, angle, end ? 0.2 : 0.72 + 0.35 * step(0, 0.25, y) + 1.55 * step(0.35, 0.8, y) + 0.2 * bump(bone, 0, 0.05) - (gap ? 0.25 * (1 - laces) : 0), m.size.build), color: mix(base, mix(c, [1, 1, 1], 0.25), Math.max(0.7 * laces, 0.45 * rim)), shine: 0.1 };
+    });
+    m.fine = false;
+  }
+  Object.assign(NV.REAL_ART, { "studded-leather-armour": studdedLeather, "studded-leather-armour-studs": studs, "corset-dress": corsetDress });
+  // ---- Bloodstained cloak ----
+  // A long cloak that is torn at its lower edge. The old blood is a part of the picture, so it gets darker with the tint.
+  function bloodstained(m, tint) {
+    const from = m.surfaces.length, { cloud } = NV.realGarments;
+    NV.REAL_ART.cloak(m, tint);
+    const s = m.surfaces[from], half = s.sides / 2, long = Math.max(...s.points.map((_, i) => s.places[i * 2 + 1]));
+    s.colors.forEach((c, i) => {
+      const x = (s.places[i * 2] + 500) % 1000 - 500, y = s.places[i * 2 + 1], low = long - y, inner = i % s.sides >= half;
+      // A large stain between the shoulders that ran down, soaked cloth below, and drops.
+      const run = 9 * cloud(x * 0.9 + 5, 2) ** 2 + 3, splash = step(1.12, 0.78, Math.hypot((x - 3) / 5.5, (y - 15) / (y > 15 ? 5 + run : 5)) + 1.1 * (cloud(x * 0.45 + 2, y * 0.4) - 0.5) + 0.5 * (cloud(x * 1.4, y * 1.2) - 0.5));
+      const soaked = step(0, 3.5, 15 * cloud(x * 0.33 + 9, 4) - 2.5 + 3 * cloud(x * 1.6, 8) - low), drops = step(0.8, 0.88, cloud(x * 1.3 + 40, y * 1.1)) * step(0.45, 0.7, cloud(x * 0.18, y * 0.15 + 3));
+      const wet = Math.max(splash, soaked, 0.9 * drops) * (inner ? 0.6 : 1) * (0.75 + 0.25 * cloud(x * 0.8, y * 0.5)), red = rgb(tint).map((v, q) => v * [0.6, 0.1, 0.08][q] * (inner ? 0.6 : 1));
+      s.colors[i] = mix(c, red, 0.92 * wet);
+    });
+    torn(s, 0.3, (k) => { const u = k < half ? k / (half - 1) : (s.sides - 1 - k) / (half - 1); return u * 5.2 + 0.4; });
+  }
+  NV.REAL_ART["bloodstained-cloak"] = bloodstained;
   const LONG_AND_SHORT = ["apprentice", "wizard", "high-wizard", "head-wizard"];
   for (const name in robes) if (LONG_AND_SHORT.includes(name)) for (const length of ["long", "short"]) NV.REAL_ART[`${length}-${name}-robe`] = robes[name](length);
   else NV.REAL_ART[`${name}-robe`] = robes[name]();

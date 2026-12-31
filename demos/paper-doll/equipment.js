@@ -40,7 +40,7 @@
   const female = (...args) => ({ ...kind(...args), body_type: "female" });
   // Round shoulders belong to every Full Plate.
   const fullPlate = (item) => ({ ...item, extra_images: [{ art: "plate-shoulders", name: "Shoulders", above_cloak: true }] });
-  const HANDS = ["mainHand", "offHand"], METAL = "#8f9298", WOOD = "#6a4a32", LEATHER = "#4a3426";
+  const HANDS = ["mainHand", "offHand"], METAL = "#8f9298", WOOD = "#6a4a32", LEATHER = "#4a3426", CORD = "#3a291c";
   const male = (...args) => ({ ...kind(...args), body_type: "male" });
   // One more picture with its own colour.
   const and = (item, ...images) => ({ ...item, extra_images: images.map(([art, name, tint, fixed]) => ({ art, name, tint, ...(fixed && { fixed }) })) });
@@ -48,6 +48,10 @@
   const all = (names, make) => Object.fromEntries(Object.entries(names).map(([id, name]) => [id, make(id, name)]));
   const heldAs = (like, item) => ({ ...item, like: Object.fromEntries(item.slots.map((slot) => [slot, like[slot] ?? like])) });
   const armed = (slots, like) => (id, name) => heldAs(like, and(kind(name, slots, "held"), [`${id}-handle`, "Handle", WOOD]));
+  // The same, for { id: [name, the usual tint of its second picture, the name of this picture] }.
+  const armedIn = (slots, like, list) => Object.fromEntries(Object.entries(list).map(([id, [name, tint, part = "Handle"]]) => [id, heldAs(like, and(kind(name, slots, "held"), [`${id}-handle`, part, tint]))]));
+  // Only for the Off hand. It is held like a shield, but it cannot attack, parry or block.
+  const carried = (name, ...images) => heldAs("censer", and(kind(name, ["offHand"], "held"), ...images));
   const hanging = (id, name) => and(kind(name, ["waist"], "hanging"), [`${id}-fittings`, "Fittings", METAL, true]);
   const LEVELS = { apprentice: "Apprentice", wizard: "Wizard", "high-wizard": "High Wizard", "head-wizard": "Head Wizard" };
   const HATS = { "pointed-hat": "Pointed Hat", "round-hat": "Round Hat", "wizard-hood": "Wizard Hood" };
@@ -128,6 +132,8 @@
     }, hanging),
     "forbidden-magic-book": and(kind("Forbidden Magic Book", ["waist"], "hanging"), ["forbidden-magic-book-second", "Stars", null, true], ["forbidden-magic-book-fittings", "Fittings", METAL, true]),
     potions: and(kind("Potions", ["waist"], "hanging"), ["potions-second", "Second potion", "#4f7a4a"], ["potions-fittings", "Fittings", METAL, true]),
+    "gourd-bottle": and(kind("Gourd Bottle", ["waist"], "hanging"), ["gourd-bottle-fittings", "Fittings", CORD, true]),
+    "grappling-hook": and(kind("Grappling Hook", ["waist"], "hanging"), ["grappling-hook-second", "Hook", "#5b5e64"], ["grappling-hook-fittings", "Fittings", CORD, true]),
     shirt: kind("Long-Sleeved Shirt", ["torso"], "shirt"),
     // Only the Real adapter draws these, and the trousers.
     "short-sleeved-shirt": male("Short-Sleeved Shirt", ["torso"], "shirt"),
@@ -137,6 +143,7 @@
     "strapped-bodysuit": female("Strapped Bodysuit", ["torso"], "shirt"),
     "short-dress": female("Short Dress", ["torso"], "shirt"),
     "slit-dress": female("Slit Dress", ["torso"], "shirt"),
+    "corset-dress": female("Corset Dress", ["torso"], "shirt"),
     "mail-shirt": kind("Mail Shirt", ["torso"], "mail"),
     "plate-armour": fullPlate(kind("Full Plate", ["torso"], "plate")),
     // Only the Real adapter draws all other plate.
@@ -149,6 +156,8 @@
     "curved-breastplate": kind("Curved Breastplate", ["torso"], "plate"),
     "chest-plate": kind("Chest Plate", ["torso"], "plate"),
     "left-chest-plate": kind("Left Chest Plate", ["torso"], "plate"),
+    "rib-breastplate": kind("Breastplate of Ribs", ["torso"], "plate"),
+    "studded-leather-armour": and(kind("Studded Leather Armour", ["torso"], "plate"), ["studded-leather-armour-studs", "Studs", "#8b8e94"]),
     "samurai-armour": and(kind("Samurai Armour", ["torso"], "plate"), ["samurai-armour-cords", "Cords", "#8e2b22"]),
     ...all({
       "apprentice-coat": "Apprentice Coat", "wizard-coat": "Wizard Coat", "high-wizard-coat": "High Wizard Coat", "head-wizard-coat": "Head Wizard Coat", "monastic-coat": "Monastic Coat", "nightwalker-coat": "Nightwalker Coat",
@@ -166,7 +175,7 @@
     "knee-guards": kind("Knee Guards", ["legs"], "plate"),
     boots: kind("Boots", ["feet"], "footwear"),
     shoes: kind("Shoes", ["feet"], "footwear"),
-    ...all({ "knight-boots": "Knight Boots", "ranger-boots": "Ranger Boots", "wizard-boots": "Wizard Boots", greaves: "Greaves", sandals: "Sandals" }, (id, name) => kind(name, ["feet"], "footwear")),
+    ...all({ "knight-boots": "Knight Boots", "ranger-boots": "Ranger Boots", "wizard-boots": "Wizard Boots", "short-boots": "Short Boots", "hide-boots": "Hide Boots", greaves: "Greaves", sandals: "Sandals" }, (id, name) => kind(name, ["feet"], "footwear")),
     "wooden-clogs": and(kind("Wooden Clogs", ["feet"], "footwear"), ["wooden-clogs-straps", "Straps", LEATHER]),
     "samurai-boots": and(kind("Samurai Boots", ["feet"], "footwear"), ["samurai-boots-plates", "Plates", "#3a3a40"]),
     // The emblem of the Party is only on linen cloaks.
@@ -174,13 +183,14 @@
     // Only the Real adapter draws these two.
     "short-cloak": { ...kind("Short Cloak", ["back"], "cloak"), shows_emblem: true },
     "pointed-cloak": { ...kind("Pointed Cloak", ["back"], "cloak"), shows_emblem: true },
+    "bloodstained-cloak": { ...kind("Bloodstained Cloak", ["back"], "cloak"), shows_emblem: true },
     "fur-cloak": { ...kind("Fur Cloak", ["back"], "cloak"), shoulder_plates: "below" },
     "samurai-cloak": { ...and(kind("Samurai Cloak", ["back"], "cloak"), ["samurai-cloak-plates", "Plates", "#3a3a40"], ["samurai-cloak-cords", "Cords", "#8e2b22"]), shows_emblem: true, shoulder_plates: "below" },
     // Robes are cloaks without an emblem.
     ...all({
       "long-apprentice-robe": "Long Apprentice Robe", "short-apprentice-robe": "Short Apprentice Robe", "long-wizard-robe": "Long Wizard Robe", "short-wizard-robe": "Short Wizard Robe",
       "long-high-wizard-robe": "Long High Wizard Robe", "short-high-wizard-robe": "Short High Wizard Robe", "long-head-wizard-robe": "Long Head Wizard Robe", "short-head-wizard-robe": "Short Head Wizard Robe",
-      "monastic-robe": "Monastic Robe", "nightwalker-robe": "Nightwalker Robe", "ranger-robe": "Ranger Robe", "knight-robe": "Knight Robe", "vampire-robe": "Vampire Robe", "vampire-count-robe": "Vampire Count Robe", "high-vampire-robe": "High Vampire Robe", "high-vampire-count-robe": "High Vampire Count Robe", "bishop-robe": "Bishop's Robe",
+      "monastic-robe": "Monastic Robe", "nightwalker-robe": "Nightwalker Robe", "ranger-robe": "Ranger Robe", "knight-robe": "Knight Robe", "vampire-robe": "Vampire Robe", "vampire-count-robe": "Vampire Count Robe", "high-vampire-robe": "High Vampire Robe", "high-vampire-count-robe": "High Vampire Count Robe", "bishop-robe": "Bishop's Robe", "shroud-robe": "Shroud Robe", "leaf-robe": "Leaf Robe",
     }, (id, name) => ({ ...kind(name, ["back"], "cloak"), shoulder_plates: "hidden" })),
     // ---- Weapons ----
     // Every weapon has a picture of its metal, and one of its handle.
@@ -189,12 +199,21 @@
       scimitar: "Scimitar", "broad-scimitar": "Broad Scimitar", sickle: "Sickle", "samurai-second-blade": "Samurai Second Blade", "ninja-straight-blade": "Ninja Straight Blade",
       axe: "Axe", "double-axe": "Double Axe", hammer: "Hammer", mace: "Mace", torch: "Torch",
     }, armed(HANDS, "sword")),
+    ...armedIn(HANDS, "sword", {
+      "ritual-dagger": ["Ritual Dagger", LEATHER], "miners-pickaxe": ["Miner's Pickaxe", WOOD],
+      "flame-bladed-sword": ["Flame-Bladed Sword", LEATHER], "spine-whip-sword": ["Spine Whip-Sword", LEATHER], "heretics-fork-blade": ["Heretic's Fork-Blade", LEATHER], "fractured-phase-blade": ["Fractured Phase-Blade", LEATHER],
+      "spine-and-skull-blade": ["Spine and Skull Blade", "#33271f"], "inquisitors-handaxe": ["Inquisitor's Handaxe", "#5a4330"], "censer-flail": ["Censer Flail", "#5a4330"], "skull-heap-mace": ["Skull-Heap Mace", "#3a3836"],
+      "holy-hammer": ["Holy Hammer", "#5a4330"], "iron-shod-cudgel": ["Iron-Shod Cudgel", "#5d4632"], "morning-star": ["Morning Star", "#5a4330"], flail: ["Flail", "#5a4330"],
+    }),
     // Magic Shoot is for wands in the Main hand. In the Off hand, they strike like a sword.
     ...all({ "metal-wand": "Metal Wand" }, armed(HANDS, { mainHand: "wand", offHand: "sword" })),
     // It is all wood.
     "wooden-wand": { ...heldAs({ mainHand: "wand", offHand: "sword" }, kind("Wooden Wand", HANDS, "held")), art: "wooden-wand-handle" },
     staff: heldAs("staff", kind("Staff", ["mainHand"], "held")),
     ...all({ "staff-with-socket": "Staff with a Socket", "ring-staff": "Ring Staff", "cross-staff": "Cross Staff", "pentagram-staff": "Pentagram Staff", "great-cross-staff": "Great Cross Staff", "bone-hand-staff": "Bone Hand Staff", "horned-skull-staff": "Horned Skull Staff" }, armed(["mainHand"], "staff")),
+    ...armedIn(["mainHand"], "staff", {
+      "penitents-quarterstaff": ["Penitent's Quarterstaff", "#857a6a", "Wood"], "clerical-iron-staff": ["Clerical Iron Staff", LEATHER], "bishops-serpent-cross-staff": ["Bishop's Serpent Cross Staff", "#241f1e", "Wood"], "archbishops-crown-staff": ["Archbishop's Crown Staff", "#9b9da0", "Silver"],
+    }),
     // It is all wood too.
     "twisted-root-staff": { ...heldAs("staff", kind("Twisted Root Staff", ["mainHand"], "held")), art: "twisted-root-staff-handle" },
     ...all({ "crystal-gem": "Crystal", "orb-gem": "Orb", "skull-gem": "Skull" }, (id, name) => ({ ...heldAs("staff", kind(name, ["mainHand"], "gem")), fits: ["staff-with-socket"] })),
@@ -204,6 +223,10 @@
       "giant-sword": "Giant Sword", "two-handed-curved-sword": "Two-Handed Curved Sword", "heavy-blade": "Heavy Blade", "samurai-long-blade": "Samurai Long Blade",
       "two-handed-axe": "Two-Handed Axe", "giant-axe": "Giant Axe", "square-hammer": "Square Hammer", scythe: "Scythe",
     }, armed(["mainHand"], "two-handed-sword")),
+    ...armedIn(["mainHand"], "two-handed-sword", {
+      swordbreaker: ["Swordbreaker", LEATHER], "jawbone-greatsword": ["Jawbone Greatsword", "#33271f"], "recurved-bone-blade": ["Recurved Bone Blade", "#2b2624"], "executioners-crescent-axe": ["Executioner's Crescent Axe", "#4a3628"], "closed-hook-axe": ["Closed Hook Axe", "#4a3628"],
+      "jawbone-double-axe": ["Jawbone Double Axe", "#3a2c22"], "branding-hammer": ["Branding Hammer", "#3a2c22"], "reapers-bone-scythe": ["Reaper's Bone Scythe", "#3a2f2a"],
+    }),
     // The Main hand draws the bow.
     ...all({ bow: "Long Bow", "short-bow": "Short Bow", "metal-long-bow": "Metal Long Bow", "metal-short-bow": "Metal Short Bow" }, (id, name) => heldAs("bow", and(kind(name, ["offHand"], "held"), [`${id}-string`, "String", null, true]))),
     arrow: { ...kind("Arrow", ["mainHand"], "held"), fixed: true },
@@ -211,6 +234,18 @@
       shield: "Large Wooden Shield", "small-round-wooden-shield": "Small Round Wooden Shield", "large-round-wooden-shield": "Large Round Wooden Shield", "small-round-metal-shield": "Small Round Metal Shield",
       "large-round-metal-shield": "Large Round Metal Shield", "large-metal-shield": "Large Metal Shield", "tower-shield": "Tower Shield", "wall-shield": "Wall Shield",
     }, (id, name) => heldAs("shield", and(kind(name, ["offHand"], "held"), [`${id}-fittings`, "Fittings", METAL]))),
+    censer: carried("Censer"),
+    "soul-lantern": carried("Soul Lantern", ["soul-lantern-glass", "Glass", "#7fa39a"]),
+    chalice: carried("Chalice"),
+    "overflowing-chalice": carried("Overflowing Chalice"),
+    handbell: carried("Handbell", ["handbell-handle", "Handle", LEATHER]),
+    astrolabe: carried("Astrolabe", ["astrolabe-handle", "Handle", LEATHER]),
+    hourglass: carried("Hourglass", ["hourglass-sand", "Sand", "#b39a5c"]),
+    "prism-crystal": carried("Prism Crystal"),
+    "reliquary-finger-cage": carried("Reliquary Finger-Cage", ["reliquary-finger-cage-finger", "Finger", "#c2a58a"]),
+    "bound-twig-cross": carried("Bound Twig Cross", ["bound-twig-cross-rope", "Rope", "#8a7452"]),
+    "stoppered-spell-jar": carried("Stoppered Spell-Jar", ["stoppered-spell-jar-fittings", "Fittings", "#9a7a52"]),
+    "fang-and-bone-fetish": carried("Fang and Bone Fetish", ["fang-and-bone-fetish-herbs", "Herbs", "#7a7048"]),
   };
 
   // The Hairstyles that a player can choose for each body type.

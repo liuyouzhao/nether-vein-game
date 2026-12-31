@@ -269,6 +269,20 @@
         // A candle that is half burnt, with a black wick.
         lathe(m, at, [[6.3, 0], [6.3, 0.5], [6.5, 0.72], [8.3, 0.78], [8.4, 1], [8.4, 0]], (a, v) => ({ color: mix(rgb("#c9bb95"), BLACK, 0.08 + 0.25 * cloud(a * 2, v * 2)), out: 0.1 * step(0.3, 1, Math.sin(a * 3 + 1)) * step(7.6, 6.6, v), shine: 0.2 }), { rings: 40, sides: 24 });
         cord(m, at, [[0, 6.4, 0], [0.04, 6, 0.02], [0.14, 5.75, 0.03]], 0.13, () => ({ color: [0.04, 0.035, 0.03], shine: 0 })); } },
+    // A gourd that was dried and hollowed out, with a cord around its waist.
+    "gourd-bottle": { long: 10, half: 2.2, draw: (m, at, tint) => lathe(m, at, [[2.4, 0.4], [2.5, 0.62], [3.3, 0.6], [3.9, 1.25], [4.8, 1.6], [5.6, 1.25], [6.1, 1], [6.7, 1.5], [8, 2.5], [9.2, 2.5], [10.1, 1.6], [10.4, 0.3], [10.45, 0]], (a, v) => { const c = rgb(tint), spot = step(0.62, 0.85, cloud(a * 2.6 + 4, v * 1.5)); return { color: mix(worn(c, a * 1.6, v * 0.8), BLACK, 0.32 * spot + 0.1 * Math.max(0, Math.sin(a * 5 + v))), out: 0.05 * Math.sin(a * 3 + v), shine: 0.4 }; }, { rings: 90, sides: 56 }),
+      fittings: (m, at) => { cork(m, at, 2.4, 0.5); for (const [v, r] of [[5.95, 1.12], [6.2, 1.14]]) cord(m, at, ring(0, v, 0, r, r, 36), 0.22, twisted()); cord(m, at, [[0.3, 6.1, 1.1], [0.9, 7.2, 1.9], [0.7, 8.6, 2.5], [0.9, 9.6, 2.3]], 0.16, twisted()); cord(m, at, [[-1.1, 6, 0], [-1.7, 4.6, 0], [-1, 2.8, 0], [0, 1.4, 0]], 0.2, twisted()); hanger(m, at, 1.6); } },
+    // A coil of rough rope with an iron hook. The hook has a colour of its own.
+    "grappling-hook": { long: 10.5, half: 1.1, draw: (m, at, tint) => {
+        const look = (t, a, p) => ({ color: mix(worn(rgb(tint), p[0] * 2, p[1] * 2), BLACK, 0.45 * (0.5 + 0.5 * Math.sin((p[1] - p[0]) * 5 + a))), shine: 0.04 });
+        for (let i = 0; i < 3; i++) { const w = -0.45 + 0.4 * i, ru = 1.9 + 0.42 * i, rv = 3.3 + 0.4 * i, lean = [0.3, -0.25, 0.1][i]; cord(m, at, Array.from({ length: 41 }, (_, k) => { const q = (k / 40) * TAU; return [ru * Math.sin(q) * (1 - 0.22 * Math.cos(q)) + lean, 2.1 + rv - rv * Math.cos(q), w + 0.25 * Math.sin(q * 2 + i)]; }), 0.27, look); }
+        // The end of the rope is wound around the coil, and holds it.
+        for (let i = 0; i < 2; i++) cord(m, at, Array.from({ length: 25 }, (_, k) => { const q = (k / 24) * TAU; return [0.95 * Math.sin(q), 2.5 + 0.5 * i + 0.1 * Math.sin(q), 0.95 * Math.cos(q)]; }), 0.25, look); },
+      second: (m, at, tint) => { const c = rgb(tint ?? "#5b5e64"), look = (t, a, p) => ({ color: mix(worn(c, p[0] * 3, p[1] * 2), [1, 1, 1], 0.1 * Math.max(0, Math.cos(a))), shine: 0.9 });
+        cord(m, at, ring(0, 0, 0, 1, 1).map((_, i) => { const q = (i / 28) * TAU; return [0.4 + 0.62 * Math.sin(q), 3.9 - 0.62 * Math.cos(q), 1.15]; }), 0.2, look);
+        cord(m, at, [[0.4, 4.5, 1.15], [0.4, 7, 1.2], [0.4, 9.6, 1.2]], 0.34, look);
+        for (const k of [0, 1, 2]) { const q = 0.5 + (k * TAU) / 3, u = Math.sin(q), w = Math.cos(q); cord(m, at, Array.from({ length: 15 }, (_, i) => { const t = i / 14, b = Math.PI * 1.05 * t, r = 1.25 * (1 - Math.cos(b)); return [0.4 + u * r, 9.4 + 1.3 * Math.sin(b) - 1.1 * t * t, 1.2 + w * r * (w < 0 ? 0.35 : 0.6)]; }), 0.27, look); } },
+      fittings: (m, at) => hanger(m, at, 2.2) },
     pouch: { long: 7.6, half: 2, draw: (m, at, tint) => lathe(m, at, [[2, 1.05], [2.1, 1.3], [2.9, 0.75], [3.2, 0.72], [3.7, 1.35], [4.7, 2.3], [6, 2.7], [7.1, 2.2], [7.75, 1.1], [7.85, 0]], (a, v) => { const pleat = Math.sin(a * 9 + Math.sin(a * 2)) * step(5.6, 3, v); return { color: mix(worn(rgb(tint), a * 2, v), BLACK, 0.28 * (0.5 - 0.5 * pleat) * step(5.8, 3, v) + 0.1), out: 0.13 * pleat + 0.12 * (cloud(a * 1.5, v) - 0.5), shine: 0.1 }; }, { rings: 60, sides: 80, flat: 0.8 }),
       fittings: (m, at) => { cord(m, at, ring(0, 3.05, 0, 0.92, 0.8), 0.24, twisted()); cord(m, at, ring(0, 3.35, 0, 0.95, 0.85), 0.2, twisted()); for (const [u, v] of [[0.55, 5.6], [-0.35, 5]]) cord(m, at, [[0, 3.1, 0.85], [u * 0.6, 3.9, 1.45], [u, v, 2.2]], 0.18, twisted()); hanger(m, at, 3, 0.75); } },
   };

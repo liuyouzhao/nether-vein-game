@@ -144,6 +144,34 @@
     for (const [i, j] of [[5, 24], [26, 2], [26, 46]]) rivetOn(m, body, i, j, color);
   }
 
+  // ---- Ribs ----
+  // The ribs of something large: a breastbone and six pairs of ribs that go around the sides. Cords hold them together, and
+  // straps hold them on the body.
+  function bonePart(m, color, path, radius, seed, rings = 44) {
+    m.surface(rings, 14, (t, a) => {
+      const { at, out } = path(t), way = unit(sub(path(Math.min(1, t + 0.01)).at, path(Math.max(0, t - 0.01)).at)), front = unit(add(out, way, -(out[0] * way[0] + out[1] * way[1] + out[2] * way[2]))), side = cross(front, way), end = Math.sqrt(Math.max(0.003, Math.min(1, t * 26, (1 - t) * 26))), [wide, thick] = radius(t);
+      const old = cloud(t * 9 + seed, a * 0.8 + seed), crack = step(0.7, 0.85, cloud(t * 22 + seed * 3, a * 3));
+      return { at: add(add(at, side, Math.cos(a) * wide * end), front, Math.sin(a) * thick * end), color: mix(mix(color, [0.12, 0.08, 0.05], 0.1 + 0.4 * step(0.35, 0.95, old)), [0, 0, 0], 0.35 * crack + 0.3 * step(-0.2, -1, Math.sin(a))), shine: 0.12 };
+    });
+    m.surfaces.at(-1).mail = true;
+  }
+  function ribs(m, color) {
+    const { female } = m, place = torso(m, 1, female ? 0.9 : 0.7), TOP = female ? 0.825 : 0.86, LOW = female ? 0.49 : 0.47, PAIRS = 6;
+    const close = torso(m, 0.4, 0);
+    for (const t of [0.8, 0.6]) aroundBack(m, close, t, 1.3, TAU - 1.3);
+    // The straps lie on the middle of the shoulder.
+    for (const s of [1, -1]) {
+      const { size } = m, h = size.height, neck = m.lean([0, size.shoulderWidth * 0.54 * s, size.shoulder + 0.01 * h]), up = sub(m.lean([0, 0, 10]), m.lean([0, 0, 9])), high = add(add(neck, sub(m.arms[s].shoulder, neck), 0.6), up, (female ? 0.025 : 0.033) * h + 0.25), p = (angle, t, extra) => beside(m, close, s * angle, t, extra);
+      strap(m, [p(0.85, 0.78, 0.6), p(0.92, 0.86, 0.7), { at: high, out: up }, p(Math.PI - 0.92, 0.88, 0.7), p(Math.PI - 0.75, 0.8), p(Math.PI - 0.6, 0.6)]);
+    }
+    // The breastbone is broad above and ends in a point.
+    bonePart(m, color, (x) => beside(m, place, 0, TOP + 0.02 - (TOP - LOW - 0.03) * x, 1.25), (x) => [1.35 - 0.75 * x ** 0.8 + 0.3 * bump(x, 0.06, 0.09), 0.5], 3);
+    for (let i = 0; i < PAIRS; i++) for (const s of [1, -1]) {
+      const x = i / (PAIRS - 1), from = TOP - 0.02 - (TOP - LOW - 0.08) * x, far = 1.6 - (female ? 0.6 : 0.4) * step(0.35, 0, x) - 0.1 * x, down = 0.055 + 0.025 * x, uneven = 0.008 * Math.sin(i * 7 + s * 2);
+      bonePart(m, color, (u) => beside(m, place, s * (0.05 + (far - 0.05) * u), from - down * Math.sin(Math.PI * Math.min(1, 0.15 + u * 0.9)) + 0.05 * u + uneven * u + 0.02, 1.05 + 0.15 * (1 - u)), (u) => [0.66 - 0.2 * u + 0.18 * bump(u, 0, 0.06), 0.42], 10 + i * 2 + s, 60);
+    }
+  }
+
   const make = (draw) => (m, tint) => forged(m, () => draw(m, rgb(tint ?? IRON)));
-  Object.assign(NV.REAL_ART, { "curved-breastplate": make(curved), "chest-plate": make(chest), "left-chest-plate": make(left) });
+  Object.assign(NV.REAL_ART, { "curved-breastplate": make(curved), "chest-plate": make(chest), "left-chest-plate": make(left), "rib-breastplate": (m, tint) => { m.fine = true; ribs(m, rgb(tint ?? "#cbbf9f")); m.fine = false; } });
 })((globalThis.NV ??= {}));

@@ -25,7 +25,7 @@
   // The belt that a thing at the waist hangs on when no belt is worn.
   const HANGS_ON = { art: "thin-belt", tint: "#3a291c" };
   // Plate that sleeves can be in front of. Coats and the Samurai Armour cover them.
-  const BREASTPLATES = ["breastplate", "breastplate-front", "breastplate-skirt", "curved-breastplate", "chest-plate", "left-chest-plate"];
+  const BREASTPLATES = ["breastplate", "breastplate-front", "breastplate-skirt", "curved-breastplate", "chest-plate", "left-chest-plate", "rib-breastplate", "studded-leather-armour"];
 
   // The sheets of a figure from back to front: [{ name, tint, light, art, opacity, step }].
   // light says in which colour a sheet with a tint was painted: skin, hair, underwear or light.

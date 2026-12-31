@@ -71,7 +71,7 @@ import { deflateSync } from "node:zlib";
 
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), "..");
 const load = createRequire(import.meta.url);
-for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
+for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
 const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, FIXED, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate, waistInCloak, waistPlate } = globalThis.NV;
 
 // ---- What is made ----
@@ -82,10 +82,10 @@ const LARGE = { pose: "idlePeace", facings: [FACINGS.indexOf("south")] };
 const SKIN = "#f3d9c4", HAIR = "#d9d5cf", LIGHT = "#d8d5d0", EMBLEM = "wolf";
 // Clothes and plate for the torso. Those that cover the hips are made for all 6 Builds, and the others only for the 4
 // upper bodies.
-const SHIRTS = ["cropped-shirt", "mail-shirt", "short-shirt"], LONG_SHIRTS = ["shirt", "short-sleeved-shirt", "battle-dress", "strapped-bodysuit", "short-dress", "slit-dress"];
+const SHIRTS = ["cropped-shirt", "mail-shirt", "short-shirt"], LONG_SHIRTS = ["shirt", "short-sleeved-shirt", "battle-dress", "strapped-bodysuit", "short-dress", "slit-dress", "corset-dress"];
 // These have a trim.
 const TRIMMED = ["battle-dress", "slit-dress"];
-const PLATES = ["breastplate", "curved-breastplate", "chest-plate", "left-chest-plate"], LONG_PLATES = ["breastplate-front", "breastplate-skirt"];
+const PLATES = ["breastplate", "curved-breastplate", "chest-plate", "left-chest-plate", "rib-breastplate"], LONG_PLATES = ["breastplate-front", "breastplate-skirt"];
 // The opacity of thin cloth that is 1 in a sheet, for the usual opacity of the equipment.
 const SHEER = EQUIPMENT["sheer-stockings"].opacity, DENSEST = SHEER + (1 - SHEER) * 0.5;
 const upperOf = (type, build) => (type === "male" ? "male-" + build : "female"), lowerOf = (type, build) => (type === "male" ? "male" : "female-" + build);
@@ -259,8 +259,9 @@ function itemsOf({ type, build, pose }) {
   };
   for (const art of LONG_SHIRTS.filter(fitting)) items[art] = shirt(own, art);
   for (const art of LONG_PLATES.filter((art) => type === "female" || art !== "breastplate-front")) items[art] = plate(own, art);
-  // Coats and the Samurai Armour are on the Layer of plate too, but no sleeve is ever in front of them.
-  each(wornOn("torso", "plate").filter(({ id }) => id.endsWith("-coat") || id === "samurai-armour"), (c, { images }) => images.forEach((art, i) => c.sheet(`torso/${own}-${c.art(art, "torso")}`, art, before(...BODY, ...images.slice(0, i)))));
+  // Coats and the Samurai Armour are on the Layer of plate too, but no sleeve is ever in front of them. The Studded Leather
+  // Armour has no sleeves, so those of a shirt are in front of it, as with a breastplate.
+  each(wornOn("torso", "plate").filter(({ id }) => id.endsWith("-coat") || ["samurai-armour", "studded-leather-armour"].includes(id)), (c, { images }) => images.forEach((art, i) => c.sheet(`torso/${own}-${c.art(art, "torso")}`, art, before(...BODY, ...images.slice(0, i)))));
   if (hasUpper) {
     for (const art of SHIRTS.filter(fitting)) items[art] = shirt(upper, art);
     for (const art of PLATES.filter(fitting)) items[art] = plate(upper, art);
