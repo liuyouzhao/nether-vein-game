@@ -36,62 +36,9 @@
     });
   }
 
-  // ---- Swords ----
-  // from and to: where the blade begins and ends. The grip goes back to pommel.
-  function sword(m, s, { from, to, wide, thick, guard, pommel, fuller }) {
-    const palm = m.palms[s];
-    if (!palm.way) return;
-    const at = placeOf(palm), up = sub(at(0, 0, 1), at(0));
-    const length = to - from, point = 0.86;
-    m.surface(Math.round(length * 2.2), 16, (t, angle) => {
-      const x = from + length * t, c = Math.cos(angle), n = Math.sin(angle);
-      // Small nicks in both edges.
-      const nick = chance(Math.round(x * 2.2), c > 0 ? 1 : 2) > 0.86 ? 0.16 : 0;
-      const slim = (t < point ? 1 - 0.22 * t : (1 - 0.22 * point) * (1 - ((t - point) / (1 - point)) ** 1.6)) + 0.002;
-      const y = Math.sign(c) * Math.abs(c) ** 0.8 * (wide * slim - nick * Math.abs(c) ** 6);
-      const groove = fuller * bump(c, 0, 0.3) * step(0.62, 0.5, t), z = n * thick * Math.max(0.05, slim) * (1 - groove);
-      const edge = step(0.75, 0.95, Math.abs(c)), base = mix(mix(DARK_IRON, IRON, 0.65), IRON.map((v) => v * 1.25), edge);
-      return { at: at(x, y, z), color: worn(mix(base, DARK_IRON, groove * 0.9), x, y * 0.8 + (n > 0 ? 0 : 9)), shine: 1.3 };
-    });
-    // A straight bar as the guard.
-    tube(m, (t) => at(from, (t - 0.5) * 2 * guard), (t) => 0.42 + 0.14 * Math.abs(t - 0.5), (t) => ({ color: worn(DARK_IRON, t * 9, 3), shine: 0.8 }), 14, 10, up);
-    // Leather strips around the grip.
-    tube(m, (t) => at(pommel + (from - pommel) * t), (t) => 0.4 + 0.035 * Math.sin(t * (from - pommel) * 7), (t) => ({ color: mix(LEATHER, DARK_WOOD, 0.5 + 0.5 * Math.sin(t * (from - pommel) * 7)), shine: 0.15 }), 34, 10, up);
-    const ball = guard * 0.21 + 0.18;
-    m.surface(10, 12, (t, angle) => {
-      const r = Math.sin(Math.PI * Math.min(0.99, Math.max(0.01, t))) * ball;
-      return { at: at(pommel - ball * 0.6 - Math.cos(Math.PI * t) * ball, Math.cos(angle) * r, Math.sin(angle) * r * 0.8), color: worn(DARK_IRON, t * 3, angle), shine: 0.9 };
-    });
-  }
-
   // ---- Staff ----
   // How far the staff goes below the hand.
-  const STAFF_BELOW = 34, STAFF_ABOVE = 29;
-  function staff(m, s) {
-    const palm = m.palms[s];
-    if (!palm.way) return;
-    const at = placeOf(palm), length = STAFF_ABOVE + STAFF_BELOW;
-    // It is a little crooked, but straight in the hand.
-    const bent = (x) => (1 - bump(x, 0, 6)) * step(-STAFF_BELOW, -20, x);
-    const middle = (x) => at(x, (0.55 * Math.sin(x * 0.19 + 1) + 0.25 * Math.sin(x * 0.47)) * bent(x), 0.45 * Math.sin(x * 0.23) * bent(x));
-    const KNOTS = [-23, -11.5, 9, 17.5];
-    m.surface(96, 12, (t, angle) => {
-      const x = t * length - STAFF_BELOW, knot = KNOTS.reduce((sum, k, i) => sum + bump(x, k, 0.8) * (0.5 + 0.5 * Math.cos(angle - i * 2.1)), 0);
-      // The upper end is a gnarled root.
-      const root = 1.25 * bump(x, STAFF_ABOVE - 2.6, 2.3) * (0.8 + 0.3 * Math.sin(angle * 3 + x * 0.9)), end = Math.sqrt(Math.max(0.0004, Math.min(1, t * 60, (1 - t) * 22)));
-      const r = (0.52 + 0.1 * t + 0.28 * knot + root) * end, c = middle(x), grain = cloud(x * 0.35, angle * 2.2);
-      const y = sub(at(0, Math.cos(angle) * r, Math.sin(angle) * r), at(0));
-      return { at: add(c, y), color: mix(mix(DARK_WOOD, WOOD, 0.2 + 0.75 * grain), DARK_WOOD, 0.6 * Math.min(1, knot + root * 0.4 * (1 - grain))), shine: 0.12 };
-    });
-    // A leather cord below the root.
-    for (let i = 0; i < 4; i++) {
-      const x = STAFF_ABOVE - 7.6 + i * 0.62;
-      m.surface(4, 12, (t, angle) => {
-        const r = 0.72 + 0.16 * Math.sin(Math.PI * t);
-        return { at: add(middle(x + (t - 0.5) * 0.6), sub(at(0, Math.cos(angle) * r, Math.sin(angle) * r), at(0))), color: LEATHER, shine: 0.2 };
-      });
-    }
-  }
+  const STAFF_BELOW = 34;
 
   // ---- Shield ----
   // It is flat at the top and pointed at the bottom, and strapped to the forearm.
@@ -119,7 +66,7 @@
     return { y, z, x: ahead ? 0.35 * end - seam * 0.12 - hit * 0.2 : -0.35 * end, color };
   }
   let board = null;
-  function shield(m, s) {
+  function placeShield(m, s, bend = 0.032) {
     const { elbow, wrist } = m.arms[s], { flat: lying = m.pose.lying } = m.pose, middle = add(elbow, sub(wrist, elbow), 0.62);
     // It faces to the outside of the forearm, and it stays upright.
     const forearm = unit(sub(wrist, elbow)), upright = unit(mix(m.direction([0.05 - 0.4 * ANCHOR.turn, -s * ANCHOR.turn, 1]), [0, 0, 1], lying));
@@ -137,36 +84,23 @@
       away += Math.max(0, needed + 1 - away) * (m.pose.flat ?? Math.min(1, -m.pose.fall / 0.3));
     }
     // y: to the side, z: up. The board is curved around the arm.
-    const at = (y, z, x = 0) => add(add(add(middle, out, away + x - y * y * 0.032), side, y), upright, z);
-    const { rings, sides } = BOARD;
-    board ??= Array.from({ length: (rings + 1) * sides }, (_, i) => boardPoint(Math.floor(i / sides), i % sides));
-    m.surface(rings, sides, (t, angle) => {
-      const { y, z, x, color } = board[Math.round(t * rings) * sides + Math.round((angle / TAU) * sides)];
-      return { at: at(y, z, x), color, shine: 0.1 };
+    const at = (y, z, x = 0) => add(add(add(middle, out, away + x - y * y * bend), side, y), upright, z);
+    return { at, out, elbow, wrist, forearm, middle, side, upright };
+  }
+  // The straps around the forearm, and what is between them and the board: a wooden bar on the back of the board, and a
+  // block from it to the arm. low is how far down the board goes, and deep(y, z) where its back is.
+  function straps(m, { at, out, elbow, wrist, forearm, middle, side, upright }, { low = 12, deep = () => 0 } = {}) {
+    const foot = (t) => { const d = sub(add(elbow, sub(wrist, elbow), t), middle), y = Math.max(-5, Math.min(5, dot(d, side))), z = Math.max(-low, Math.min(low, dot(d, upright))); return [y, z]; };
+    const ends = [foot(0.22), foot(0.98)], bar = (t) => { const [y, z] = mix(ends[0], ends[1], t); return at(y, z, -0.55 + deep(y, z)); };
+    if (Math.hypot(...sub(ends[0], ends[1])) > 1) tube(m, bar, (t) => 0.85 * Math.min(1, 0.3 + 8 * t, 0.3 + 8 * (1 - t)), (t, a) => ({ color: mix(DARK_WOOD, WOOD, 0.25 + 0.3 * cloud(t * 9, Math.cos(a) * 2)), shine: 0.1 }), 20, 10, out);
+    // One flat block of wood with leather on it fills the space between the arm and the board.
+    const c = add(elbow, sub(wrist, elbow), 0.61), half = Math.hypot(...sub(wrist, elbow)) * 0.3;
+    m.surface(14, 40, (t, angle) => {
+      const u = Math.sign(Math.cos(angle)) * Math.abs(Math.cos(angle)) ** 0.45, v = Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** 0.45, x = 0.61 + (u * half * (0.86 + 0.3 * t)) / (half / 0.3), [y, z] = foot(x), a = add(elbow, sub(wrist, elbow), x), end = at(y, z, -0.3 + deep(y, z));
+      const across = unit(cross(forearm, out)), seam = 0.45 * bump(Math.abs(u), 0.8, 0.07);
+      return { at: add(mix(a, end, t), across, v * (1.15 + 0.5 * t)), color: mix(mix(LEATHER, [0, 0, 0], 0.2 + 0.3 * cloud(u * 3 + 5, t * 4 + v)), [0, 0, 0], seam), shine: 0.15 };
     });
-    // The rough iron rim, once around: over the top, and down both sides.
-    const OUTLINE = [];
-    for (let i = 0; i <= 12; i++) OUTLINE.push([-SHIELD.wide + (i / 12) * 2 * SHIELD.wide, SHIELD.up]);
-    for (let i = 1; i <= 5; i++) OUTLINE.push([SHIELD.wide, SHIELD.up * (1 - i / 5)]);
-    for (let i = 1; i <= 36; i++) {
-      const a = (i / 36) * Math.PI, z = -SHIELD.down * Math.sin(a);
-      OUTLINE.push([Math.sign(Math.cos(a)) * half(z), z]);
-    }
-    for (let i = 1; i <= 5; i++) OUTLINE.push([-SHIELD.wide, (SHIELD.up * i) / 5]);
-    const n = OUTLINE.length - 1, rim = (t) => {
-      const x = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(x), [y, z] = mix(OUTLINE[i], OUTLINE[i + 1], x - i);
-      return at(y, z);
-    };
-    tube(m, rim, (t) => 0.62 + 0.09 * chance(Math.round(t * n), 7), (t) => ({ color: worn(DARK_IRON, t * 40, 2), shine: 0.7 }), n * 2, 8, out);
-    // Rivets.
-    for (const [y, z] of [[-6.6, 8.6], [0, 8.8], [6.6, 8.6], [-6.9, 0], [6.9, 0], [-4.8, -8.6], [4.8, -8.6], [0, 0]]) {
-      const r = y || z ? 0.62 : 1.5;
-      m.surface(6, 10, (t, angle) => {
-        const a = Math.max(0.02, Math.min(0.98, t)) * Math.PI;
-        return { at: at(y + Math.sin(a) * Math.cos(angle) * r, z + Math.sin(a) * Math.sin(angle) * r, 0.3 - Math.cos(a) * r * 0.6), color: worn(IRON, y + t, z), shine: 0.9 };
-      });
-    }
-    // The straps around the forearm.
+
     for (const place of [0.4, 0.82]) {
       const c = add(elbow, sub(wrist, elbow), place), r = curve(m.size.limbs.arm, 1 + place) * curve(m.size.build.arm, 1 + place) * m.size.height + 0.18;
       const u = unit(add(out, forearm, -dot(out, forearm))), v = cross(forearm, u);
@@ -176,34 +110,10 @@
       });
     }
   }
-
-  // ---- Bow ----
-  const BOW = 27.5; // Half its length.
-  // How far a bow turns around the hand, seen from above, so that its lower half is beside the hip.
-  const BOW_OUT = { male: 0.314, female: 0.454 };
-  function bow(m, s) {
-    const palm = m.palms[s];
-    if (!palm.way) return;
-    const { grip } = palm, other = m.palms[-s].grip, { arrow, bowOut = 0 } = m.pose, angle = -s * bowOut * BOW_OUT[m.female ? "female" : "male"];
-    const turned = ([f, r, z]) => (angle ? [f * Math.cos(angle) - r * Math.sin(angle), r * Math.cos(angle) + f * Math.sin(angle), z] : [f, r, z]), way = turned(palm.way), along = turned(palm.along);
-    // The bow and its string are in one plane. The string is on the side of the body.
-    const back = arrow ? sub(other, grip) : along.map((v) => -v), belly = unit(add(back, way, -dot(back, way))), flat = cross(way, belly);
-    const at = (x, y = 0, z = 0) => add(add(add(grip, way, x), belly, y), flat, z);
-    const REST = 4.6, drawn = arrow ? Math.max(REST, dot(back, belly)) : REST, pulled = Math.max(0, drawn - REST) / 20;
-    // A drawn bow is more curved, so its ends come closer to each other.
-    const tip = 4.6 + 6.5 * pulled, high = BOW - 2.6 * pulled;
-    const limb = (x) => at(x * high, tip * Math.abs(x) ** 1.9);
-    tube(m, (t) => limb(t * 2 - 1), (t) => {
-      const x = Math.abs(t * 2 - 1);
-      return [0.62 - 0.36 * x, 0.72 - 0.42 * x];
-    }, (t, angle) => ({ color: mix(YEW, DARK_WOOD, 0.7 * cloud(t * 26, angle * 1.6)), shine: 0.18 }), 60, 10, belly);
-    tube(m, (t) => limb((t - 0.5) * 0.2), (t) => 0.78 + 0.04 * Math.sin(t * 40), (t) => ({ color: mix(LEATHER, DARK_WOOD, 0.4 + 0.4 * Math.sin(t * 40)), shine: 0.15 }), 26, 10, belly);
-    const nock = arrow ? other : at(0, REST);
-    for (const end of [-1, 1]) tube(m, (t) => add(limb(end * 0.985), sub(nock, limb(end * 0.985)), t), () => 0.13, () => ({ color: STRING, shine: 0 }), 12, 6, flat);
-    if (!arrow) return;
-    // The arrow lies on the hand that holds the bow.
-    const rest = add(at(1.9), flat, -0.6), direction = unit(sub(rest, nock)), ARROW = 27, u = unit(add(way, direction, -dot(way, direction))), v = cross(direction, u);
-    const on = (x) => add(nock, direction, x);
+  // ---- Arrow ----
+  // on(x) is a place on it, x from its end. u and v are across it.
+  const ARROW = 27;
+  function drawArrow(m, on, direction, u, v, way) {
     tube(m, (t) => on(t * ARROW), () => 0.24, (t) => ({ color: mix(WOOD, DARK_WOOD, 0.5 * cloud(t * 12, 1)), shine: 0.1 }), 16, 8, way);
     m.surface(10, 8, (t, angle) => {
       const r = t < 0.35 ? 0.3 + t * 1.2 : 0.72 * ((1 - t) / 0.65) + 0.01;
@@ -217,6 +127,56 @@
       });
     }
   }
+  // In the hand, it is held close to its feathers, with the point down. While a bow shoots, the bow draws it.
+  function arrow(m, s) {
+    const palm = m.palms[s];
+    if (!palm.way || m.figure.animation === "bowShoot") return;
+    const direction = NV.downward(palm, m.pose), u = unit(add(palm.along, direction, -dot(palm.along, direction))), v = cross(direction, u);
+    drawArrow(m, (x) => add(palm.grip, direction, x - 9), direction, u, v, u);
+  }
+
+  // ---- Bow ----
+  // high is half its length, and back how far its ends turn to the front again. A metal bow is flat, with a thick middle.
+  // The limbs and everything else are two pictures. The first bow is only one picture.
+  const BOWS = { bow: { high: 27.5, depth: 4.6, parts: true }, "short-bow": { high: 19, depth: 4.4, back: 3.4, parts: true }, "metal-short-bow": { high: 18.5, depth: 5, back: 4.4, parts: true, metal: true }, "metal-long-bow": { high: 27, depth: 5.4, back: 3.6, parts: true, metal: true } };
+  // How far a bow turns around the hand, seen from above, so that its lower half is beside the hip.
+  const BOW_OUT = { male: 0.314, female: 0.454 };
+  function bow(m, s, { high: BOW, depth, back: turnedBack = 0, parts = false, metal = false } = BOWS.bow, part = null, tint = null) {
+    const palm = m.palms[s];
+    if (!palm.way) return;
+    const { grip } = palm, other = m.palms[-s].grip, { arrow, bowOut = 0 } = m.pose, angle = -s * bowOut * BOW_OUT[m.female ? "female" : "male"];
+    const turned = ([f, r, z]) => (angle ? [f * Math.cos(angle) - r * Math.sin(angle), r * Math.cos(angle) + f * Math.sin(angle), z] : [f, r, z]), way = turned(palm.way), along = turned(palm.along);
+    // The bow and its string are in one plane. The string is on the side of the body.
+    const back = arrow ? sub(other, grip) : along.map((v) => -v), belly = unit(add(back, way, -dot(back, way))), flat = cross(way, belly);
+    const at = (x, y = 0, z = 0) => add(add(add(grip, way, x), belly, y), flat, z);
+    const REST = depth, drawn = arrow ? Math.max(REST, dot(back, belly)) : REST, pulled = Math.max(0, drawn - REST) / 20;
+    // A drawn bow is more curved, so its ends come closer to each other.
+    const tip = depth + 6.5 * pulled, high = BOW - 2.6 * pulled;
+    const limb = (x) => at(x * high, (tip + turnedBack) * Math.abs(x) ** 1.9 - turnedBack * 1.0 * step(0.62, 1.02, Math.abs(x)));
+    if (parts && part === "limbs") {
+      const color = rgb(tint);
+      tube(m, (t) => limb(t * 2 - 1), (t) => {
+        const x = Math.abs(t * 2 - 1);
+        return metal ? [0.5 - 0.22 * x + 0.35 * bump(x, 0.13, 0.05) + 0.24 * bump(x, 0.97, 0.03), 1.05 - 0.6 * x + 0.3 * bump(x, 0.13, 0.05)] : [0.62 - 0.32 * x + 0.16 * bump(x, 0.96, 0.03), 0.8 - 0.42 * x];
+      }, (t, angle) => {
+        const x = Math.abs(t * 2 - 1), edge = metal ? 0.22 * step(0.7, 0.95, Math.abs(Math.sin(angle))) : 0, band = metal ? bump(x, 0.2, 0.01) + bump(x, 0.62, 0.01) : 0.7 * bump(x, 0.3, 0.012) + 0.7 * bump(x, 0.8, 0.012);
+        return { color: mix(mix(mix(color, [0, 0, 0], metal ? 0.14 + 0.25 * cloud(t * 20, angle) : 0.1 + 0.4 * cloud(t * 26, angle * 1.6)), [1, 1, 1], edge), [0, 0, 0], 0.55 * Math.min(1, band)), shine: metal ? 1.1 : 0.18 };
+      }, 90, 14, belly);
+      return;
+    }
+    if (!parts) tube(m, (t) => limb(t * 2 - 1), (t) => {
+      const x = Math.abs(t * 2 - 1);
+      return [0.62 - 0.36 * x, 0.72 - 0.42 * x];
+    }, (t, angle) => ({ color: mix(YEW, DARK_WOOD, 0.7 * cloud(t * 26, angle * 1.6)), shine: 0.18 }), 60, 10, belly);
+    tube(m, (t) => limb((t - 0.5) * (parts ? 5.5 / BOW : 0.2)), (t) => (metal ? 0.98 : 0.78) + 0.04 * Math.sin(t * 40), (t) => ({ color: mix(LEATHER, DARK_WOOD, 0.4 + 0.4 * Math.sin(t * 40)), shine: 0.15 }), 26, 10, belly);
+    const nock = arrow ? other : at(0, REST);
+    for (const end of [-1, 1]) tube(m, (t) => add(limb(end * 0.985), sub(nock, limb(end * 0.985)), t), () => 0.13, () => ({ color: STRING, shine: 0 }), 12, 6, flat);
+    if (!arrow) return;
+    // The arrow lies on the hand that holds the bow.
+    const rest = add(at(1.9), flat, -0.6), direction = unit(sub(rest, nock)), u = unit(add(way, direction, -dot(way, direction))), v = cross(direction, u);
+    const on = (x) => add(nock, direction, x);
+    drawArrow(m, on, direction, u, v, way);
+  }
 
   // Thin things keep their sharp edges.
   const held = (draw) => (m, tint, slot) => {
@@ -225,11 +185,13 @@
     m.fine = false;
   };
   Object.assign(NV.REAL_ART, {
-    sword: held((m, s) => sword(m, s, { from: 2.3, to: 23, wide: 1.45, thick: 0.4, guard: 3.6, pommel: -2.6, fuller: 0.55 })),
-    "two-handed-sword": held((m, s) => sword(m, s, { from: 2.4, to: 41, wide: 1.75, thick: 0.46, guard: 6.2, pommel: -7.4, fuller: 0.6 })),
-    staff: held(staff),
-    shield: held(shield),
-    bow: held(bow),
+    arrow: held(arrow),
   });
-  Object.assign(NV, { STAFF_BELOW });
+  for (const name in BOWS) if (BOWS[name].parts) for (const part of ["limbs", "string"])
+    NV.REAL_ART[part === "limbs" ? name : `${name}-string`] = (m, tint, slot) => {
+      m.fine = true;
+      bow(m, slot === "offHand" ? -1 : 1, BOWS[name], part, tint);
+      m.fine = false;
+    };
+  Object.assign(NV, { STAFF_BELOW, placeShield, shieldStraps: straps, heldTube: tube });
 })((globalThis.NV ??= {}));

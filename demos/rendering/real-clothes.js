@@ -43,8 +43,10 @@
     const across = (columns - 1) * FINER + 1, down = (rows - 1) * FINER;
     // The lower edge is worn.
     const worn = (x) => 1 - (0.5 * cloud(x * 0.5, 3) + 0.9 * cloud(x * 1.7, 9) ** 3 + 0.5 * chance(Math.round(x * FINER), 4) ** 3) / length;
+    // A pointed cloak is cut from its long middle up to both sides. sides is how long it is there.
+    const { sides: short = 1 } = NV.CLOAKS[m.figure.layers.find((l) => l.slot === "back").art], cut = (x) => 1 - (1 - short) * Math.abs((2 * x) / (columns - 1) - 1) ** 0.8;
     const middle = [];
-    for (let j = 0; j <= down; j++) for (let i = 0; i < across; i++) middle.push(at(i / FINER, (j / down) * (rows - 1) * worn(i / FINER)));
+    for (let j = 0; j <= down; j++) for (let i = 0; i < across; i++) middle.push(at(i / FINER, (j / down) * (rows - 1) * worn(i / FINER) * cut(i / FINER)));
     const get = (i, j) => middle[Math.min(down, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
     const points = [], normals = [], colors = [], shines = [], places = [], sides = across * 2;
     for (let j = 0; j <= down; j++) {
@@ -56,7 +58,7 @@
         const edge = i === 0 || i === across - 1 || j === down ? 0.2 : 1;
         points.push(add(p, n, THICK * edge));
         normals.push(n);
-        const x = (i / (across - 1) - 0.5) * wide, y = v * length;
+        const x = (i / (across - 1) - 0.5) * wide, y = v * length * cut(i / FINER);
         const dirt = 0.75 * step(0.62, 1.05, v + 0.3 * (cloud(x * 0.4, y * 0.3) - 0.5)) + 0.28 * step(0.6, 0.95, cloud(x * 0.25 + 7, y * 0.22));
         colors.push(mix(mix(color, [0, 0, 0], inner ? 0.42 : 0.12 + 0.14 * cloud(x * 0.5, y * 0.12 + 5)), DIRT, Math.min(0.8, dirt)));
         shines.push(0);
@@ -147,5 +149,6 @@
     }
   }
 
-  Object.assign(NV.REAL_ART, { cloak, "short-cloak": cloak, "fur-cloak": furCloak });
+  Object.assign(NV, { smoothGrid });
+  Object.assign(NV.REAL_ART, { cloak, "short-cloak": cloak, "pointed-cloak": cloak, "fur-cloak": furCloak });
 })((globalThis.NV ??= {}));

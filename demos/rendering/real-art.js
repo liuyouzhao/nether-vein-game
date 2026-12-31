@@ -280,17 +280,19 @@
     }
   }
   // All sizes of hands and feet are shares of the body height.
-  function hand(m, s, skin) {
+  // A glove is the same hand, a little larger: room is a share of the height, and its look(t, angle, finger) gives the colour.
+  function hand(m, s, skin, glove = null) {
     const { wrist } = m.arms[s], { along, palm, thumb, way } = m.palms[s], h = m.size.height * (m.female ? 0.88 : 1), slim = m.female ? 0.86 : 1;
     const grip = m.pose.grip[s];
     const at = (x, y, z) => add(add(add(wrist, along, x * h), thumb, y * h * slim), palm, z * h);
-    const look = () => ({ color: skin, shine: 0.25 });
-    m.surface(14, 16, (t, angle) => {
+    const room = glove?.room ?? 0, lookOf = (finger) => (glove ? (t, angle) => glove.look(t, angle, finger) : () => ({ color: skin, shine: 0.25 }));
+    m.surface(glove ? 40 : 14, glove ? 32 : 16, (t, angle) => {
       const side = Math.sin(angle), wide = curve([[0, 0.002], [0.08, 0.0148], [0.35, 0.0175], [0.75, 0.0225], [0.93, 0.0205], [1, 0.003]], t);
       const thick = curve([[0, 0.002], [0.08, 0.0145], [0.35, 0.0128], [0.8, 0.0095], [0.93, 0.0075], [1, 0.002]], t);
       // The ball of the thumb.
       const ball = 0.006 * bump(t, 0.42, 0.18) * Math.max(0, side) * Math.max(0, Math.cos(angle) + 0.4);
-      return { at: at(-0.012 + 0.066 * t, side * (wide + ball * 0.6), Math.cos(angle) * thick + ball), ...look() };
+      const { out = 0, ...color } = lookOf(-1)(t, angle), more = (room + out) * Math.min(1, t * 12, (1 - t) * 12);
+      return { at: at(-0.012 + 0.066 * t, side * (wide + ball * 0.6 + more), Math.cos(angle) * (thick + more) + ball), ...color };
     });
     // From the forefinger to the little finger: place across the palm and length.
     const FINGERS = [[0.0155, 0.044, 0], [0.0052, 0.049, 0.002], [-0.0052, 0.045, 0.001], [-0.015, 0.036, -0.003]];
@@ -299,18 +301,18 @@
       const first = 0.12 + grip * 1.35 + i * 0.05 * (1 - grip), second = first + 0.18 + grip * 1.55, spread = y * 0.25 * (1 - grip);
       const start = [0.046 + x, y, 0], joint = [start[0] + Math.cos(first) * length * 0.5, y + spread, Math.sin(first) * length * 0.5];
       const tip = [joint[0] + Math.cos(second) * length * 0.5, y + spread * 1.6, joint[2] + Math.sin(second) * length * 0.5];
-      const r = (i === 3 ? 0.0046 : 0.0054) * h * slim;
+      const r = ((i === 3 ? 0.0046 : 0.0054) + room * 0.55) * h * slim;
       m.limb([at(...start), at(...joint), at(...tip)], thumb, (t) => {
         const k = t > 1.75 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.75) / 0.25) ** 2)) * 0.83 : (1 - 0.1 * t) * (0.6 + 0.4 * step(0, 0.3, t));
         return [r * k, r * k];
-      }, look, null, 8, 12);
+      }, lookOf(i), null, glove ? 12 : 8, glove ? 24 : 12);
     });
     // The thumb lies beside the palm, and in front of the fingers of a fist.
     const base = [0.008, 0.013, 0.004], joint = mix([0.032, 0.029, 0.009], [0.033, 0.021, 0.02], grip), tip = mix([0.054, 0.032, 0.013], [0.043, 0.002, 0.029], grip);
     m.limb([at(...base), at(...joint), at(...tip)], thumb, (t) => {
       const k = t > 1.7 ? Math.sqrt(Math.max(0.01, 1 - ((t - 1.7) / 0.3) ** 2)) : 1.15 - 0.15 * t;
-      return [0.0064 * h * slim * k, 0.0064 * h * slim * k];
-    }, look, null, 8, 12);
+      return [(0.0064 + room * 0.55) * h * slim * k, (0.0064 + room * 0.55) * h * slim * k];
+    }, lookOf(4), null, glove ? 12 : 8, glove ? 24 : 12);
     m.fine = false;
   }
   // With a cover, it is the foot of a sock: a little larger, and with one round end for all toes.
@@ -506,7 +508,7 @@
 
   // One point on the skin of the head. t: up from the chin. angle: 0 is the front.
   function onFace(type, look, skin, t, angle) {
-    const female = type === "female", jaw = JAW[type], eye = eyeOf(type, look), lips = jaw.lips * look.mouthWidth, a = fromFront(angle);
+    const female = type === "female", jaw = JAW[type], eye = eyeOf(type, look), lips = jaw.lips * (look.mouthWidth || 1), a = fromFront(angle);
     // Female lips are already fuller.
     const full = 1 + (look.lips - 1) * (female ? 0.6 : 1);
     const top = t > 0.6 ? Math.max(1e-6, 1 - ((t - 0.6) / 0.4) ** 2.4) ** (1 / 2.4) : 1;
@@ -515,13 +517,13 @@
     front = Math.min(front, mix([front], [curve(JAW.back, t) * -Math.cos(angle) * top], step(1.9, 2.6, a))[0]);
     const u = Math.abs(side), face = step(1.5, 1.05, a), k = female ? 0.55 : 1;
     // The mouth is a line between two lips.
-    const mouth = 0.192 + 0.25 * u * u, inMouth = step(lips, lips * 0.65, u) * face;
+    const mouth = 0.192 + 0.25 * u * u, inMouth = step(lips, lips * 0.65, u) * (look.mouthWidth ? face : 0);
     const upperLip = bump(t, mouth + 0.012 + 0.009 * full, 0.015 * full) * inMouth, lowerLip = bump(t, mouth - 0.013 - 0.011 * full, 0.018 * full) * inMouth * step(lips, lips * 0.4, u);
-    const line = face * bump(t, mouth, 0.007) * step(lips * 1.08, lips * 0.8, u);
+    const line = (look.mouthWidth ? face : 0) * bump(t, mouth, 0.007) * step(lips * 1.08, lips * 0.8, u);
     // The nose gets wider and higher to its tip.
     const noseHigh = (curve([[0.275, 0], [0.3, 0.075], [0.33, female ? 0.098 : 0.112], [0.4, 0.075], [0.5, 0.04], [0.58, 0.022], [0.64, 0]], t) * curve([[0.34, look.nose], [0.5, look.bridge]], t) + look.hump * bump(t, 0.45, 0.06));
     const nose = noseHigh * bump(u, 0, curve([[0.28, 0.048], [0.34, 0.042], [0.45, 0.03], [0.6, 0.036]], t) * (female ? 0.85 : 1) * look.noseWidth);
-    const wing = 0.02 * look.noseWidth ** 1.5 * bump(u, 0.05 * look.noseWidth, 0.016 * look.noseWidth) * bump(t, 0.312, 0.02), nostril = face * bump(u, 0.026 * look.noseWidth, 0.013 * look.noseWidth) * bump(t, 0.284, 0.009);
+    const wing = (look.nose ? 0.02 : 0) * look.noseWidth ** 1.5 * bump(u, 0.05 * look.noseWidth, 0.016 * look.noseWidth) * bump(t, 0.312, 0.02), nostril = (look.nose ? face : 0) * bump(u, 0.026 * look.noseWidth, 0.013 * look.noseWidth) * bump(t, 0.284, 0.009);
     const browUp = 0.582 + (female ? 0.04 : 0.1) * u - 0.5 * Math.max(0, u - 0.15) + 0.14 * look.gentle * (0.11 - u), brow = bump(t, browUp, 0.032) * bump(u, 0.12, 0.085);
     const socket = face * bump(t, 0.505, 0.05) * bump(u, 0.128, 0.07);
     const cheekbone = bump(t, 0.405, 0.045) * bump(u, 0.215, 0.055), hollow = look.hollow[type] * face * bump(t, 0.27, 0.07) * bump(u, 0.2, 0.05);
@@ -1050,6 +1052,20 @@
   }
 
   const hair = (name, make) => (m, tint) => placeOnHead(m, once([name, tint].join(), () => make(rgb(tint))));
+  // A picture with only a part of the hair. stays(shape) says for every lock whether a height on the head stays, or it is
+  // null when the whole lock is left out. The rings that are left out are drawn together into the closest one that stays.
+  const partOf = (name, part, make, stays) => (m, tint) => placeOnHead(m, once([name, tint, part].join(), () => make(rgb(tint)).flatMap((shape) => {
+    const { rings, sides, points } = shape, all = (axis, i) => points.slice(i * sides, (i + 1) * sides).reduce((sum, p) => sum + p.at[axis], 0) / sides, middles = Array.from({ length: rings + 1 }, (_, i) => [0, 1, 2].map((axis) => all(axis, i))), keep = stays(middles);
+    const kept = keep ? middles.flatMap(([, , z], i) => (keep(z) ? [i] : [])) : [];
+    if (!kept.length) return [];
+    const near = middles.map((_, i) => kept.reduce((best, k) => (Math.abs(k - i) < Math.abs(best - i) ? k : best)));
+    return [{ ...shape, points: points.map((_, n) => points[near[Math.floor(n / sides)] * sides + (n % sides)]) }];
+  })));
+  const frontOf = (middles) => middles.reduce((sum, p) => sum + p[0], 0) / middles.length;
+  // "low": without the upper part of the tied hair, which would go through a helmet. The hair beside the face is whole.
+  const lowerPart = (middles) => (frontOf(middles) > 0.1 ? () => true : (z) => z < 0.3);
+  // "face": only the hair on the head and beside the face, as it is seen in a hood.
+  const facePart = (middles) => (frontOf(middles) < -0.2 || middles.some(([f, r, z]) => Math.abs(r) > 0.6 || (f < -0.45 && z < 0.4)) ? null : (z) => z > 0.02);
 
   // ---- Beards ----
   // They lie on the skin of the face, so every Face has its own shape of them.
@@ -1147,28 +1163,49 @@
     },
     underwear: PARTS.underwear,
     "short-hair": hair("short-hair", shortHair),
+    "short-hair-face": partOf("short-hair", "face", shortHair, facePart),
     "medium-hair": hair("medium-hair", mediumHair),
+    "medium-hair-face": partOf("medium-hair", "face", mediumHair, facePart),
     "wild-hair": hair("wild-hair", wildHair),
+    "wild-hair-face": partOf("wild-hair", "face", wildHair, facePart),
     "long-hair": hair("long-hair", longHair),
+    "long-hair-face": partOf("long-hair", "face", longHair, facePart),
     "samurai-tail": hair("samurai-tail", samuraiTail),
+    "samurai-tail-face": partOf("samurai-tail", "face", samuraiTail, facePart),
     ranger: hair("ranger", rangerHair),
+    "ranger-face": partOf("ranger", "face", rangerHair, facePart),
     elven: hair("elven", elvenHair),
+    "elven-face": partOf("elven", "face", elvenHair, facePart),
     "twin-tails": hair("twin-tails", twinTails),
+    "twin-tails-face": partOf("twin-tails", "face", twinTails, facePart),
+    "twin-tails-low": partOf("twin-tails", "low", twinTails, lowerPart),
     "high-ponytail": hair("high-ponytail", highPonytail),
+    "high-ponytail-face": partOf("high-ponytail", "face", highPonytail, facePart),
+    "high-ponytail-low": partOf("high-ponytail", "low", highPonytail, lowerPart),
     "low-ponytail": hair("low-ponytail", lowPonytail),
+    "low-ponytail-face": partOf("low-ponytail", "face", lowPonytail, facePart),
     "soft-waves": hair("soft-waves", softWaves),
+    "soft-waves-face": partOf("soft-waves", "face", softWaves, facePart),
     "half-up": hair("half-up", halfUp),
+    "half-up-face": partOf("half-up", "face", halfUp, facePart),
     "fringe-waves": hair("fringe-waves", fringeWaves),
+    "fringe-waves-face": partOf("fringe-waves", "face", fringeWaves, facePart),
     "feather-cut": hair("feather-cut", featherCut),
+    "feather-cut-face": partOf("feather-cut", "face", featherCut, facePart),
     "wolf-cut": hair("wolf-cut", wolfCut),
+    "wolf-cut-face": partOf("wolf-cut", "face", wolfCut, facePart),
     "side-part-waves": hair("side-part-waves", sidePartWaves),
+    "side-part-waves-face": partOf("side-part-waves", "face", sidePartWaves, facePart),
     bob: hair("bob", bob),
+    "bob-face": partOf("bob", "face", bob, facePart),
     "hime-cut": hair("hime-cut", himeCut),
+    "hime-cut-face": partOf("hime-cut", "face", himeCut, facePart),
     "pixie-cut": hair("pixie-cut", pixieCut),
+    "pixie-cut-face": partOf("pixie-cut", "face", pixieCut, facePart),
     stubble: beard("stubble", stubble),
     "side-whiskers": beard("side-whiskers", sideWhiskers),
     "full-beard": beard("full-beard", fullBeard),
   };
 
-  Object.assign(NV, { realHead: { placeOnHead, shapes }, realTrunk: { ends: trunkEnds, section: trunkSection }, realShapes: { footCover: foot, trunkAt, hipBand, haunchShape, HAUNCH, legShape, armShape, shoulderShape }, REAL_ART: ART, REAL_PARTS: PARTS, UNDERWEAR, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
+  Object.assign(NV, { realHead: { placeOnHead, shapes, onFace, EYES }, realHand: hand, realTrunk: { ends: trunkEnds, section: trunkSection }, realShapes: { footCover: foot, trunkAt, hipBand, haunchShape, HAUNCH, legShape, armShape, shoulderShape }, REAL_ART: ART, REAL_PARTS: PARTS, UNDERWEAR, FACES: Object.fromEntries(Object.entries(FACES).map(([id, { name }]) => [id, { name }])) });
 })((globalThis.NV ??= {}));

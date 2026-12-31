@@ -27,8 +27,8 @@
       const ring = Math.round(t * (OUTER + INNER)), a = angle > Math.PI ? angle - 2 * Math.PI : angle, whole = downTo(size, edge(a));
       const inside = ring > OUTER, down = Math.max(0.004, whole * (inside ? 1 - (ring - OUTER - 1) / (INNER - 1) : ring / OUTER)), z = heightOf(size, down);
       if (inside) return { at: place(size, a, down, Math.min(0, out(a, z, whole - down)) - 0.035), color: [0.035, 0.032, 0.035], shine: 0.1 };
-      const { gap, hole = 0 } = look(a, z, whole - down);
-      return { at: place(size, a, down, out(a, z, whole - down) - 0.03 * hole), ...(hole > 0.5 ? { color: [0.01, 0.01, 0.012], shine: 0 } : iron(color, around(a, z * 3, 1.3, seed), gap)) };
+      const { gap, hole = 0, own } = look(a, z, whole - down);
+      return { at: place(size, a, down, out(a, z, whole - down) - 0.03 * hole), ...(hole > 0.5 ? { color: [0.01, 0.01, 0.012], shine: 0 } : own ?? iron(color, around(a, z * 3, 1.3, seed), gap)) };
     });
   }
   // A low comb from the forehead over the top to the back.
@@ -104,6 +104,7 @@
       }
     });
   };
+  NV.helmetShapes = { place, downTo, heightOf, shell, comb, OPEN, CLOSED };
   const both = (list) => list.flatMap(([a, z]) => [[a, z], [-a, z]]);
   Object.assign(NV.REAL_ART, {
     "open-helmet": helmet("open-helmet", open, both([[0.35, 0.8], [0.95, 0.8], [1.55, 0.8], [2.15, 0.8], [2.75, 0.8]])),

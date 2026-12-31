@@ -14,11 +14,15 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 
 | Slot | Layers, from the outside to the inside |
 | --- | --- |
-| Head | headgear, hair |
-| Torso | robe, plate, mail, shirt |
+| Head | decoration, headgear, beard, hair |
+| Face | mask |
+| Neck | necklace |
+| Torso | coat or plate, mail, shirt |
+| Gauntlets | gauntlets |
+| Waist | thing at the waist, belt |
 | Legs | plate, mail, shorts, stockings |
 | Feet | footwear |
-| Back | cloak |
+| Back | cloak or robe |
 | Main hand | weapon |
 | Off hand | weapon or shield |
 
@@ -34,19 +38,24 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - The Open Helmet and the Full Helmet have the same shape for everybody. They are drawn after the hair, so long hair can be seen below them.
 - Plate Leggings cover the thigh, the knee and the shin.
 - Shorts and Trousers are on the same Layer, so only one of them can be worn.
-- Players can only dye cloth: underwear, linen cloaks, shirts, dresses, socks, stockings, trousers, shoes and boots. The colours of all other equipment belong to its definition.
-- There are three cloaks: Short Cloak, Long Cloak and Fur Cloak. Only the two linen ones show the emblem of the Party. They hang behind the arms, so that they do not go through a shield.
+- Every picture has a tint, except for small fittings, strings and arrows, which are `fixed` in `equipment.js`. Who can dye what is a rule of the game, and is not decided here.
+- There are five cloaks: Short Cloak, Long Cloak, Pointed Cloak, Fur Cloak and Samurai Cloak. All except the Fur Cloak show the emblem of the Party. They hang behind the arms, so that they do not go through a shield. A robe never shows the emblem.
 - Some equipment has more than one picture, and each one has its own colour. These are its `extra_images`. The round shoulder plates of Full Plate are one of them, because they lie on the cloak.
-- Samurai Armour and Samurai Leggings were only a trial, and have no sheets. Work on them has stopped.
+- A thing at the waist hangs on the belt that is worn, or on a thin belt when there is none.
+- A decoration of headgear only `fits` some headgear, and is not drawn with any other.
+- A weapon is held `like` another one: a Dagger like the Short Sword, for example. It has the same Animations.
+- [Equipment List](equipment-list.md) describes every equipment.
 
 ## hide_lower_layers
 
 `hide_lower_layers` belongs to the kind of equipment. Players cannot change it. It hides every inner Layer of the same slot, never another slot or the body.
 
 - **true:** robe, mail leggings, plate leggings
-- **false:** everything else, including all headgear, so the hair stays visible
+- **false:** everything else
 
 An item can be switched off. It is then drawn as if it was not worn, so it hides nothing.
+
+Headgear and masks can hide hair, a beard or a mask. These rules are a table of data in `demos/paper-doll/hidden-parts.js`. Whoever shows a figure asks this table. A new rule is a new line there, and never code for a single item.
 
 ## Draw order
 
@@ -66,7 +75,7 @@ From back to front: body, legs, feet, torso, head. The torso covers the legs, so
 - **Behind:** behind the whole character.
 - A character that lies on the ground lies on its cloak in every Facing.
 
-This table is only for adapters that draw whole Layers, such as the Greybox adapter. With sheets, the order does not depend on the Facing: see [Sheets](#sheets).
+This table is only for adapters that draw whole Layers, such as the Greybox adapter. For sheets, the order is in `demos/paper-doll/draw-order.js`: see [Draw order of the sheets](#draw-order-of-the-sheets).
 
 ## Poses
 
@@ -88,20 +97,36 @@ These rules keep the number of pictures low.
 
 The viewer offers all equipment that has sheets. So new equipment needs its entry in `equipment.js`, its art, and new sheets, and the viewer does not change.
 
-- There are three sizes, for a standing man of 130, 180 or 233 pixels.
+- The game uses one size, in which a standing man is 180 pixels high. There is a second size of 233 pixels, only for Idle Peace that faces south.
 - A weapon only has sheets for the Animations that can be played with it.
 - Everything with a tint is painted in a light colour, and the tint is multiplied.
 - The sheet of Sheer Stockings is denser than they are, and the `opacity` makes it lighter when it is shown.
-- A sheet is only cut by the body. It does not know what else is worn, so the order of drawing is always the same. So one picture of a hairstyle or a shirt fits every other equipment. Every cloak, hairstyle and held item is divided into what is behind the body and what is in front of it.
+- A lighter trim, or a lace that is lighter than its shoe, is a lighter tone in the same picture. A part with a tint of its own is a sheet of its own.
+- A sheet is only cut by the body. It does not know what else is worn. So one picture of a hairstyle or a shirt fits every other equipment. Every cloak, robe, hairstyle, headgear and held item has two pictures: one behind the body, and one in front of it.
+- The work is divided into jobs that can stop and go on at any time, and two computers can share it. The head of `make-sheets.mjs` explains how.
 
-From back to front:
+### Draw order of the sheets
 
-1. Behind the body: held items, headgear, hair, cloak, and held items that are in front of the cloak
-2. Body without the arms, underwear, head, beard
-3. Socks or stockings, other legs, and then the arms
-4. Shirt or dress, mail, breastplate or chest plate with its straps, sleeves that are in front of the breastplate, plates on the arms
-5. Held items that are below a cloak, then the cloak with its emblem, and the round shoulder plates
-6. Hair, headgear, held items
+Every one of the 8 Facings has its own list of steps, from back to front. There are three sets of lists: for a standing body, for a body on its back, and for one on its front. All of this is data in `draw-order.js`.
+
+| Step | Sheets, from back to front |
+| --- | --- |
+| behind | The pictures behind the body: cloak, headgear, hair and held items, in the order of the Facing |
+| body | Body without the arms, underwear, head, beard, socks or stockings, trousers, leg mail, leg plate, footwear, arms |
+| torso | Shirt or dress with its trim, mail, coat or plate, sleeves in front of a breastplate, plates on the arms, gauntlets |
+| belt | Belt and buckle |
+| waist | The thing at the waist and its fittings |
+| necklace | Cord, setting, pendant |
+| cloak | Cloak or robe, emblem, round shoulder plates |
+| head | Mask, hair, headgear, decoration |
+| mainHand, offHand | What the hand holds |
+
+What the order cannot solve is solved with a hole in a picture. There are two kinds:
+
+- **Holes that are painted.** They only depend on the body. A cloak has a hole where the body is closer, and a thing at the waist has one where an arm is closer. Legs and clothes never make a hole in a thing at the waist.
+- **Holes that are made when a figure is shown.** They depend on two things that are worn together. What a cloak has covered does not come out again behind it: this is for things at the waist, and for small pieces of held items. The adapter reads the pixels of both pictures for them. A browser does not allow this for a page that was opened as a local file, so these holes are missing there.
+
+In Bow Shoot the body is turned, and the order of the Facing of the body counts. Seen from the north and the north-east, a cloak or robe hides the thing at the waist, so it is not drawn.
 
 Full Plate has no picture of its own for the breastplate. It is the Breastplate with the same skirt, and plates on the arms and on the shoulders.
 
@@ -114,15 +139,15 @@ Every Animation has its own number of frames for each of the 8 Facings. The Faci
 | Idle Peace, Walk Peace | 8 | All |
 | Idle Battle, Walk Battle | 8 | All, with an own version for two-handed weapons |
 | Run | 16 | All |
-| Main-Hand Attack | 12 | Short Sword in the Main hand. Also throws weapons |
-| Off-Hand Attack | 12 | Short Sword in the Off hand |
-| Two-Handed Attack | 12 | Two-Handed Sword |
-| Bow Shoot | 8 | Bow |
-| Magic Shoot | 16 | Staff |
+| Main-Hand Attack | 12 | One-handed weapons in the Main hand. Also throws weapons |
+| Off-Hand Attack | 12 | One-handed weapons in the Off hand |
+| Two-Handed Attack | 12 | Two-handed weapons |
+| Bow Shoot | 8 | Bows |
+| Magic Shoot | 16 | Staffs and wands |
 | Kicking, Dodge | 8 | All, with an own version for two-handed weapons |
-| Off-Hand Parry | 4 | Short Sword in the Off hand |
-| Double-Hand Parry | 4 | Two-Handed Sword |
-| Shield Block | 3 | Shield |
+| Off-Hand Parry | 4 | One-handed weapons in the Off hand |
+| Double-Hand Parry | 4 | Two-handed weapons |
+| Shield Block | 3 | Shields |
 | Hurt | 4 | All, with an own version for two-handed weapons |
 | Falldown, Get Up | 8 | All |
 | Death | 8 | All |

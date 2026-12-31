@@ -14,7 +14,12 @@
     const found = NV.skirtOf(m.figure, name, options), { rows, panels, offsets, points: all } = found, color = rgb(tint), FINER = 2;
     // The cloth is sewn, so there is no edge between two panels above the end of the seam.
     panels.forEach(({ columns, from, to }, n) => {
+      // In a round skirt the cloth goes on without an edge from one panel to the next one.
       const get = (i, j) => {
+        if (options.round && (i < 0 || i >= columns)) {
+          const next = (n + (i < 0 ? panels.length - 1 : 1)) % panels.length, count = panels[next].columns, I = i < 0 ? count - 1 + i : i - columns + 1, o = (offsets[next] + Math.min(rows - 1, Math.max(0, j)) * count + I) * 3;
+          return [all[o], all[o + 1], all[o + 2]];
+        }
         const I = Math.min(columns - 1, Math.max(0, i)), J = Math.min(rows - 1, Math.max(0, j)), o = (offsets[n] + J * columns + I) * 3, here = [all[o], all[o + 1], all[o + 2]];
         if (i === I && j === J) return here;
         const q = (offsets[n] + Math.min(rows - 1, Math.max(0, 2 * J - j)) * columns + Math.min(columns - 1, Math.max(0, 2 * I - i))) * 3;
@@ -26,14 +31,19 @@
         for (let k = 0; k < 4; k++) for (let l = 0; l < 4; l++) { const q = get(i - 1 + k, j - 1 + l), w = a[k] * b[l]; for (let c = 0; c < 3; c++) p[c] += q[c] * w; }
         grid.push(p);
       }
-      const at = (x, y) => grid[Math.min(down, Math.max(0, y)) * across + Math.min(across - 1, Math.max(0, x))];
+      const beyond = (x, y) => {
+        const j = Math.min(rows - 2, Math.floor(y / FINER)), i = Math.floor(x / FINER), a = weights(x / FINER - i), b = weights(y / FINER - j), p = [0, 0, 0];
+        for (let k = 0; k < 4; k++) for (let l = 0; l < 4; l++) { const q = get(i - 1 + k, j - 1 + l), w = a[k] * b[l]; for (let c = 0; c < 3; c++) p[c] += q[c] * w; }
+        return p;
+      };
+      const at = (x, y) => options.round && (x < 0 || x >= across) ? beyond(x, Math.min(down, Math.max(0, y))) : grid[Math.min(down, Math.max(0, y)) * across + Math.min(across - 1, Math.max(0, x))];
       const points = [], normals = [], colors = [], shines = [], places = [], sides = across * 2;
       for (let y = 0; y <= down; y++) for (let k = 0; k < sides; k++) {
         const inner = k >= across, x = inner ? sides - 1 - k : k, p = at(x, y), v = y / down, angle = (from + ((to - from) * x) / (across - 1) + TAU) % TAU;
         const normal = unit(cross(sub(at(x, y + 1), at(x, y - 1)), sub(at(x + 1, y), at(x - 1, y)))).map((c) => (inner ? -c : c)), border = Math.min(Math.hypot(...sub(p, at(0, y))), Math.hypot(...sub(p, at(across - 1, y)))), open = y / FINER > (options.seam ? options.seam(m, found) : 0);
         const edged = options.trimmed && (v > 1 - 1.5 / found.length || (open && border < 1.1));
         // Two panels overlap a little at a seam.
-        const over = open || (x > 0 && x < across - 1) ? 0 : 0.35, beside = over ? unit(sub(p, at(x ? x - 1 : 1, y))) : p;
+        const over = options.round || open || (x > 0 && x < across - 1) ? 0 : 0.35, beside = over ? unit(sub(p, at(x ? x - 1 : 1, y))) : p;
         points.push(add(add(p, normal, inner ? -THICK * 0.2 : THICK), beside, over));
         normals.push(normal);
         const base = dyed(edged ? trim(m, color) : color, angle, 20 + v * found.length, 0.8, 0.25 * step(0.75, 1, v) * around(angle, y * 0.1, 1.5, 33));
@@ -151,6 +161,6 @@
     }
   }
 
-  NV.TRIM = TRIM;
+  Object.assign(NV, { TRIM, drawSkirt: skirt, WHOLE_SKIRT: WHOLE });
   Object.assign(NV.REAL_ART, { "battle-dress": battleDress, "strapped-bodysuit": bodysuit, "short-dress": shortDress, "slit-dress": slitDress, "long-socks": socks, "sheer-stockings": stockings });
 })((globalThis.NV ??= {}));

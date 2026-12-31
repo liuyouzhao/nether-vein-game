@@ -51,7 +51,7 @@
     cloth(m, (note) =>
       m.limb(joints, front, (t, angle) => {
         // The edge goes in to the skin, so that it has a thickness.
-        const end = open && t > to - 1e-6 ? -0.4 : outer(t, angle);
+        const end = open && t > to - 1e-6 ? Math.max(-0.4, outer(t, angle) * 0.75 - 0.7) : outer(t, angle);
         note(fromFront(angle) * radius(t, angle)[0], place(t) * length);
         const thickest = Math.max(...radius(t, 0));
         return radius(t, angle).map((r) => r + (thickest - r) * folded + end);
@@ -263,8 +263,8 @@
 
   // folds is how high the folds are, compared with those of a cloth shirt, and thick is how
   // much thicker the lower edge is.
-  function shirt(m, tint, { sleeve, cropped = false, bottom, hem = 0.3, folds = 1, thick = 0, slope, neckline, tight = false }) {
-    const color = rgb(tint), rows = shirtRows(m, { hem, cropped, bottom, folds, thick, slope, neckline, tight, loose: tight ? 0.2 : 0.36 }), last = rows.at(-1), first = rows[0];
+  function shirt(m, tint, { sleeve, cropped = false, bottom, hem = 0.3, folds = 1, thick = 0, slope, neckline, tight = false, loose = tight ? 0.2 : 0.36, wide = null }) {
+    const color = rgb(tint), rows = shirtRows(m, { hem, cropped, bottom, folds, thick, slope, neckline, tight, loose }), last = rows.at(-1), first = rows[0];
     // The upper edge goes in to the neck, and the lower one is closed inside.
     const inward = (row, share, down) => ({ ...row, inside: true, points: row.points.map(({ at }) => {
       const middle = row.points.reduce((sum, p) => add(sum, p.at, 1 / COLUMNS), [0, 0, 0]);
@@ -278,10 +278,11 @@
         const dirt = row.v ? 0.3 * step(0.5, 1, row.v) * around(angle, row.y * 0.3, 1.5, 33) : 0;
         return { at, color: row.inside ? mix(color, [0, 0, 0], 0.72) : dyed(color, angle, row.y, 0.35 + 0.65 * fold, dirt), shine: 0.03 };
       }));
+    const lining = [];
     for (const s of SIDES) {
       const arm = armShape(m, s), shoulder = shoulderShape(m, s), long = sleeve > 1;
       // The cloth is stretched from the neck to the joint of the shoulder.
-      const { size, female } = m, h = size.height, joint = add(m.arms[s].shoulder, [0, 0, -0.008 * h]), ball = shoulder.most * 0.9 * h + 0.32;
+      const { size, female } = m, h = size.height, joint = add(m.arms[s].shoulder, [0, 0, -0.008 * h]), ball = shoulder.most * 0.9 * h + Math.max(0.36, loose) - 0.04;
       const neck = m.lean([0, size.shoulderWidth * 0.54 * s, size.shoulder + (female ? 0.008 : 0.01) * h]), small = (female ? 0.017 : 0.021) * h, way = sub(joint, neck), length = Math.hypot(...way), along = unit(way);
       const front = unit(add([1, 0, 0], along, -along[0])), up = cross(along, front);
       // Without a sleeve, the cloth is cut from the top of the shoulder down to the armpit.
@@ -293,7 +294,7 @@
       cloth(m, (note) =>
         m.limb(shoulder.joints, [1, 0, 0], (t, angle) => {
           note(fromFront(angle) * shoulder.most * h, t * 6);
-          return shoulder.radius(t, angle).map((r) => r + 0.36 * step(0, 0.25, t));
+          return shoulder.radius(t, angle).map((r) => r + Math.max(0.36, loose) * step(0, 0.25, t));
         }, (t, angle) => ({ color: dyed(color, angle, t * 6, 0.7), shine: 0.03 }), (t, at, out) => add(at, out, -inside(at)), sleeve ? 24 : 40, sleeve ? 30 : 56));
       m.surfaces.at(-1).arm = true;
       cloth(m, (note) =>
@@ -305,9 +306,11 @@
           note(fromFront(angle) * ball, t * 9);
           return { ...look(at, angle, t * 9), at: add(at, unit(sub(at, middle)), -inside(at)) };
         }));
-      if (sleeve) tube(m, arm, [0.04, sleeve], {
+      // wide(t) is how much wider a sleeve is than that of a shirt. The wide part hangs down.
+      const upright = 1 - Math.min(1, Math.abs(m.pose.fall) * 1.5), hung = wide && { ...arm, moved: (t, at, out) => { const p = arm.moved ? arm.moved(t, at, out) : at; return add(p, [0, 0, -1], upright * 1.1 * wide(t) * (0.35 + 0.65 * Math.max(0, -out[2]))); } };
+      if (sleeve) tube(m, hung ?? arm, [0.04, sleeve], {
         color, arm: true, high: 0.35 * folds,
-        loose: (t) => (long ? 0.2 + 0.16 * step(0.4, 0.9, t) + 0.3 * bump(t, 1.62, 0.22) - 0.12 * step(1.8, 1.9, t) : 0.2 + 0.35 * step(0.25, sleeve, t)),
+        loose: (t) => (wide ? wide(t) + loose - 0.2 : 0) + (long ? 0.2 + 0.16 * step(0.4, 0.9, t) + 0.3 * bump(t, 1.62, 0.22) - 0.12 * step(1.8, 1.9, t) : 0.2 + 0.35 * step(0.25, sleeve, t)),
         // Folds around the elbow, and where a long sleeve is pushed up at the wrist.
         fold: (t, angle) => {
           const elbow = bump(t, 1, 0.22), wrist = long ? bump(t, 1.72, 0.16) : 0, slant = 1.1 * Math.cos(angle - 0.6 * s);
@@ -317,6 +320,12 @@
       });
       // The arms can be in front of a breastplate that is worn over the shirt.
       if (sleeve) m.surfaces.at(-1).arm = true;
+      if (hung) lining.push(hung);
+    }
+    // The dark inner side of wide sleeves.
+    for (const arm of lining) {
+      tube(m, arm, [1.05, sleeve - 0.012], { color: mix(color, [0, 0, 0], 0.86), arm: true, high: 0, open: false, loose: (t) => Math.max(0.06, wide(t) + loose - 0.55), fold: () => 1 });
+      m.surfaces.at(-1).arm = true;
     }
   }
 

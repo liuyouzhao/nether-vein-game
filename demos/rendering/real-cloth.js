@@ -46,7 +46,8 @@
   // The trunk is a chain of flat ellipses, and the limbs are cones: lists of numbers,
   // so that the shape between two frames is only a mix of both.
   const SLICES = 9;
-  function bodyOf(m, thick = 0) {
+  // hips is how much further it stays away from the hips, for a cloak that is worn over a wide skirt of plates.
+  function bodyOf(m, thick = 0, hips = 0) {
     const { size, arms, legs, palms } = m, h = size.height, slices = [], cones = [];
     const [low, high] = NV.realTrunk.ends(size);
     for (let i = 0; i < SLICES; i++) {
@@ -58,7 +59,7 @@
         width = Math.max(width, w);
       }
       const at = m.fall(m.lean([0, 0, z])), front = unit(sub(m.fall(m.lean([1, 0, z])), at)), right = unit(sub(m.fall(m.lean([0, 1, z])), at));
-      slices.push(...at, ...front, ...right, depth + GAP + thick, width + GAP + thick);
+      slices.push(...at, ...front, ...right, depth + GAP + thick + hips * step(0.6, 0.3, t), width + GAP + thick + hips * step(0.6, 0.3, t));
     }
     const cone = (a, b, ra, rb) => cones.push(...m.fall(a), ...m.fall(b), ra + GAP + thick, rb + GAP + thick);
     const arm = (t) => curve(size.limbs.arm, t) * curve(size.build.arm, t) * h, leg = (t) => curve(size.limbs.leg, t) * curve(size.drapeBuild.leg, t) * h;
@@ -68,7 +69,7 @@
       cone(thickest, arms[s].elbow, arm(0.3), arm(1));
       cone(arms[s].elbow, arms[s].wrist, arm(1.2), arm(1.8));
       cone(arms[s].wrist, add(arms[s].wrist, palms[s].along, 0.05 * h), arm(1.9), 1);
-      cone(legs[s].hip, legs[s].knee, leg(0.3), leg(1));
+      cone(legs[s].hip, legs[s].knee, leg(0.3) + hips, leg(1));
       cone(legs[s].knee, legs[s].ankle, leg(1.3), leg(1.85));
     }
     const chin = h - size.head;
@@ -83,9 +84,10 @@
 
   // ---- The cloth ----
   // How long the cloth is below the shoulders. A long cloak ends below the knee, and
-  // two thirds of the shin are visible. A short one ends at the top of the thigh.
+  // two thirds of the shin are visible. A short one ends at the top of the thigh. A number
+  // is the share of the shin that is visible below any other one.
   function lengthOf({ size }, long) {
-    const end = long ? size.ankle + size.shin * 0.64 : size.hip - size.thigh * 0.34;
+    const end = long ? size.ankle + size.shin * (long === true ? 0.64 : long) : size.hip - size.thigh * 0.34;
     return size.neck - end + 0.02 * size.height;
   }
   // Everything that stays the same while the cloth moves.
@@ -283,7 +285,7 @@
     const falling = STAYS.includes(figure.animation) || Boolean(after), swinging = air in WIND, cloak = cloakOf(figure), rise = loop ? cloak.low : Math.max(cloak.low, 0.78);
     const frames = Array.from({ length: FRAME_COUNT }, (_, frame) => {
       const m = new NV.RealFigure({ ...figure, ...(frame < EARLIER ? { animation: after, frame } : { frame: frame - EARLIER }) }, true);
-      return { m, bent: step(0.5, 1.2, m.pose.lean), top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m, cloak.thick), swinging };
+      return { m, bent: step(0.5, 1.2, m.pose.lean), top: Float64Array.from(edgeOf(m).flat()), ...bodyOf(m, cloak.thick, cloak.hips), swinging };
     });
     // The size of a cloak depends on the body only, and not on what the hands hold.
     const cloth = clothFor(new NV.RealFigure({ ...figure, animation: "standing", frame: 0, layers: [] }, true), cloak);

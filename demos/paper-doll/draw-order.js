@@ -1,0 +1,111 @@
+// The draw order of the paper doll: one list for each of the 8 Facings, from back to front. Pure data.
+//
+// Every step stands for pictures that always stay together, in the order of STEPS. A picture that must not cover
+// something has a hole there. The holes are made when the picture is painted, and only depend on the body:
+//   - cloak, hair, headgear and held items have two pictures: "behind" is whole, and the one in front has a hole
+//     wherever the body is closer
+//   - a thing at the waist has a hole where an arm is closer. Legs and clothes never make a hole in it
+((NV) => {
+  const STEPS = {
+    behind: ["the pictures behind the body, in the order of BEHIND"],
+    body: ["body", "underwear", "head", "beard", "socks and stockings", "trousers", "leg mail", "leg plate", "shoes and boots", "arms"],
+    torso: ["shirt or dress and its trim", "mail", "coat or plate", "sleeves in front of a breastplate", "plates on the arms"],
+    belt: ["the belt of the things at the waist"],
+    waist: ["the thing at the waist and its fittings"],
+    necklace: ["necklace"],
+    cloak: ["cloak or robe", "emblem", "round shoulder plates"],
+    head: ["mask", "hair", "headgear and its decoration"],
+    offHand: ["held item of the Off hand"],
+    mainHand: ["held item of the Main hand"],
+  };
+
+  // The thing at the waist hangs at the left hip. So it is before the clothes where the left side can be seen, and
+  // behind the body everywhere else. The hand that is closer comes last.
+  const STANDING = [
+    /* 0 south-east */ ["behind", "waist", "body", "torso", "belt", "necklace", "cloak", "head", "offHand", "mainHand"],
+    /* 1 south      */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "offHand", "mainHand"],
+    /* 2 south-west */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
+    /* 3 west       */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
+    /* 4 north-west */ ["behind", "necklace", "body", "torso", "belt", "waist", "cloak", "head", "mainHand", "offHand"],
+    /* 5 north      */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "mainHand", "offHand"],
+    /* 6 north-east */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "offHand", "mainHand"],
+    /* 7 east       */ ["behind", "waist", "body", "torso", "belt", "necklace", "cloak", "head", "offHand", "mainHand"],
+  ];
+  // On its back, the front of a character can be seen in every Facing.
+  const ON_ITS_BACK = [
+    /* 0 south-east */ ["behind", "waist", "body", "torso", "belt", "necklace", "cloak", "head", "offHand", "mainHand"],
+    /* 1 south      */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "offHand", "mainHand"],
+    /* 2 south-west */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
+    /* 3 west       */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
+    /* 4 north-west */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
+    /* 5 north      */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
+    /* 6 north-east */ ["behind", "waist", "body", "torso", "belt", "necklace", "cloak", "head", "offHand", "mainHand"],
+    /* 7 east       */ ["behind", "waist", "body", "torso", "belt", "necklace", "cloak", "head", "offHand", "mainHand"],
+  ];
+  // On its front, the back can be seen in every Facing.
+  const ON_ITS_FRONT = [
+    /* 0 south-east */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "offHand", "mainHand"],
+    /* 1 south      */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "offHand", "mainHand"],
+    /* 2 south-west */ ["behind", "necklace", "body", "torso", "belt", "waist", "cloak", "head", "mainHand", "offHand"],
+    /* 3 west       */ ["behind", "necklace", "body", "torso", "belt", "waist", "cloak", "head", "mainHand", "offHand"],
+    /* 4 north-west */ ["behind", "necklace", "body", "torso", "belt", "waist", "cloak", "head", "mainHand", "offHand"],
+    /* 5 north      */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "mainHand", "offHand"],
+    /* 6 north-east */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "offHand", "mainHand"],
+    /* 7 east       */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "offHand", "mainHand"],
+  ];
+  // What is behind the body, from back to front. Where the front of a character can be seen, the cloak is behind the hair, and
+  // where its back can be seen, it is before it. HELD_BELOW_CLOAK says which held items come before all of them, and the
+  // others come after them.
+  const CLOAK_FIRST = ["cloak", "headgear", "hair"], CLOAK_LAST = ["headgear", "hair", "cloak"];
+  const BEHIND = {
+    standing: [CLOAK_FIRST, CLOAK_FIRST, CLOAK_FIRST, CLOAK_FIRST, CLOAK_LAST, CLOAK_LAST, CLOAK_LAST, CLOAK_FIRST],
+    onItsBack: Array(8).fill(CLOAK_FIRST),
+    onItsFront: Array(8).fill(CLOAK_LAST),
+  };
+  // Where a helmet that hides the hair before the head shows only the picture of the hair behind the body.
+  const ONLY_HAIR_BEHIND = { standing: [0, 1, 2], onItsBack: [0, 1, 2], onItsFront: [] };
+
+  // Where a cloak or robe hides the thing at the waist completely, so that it is not drawn at all.
+  const HIDDEN_BY_CLOAK = { standing: [5, 6], onItsBack: [], onItsFront: [0, 1, 5, 6, 7] };
+  // Where the thing at the waist has a hole behind a cloak or robe: when the cloak covers its middle, the lower end must
+  // not come out again, so it is not drawn. Where the cloak does not cover it, it is whole, and lies on the leg.
+  // This hole depends on both pictures, so it is made when they are shown.
+  const HOLE_BEHIND_CLOAK = { standing: [1, 2, 3, 4], onItsBack: [], onItsFront: [] };
+
+  // Where a held item has a hole behind a cloak or robe: a small piece of it that comes out in the middle of the cloak, away
+  // from the rest of the item, is not drawn. This hole depends on both pictures, so it is made when they are shown.
+  const HELD_HOLE_BEHIND_CLOAK = { standing: [0, 1, 2, 3, 4, 5, 6, 7], onItsBack: [0, 1, 2, 3, 4, 5, 6, 7], onItsFront: [0, 1, 2, 3, 4, 5, 6, 7] };
+
+  // Where a cloak or robe lies over the item in the hand that is farther away, so that this item comes just before the cloak.
+  // The item in the hand that is closer stays before the cloak.
+  const HELD_BELOW_CLOAK = { mainHand: [3, 4, 5], offHand: [5, 6, 7] };
+
+  // The hole in a robe beside the body, for each Facing: how far the robe may be behind the edge of the body and is still
+  // drawn. Clothes are wider than the body there. From the side and from behind, the robe is before all of them.
+  const ROBE_ROOM = [5, 5, 5, 9, 9, 9, 9, 9];
+
+  const ORDERS = { standing: STANDING, onItsBack: ON_ITS_BACK, onItsFront: ON_ITS_FRONT }, LYING = 0.8;
+  // fall is how far the body has fallen, in radians: to its back, or to its front when it is negative. turned is how far
+  // the body is turned to the right, as in Bow Shoot: then the Facing of the body counts.
+  const placeOf = (facing, { fall = 0, turned = 0 }) => {
+    const way = fall > LYING ? "onItsBack" : fall < -LYING ? "onItsFront" : "standing", own = (facing + Math.round(turned / (Math.PI / 4)) + 8) % 8;
+    return { way, own };
+  };
+  function drawOrder(facing, stance = {}) {
+    const { way, own } = placeOf(facing, stance);
+    const order = ORDERS[way][own].filter((step) => !(step === "waist" && stance.cloak && HIDDEN_BY_CLOAK[way].includes(own)));
+    if (!stance.cloak) return order;
+    const below = (step) => HELD_BELOW_CLOAK[step]?.includes(own);
+    return order.flatMap((step) => (step === "cloak" ? [...order.filter(below), step] : below(step) ? [] : [step]));
+  }
+  const holeBehindCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return HOLE_BEHIND_CLOAK[way].includes(own); };
+  const heldHoleBehindCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return HELD_HOLE_BEHIND_CLOAK[way].includes(own); };
+  // The hole in the front picture of a held item beside the body, for each Facing: up to this distance from the body, it is
+  // only drawn where it is closer than the body. A wide cloak covers it there. Without a cloak nothing is missing, because
+  // the picture behind the body is whole.
+  const HELD_ROOM = { standing: [5, 5, 5, 16, 16, 16, 16, 16], onItsBack: Array(8).fill(5), onItsFront: Array(8).fill(16) };
+  const heldRoom = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return HELD_ROOM[way][own]; };
+  const behindOrder = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); const hands = ["mainHand", "offHand"], below = (hand) => HELD_BELOW_CLOAK[hand].includes(own); return [...hands.filter(below), ...BEHIND[way][own], ...hands.filter((hand) => !below(hand))]; };
+  const onlyHairBehind = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return ONLY_HAIR_BEHIND[way].includes(own); };
+  Object.assign(NV, { heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, HOLE_BEHIND_CLOAK, holeBehindCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
+})((globalThis.NV ??= {}));

@@ -219,12 +219,14 @@
       });
       return { shape, share: 0.16 };
     };
+    // Loose pieces with weight are drawn back to where they hang, so that a leg does not throw them up.
+    const weight = (i) => skirt.heavy ? { shape: hanging(frames[i]).shape, share: skirt.heavy } : null;
     if (loop) {
       const turns = Math.max(2, Math.ceil(1.3 / seconds));
-      for (let i = 0; i < turns * FRAME_COUNT; i++) go(i % FRAME_COUNT, (i + 1) % FRAME_COUNT, time);
+      for (let i = 0; i < turns * FRAME_COUNT; i++) go(i % FRAME_COUNT, (i + 1) % FRAME_COUNT, time, SLOWING, weight((i + 1) % FRAME_COUNT));
       for (let i = 0; i < FRAME_COUNT; i++) {
         shapes.push(state.x.slice());
-        go(i, (i + 1) % FRAME_COUNT, time);
+        go(i, (i + 1) % FRAME_COUNT, time, SLOWING, weight((i + 1) % FRAME_COUNT));
       }
       // What is still different after one turn is shared by all frames.
       const missing = state.x.map((value, k) => shapes[0][k] - value);
@@ -234,7 +236,7 @@
       for (let i = 0; i < FRAME_COUNT; i++) {
         shapes.push(state.x.slice());
         if (settle && i < LAST) go(i, i + 1, time, SLOWING, hanging(frames[i + 1]));
-        else if (i < ENDING) go(i, i + 1, time);
+        else if (i < ENDING) go(i, i + 1, time, SLOWING, STAYS.includes(figure.animation) ? null : weight(i + 1));
         else if (i < LAST) go(i, i + 1, time * 2.5, 5, { shape: shapes[0], share: 0.1 * step(ENDING, LAST, i + 1) });
       }
     }
