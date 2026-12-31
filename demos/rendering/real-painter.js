@@ -116,6 +116,9 @@
       const parts = named ? new Uint8Array(n) : null, arms = surfaces.some((s) => s.arm) ? new Uint8Array(n) : null;
       let part = 0, onArm = 0;
       const corners = new Int32Array(n * 3), shares = new Float32Array(n * 2), fines = new Uint8Array(n);
+      // 1 where the inner side of a cloak or robe is seen. In these surfaces, it is the second half of every ring.
+      const inner = surfaces.some((s) => s.lift) ? new Uint8Array(n) : null;
+      let onInner = 0;
       const triangle = (p, q, r, fine) => {
         const px = points[p] - box.left, qx = points[q] - box.left, rx = points[r] - box.left;
         const x0 = Math.max(0, Math.ceil((px < qx ? (px < rx ? px : rx) : qx < rx ? qx : rx) - 0.5)), x1 = Math.min(width - 1, Math.floor((px > qx ? (px > rx ? px : rx) : qx > rx ? qx : rx) - 0.5));
@@ -136,6 +139,7 @@
             depth[at] = d;
             if (parts) parts[at] = part;
             if (arms) arms[at] = onArm;
+            if (inner) inner[at] = onInner;
             corners[at * 3] = p;
             corners[at * 3 + 1] = q;
             corners[at * 3 + 2] = r;
@@ -144,12 +148,13 @@
             fines[at] = fine;
           }
       };
-      for (const { start, rings, sides, fine, part: name = 0, arm } of surfaces) {
+      for (const { start, rings, sides, fine, part: name = 0, arm, lift } of surfaces) {
         part = name;
         onArm = arm ? 1 : 0;
         for (let i = 0; i < rings; i++)
           for (let k = 0; k < sides; k++) {
             const first = start + i * sides, a = (first + k) * NUMBERS, b = (first + ((k + 1) % sides)) * NUMBERS, c = a + sides * NUMBERS, d = b + sides * NUMBERS;
+            onInner = lift && k >= sides / 2 ? 1 : 0;
             triangle(a, b, c, fine ? 1 : 0);
             triangle(b, d, c, fine ? 1 : 0);
           }
@@ -178,7 +183,7 @@
           for (let c = 3; c < 7; c++) data[at * SIZE + c] = u * values[p + 3 + c] + v * values[q + 3 + c] + w * values[r + 3 + c];
         }
       };
-      return { depth, data, parts, arms, recolour };
+      return { depth, data, parts, arms, inner, recolour };
     }
 
     // The 25 pixels around a pixel, up to this distance: [right, down, right, ...].
@@ -535,28 +540,19 @@
       // where an arm is closer. The hole is a little wider than the arm, because of the sleeve.
       const cloaked = only("cloak").length > 0, order = NV.drawOrder(facing, { ...model.stance, cloak: cloaked });
       const arm = only("waist").length ? closest([{ place: { x: 0, y: 0, w, h }, pixels: rasterize(model.surfaces.filter((s) => s.arm && s.part === 0), { points: shape.points, box: { left: box.left, top: box.top } }, width, height) }]) : null, [armHole] = arm ? widened(arm, width, height, [0.7 * unitSize]) : [];
-      // What a cloak has covered does not come out again behind it. The cloak can divide the thing into pieces, and only
-      // the piece with its upper end is drawn, or one that is more than half of the thing. The others are a hole.
-      const hole = new Uint8Array(n);
-      if (cloaked && only("waist").length && NV.holeBehindCloak(facing, model.stance)) {
-        const piece = new Int32Array(n), sizes = [0], tops = [Infinity], queue = [];
-        let all = 0, first = Infinity, last = 0;
-        for (let at = 0; at < n; at++) if (waist[at] !== EMPTY) { all++; const y = Math.floor(at / width); first = Math.min(first, y); last = y; }
-        const open = (at) => waist[at] !== EMPTY && !piece[at] && !(cloak[at] !== EMPTY && FRONT.cloak(cloak[at], at));
-        for (let from = 0; from < n; from++) {
-          if (!open(from)) continue;
-          const number = sizes.push(0) - 1;
-          tops.push(Math.floor(from / width));
-          piece[from] = number;
-          queue.push(from);
-          while (queue.length) {
-            const at = queue.pop(), x = at % width;
-            sizes[number]++;
-            for (const to of [x ? at - 1 : -1, x < width - 1 ? at + 1 : -1, at - width, at + width]) if (to >= 0 && to < n && open(to)) { piece[to] = number; queue.push(to); }
-          }
+      // The part of a cloak in front of a thing at the waist. The outer side of the cloth always covers the thing, and the
+      // inner side only where it is closer. The thing does not come out again at the back of the cloak: the front is on
+      // the left in these Facings, so in every row, it has a hole to the right of this part. A little cloth does not count.
+      const hole = new Uint8Array(n), covers = new Uint8Array(n), inCloak = cloaked && only("waist").length > 0 && NV.waistInCloak(facing, model.stance);
+      const [nearWaist] = inCloak ? widened(waist, width, height, [10 * unitSize]) : [];
+      const overWaist = (part) => (d, to, at) => nearWaist[to] !== EMPTY && FRONT.cloak(d, to) && d >= cloak[to] - 0.9 && (!part.pixels.inner?.[at] || d >= nearWaist[to]);
+      if (inCloak) {
+        for (const part of only("cloak")) {
+          const { pixels: { depth }, place } = part, test = overWaist(part);
+          for (let y = 0, at = 0; y < place.h * smooth; y++)
+            for (let x = 0, to = (y + place.y * smooth) * width + place.x * smooth; x < place.w * smooth; x++, at++, to++) if (depth[at] !== EMPTY && test(depth[at], to, at)) covers[to] = 1;
         }
-        const upper = first + 0.12 * (last - first), kept = sizes.map((size, i) => size > 0.5 * all || (tops[i] <= upper && size > 0.04 * all));
-        for (let at = 0; at < n; at++) if (piece[at] && !kept[piece[at]]) hole[at] = 1;
+        for (let row = 0; row < n; row += width) for (let x = 0, covered = 0; x < width; x++) covers[row + x] ? covered++ : covered > unitSize && (hole[row + x] = 1);
       }
       // A small piece of a held item in the middle of the cloak, away from the rest of the item, is a hole too.
       const heldHole = { mainHand: null, offHand: null };
@@ -610,6 +606,7 @@
           return;
         }
         plated = ["plate", "shoulders", "extra"].includes(kind);
+        if (kind === "shoulders" && model.shoulderPlates === "hidden") return;
         if (!plated) {
           if (kind === "worn" && arms) sleeves.push(part);
           // What is behind headgear is not drawn on it. A circlet is so thin that the hair is before its other side, too.
@@ -618,8 +615,8 @@
           // A cloak can have several pictures, and one can be behind another one.
           if (kind === "cloak" && only("cloak").length > 1) add(part, (d, at) => FRONT.cloak(d, at) && d >= cloak[at] - 0.9);
           else add(part, other ? (d, at) => FRONT.hair(d, at) && d >= other[at] - 0.35 && d >= masked[at] - 2 : FRONT[kind]);
-          // The plates on the shoulders lie on the cloak, where no sleeve covers them.
-          if (kind === "cloak") for (const plates of above) add(plates, (d, to) => d >= body[to] && d >= plate[to] && !sleeves.some((inner) => inFront(inner, to)));
+          // The plates on the shoulders lie on the cloak, where no sleeve covers them. Some cloaks and robes lie over them.
+          if (kind === "cloak" && !model.shoulderPlates) for (const plates of above) add(plates, (d, to) => d >= body[to] && d >= plate[to] && !sleeves.some((inner) => inFront(inner, to)));
           return;
         }
         add(part, (d, at) => d >= body[at] && d >= plate[at]);
@@ -640,6 +637,7 @@
         necklace: () => { for (const part of only("necklace")) add(part, (d, at) => d >= body[at] && d >= necklace[at]); },
         belt: () => parts.forEach((part, i) => part.kind === "belt" && draw(part, i)),
         cloak: () => parts.forEach((part, i) => part.kind === "cloak" && draw(part, i)),
+        cloakOver: () => { if (inCloak) for (const part of only("cloak")) add(part, overWaist(part)); },
       };
       for (const step of order) steps[step]?.();
       // From front to back: only what no other picture covers needs light.

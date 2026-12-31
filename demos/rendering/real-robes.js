@@ -112,14 +112,14 @@
   // How much a torn edge is shorter at x, in pixels.
   const rags = (x, much) => much * (0.25 * NV.realGarments.cloud(x * 0.9, 3) + 0.5 * NV.realGarments.cloud(x * 2.1, 9) ** 2 + 2.4 * step(0.6, 0.85, NV.realGarments.cloud(x * 0.42, 17)) * NV.realGarments.cloud(x * 2.6, 23));
   // The colour of old cloth at a place, in pixels. low is how far it is from the lower edge.
-  function old(color, x, y, low, light) {
+  function old(color, x, y, low, light, accent = lighter(color)) {
     const { cloud } = NV.realGarments, rubbed = step(0.55, 0.9, cloud(x * 0.16 + 11, y * 0.1)), stain = step(0.55, 0.95, cloud(x * 0.4 + 3, y * 0.24 + 8)), mud = step(9, 0, low) * (0.35 + 0.65 * cloud(x * 0.6, y * 0.35 + 5));
-    return mix(mix(mix(mix(color, BLACK, 0.14), lighter(color), Math.min(1, light)), [0.62, 0.58, 0.52], 0.14 * rubbed), rgb("#17110d"), Math.min(0.85, 0.35 * stain + 0.7 * mud));
+    return mix(mix(mix(mix(color, BLACK, 0.14), accent, Math.min(1, light)), [0.62, 0.58, 0.52], 0.14 * rubbed), rgb("#17110d"), Math.min(0.85, 0.35 * stain + 0.7 * mud));
   }
   // The whole robe, or with to only its upper part. trim(x, y, low, side) gives how light a place is: x goes from the middle of
   // the back to both sides, y down, low is the distance to the lower edge, and side the one to the closer front edge.
   const HEMS = { long: 0.06, calf: 0.62, short: -0.8 };
-  function drape(m, color, length, { to = 1, off = 0, trim, tear = 1, seed = 0, cut: shape = () => 0 }) {
+  function drape(m, color, length, { to = 1, off = 0, trim, tear = 1, seed = 0, accent, lining = null, shade = null, cut: shape = () => 0 }) {
     const c = NV.robeOf(m.figure, `robe-${length}`, { hem: HEMS[length], near: 0.42, far: 0.98, flare: 0.3, room: 1.15 }), { rows, columns } = c, long = c.length * to, at = NV.smoothGrid(c), FINER = 4, across = (columns - 1) * FINER + 1, down = Math.round((rows - 1) * 3 * to), grid = [], h = m.size.height;
     const half = 0.62 * h, pixel = (i) => (i / (across - 1) - 0.5) * 2 * half, cut = Array.from({ length: across }, (_, i) => long - rags(pixel(i) + seed * 13, tear) - shape(pixel(i)));
     for (let j = 0; j <= down; j++) for (let i = 0; i < across; i++) grid.push(at(i / FINER, ((j / down) * cut[i] / c.length) * (rows - 1)));
@@ -129,10 +129,13 @@
       const far = [0]; for (let i = 1; i < across; i++) far.push(far[i - 1] + Math.hypot(...sub(get(i, j), get(i - 1, j))));
       for (let k = 0; k < s.sides; k++) {
         const inner = k >= across, i = inner ? s.sides - 1 - k : k, p = get(i, j), n = unit(cross(sub(get(i, j + 1), get(i, j - 1)), sub(get(i + 1, j), get(i - 1, j)))).map((v) => (inner ? -v : v)), y = (j / down) * cut[i], x = pixel(i), side = Math.min(far[i], far[across - 1] - far[i]);
-        const c1 = old(color, x, y + seed * 31, long - y, trim(x, y, cut[i] - y, side));
-        s.points.push(add(p, n, 0.13 + (inner ? -off : off)));
+        const c1 = old(color, x, y + seed * 31, long - y, trim(x, y, cut[i] - y, side), accent);
+        if (shade && !inner) c1.forEach((v, q) => (c1[q] = v * (1 - shade(x, y, cut[i] - y, side))));
+        // An upper piece keeps its distance along a smooth direction, and lies close to the others at the neck.
+        const even = off >= 1 ? unit(cross(sub(get(i, j + 5), get(i, j - 5)), sub(get(i + 8, j), get(i - 8, j)))) : inner ? n.map((v) => -v) : n;
+        s.points.push(add(add(p, n, 0.13), even, off >= 1 ? off * (0.25 + 0.75 * step(0, 5, y)) : off));
         s.normals.push(n);
-        s.colors.push(inner ? mix(c1, BLACK, 0.55) : c1);
+        s.colors.push(!inner ? c1 : lining ? mix(old(lining, x + 40, y, long - y, 0), BLACK, 0.12) : mix(c1, BLACK, 0.55));
         s.shines.push(0);
         s.places.push(x, y);
       }
@@ -142,7 +145,21 @@
   // Stitched patches: a darker piece of cloth with a pale thread around it.
   const patch = (x, y, px, py, w, h, turn = 0.2) => { const a = (x - px) * Math.cos(turn) + (y - py) * Math.sin(turn), b = (y - py) * Math.cos(turn) - (x - px) * Math.sin(turn), d = Math.max(Math.abs(a) - w, Math.abs(b) - h); return d < 0 && d > -0.3 && Math.abs(every(a + b, 0.9)) < 0.28 ? 0.7 : 0; };
 
+  // Clothes of high vampires have a black ground, and white edges, patterns and lining, in one picture with one tint. So the tint
+  // colours the patterns, and the ground stays black in every tint.
+  const GROUND = 0.17, onBlack = (tint) => { const c = rgb(tint); return [c.map((v) => v * GROUND), c]; };
+  const hexOf = (c) => "#" + c.map((v) => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, "0")).join("");
+  // The fleece of a sheep: small round curls in rows that are not quite straight. Between them it is dark.
+  const curls = (x, y) => { const H = 2.3, row = Math.floor(y / H), q = x / 2.5 + 0.5 * (row % 2) + 0.5 * chance(row, 3), n = Math.floor(q), u = q - n - 0.5 + 0.3 * (chance(n, row) - 0.5), v = y / H - row - 0.5 + 0.3 * (chance(n, row + 9) - 0.5), d = Math.hypot(u, v), a = Math.atan2(v, u); return Math.min(0.62, 0.42 * step(0.36, 0.62, d) + 0.24 * step(0.2, 0.9, Math.sin(d * 15 + a + 6 * chance(n, row))) * step(0.52, 0.36, d) + 0.16 * chance(n + 5, row)); };
+
   const robes = {
+    // White wool with trim of pale gold, in one picture with one tint. A piece of curly fleece lies over the shoulders.
+    bishop: () => (m, tint) => {
+      const c = rgb(tint), wool = c, accent = c.map((v, i) => v * [0.95, 0.78, 0.48][i]), band = (d, along) => Math.max(0.9 * line(d, 0.55, 0.45), 0.8 * line(d, 4.3, 0.3), d > 1.2 && d < 3.9 ? 0.35 + 0.6 * Math.max(line(every(along, 4.6), 0, 0.3) * step(1.25, 1.1, Math.abs(d - 2.5)), line(d - 2.35, 0, 0.3) * step(0.95, 0.8, Math.abs(every(along, 4.6)))) : 0);
+      const weave = (x, y) => 0.1 * NV.realGarments.cloud(x * 1.4, y * 1.1) + 0.12 * step(0.5, 0.9, NV.realGarments.cloud(x * 0.5 + 9, y * 0.12));
+      drape(m, wool, "long", { tear: 1.1, accent, lining: mix(c, BLACK, 0.55), shade: weave, trim: (x, y, low, side) => (side < 4.8 ? band(side, y) : Math.max(band(low - 4.5, x), 0.8 * line(low, 0.6, 0.5))) });
+      drape(m, wool, "long", { to: 0.27, off: 1, tear: 0.9, seed: 8, accent, lining: mix(c, BLACK, 0.55), shade: (x, y, low, side) => (side < 1.3 ? 0 : curls(x, y)), trim: (x, y, low, side) => 0.9 * line(side, 0.6, 0.5) });
+    },
     // One layer, with a rough sewn edge.
     apprentice: (length) => (m, tint) => {
       const seam = (side) => Math.max(0.5 * line(side, 0.35, 0.4), Math.abs(side - 1.2) < 0.14 ? 0.55 : 0);
@@ -202,12 +219,26 @@
       drape(m, c, "calf", { tear: 0.8, cut: wing(12.4, 6), trim: (x, y, low, side) => (side < 3.3 ? edge(side, y) : edge(low, x)) });
       drape(m, mix(c, BLACK, 0.2), "calf", { to: 0.36, off: 0.45, tear: 0.5, seed: 6, cut: wing(9.6, 4), trim: (x, y, low, side) => Math.max(0.8 * line(low, 0.45, 0.38), 0.8 * line(side, 0.45, 0.38)) });
     },
+    // Black, with worn edges. Its lower edge has the shape of wings.
+    "high-vampire": () => (m, tint) => {
+      const [c, accent] = onBlack(tint), wing = (x) => 5.5 * (1 - Math.abs(every(x, 12.4) / 6.2) ** 2.4);
+      drape(m, c, "calf", { tear: 0.7, cut: wing, accent, trim: (x, y, low, side) => Math.max(0.85 * line(side, 0.6, 0.5), 0.85 * line(low, 0.7, 0.55), 0.35 * line(every(x + 6.2, 12.4), 0, 0.14) * step(30, 6, low)) });
+    },
+    // The same black, with a lining in the tint and two pieces over the shoulders. The upper one has the colours the other way
+    // round: it looks like the skin of a wing, with black bones.
+    "high-vampire-count": () => (m, tint) => {
+      const [c, accent] = onBlack(tint), wing = (n, high) => (x) => high * (1 - Math.abs((2 * every(x, n)) / n) ** 2.4), edge = (d) => Math.max(0.9 * line(d, 0.6, 0.5), 0.7 * line(d, 2, 0.17));
+      drape(m, c, "calf", { tear: 0.8, cut: wing(12.4, 6), accent, lining: accent, trim: (x, y, low, side) => Math.max(edge(side), edge(low), 0.4 * line(every(x + 6.2, 12.4), 0, 0.16) * step(16, 4, low)) });
+      drape(m, mix(c, BLACK, 0.15), "calf", { to: 0.38, off: 0.45, tear: 0.5, seed: 6, cut: wing(9.6, 4), accent, lining: accent, trim: (x, y, low, side) => Math.max(0.9 * line(low, 0.55, 0.45), 0.6 * line(low, 1.9, 0.16), 0.9 * line(side, 0.55, 0.45)) });
+      const N = 8.2, bone = (x, y, low) => { const q = every(x, N), r = every(x + N / 2, N); return Math.max(line(r, 0, 0.3), line(Math.abs(q) - 0.055 * y, 0.35, 0.16) * step(2, 5, y), line(low, 0.35, 0.35), line(low, 1.5, 0.14)); };
+      drape(m, mix(c, BLACK, 0.1), "calf", { to: 0.27, off: 1, tear: 0.35, seed: 9, cut: wing(N, 4.2), accent, lining: accent, trim: (x, y, low, side) => 0.85 * (1 - 0.95 * Math.max(bone(x, y, low), line(side, 0.4, 0.4), line(side, 1.7, 0.15))) });
+    },
   };
 
   // ---- Coats ----
   // Thin cloth close to the body, with many folds. It is open below the neck, crosses on the chest, and ends above the knee.
-  function coat(m, tint, { long = 0.66, flare = 0.42, pleats = 13, deep = 0.3, sleeve = 1.9, folds = 1.7, trim, upperTrim, sleeveTrim = none, tear = 0.06, neckline = V_NECK(m) }) {
-    const c = rgb(tint), light = lighter(c), start = m.surfaces.length;
+  function coat(m, tint, { long = 0.66, flare = 0.42, pleats = 13, deep = 0.3, sleeve = 1.9, folds = 1.7, trim, upperTrim, sleeveTrim = none, tear = 0.06, neckline = V_NECK(m), accent }) {
+    const c = rgb(tint), light = accent ?? lighter(c), start = m.surfaces.length;
     upper(m, tint, tint, { sleeve, loose: 0.3, folds, slope: 1.9, neckline, look: (x, y, v, a) => {
       const fold = Math.sin(x * 1.5 + 0.9 * Math.sin(y * 0.6)) * step(0.35, 0.95, v), [w, k = light] = [upperTrim(x, y, v, a)].flat(0).length ? [upperTrim(x, y, v, a)] : [0];
       return w > 0.02 ? [w, k, 0.1] : [0.3 * step(0.1, -1, fold), BLACK, 0.13 * fold];
@@ -225,6 +256,22 @@
     return found;
   }
   const coats = {
+    // The long coat of a priest: narrow, down to the ankles, with a row of small buttons, a pale collar and a sash.
+    priest: (m, tint) => {
+      const buttons = (x, y) => Math.max(Math.hypot(x, every(y, 1.9)) < 0.42 ? 0.95 : 0, 0.5 * line(x, 0.85, 0.13)), pale = hexOf(mix(rgb(tint), [0.78, 0.74, 0.66], 0.8));
+      const found = coat(m, tint, { long: 1.42, flare: 0.3, pleats: 13, deep: 0.26, tear: 0.03, neckline: () => 0.94, upperTrim: (x, y, v, a) => (Math.abs(a) < 1.4 ? buttons(x, y) : 0), trim: (x, y, low, a) => Math.max(Math.abs(a) < 1 ? buttons(x, y) : 0, 0.5 * line(low, 0.9, 0.2)), sleeveTrim: (x, y) => Math.max(0.6 * line(y, -0.5, 0.25), 0.5 * line(y, -3.2, 0.14)) });
+      collar(m, tint, pale, { high: () => 0.036, flare: 0.002, edge: 0.42, inner: dark(tint, 0.4) });
+      belt(m, dark(tint, 0.42), 0.062, 0.2, { look: (x, y) => [0.35 * step(0, 1, Math.sin(y * 7 + x * 0.2)), BLACK] });
+      cord(m, dark(tint, 0.3), found, 0.42, 0.42);
+    },
+    // Fine white wool. A stole of pale gold with crosses hangs from the neck to the hem, in one picture with the cloth.
+    bishop: (m, tint) => {
+      const c = rgb(tint), accent = c.map((v, i) => v * [0.95, 0.78, 0.48][i]), IN = 1.5, OUT = 4.3, mid = (IN + OUT) / 2;
+      const stole = (X, y) => { const x = Math.abs(X); if (x < IN || x > OUT) return 0; const q = every(y, 6.4), p = x - mid; return Math.max(line(x, IN + 0.18, 0.2), line(x, OUT - 0.18, 0.2), (Math.abs(p) < 0.24 && Math.abs(q) < 1.25) || (Math.abs(q + 0.3) < 0.24 && Math.abs(p) < 0.8) ? 0.15 : 0.78); };
+      const found = coat(m, tint, { long: 1.42, flare: 0.36, pleats: 15, deep: 0.26, tear: 0.03, accent, neckline: () => 0.94, upperTrim: (x, y, v, a) => (Math.abs(a) < 1.4 ? stole(x, y - 12) : 0), trim: (x, y, low, a) => Math.max(Math.abs(a) < 1.2 && low > 5 ? stole(x, y) : 0, 0.85 * line(low, 1.1, 0.5), 0.7 * line(low, 3.2, 0.2), low > 1.5 && low < 3 ? 0.7 * diamonds(x, low - 2.2, 2.6) : 0), sleeveTrim: (x, y) => Math.max(0.85 * line(y, -0.8, 0.5), 0.7 * line(y, -2.6, 0.2)) });
+      collar(m, tint, hexOf(accent), { high: () => 0.034, flare: 0.002, edge: 0.45, inner: dark(tint, 0.4) });
+      cord(m, dark(hexOf(accent), 0.25), found, 0.02, 0.5);
+    },
     // Wrapped over the chest, and tied with an old cord.
     apprentice: (m, tint) => {
       const lap = (x, y) => Math.max(0.5 * line(x * 0.92 + (y - 7.2) * 0.42, 0, 0.32), patch(x, y, -3.4, 8.4, 1.3, 1.1));
@@ -290,6 +337,20 @@
       coat(m, tint, { long: 0.78, flare: 0.48, pleats: 17, tear: 0.06, upperTrim: (x, y, v, a) => (Math.abs(a) < 1.5 ? chest(x, y) : 0), trim: (x, y, low) => Math.max(0.7 * line(Math.abs(x), 0.4 + 0.2 * y, 0.26), 0.65 * line(low, 0.7, 0.25), low > 1 && low < 3 ? 0.6 * diamonds(x, low - 1.95, 2.8) : 0), sleeveTrim: (x, y) => Math.max(0.7 * line(y, -0.5, 0.3), y < -0.9 && y > -3 ? 0.6 * diamonds(x, y + 1.9, 2.4) : 0) });
       collar(m, tint, "#" + lighter(rgb(tint)).map((v) => Math.round(Math.min(1, v) * 200).toString(16).padStart(2, "0")).join(""), { high: (x) => 0.07 * step(0.3, 1.5, x), flare: 0.024, inner: dark(tint, 0.5), open: 0.55, edge: 0.1 });
       belt(m, dark(tint, 0.4), 0.055, 0.2);
+    },
+    // Black and narrow, with a stand-up collar, two rows of worn hooks and seams in the tint.
+    "high-vampire": (m, tint) => {
+      const [c, accent] = onBlack(tint), black = hexOf(c), hooks = (x, y) => Math.max(Math.abs(Math.abs(x) - 1.7 - 0.09 * Math.max(0, y)) < 0.45 && Math.abs(every(y, 1.7)) < 0.4 ? 0.95 : 0, 0.8 * line(x, 0.5, 0.18));
+      coat(m, black, { long: 0.7, flare: 0.4, pleats: 15, tear: 0.07, accent, upperTrim: (x, y, v, a) => (Math.abs(a) < 1.5 ? hooks(x, y) : 0), trim: (x, y, low) => Math.max(0.85 * line(Math.abs(x), 0.3 + 0.16 * y, 0.3), 0.85 * line(low, 0.8, 0.45)), sleeveTrim: (x, y) => 0.85 * line(y, -0.6, 0.45) });
+      collar(m, black, hexOf(accent), { high: (x) => 0.05 * step(0.3, 1.5, x), flare: 0.012, inner: dark(black, 0.3), open: 0.55, edge: 0.1 });
+      belt(m, dark(black, 0.3), 0.045, 0.15);
+    },
+    // The front, a wide opening in the skirt and broad cuffs have the tint. The laces are black.
+    "high-vampire-count": (m, tint) => {
+      const [c, accent] = onBlack(tint), black = hexOf(c), chest = (x, y) => { const d = Math.abs(x) - 1.5 - 0.16 * Math.max(0, 10 - y); return d < 0 ? 0.92 * (1 - 0.85 * line(Math.abs(every(y, 1.9)) * 1.5, Math.abs(x), 0.2)) : 0.75 * line(d, 0.9, 0.18); };
+      coat(m, black, { long: 0.78, flare: 0.48, pleats: 17, tear: 0.06, accent, upperTrim: (x, y, v, a) => (Math.abs(a) < 1.5 ? chest(x, y) : 0), trim: (x, y, low) => { const d = Math.abs(x) - 0.9 - 0.2 * y; return Math.max(d < 0 ? 0.88 : 0.7 * line(d, 1, 0.18), 0.85 * line(low, 0.8, 0.45)); }, sleeveTrim: (x, y) => (y > -2.6 ? 0.88 : 0.7 * line(y, -3.3, 0.18)) });
+      collar(m, black, hexOf(accent), { high: (x) => 0.07 * step(0.3, 1.5, x), flare: 0.024, inner: hexOf(accent), open: 0.55, edge: 0.1 });
+      belt(m, dark(black, 0.3), 0.055, 0.2);
     },
     // Old leather with sewn seams.
     leather: (m, tint) => {

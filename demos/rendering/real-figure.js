@@ -87,7 +87,8 @@
       this.arms = {};
       this.palms = {};
       for (const s of [1, -1]) {
-        const hip = [pose.shift[0], size.hipWidth * s + pose.shift[1], size.hip - pose.drop + pose.lift], foot = add(pose.feet[s], [0, 0, pose.lift]);
+        const { turn: hips, sink } = pose.hips ?? { turn: 0, sink: 0 };
+        const hip = [pose.shift[0] - size.hipWidth * s * Math.sin(hips), size.hipWidth * s * Math.cos(hips) + pose.shift[1], size.hip - pose.drop + pose.lift + sink * s], foot = add(pose.feet[s], [0, 0, pose.lift]);
         const leg = middleJoint(hip, foot, size.thigh, size.shin, bend(pose.knees?.[s] ?? [1, 0.12 * s, 0], [0.1, s, 0]));
         // front is where the knee points, when this is not simply to the front.
         this.legs[s] = { hip, knee: leg.joint, ankle: leg.end, front: pose.knees?.[s] };
@@ -121,6 +122,18 @@
       const wanted = unit(add(forearm, way, -dot(forearm, way))), MOST = 0.75;
       const angle = Math.acos(Math.min(1, Math.max(-1, dot(forearm, wanted)))), part = Math.min(1, MOST / Math.max(angle, 1e-6));
       let along = unit(mix(forearm, wanted, part)), thumb = unit(add(way, along, -dot(way, along))), palm = cross(along, thumb).map((v) => v * s);
+      // In a blow the edge goes first: down, and in the plane of the way. The hand turns around the thing in it, and lies more
+      // along it when the wrist would bend too far.
+      const share = pose.edge?.[s] ?? 0;
+      if (share) {
+        const down = cross(unit(add([0, 1, 0], way, -way[1])), way), natural = Math.acos(Math.min(1, dot(along, way)));
+        const turned = (open) => add(way.map((v) => v * Math.cos(open)), down, Math.sin(open));
+        let open = natural;
+        while (open > 0.45 && Math.acos(Math.min(1, dot(forearm, turned(open)))) > 1) open -= 0.03;
+        along = unit(mix(along, turned(open), share));
+        thumb = unit(add(way, along, -dot(way, along)));
+        palm = cross(along, thumb).map((v) => v * s);
+      }
       // A hand that holds nothing turns its palm to the body.
       const free = pose.free[s];
       if (free) {
@@ -179,7 +192,7 @@
     // hip and 1 at the shoulders. The hands always turn with the shoulders.
     lean([f, r, z], turned = step(0.1, 0.9, (z - this.size.hip) / (this.size.shoulder - this.size.hip))) {
       const { lean, side, twist, shift, drop, lift } = this.pose, { hip } = this.size;
-      const [front, right] = turn([f, r, 0], twist * turned), h = z - hip;
+      const [front, right] = turn([f, r, 0], twist * turned + (this.pose.hips?.turn ?? 0) * (1 - turned)), h = z - hip;
       const across = right * Math.cos(side) + h * Math.sin(side), up = h * Math.cos(side) - right * Math.sin(side);
       return [front * Math.cos(lean) + up * Math.sin(lean) + shift[0], across + shift[1], hip + up * Math.cos(lean) - front * Math.sin(lean) - drop + lift];
     }

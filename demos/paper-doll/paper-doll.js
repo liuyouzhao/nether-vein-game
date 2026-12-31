@@ -78,7 +78,11 @@
       "legs",
       "feet",
       "torso",
+      "gauntlets",
+      "waist",
+      "neck",
       ...(cloakInFront ? ["back"] : []),
+      "face",
       "head",
       ...held("front"),
     ];

@@ -19,10 +19,12 @@
       button:disabled { color: #6f687a; background: #211e2a; border-color: #342f3f; cursor: not-allowed; }
       :focus-visible { outline: 2px solid #edc891; }
       .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-      .choice { display: grid; grid-template-columns: 82px minmax(0, 1fr) 90px 12px; gap: 6px; align-items: center; margin-top: 5px; }
+      .choice { display: grid; grid-template-columns: 88px minmax(0, 1fr) 90px 24px; gap: 6px; align-items: center; margin-top: 5px; }
       .choice select { width: 100%; min-width: 0; }
       .choice .wide { grid-column: 2 / -1; }
-      .swatch { height: 20px; border: 1px solid #51495f; }
+      .swatch { width: 100%; height: 24px; padding: 0; border: 1px solid #51495f; background: none; cursor: pointer; }
+      .choice .part { padding-left: 12px; color: #a89d8f; }
+      .choice .part + select { grid-column: 2 / 4; }
       .choice .note { grid-column: 2 / -1; margin: 0; }
       label { display: flex; gap: 8px; align-items: center; }
       input[type="range"] { flex: 1; accent-color: #edc891; min-width: 60px; }
@@ -44,7 +46,12 @@
     <main>
       <section>
         <h1>Paper Doll Viewer</h1>
-        <p class="note">Everything here is shown from finished sheets.</p>
+        <div class="row">
+          <button id="save">Save</button>
+          <button id="load">Load</button>
+          <input id="file" type="file" accept=".json,application/json" hidden />
+        </div>
+        <p class="note" id="file-text" role="status"></p>
         <h2>Body</h2>
         <div id="body"></div>
         <h2>Weapons</h2>
@@ -76,12 +83,14 @@
 
     <script src="paper-doll/animations.js"></script>
     <script src="paper-doll/equipment.js"></script>
+    <script src="paper-doll/draw-order.js"></script>
+    <script src="paper-doll/hidden-parts.js"></script>
     <script src="paper-doll/paper-doll.js"></script>
     <script src="rendering/render-system.js"></script>
     <script src="rendering/sheet-adapter.js"></script>
     <script src="sheets/index.js"></script>
     <script>
-      const { ANIMATIONS, BEARDS, EQUIPMENT, FACINGS, HAIRSTYLES, SLOTS, PaperDoll, RenderSystem, SheetAdapter, canPlay, compose, frameAt, framesOf, loadSheets, playOf, secondsOf, sheetOf, sheetsOf, useSheetSize } = NV;
+      const { ANIMATIONS, BEARDS, EQUIPMENT, FACINGS, HAIRSTYLES, SLOTS, PaperDoll, RenderSystem, SheetAdapter, canPlay, compose, frameAt, framesOf, heldLike, hiddenParts, loadSheets, playOf, secondsOf, sheetOf, sheetsOf, trembleAt, useSheetSize } = NV;
       const $ = (id) => document.getElementById(id);
       const NONE = "none";
 
@@ -91,41 +100,57 @@
       const FACES = { "face-1": "Face 1", "face-2": "Face 2" };
       const SKINS = { "#f3d9c4": "Pale", "#f0c8a2": "Fair", "#e8b991": "Light", "#d3a277": "Olive", "#c98f67": "Tan", "#96603f": "Brown", "#6b432e": "Dark Brown", "#4a2f23": "Deep" };
       const HAIR_COLOURS = { "#5b3a26": "Brown", "#1f1b1d": "Black", "#3b271d": "Dark Brown", "#7d3b22": "Auburn", "#b5572f": "Red", "#c9a05c": "Blond", "#8b8783": "Grey", "#d9d5cf": "White" };
-      const METALS = { "#8b8e94": "Iron", "#5b5e64": "Dark Iron", "#b4b9c2": "Steel", "#7a5a44": "Rusty", "#94713f": "Bronze", "#c29a45": "Gold", "#3a3b42": "Black" };
+      const METALS = { "#8b8e94": "Iron", "#5b5e64": "Dark Iron", "#b4b9c2": "Steel", "#7a5a44": "Rusty", "#94713f": "Bronze", "#c29a45": "Gold", "#3a3b42": "Black", "#dfe3e6": "Silver", "#cfe0ee": "Mithril" };
+      const WOODS = { "#6a4a32": "Brown", "#3f2c20": "Dark", "#8a6a48": "Light", "#4a3426": "Leather", "#7a2a26": "Red", "#2a2628": "Black", "#cfc6b0": "Bone" };
+      const STONES = { "#7a2430": "Red", "#4f7a4a": "Green", "#3f6a9a": "Blue", "#7a4a9a": "Violet", "#c8a04a": "Amber", "#d8d2c6": "White" };
       const CLOTH = { "#b8a888": "Linen", "#cfc7b4": "White", "#7a5a40": "Brown", "#8a4a36": "Rust", "#8a2f34": "Red", "#d8b020": "Yellow", "#56603f": "Green", "#4a5a70": "Blue", "#77736c": "Grey", "#35323a": "Black" };
       const LEATHER = { "#5a4836": "Brown", "#6e4e34": "Leather", "#5c5a55": "Grey", "#454b35": "Green", "#3c4860": "Blue", "#2e2b31": "Black", "#9a8b70": "Linen" };
       const SOCKS = { "#2a2628": "Black", "#e8e4dc": "White", "#b98a68": "Skin", "#4a3a34": "Brown", "#77736c": "Grey", "#7a2c30": "Red", "#34405c": "Blue" };
       const CLOAKS = { "#6e2a24": "Red", "#7a4a2a": "Rust", "#4a3a2e": "Brown", "#39452f": "Green", "#2c3c52": "Blue", "#443050": "Purple", "#5a5753": "Grey", "#25232a": "Black", "#8d8882": "Grey Wolf", "#cfc8bb": "White Wolf", "#7a5436": "Brown Bear", "#37302d": "Black Bear" };
       const UNDERWEAR = { "#e6e2da": "White", "#2e2b31": "Black", "#77736c": "Grey", "#c99f80": "Skin", "#8a2f34": "Red", "#4a5a70": "Blue" };
       const EMBLEMS = { "#d8c9a4": "Bone", "#b8893a": "Gold", "#8a2f28": "Red", "#4a6a8a": "Blue", "#1c1a1e": "Black", [NONE]: "None" };
-      const SIZES = { 130: "130 px", 180: "180 px", 233: "233 px" }, ZOOMS = { pixels: "Pixel for pixel", same: "Same size" };
+      const SIZES = { 180: "180 px", 233: "233 px, only Idle Peace facing south" }, ZOOMS = { pixels: "Pixel for pixel", same: "Same size" };
 
       // Everything that can be worn: one row for every Layer of a slot. What is in a list comes from
       // EQUIPMENT and from the sheets, so new equipment is here as soon as it has sheets.
       const ROWS = [
+        { slot: "mainHand", layer: "gem", name: "Gem", tints: STONES },
         { slot: "head", layer: "headgear", name: "Headgear", tints: METALS },
-        { slot: "torso", layer: "robe", name: "Robe", tints: CLOTH },
-        { slot: "torso", layer: "plate", name: "Plate", tints: METALS },
+        { slot: "head", layer: "decoration", name: "Decoration", tints: METALS },
+        { slot: "face", layer: "mask", name: "Mask", tints: METALS },
+        { slot: "neck", layer: "necklace", name: "Necklace", tints: STONES },
+        { slot: "back", layer: "cloak", name: "Cloak, robe", tints: CLOAKS },
+        { slot: "torso", layer: "plate", name: "Coat, plate", tints: METALS },
         { slot: "torso", layer: "mail", name: "Mail", tints: METALS },
         { slot: "torso", layer: "shirt", name: "Shirt, dress", tints: CLOTH },
+        { slot: "gauntlets", layer: "gauntlets", name: "Gauntlets", tints: METALS },
+        { slot: "waist", layer: "belt", name: "Belt", tints: WOODS },
+        { slot: "waist", layer: "hanging", name: "At the waist", tints: STONES },
         { slot: "legs", layer: "plate", name: "Leg plate", tints: METALS },
         { slot: "legs", layer: "mail", name: "Leg mail", tints: METALS },
         { slot: "legs", layer: "shorts", name: "Trousers", tints: LEATHER },
         { slot: "legs", layer: "stockings", name: "Socks", tints: SOCKS },
         { slot: "feet", layer: "footwear", name: "Footwear", tints: LEATHER },
-        { slot: "back", layer: "cloak", name: "Cloak", tints: CLOAKS },
       ].map((row) => ({ ...row, key: row.slot + "-" + row.layer }));
+      // These begin with a colour of cloth or leather, and not with the first one of their row.
+      const isCloth = (id) => /-coat$|-hat$|-hood$|-veil$|-mitre$|headscarf|eye-patch|antler|cloth-|plague|leather|samurai-(gauntlets|boots)/.test(id);
+      const ALL_TINTS = { ...METALS, ...CLOTH, ...WOODS, ...STONES };
       const HANDS = { mainHand: "Main hand", offHand: "Off hand" };
-      // With one of these, the other hand is empty.
-      const NEEDS_BOTH_HANDS = ["two-handed-sword", "bow"];
+      // The groups of weapons in a list, by the item that they are held like.
+      const HELD_GROUPS = { "One-handed": ["sword"], Magic: ["staff", "wand"], "Two-handed": ["two-handed-sword"], Bows: ["bow"], Shields: ["shield"], Arrows: ["arrow"] };
+      // With one of these, the other hand is empty. Only an arrow goes together with a bow.
+      const needsBothHands = (id, hand) => ["two-handed-sword", "bow"].includes(heldLike(id, hand));
       // An Animation for two-handed weapons has no button. It takes the place of its other one.
       const REPLACING = Object.values(ANIMATIONS).map(({ twoHanded }) => twoHanded);
       const BUTTONS = Object.keys(ANIMATIONS).filter((id) => !REPLACING.includes(id));
-      const STAGE = 4.4, BREAK = 0.8;
+      const STAGE = 4.4;
 
       const has = (id, type) => {
-        const { slots, body_type } = EQUIPMENT[id], figure = { facing: 1, animation: "idlePeace", frame: 0 };
-        return (!body_type || body_type === type) && sheetsOf(compose(new PaperDoll({ type, skin: "#e8b991" }).wear(slots.at(-1), id, "#888888"), figure)).some(({ art }) => art === id);
+        const { slots, body_type, art = id, fits } = EQUIPMENT[id], figure = { facing: 1, animation: "idlePeace", frame: 0 };
+        if (body_type && body_type !== type) return false;
+        const doll = new PaperDoll({ type, skin: "#e8b991" }).wear(slots.at(-1), id, "#888888");
+        if (fits) doll.wear(slots.at(-1), fits[0], "#888888");
+        return sheetsOf(compose(doll, figure)).some((sheet) => sheet.art === art);
       };
       const known = {};
       function choicesOf(slot, layer, type) {
@@ -135,51 +160,80 @@
         ]));
       }
 
-      // look is what must be loaded before it can be shown. The rest changes at once.
+      // look is what must be loaded before it can be shown. The rest changes at once. tints are the colours of rows and hands
+      // that were chosen, and partTints those of other pictures of an item.
       let look = {
         type: "male", build: "standard", face: "face-1", hairstyle: "short-hair", beard: NONE, skin: "#e8b991", hair: "#5b3a26", underwear: "#e6e2da", emblem: "#d8c9a4",
-        mainHand: "sword", offHand: "shield", button: "idlePeace", size: "180", worn: { "torso-shirt": "shirt", "legs-shorts": "trousers" },
-        tints: Object.fromEntries(ROWS.map(({ key, tints }) => [key, Object.keys(tints)[0]])),
+        mainHand: "knight-sword", offHand: "large-round-wooden-shield", button: "idlePeace", size: "180",
+        worn: { "torso-shirt": "shirt", "legs-shorts": "trousers", "feet-footwear": "ranger-boots", "back-cloak": "cloak", "waist-hanging": "quiver", "head-headgear": "nasal-helmet" },
+        tints: {}, partTints: {},
       };
+      // The colour of a row or a hand: the chosen one, or the usual one for this item.
+      const SHIELD_OF_WOOD = /wooden-shield$|^shield$/, OF_WOOD = /^staff$|^wooden-wand$|^bow$|^short-bow$/;
+      const USUAL = { quiver: "#5a4030", pouch: "#5a4030", skull: "#cfc6b0", urn: "#77736c", lantern: "#8b8e94", "large-cross": "#8b8e94", "holy-water": "#a8c0c8", "preserved-head": "#a08468", "simple-magic-book": "#5a4030", "solemn-magic-book": "#3a3b42", "forbidden-magic-book": "#2f2430", "cross-necklace": "#b4b9c2", "pentagram-necklace": "#b4b9c2", "skull-necklace": "#cfc6b0", "leaf-necklace": "#4f7a4a", "wolf-head": "#5a5753", "bear-head": "#4a3a2e", "skull-helmet": "#cfc6b0", "plague-mask": "#35323a", "nun-veil": "#25232a", "samurai-helmet": "#3a3b42", "knight-helmet-extra": "#7a2a26",
+        "wolf-tooth-necklace": "#cfc6b0", "sword-necklace": "#b4b9c2", "crescent-necklace": "#b4b9c2", "triangle-necklace": "#b4b9c2", "eagle-necklace": "#b4b9c2", "rune-necklace": "#77736c", "ring-necklace": "#c29a45", "horn-necklace": "#5a4c3c", "hexagram-necklace": "#b4b9c2", "bat-necklace": "#5b5e64",
+        "pentagram-staff": "#b4b9c2", "great-cross-staff": "#c8b070", "bone-hand-staff": "#cbbf9f", "horned-skull-staff": "#8b8e94", "twisted-root-staff": "#6b4a2e", "crystal-gem": "#7a5ac8", "orb-gem": "#b02a2a", "skull-gem": "#cbbf9f",
+        "goat-skull-helmet": "#cbbf9f", "leather-helmet": "#6b4a30", "bishop-crown": "#b8a468", "bishop-mitre": "#d8cdb0", "straw-hat": "#a88c58", "inquisitor-hat": "#35302e", headscarf: "#6e2a24", "antler-headdress": "#5a4030", "eye-patch": "#3a2c22", "demon-mask": "#7a1f1a",
+        "bishop-robe": "#d8d0c0", "bishop-coat": "#d8d0c0", "priest-coat": "#2e2a2a", "high-vampire-robe": "#7a1a1c", "high-vampire-coat": "#7a1a1c", "high-vampire-count-robe": "#7a1a1c", "high-vampire-count-coat": "#7a1a1c" };
+      const usualTint = (id, tints) => (id in USUAL ? USUAL[id] : SHIELD_OF_WOOD.test(id) || OF_WOOD.test(id) ? "#6a4a32" : isCloth(id) ? "#7a5a40" : id.startsWith("samurai-armour") ? "#3a3b42" : Object.keys(tints)[0]);
+      const tintOf = (l, key, id, tints) => l.tints[key] ?? usualTint(id, tints);
       const show = { facing: 1, frame: 0, seconds: 0, playing: true, speed: 1, play: null, zoom: "same" };
       const views = Object.fromEntries(["stage", "facings", "frames"].map((id) => [id, new RenderSystem(new SheetAdapter($(id)))]));
 
       // ---- The character ----
       const holding = ({ mainHand, offHand }) => ({ mainHand: mainHand === NONE ? null : mainHand, offHand: offHand === NONE ? null : offHand });
+      // What the hands hold, for the rules of the Animations. An arrow is no weapon.
+      const heldAs = (l) => Object.fromEntries(Object.entries(holding(l)).map(([hand, id]) => [hand, id === "arrow" || !id ? null : heldLike(id, hand)]));
       function animationOf(button, held) {
         const { twoHanded } = ANIMATIONS[button];
         return twoHanded && canPlay(twoHanded, held) ? twoHanded : button;
       }
       // Why an Animation cannot be played, or nothing when it can.
       function missing(l, button) {
-        const held = holding(l), animation = animationOf(button, held);
+        const held = heldAs(l), animation = animationOf(button, held);
+        if (l.size !== "180" && button !== "idlePeace") return "Only in 180 px";
         if (!canPlay(animation, held)) return "Not with these weapons";
-        return sheetOf(`body/${l.type}-${l.build}/${animation}`) ? "" : "It has no sheets yet";
+        // The size of this look counts, and not the one that is still shown.
+        useSheetSize(l.size);
+        const sheet = sheetOf(`body/${l.type}-${l.build}/${animation}`);
+        useSheetSize(look.size);
+        return sheet ? "" : "It has no sheets yet";
       }
-      function dollOf({ type, build, face, skin, underwear, hairstyle, beard, hair, worn, tints, emblem, ...hands }) {
+      function dollOf({ type, build, face, skin, underwear, hairstyle, beard, hair, worn, tints, partTints, emblem, ...hands }) {
         const doll = new PaperDoll({ type, build, face, skin, underwear });
         for (const id of [hairstyle, beard]) if (id !== NONE) doll.wear("head", id, hair);
-        for (const { key, slot } of ROWS) if (key in worn) doll.wear(slot, worn[key], tints[key]);
-        for (const [hand, id] of Object.entries(holding(hands))) if (id) doll.wear(hand, id);
+        for (const { key, slot, tints: usual } of ROWS) if (key in worn) doll.wear(slot, worn[key], tintOf({ tints }, key, worn[key], usual), partTints);
+        for (const [hand, id] of Object.entries(holding(hands))) if (id) doll.wear(hand, id, tintOf({ tints }, hand, id, METALS), partTints);
         if (emblem !== NONE) doll.emblem = { id: "wolf", tint: emblem };
         return doll;
       }
-      const figureOf = (l) => compose(dollOf(l), { facing: show.facing, animation: animationOf(l.button, holding(l)), frame: 0 });
+      const figureOf = (l) => compose(dollOf(l), { facing: show.facing, animation: animationOf(l.button, heldAs(l)), frame: 0 });
       let figure = null;
 
       // ---- Changes ----
       // The new look is shown when its sheets are loaded. Only the last choice counts.
       let wanted = 0, latest = look;
       async function change(next) {
-        const mine = ++wanted, l = { ...latest, ...next, worn: { ...latest.worn, ...next.worn }, tints: { ...latest.tints, ...next.tints } };
+        const mine = ++wanted, l = { ...latest, ...next, worn: { ...latest.worn, ...next.worn }, tints: { ...latest.tints, ...next.tints }, partTints: { ...latest.partTints, ...next.partTints } };
+        // Another item begins with its usual colour.
+        for (const key of Object.keys({ ...next.worn, ...(next.mainHand && { mainHand: 1 }), ...(next.offHand && { offHand: 1 }) })) delete l.tints[key];
         // Men and women have different Builds, Hairstyles and equipment.
         if (!(l.build in BUILDS[l.type])) l.build = "standard";
         if (l.hairstyle !== NONE && !(l.hairstyle in HAIRSTYLES[l.type])) l.hairstyle = Object.keys(HAIRSTYLES[l.type])[0];
         if (l.type === "female") l.beard = NONE;
         for (const { key, slot, layer } of ROWS) if (l.worn[key] === NONE || !(l.worn[key] in choicesOf(slot, layer, l.type))) delete l.worn[key];
+        // A decoration only fits some headgear. The first one that is chosen comes with a headgear that it fits.
+        const decoration = l.worn["head-decoration"];
+        if (decoration && !EQUIPMENT[decoration].fits.includes(l.worn["head-headgear"])) next.worn?.["head-decoration"] ? (l.worn["head-headgear"] = EQUIPMENT[decoration].fits[0]) : delete l.worn["head-decoration"];
+        // The same for a gem and its staff. Another staff has no gem.
+        const gem = l.worn["mainHand-gem"];
+        if (gem && !EQUIPMENT[gem].fits.includes(l.mainHand)) next.worn?.["mainHand-gem"] ? ((l.mainHand = EQUIPMENT[gem].fits[0]), delete l.tints.mainHand) : delete l.worn["mainHand-gem"];
         // The hand that was changed last keeps its weapon.
         const [last, other] = next.offHand ? ["offHand", "mainHand"] : ["mainHand", "offHand"];
-        if (l[last] !== NONE && [l[last], l[other]].some((id) => NEEDS_BOTH_HANDS.includes(id))) l[other] = NONE;
+        const withBow = (l.mainHand === "arrow" || l.mainHand === NONE) && l.offHand !== NONE && heldLike(l.offHand, "offHand") === "bow";
+        if (l.mainHand === "arrow" && !withBow) next.offHand ? (l.mainHand = NONE) : (l.offHand = "bow");
+        else if (!withBow && l[last] !== NONE && [[last, l[last]], [other, l[other]]].some(([hand, id]) => id !== NONE && needsBothHands(id, hand))) l[other] = NONE;
+        if (l.size !== "180") show.facing = 1;
         if (missing(l, l.button)) l.button = "idlePeace";
         latest = l;
         showChoices();
@@ -199,6 +253,48 @@
       const failed = () => ($("loading").hidden = false, message("A sheet could not be loaded. " + HELP));
       const choose = (next) => change(next).catch(failed);
 
+      // ---- Files ----
+      // A file has everything that makes the character, but not the Animation and the size of the sheets.
+      const FILE = "nether-vein-paper-doll", tell = (text) => ($("file-text").textContent = text);
+      function save() {
+        const { button, size, ...character } = latest, name = `paper-doll-${latest.type}-${latest.build}.json`;
+        const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify({ file: FILE, version: 1, ...character }, null, 2)], { type: "application/json" })), download: name });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        tell("Saved as " + name);
+      }
+      // What does not exist any more is left out, and the names of it are shown.
+      async function load(file) {
+        let saved;
+        try { saved = JSON.parse(await file.text()); } catch {}
+        if (saved?.file !== FILE || !(saved.type in TYPES)) return tell(file.name + " is not a saved paper doll.");
+        const { type } = saved, lost = [], isColour = (value) => /^#[0-9a-f]{6}$/i.test(value);
+        const pick = (key, choices, other) => (Object.hasOwn(choices, saved[key]) ? saved[key] : (saved[key] !== undefined && lost.push(saved[key]), other));
+        const paint = (key) => (isColour(saved[key]) || (key === "emblem" && saved[key] === NONE) ? saved[key] : latest[key]);
+        const colours = (list) => Object.fromEntries(Object.entries(list ?? {}).filter(([, value]) => isColour(value)));
+        const worn = Object.entries(saved.worn ?? {}).filter(([key, id]) => {
+          const row = ROWS.find((r) => r.key === key), fits = row && Object.hasOwn(choicesOf(row.slot, row.layer, type), id);
+          if (!fits) lost.push(id);
+          return fits;
+        });
+        latest = {
+          ...latest, type, build: pick("build", BUILDS[type], "standard"), face: pick("face", FACES, "face-1"),
+          hairstyle: pick("hairstyle", { ...HAIRSTYLES[type], [NONE]: "" }, NONE), beard: pick("beard", { ...BEARDS, [NONE]: "" }, NONE),
+          ...Object.fromEntries(["skin", "hair", "underwear", "emblem"].map((key) => [key, paint(key)])),
+          ...Object.fromEntries(Object.keys(HANDS).map((hand) => [hand, pick(hand, choicesOf(hand, "held", type), NONE)])),
+          worn: Object.fromEntries(worn), tints: colours(saved.tints), partTints: colours(saved.partTints),
+        };
+        tell(`Loaded ${file.name}.` + (lost.length ? " Not available: " + lost.join(", ") : ""));
+        return choose({});
+      }
+      $("save").onclick = save;
+      $("load").onclick = () => $("file").click();
+      $("file").onchange = async (e) => {
+        const [file] = e.target.files;
+        if (file) await load(file);
+        e.target.value = ""; // The same file can be chosen again.
+      };
+
       // ---- Controls ----
       function el(tag, props = {}, ...children) {
         const e = Object.assign(document.createElement(tag), props);
@@ -211,12 +307,25 @@
         return e;
       }
       const choice = (name, choices, value, action) => el("div", { className: "choice" }, el("span", { textContent: name }), dropdown(name, choices, value, action, { className: "wide" }));
-      const colour = (name, tints, value, action) => {
-        const swatch = el("span", { className: "swatch" });
-        swatch.style.background = value === NONE ? "none" : value;
-        return [dropdown(name + ", colour", tints, value, action), swatch];
+      const colour = (name, tints, value, action, usual) => {
+        // Any other colour can be chosen with the small field.
+        const all = value in tints ? tints : { ...tints, [value]: value === usual ? "Usual" : "Own colour" };
+        return [dropdown(name + ", colour", all, value, action), ...(value === NONE ? [] : [el("input", { type: "color", className: "swatch", value, ariaLabel: name + ", own colour", onchange: (e) => action(e.target.value) })])];
       };
       const withColour = (name, choices, value, action, colours) => el("div", { className: "choice" }, el("span", { textContent: name }), dropdown(name, choices, value, action, { className: colours.length ? "" : "wide" }), ...colours);
+      // The other pictures of an item, each with its colour.
+      const partsOf = (name, id) => (EQUIPMENT[id]?.extra_images ?? []).filter(({ fixed, above_cloak }) => !fixed && !above_cloak).map((image) => {
+        const value = latest.partTints[image.art] ?? image.tint;
+        return el("div", { className: "choice" }, el("span", { className: "part", textContent: image.name }), ...colour(`${name}, ${image.name}`, ALL_TINTS, value, (tint) => choose({ partTints: { [image.art]: tint } }), image.tint));
+      });
+      // A list with a heading for every group of weapons.
+      function grouped(select, hand) {
+        for (const [name, likes] of Object.entries(HELD_GROUPS)) {
+          const options = [...select.options].filter(({ value }) => value !== NONE && likes.includes(heldLike(value, hand)));
+          if (options.length) select.append(el("optgroup", { label: name }, ...options));
+        }
+        return select;
+      }
       // The lists are made again, because they depend on the body type. The one in use keeps the focus.
       function fill(id, ...children) {
         const focused = $(id).contains(document.activeElement) ? document.activeElement.ariaLabel : null;
@@ -234,14 +343,21 @@
           ...(type === "male" ? [choice("Beard", { [NONE]: "None", ...BEARDS }, l.beard, one("beard"))] : []),
           choice("Skin", SKINS, l.skin, one("skin")),
           choice("Underwear", UNDERWEAR, l.underwear, one("underwear")));
-        fill("weapons", ...Object.entries(HANDS).map(([hand, name]) => choice(name, choicesOf(hand, "held", type), l[hand], one(hand))));
-        fill("equipment", ...ROWS.flatMap(({ key, slot, layer, name, tints }) => {
-          const choices = choicesOf(slot, layer, type), id = l.worn[key] ?? NONE;
+        const covered = hiddenParts([...Object.values(l.worn)], l.hairstyle);
+        const rowsOf = (inHand) => ROWS.filter(({ slot }) => slot in HANDS === inHand).flatMap(({ key, slot, layer, name, tints }) => {
+          const choices = choicesOf(slot, layer, type), id = l.worn[key] ?? NONE, palette = isCloth(id) ? { ...CLOTH, ...CLOAKS } : tints;
           if (Object.keys(choices).length < 2) return [];
-          const row = withColour(name, choices, id, (value) => choose({ worn: { [key]: value } }), id === NONE ? [] : colour(name, tints, l.tints[key], (tint) => choose({ tints: { [key]: tint } })));
+          const row = withColour(name, choices, id, (value) => choose({ worn: { [key]: value } }), id === NONE ? [] : colour(name, palette, tintOf(l, key, id, tints), (tint) => choose({ tints: { [key]: tint } }), usualTint(id, tints)));
+          if (key === "face-mask" && id !== NONE && covered.mask) row.append(el("p", { className: "note", textContent: "Hidden by the headgear" }));
           if (hidden[key]) row.append(el("p", { className: "note", textContent: "Hidden by " + EQUIPMENT[hidden[key]].name }));
-          return EQUIPMENT[id]?.shows_emblem ? [row, choice("Emblem", EMBLEMS, l.emblem, one("emblem"))] : [row];
-        }));
+          return [row, ...partsOf(name, id), ...(EQUIPMENT[id]?.shows_emblem ? [choice("Emblem", EMBLEMS, l.emblem, one("emblem"))] : [])];
+        });
+        fill("weapons", ...Object.entries(HANDS).flatMap(([hand, name]) => {
+          const id = l[hand], row = withColour(name, choicesOf(hand, "held", type), id, one(hand), id === NONE || EQUIPMENT[id].fixed ? [] : colour(name, { ...METALS, ...WOODS }, tintOf(l, hand, id, METALS), (tint) => choose({ tints: { [hand]: tint } }), usualTint(id, METALS)));
+          grouped(row.querySelector("select"), hand).value = id;
+          return [row, ...partsOf(name, id)];
+        }), ...rowsOf(true));
+        fill("equipment", ...rowsOf(false));
         fill("animations", ...BUTTONS.map((id) => el("button", { textContent: ANIMATIONS[id].name, className: id === l.button ? "on" : "", disabled: missing(l, id) !== "", title: missing(l, id), onclick: () => choose({ button: id }) })));
       }
       function showPlays() {
@@ -260,7 +376,7 @@
       $("frame").oninput = (e) => chooseFrame(+e.target.value);
       $("speed").oninput = (e) => (show.speed = +e.target.value);
       const clicked = (e, count) => Math.min(count - 1, Math.floor((e.offsetX / e.target.clientWidth) * count));
-      $("facings").onclick = (e) => (show.facing = clicked(e, FACINGS.length));
+      $("facings").onclick = (e) => (show.facing = look.size === "180" ? clicked(e, FACINGS.length) : 1);
       $("frames").onclick = (e) => chooseFrame(clicked(e, framesOf(figure.animation)));
       for (const [id, text] of Object.entries(SIZES)) $("size").append(new Option(text, id, false, id === look.size));
       for (const [id, text] of Object.entries(ZOOMS)) $("zoom").append(new Option(text, id, false, id === show.zoom));
@@ -288,13 +404,13 @@
         last = now;
         if (show.playing) {
           show.seconds += dt * show.speed;
-          // An Animation that does not loop starts again after a short break.
-          if (!ANIMATIONS[animation].loop && show.seconds > secondsOf(animation, show.play) + BREAK) show.seconds = 0;
+          // Every Animation starts again at once.
+          show.seconds %= secondsOf(animation, show.play);
           show.frame = frameAt(animation, show.seconds, show.play);
         }
         // Pixel for pixel, one pixel of a sheet is one pixel of the canvas.
-        const exact = show.zoom === "pixels";
-        drawRow("stage", 1, exact ? NV.SHEETS.sizes[look.size].scale : STAGE, 0.73, (i, at) => seen(show.facing, show.frame, at), undefined, exact ? 1 : undefined);
+        const exact = show.zoom === "pixels", tremble = show.playing ? trembleAt(animation, show.seconds, show.play) / NV.SHEETS.sizes[look.size].scale : 0;
+        drawRow("stage", 1, exact ? NV.SHEETS.sizes[look.size].scale : STAGE, 0.73, (i, at) => seen(show.facing, show.frame, { ...at, x: at.x + tremble }), undefined, exact ? 1 : undefined);
         drawRow("facings", FACINGS.length, 1.25, 0.68, (facing, at) => seen(facing, show.frame, at), show.facing);
         drawRow("frames", count, 0.95, 0.7, (frame, at) => seen(show.facing, frame, at), show.frame);
         $("play").textContent = show.playing ? "Pause" : "Play";

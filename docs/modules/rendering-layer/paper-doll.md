@@ -23,16 +23,16 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 | Legs | plate, mail, shorts, stockings |
 | Feet | footwear |
 | Back | cloak or robe |
-| Main hand | weapon |
+| Main hand | gem, weapon |
 | Off hand | weapon or shield |
 
 - The body is always drawn. Underwear is not equipment: it is a picture of its own over the body, and players can dye it.
 - Some equipment has `body_type: "female"`. Only female characters can wear it.
 - Hair is a replaceable part of the body.
-- There are three shirts for everybody, and all are outside the trousers. The Long-Sleeved Shirt and the Short-Sleeved Shirt reach the top of the thigh. The Cropped Shirt has almost no sleeves and ends just below the waist.
+- All shirts are outside the trousers. The Long-Sleeved Shirt reaches the top of the thigh. The Cropped Shirt has almost no sleeves and ends just below the waist. The Short-Sleeved Shirt is as long as the Long-Sleeved Shirt, and only for men.
 - Only for women, on the same Layer as the shirts: Short Shirt, Battle Dress, Strapped Bodysuit, Short Dress and Slit Dress. Mail and plate can be worn over them.
 - Long Socks and Sheer Stockings are on the innermost Layer of the legs, so trousers and shoes go over them. Long Socks end below the knee of a woman, and above the ankle of a man. Only women wear Sheer Stockings. They have an `opacity`, so the skin shows through.
-- On a male body, the Mail Shirt is as long as the Long-Sleeved Shirt. On a female body, it ends below the chest and has short sleeves. Mail leggings are very tight.
+- On a male body, the Mail Shirt is as long as the Long-Sleeved Shirt. On a female body, it ends below the chest and has short sleeves. Both cover the collarbones and have a short collar around the neck. Mail leggings are very tight.
 - The Breastplate has no arms. Full Plate is the same breastplate with round shoulders and plates on the upper arms, and the forearms stay free. Both exist without a skirt and with a skirt of plates, and for women also with only the front of the skirt. Each of these is its own equipment.
 - The Curved Breastplate, the Chest Plate and the Left Chest Plate cover only the chest. Leather straps hold them, and always have the same colour.
 - The Open Helmet and the Full Helmet have the same shape for everybody. They are drawn after the hair, so long hair can be seen below them.
@@ -40,9 +40,10 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - Shorts and Trousers are on the same Layer, so only one of them can be worn.
 - Every picture has a tint, except for small fittings, strings and arrows, which are `fixed` in `equipment.js`. Who can dye what is a rule of the game, and is not decided here.
 - There are five cloaks: Short Cloak, Long Cloak, Pointed Cloak, Fur Cloak and Samurai Cloak. All except the Fur Cloak show the emblem of the Party. They hang behind the arms, so that they do not go through a shield. A robe never shows the emblem.
-- Some equipment has more than one picture, and each one has its own colour. These are its `extra_images`. The round shoulder plates of Full Plate are one of them, because they lie on the cloak.
+- Some equipment has more than one picture, and each one has its own colour. These are its `extra_images`. The round shoulder plates of Full Plate are one of them, because they lie on the cloak. `shoulder_plates` says what a cloak does with them: they are below the Fur Cloak and the Samurai Cloak, and a robe hides them.
 - A thing at the waist hangs on the belt that is worn, or on a thin belt when there is none.
-- A decoration of headgear only `fits` some headgear, and is not drawn with any other.
+- A decoration of headgear only `fits` some headgear, and is not drawn with any other. In the same way, a gem only `fits` the Staff with a Socket. It is chosen on its own and has its own tint.
+- The clothes of the High Vampires are black with a pattern, an edge and a lining in the tint. This is one picture: its ground is so dark that every tint leaves it black.
 - A weapon is held `like` another one: a Dagger like the Short Sword, for example. It has the same Animations.
 - [Equipment List](equipment-list.md) describes every equipment.
 
@@ -55,7 +56,7 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 
 An item can be switched off. It is then drawn as if it was not worn, so it hides nothing.
 
-Headgear and masks can hide hair, a beard or a mask. These rules are a table of data in `demos/paper-doll/hidden-parts.js`. Whoever shows a figure asks this table. A new rule is a new line there, and never code for a single item.
+Headgear and masks can hide hair, a beard, a mask or the horns of a mask. These rules are a table of data in `demos/paper-doll/hidden-parts.js`. Whoever shows a figure asks this table. A new rule is a new line there, and never code for a single item.
 
 ## Draw order
 
@@ -82,6 +83,7 @@ This table is only for adapters that draw whole Layers, such as the Greybox adap
 These rules keep the number of pictures low.
 
 - A pose never depends on what the hands hold. The weapon follows the hand.
+- In a blow with one hand, the hand never goes below the hips. The edge of a weapon always faces the way of the blow.
 - Both hands are always fists.
 - An Animation in which both hands hold the weapon is an Animation of its own. `twoHanded` names it. Falldown, Get Up, Idle Peace, Walk Peace, Run and Death are the same for all weapons, and a two-handed weapon is only in the Main hand.
 - Everybody dies on the front. In Falldown the character lies on its back and is alive: it holds its chest up with an elbow and looks at the enemy.
@@ -95,7 +97,7 @@ These rules keep the number of pictures low.
 
 `demos/tools/make-sheets.mjs` paints all parts once, and `demos/paper-doll-viewer.html` shows characters from the finished pictures. A sheet is one picture with one part of a character in one Animation: 8 rows for the Facings and one column for each frame. The sheets are not in the repository.
 
-The viewer offers all equipment that has sheets. So new equipment needs its entry in `equipment.js`, its art, and new sheets, and the viewer does not change.
+The viewer offers all equipment that has sheets. So new equipment needs its entry in `equipment.js`, its art, and new sheets, and the viewer does not change. It can save a character as a file and load it again.
 
 - The game uses one size, in which a standing man is 180 pixels high. There is a second size of 233 pixels, only for Idle Peace that faces south.
 - A weapon only has sheets for the Animations that can be played with it.
@@ -118,13 +120,16 @@ Every one of the 8 Facings has its own list of steps, from back to front. There 
 | waist | The thing at the waist and its fittings |
 | necklace | Cord, setting, pendant |
 | cloak | Cloak or robe, emblem, round shoulder plates |
-| head | Mask, hair, headgear, decoration |
-| mainHand, offHand | What the hand holds |
+| cloakOver | The part of the cloak or robe in front of a thing at the waist |
+| head | Mask, hair, horns of a mask, headgear, decoration |
+| mainHand, offHand | What the hand holds, gem |
 
 What the order cannot solve is solved with a hole in a picture. There are two kinds:
 
-- **Holes that are painted.** They only depend on the body. A cloak has a hole where the body is closer, and a thing at the waist has one where an arm is closer. Legs and clothes never make a hole in a thing at the waist.
+- **Holes that are painted.** They only depend on the body. A cloak has a hole where the body is closer, and a thing at the waist has one where an arm is closer. Legs and clothes never make a hole in a thing at the waist. A gem has one where the socket of its staff is closer.
 - **Holes that are made when a figure is shown.** They depend on two things that are worn together. What a cloak has covered does not come out again behind it: this is for things at the waist, and for small pieces of held items. The adapter reads the pixels of both pictures for them. A browser does not allow this for a page that was opened as a local file, so these holes are missing there.
+
+Seen from the south to the north-west, a thing at the waist hangs between the inner side and the outer side of a cloak. So it is drawn after the cloak, and then the part of the cloak in front of it is drawn again. This part is a sheet of its own.
 
 In Bow Shoot the body is turned, and the order of the Facing of the body counts. Seen from the north and the north-east, a cloak or robe hides the thing at the waist, so it is not drawn.
 
@@ -136,12 +141,14 @@ Every Animation has its own number of frames for each of the 8 Facings. The Faci
 
 | Animation | Frames | Weapons |
 | --- | --- | --- |
-| Idle Peace, Walk Peace | 8 | All |
-| Idle Battle, Walk Battle | 8 | All, with an own version for two-handed weapons |
+| Idle Peace | 8 | All |
+| Walk Peace | 16 | All |
+| Idle Battle | 8 | All, with an own version for two-handed weapons |
+| Walk Battle | 16 | All, with an own version for two-handed weapons |
 | Run | 16 | All |
-| Main-Hand Attack | 12 | One-handed weapons in the Main hand. Also throws weapons |
-| Off-Hand Attack | 12 | One-handed weapons in the Off hand |
-| Two-Handed Attack | 12 | Two-handed weapons |
+| Main-Hand Attack | 24 | One-handed weapons and staffs in the Main hand |
+| Off-Hand Attack | 24 | One-handed weapons in the Off hand |
+| Two-Handed Attack | 24 | Two-handed weapons |
 | Bow Shoot | 8 | Bows |
 | Magic Shoot | 16 | Staffs and wands |
 | Kicking, Dodge | 8 | All, with an own version for two-handed weapons |
@@ -155,11 +162,33 @@ Every Animation has its own number of frames for each of the 8 Facings. The Faci
 - Damage and movement never depend on frames.
 - All Layers use the same Animation, Facing and frame.
 - There can be several ways to play an Animation. Each one is a list of frames with their times, and it can leave out or repeat frames.
-- The three attacks can be light, medium or heavy. A heavier blow goes deeper and uses later frames.
+- The three attacks can be light, medium or heavy: see [Weight of a blow](#weight-of-a-blow).
 - Magic Shoot can have a casting time, be instant, or be channelled. Frames 1 to 8 are the casting time, and frames 9 to 16 shoot. A channelled spell repeats frames 4 to 8.
 - Falldown is for a heavy blow or a kick that throws the character on its back. It stays in the last frame until Get Up. After that, the Animation changes to Idle Battle at once.
 
-The lengths are trial values.
+The lengths of all other Animations are trial values.
+
+### Weight of a blow
+
+The three weights use the same pictures. Only the times are different. The frames are: 1 to 7 up, 8 to 10 a little further, 11 to 13 down, 14 to 18 deeper and deeper, 19 to 24 back. A blow has four parts:
+
+1. **Wind up.** It is slow, and nearly stops in frames 7 to 10. The heavier the blow, the longer.
+2. **Down.** Only one or two frames are shown, so it is sudden. More frames never belong here.
+3. **Hit.** The blow stops for a moment, as if the weapon were stuck. At the end of the stop, the body trembles to the side.
+4. **Brake and back.** The weight takes the weapon deeper, and then it goes back.
+
+One step is 1/60 of a second.
+
+| Blow | Length | Frames 7 to 10 | Hit in frame | Stop | Tremble |
+| --- | --- | --- | --- | --- | --- |
+| One hand, light | 0.25 s | 3 steps | 14 | 2 steps | none |
+| One hand, medium | 0.43 s | 6 steps | 15 | 4 steps | 1 pixel |
+| One hand, heavy | 0.63 s | 10 steps | 16 | 6 steps | 1.5 pixels |
+| Two hands, light | 0.35 s | 5 steps | 14 | 3 steps | 1 pixel |
+| Two hands, medium | 0.62 s | 10 steps | 15 | 5 steps | 1.5 pixels |
+| Two hands, heavy | 0.88 s | 17 steps | 16 | 6 steps | 2 pixels |
+
+All times of all frames are in `demos/paper-doll/animations.js`.
 
 `demos/dusk-vault.html` still shows the Greybox figure with the first Animations. They are in `demos/rendering/greybox-animations.js`.
 

@@ -92,12 +92,11 @@
     "samurai-short-blade": { handle: samuraiGrip(-3.2), metal: (k) => { k.blade(bent(2.8, 16.5, 0.9), ...single(0.85, 0.86), { thick: 0.34 }); tsuba(k, 1.25); cap(k, -3.3); } },
     // The plain ones.
     sword: { handle: grip(-2.6), metal: (k) => { k.blade(straight(2.3, 23), pointed(1.45, 0.22, 0.86), pointed(1.45, 0.22, 0.86), { thick: 0.4 }); guard(k, 2.3, 3.6, 0.44); k.ball(-3.2, 0.94); } },
-    "two-handed-sword": { handle: grip(-7.4), metal: (k) => { k.blade(straight(2.4, 41), pointed(1.75, 0.22, 0.88), pointed(1.75, 0.22, 0.88), { thick: 0.46, rings: 90 }); guard(k, 2.4, 6.2, 0.5); k.ball(-8.3, 1.35); } },
+    "two-handed-sword": { handle: grip(-7.4), metal: (k) => { k.blade(straight(2.4, 41), pointed(1.75, 0.22, 0.88), pointed(1.75, 0.22, 0.88), { thick: 0.46, rings: 90 }); guard(k, 2.4, 3.8, 0.5); k.ball(-8.3, 1.35); } },
     "knight-sword": { handle: grip(-2.6), metal: (k) => { k.blade(straight(2.3, 26), pointed(1.2, 0.3, 0.88), pointed(1.2, 0.3, 0.88), {}); guard(k, 2.3, 3.7); k.ball(-3.2, 0.85); } },
     "ranger-sword": { handle: grip(-2.8), metal: (k) => { k.blade(straight(2.3, 27), pointed(1, 0.72, 0.8, 1), pointed(1, 0.72, 0.8, 1), { till: 0.8 }); k.across(2.3, -2.9, 2.9, (y) => 0.38, k.metal, { bend: (y) => 0.12 * y * y }); k.bar(-3.7, -2.7, (x) => 0.45 + 0.25 * (-2.7 - x), k.metal, { rings: 8, sharp: 6 }); } },
     rapier: { handle: grip(-2.6, 2.4, "wrap", 0.38), metal: (k) => { k.blade(straight(2.3, 24), pointed(0.55, 0.45, 0.85, 1), pointed(0.55, 0.45, 0.85, 1), { thick: 0.34 }); guard(k, 2.2, 1.9, 0.32); k.bar(2.3, 2.9, () => 0.95, k.metal, { rings: 5, sharp: 6 }); k.ball(-3, 0.62); } },
-    scimitar: { handle: grip(-2.8), metal: (k) => { k.blade(bent(2.3, 23, 5, 2.2), (t) => (0.85 + 0.65 * bump(t, 0.68, 0.24)) * Math.max(0, 1 - Math.max(0, (t - 0.72) / 0.28) ** 1.8) + 0.004, (t) => 0.5 * (1 - 0.95 * step(0.78, 1, t)), { thick: 0.36 }); k.across(2.3, -2.5, 2.5, () => 0.4, k.metal, { bend: (y) => 0.05 * y * Math.abs(y) }); k.across(-2.9, -0.4, 1.3, () => 0.5, k.metal, { rings: 10, sharp: 5 }); } },
-    "moon-scimitar": { handle: grip(-2.6), metal: (k) => { k.blade((t) => { const a = -0.42 + 1.42 * t; return [2.3 + 12 * (Math.sin(a) + Math.sin(0.42)), 12 * (Math.cos(a) - Math.cos(0.42))]; }, (t) => (0.8 + 1.0 * bump(t, 0.6, 0.27)) * Math.max(0, 1 - Math.max(0, (t - 0.62) / 0.38) ** 1.7) + 0.004, (t) => 0.55 * (1 - 0.95 * step(0.65, 1, t)), { thick: 0.36, rings: 70 }); guard(k, 2.3, 2, 0.4); k.ball(-3, 0.7); } },
+    scimitar: { handle: grip(-2.8), metal: (k) => { k.blade(bent(2.3, 27.5, 9.5, 2), (t) => (0.85 + 0.65 * bump(t, 0.68, 0.24)) * Math.max(0, 1 - Math.max(0, (t - 0.72) / 0.28) ** 1.8) + 0.004, (t) => 0.5 * (1 - 0.95 * step(0.78, 1, t)), { thick: 0.36 }); k.across(2.3, -2.5, 2.5, () => 0.4, k.metal, { bend: (y) => 0.05 * y * Math.abs(y) }); k.across(-2.9, -0.4, 1.3, () => 0.5, k.metal, { rings: 10, sharp: 5 }); } },
     "broad-scimitar": { handle: grip(-2.8), metal: (k) => { k.blade(bent(2.3, 22.5, 2.6, 2), (t) => (1.1 + 1.5 * step(0.1, 0.72, t)) * Math.max(0, 1 - Math.max(0, (t - 0.74) / 0.26) ** 2.2) + 0.004, (t) => 0.75 * (1 - 0.98 * step(0.72, 1, t)), { thick: 0.42, till: 0.75 }); guard(k, 2.3, 2.3, 0.45); k.ball(-3.1, 0.8); } },
     // Its hook is an arc from the end of the handle at the back, over the top, to the point in front.
     sickle: { handle: (k) => k.bar(-5, 6, (x) => 0.55 + 0.12 * bump(x, -4.6, 0.8), k.wood, { rings: 30, sides: 12 }), metal: (k) => { k.blade((t) => { const a = 0.35 + 3.45 * t, r = 7.4 - 0.4 * t; return [12.8 - r * Math.cos(a), 2.5 - r * Math.sin(a)]; }, (t) => (0.5 + 0.8 * step(0, 0.2, t)) * (1 - t ** 3) ** 0.8 + 0.004, (t) => 0.35 * (1 - 0.95 * step(0.8, 1, t)), { thick: 0.34, rings: 90, groove: 0 }); k.bar(4.6, 6.8, () => 0.74, k.metal, { rings: 8, sharp: 8 }); } },
@@ -108,17 +107,6 @@
     hammer: { handle: shaft(-7, 17.4), metal: (k) => { const near = (y) => step(3.3, 3.5, Math.abs(y)); k.across(15.2, -5.7, 5.7, (y) => [2.6 + 0.42 * near(y), 2.4 + 0.42 * near(y)], (y, a) => k.metal(y, a * 2, { bright: 0.6 * step(5.2, 5.6, Math.abs(y)), dark: bump(Math.abs(y), 3.35, 0.15) }), { rings: 40, sides: 32, power: 0.28, sharp: 24 }); k.bar(17.6, 18.6, () => 0.85, k.metal, { rings: 6, sharp: 6 }); } },
     mace: { handle: grip(-6, 5, "wrap", 0.48), metal: (k) => { k.bar(4.8, 13, () => 0.5, k.metal, { rings: 20, sides: 12 }); k.bar(4.6, 5.3, () => 0.85, k.metal, { rings: 6, sharp: 6 }); k.m.surface(30, 48, (t, a) => { const b = Math.PI * Math.min(0.99, Math.max(0.01, t)), rib = 0.5 + 0.5 * Math.cos(6 * a), r = Math.sin(b) ** 0.75 * (2.75 + 0.75 * rib ** 3); return { at: k.at(15.6 - Math.cos(b) * 3.7, Math.cos(a) * r, Math.sin(a) * r), ...k.metal(t * 6, a * 2, { bright: 0.7 * rib ** 6, dark: 0.7 * (1 - rib) ** 2 }) }; }); k.bar(19, 20.6, (x) => 0.65 * (1 - (x - 19) / 1.7) + 0.05, k.metal, { rings: 8, sharp: 8 }); k.ball(-6.4, 0.75); } },
   };
-  // ---- Throwing ----
-  Object.assign(ARMS, {
-    // One piece of metal, with a cord around its handle.
-    "throwing-knife": { handle: (k) => k.bar(-2, 1.7, (x) => [0.52 + 0.05 * Math.sin(x * 9), 0.36], k.wrap, { rings: 30 }), metal: (k) => { k.blade((t) => [1.7 + 9.8 * t, 0], pointed(1.05, -0.35, 0.45, 1.5), pointed(1.05, -0.35, 0.45, 1.5), { thick: 0.34, till: 0.66 }); k.wire((t) => [-2.9 - 0.85 * Math.cos(t * TAU), 0.85 * Math.sin(t * TAU), 0], () => 0.26, k.metal, { rings: 26, closed: true }); } },
-    "throwing-axe": { handle: shaft(-4, 11, 0.5), metal: (k) => { k.axeHead(10, 6.4, (t) => 0.95 + 2.7 * t ** 1.8, { round: 1.2, slope: 1.1, thick: 0.7 }); k.bar(8.7, 11.6, () => [0.85, 0.78], k.metal, { rings: 8, power: 0.6, sharp: 10 }); } },
-    // Four points and a hole in the middle. The fingers hold one of the points.
-    "ninja-star": { metal: (k) => k.m.surface(28, 96, (t, a) => {
-      const b = 2 * Math.PI * t, far = 4.4 / (Math.abs(Math.cos(a)) ** 0.62 + Math.abs(Math.sin(a)) ** 0.62) ** (1 / 0.62), r = 0.55 + (far - 0.55) * (0.5 - 0.5 * Math.cos(b)), z = Math.sin(b) * 0.4 * (1 - 0.6 * (0.5 - 0.5 * Math.cos(b)));
-      return { at: k.at(3.4 + Math.cos(a) * r, Math.sin(a) * r, z), ...k.metal(Math.cos(a) * r, Math.sin(a) * r, { bright: step(0.6, 0.95, 0.5 - 0.5 * Math.cos(b)), dark: 0.8 * step(0.12, 0, 0.5 - 0.5 * Math.cos(b)) }) };
-    }) },
-  });
 
   // ---- Staffs and wands ----
   const BELOW = NV.STAFF_BELOW;
@@ -126,6 +114,16 @@
   const crooked = (much) => (x) => [much * Math.sin(x * 0.19 + 1) * (1 - bump(x, 0, 6)) * step(-BELOW, -20, x), much * 0.8 * Math.sin(x * 0.23) * (1 - bump(x, 0, 6)) * step(-BELOW, -20, x)];
   const ring = (k, x, r, thick) => k.wire((t) => [x - r * Math.cos(t * TAU), r * Math.sin(t * TAU), 0], () => thick, (d, a) => k.metal(d, a * 2, { bright: 0.5 * step(0.5, 1, Math.cos(a)) }), { rings: 60, closed: true });
   const rod = (k, from, to, r) => { k.bar(from, to, () => r, k.metal, { rings: 60, sides: 12 }); for (const x of [-3.4, 3.4]) k.bar(x - 0.4, x + 0.4, () => r + 0.26, k.metal, { rings: 5, sharp: 6 }); k.bar(from, from + 1.6, () => r + 0.2, k.metal, { rings: 6, sharp: 6 }); };
+  // A lozenge: four sides that come to a point at both ends. Along the weapon it is long, and across it wide.
+  const lozenge = (k, x, y, long, wide, thick) => k.m.surface(24, 32, (t, a) => {
+    const h = 1 - Math.abs(t * 2 - 1), c = Math.cos(a), q = Math.sin(a), r = h / (Math.abs(c) + Math.abs(q));
+    return { at: k.at(x + (t * 2 - 1) * long, y + c * r * wide, q * r * thick), ...k.metal(t * 4, a, { bright: 0.8 * step(0.9, 0.99, Math.max(Math.abs(c), Math.abs(q))), dark: 0.25 * bump(h, 0, 0.1) }) };
+  });
+  // A bone from one place to another [x, y, z], thicker at both ends.
+  const bone = (k, a, b, r, thick = 1.45) => k.wire((t) => mix(a, b, Math.min(1.02, Math.max(-0.02, t))), (t) => r * (1 + (thick - 1) * (bump(t, 0.04, 0.12) + bump(t, 0.96, 0.12)) - 0.12 * bump(t, 0.5, 0.3)), (x, q) => ({ color: mix(mix(k.color, BLACK, 0.06 + 0.34 * cloud(x * 0.9 + 5, q)), BLACK, 0.1), shine: 0.25 }), { rings: 22, sides: 12 });
+  // A smooth path through a few places.
+  const through = (list) => (t) => [0, 1, 2].map((i) => NV.realMath.curve(list.map((p, j) => [j, p[i]]), Math.min(1, Math.max(0, t)) * (list.length - 1)));
+
   // ---- Two-handed ----
   // The other hand is 4 behind the first one.
   const longShaft = (from, to) => (k) => k.bar(from, to, (x) => 0.66 + 0.05 * Math.sin(x * 0.6) + 0.14 * bump(x, from, 1.4), k.wood, { rings: 70, sides: 14 });
@@ -170,10 +168,46 @@
     // Three rings, one above the other, from small to large.
     "ring-staff": { handle: (k) => rod(k, -BELOW, 17.4, 0.5), metal: (k) => { k.bar(16.4, 17.8, (x) => 0.7 + 0.25 * bump(x, 17, 0.3), k.metal, { rings: 10, sharp: 8 }); ring(k, 19.3, 1.6, 0.42); ring(k, 23.7, 2.5, 0.48); ring(k, 30.3, 3.8, 0.56); for (const x of [21.05, 26.35]) k.ball(x, 0.68); k.ball(34.6, 0.7); } },
     "cross-staff": { handle: (k) => rod(k, -BELOW, 21, 0.52), metal: (k) => { k.bar(19.8, 22, (x) => 0.75 + 0.4 * bump(x, 20.9, 0.5), k.metal, { rings: 12, sharp: 8 }); const flare = (d) => 0.72 + 0.55 * step(0.62, 1, d) ** 1.5; k.bar(21.6, 34, (x) => [flare(Math.max(0, (x - 28.5) / 5.5, 0)), 0.6], k.metal, { rings: 40, sides: 20, power: 0.35, sharp: 30 }); k.across(28.8, -4.9, 4.9, (y) => [flare(Math.abs(y) / 4.9), 0.6], k.metal, { rings: 36, sides: 20, power: 0.35, sharp: 30 }); k.bar(27.8, 29.8, () => [1, 0.85], (x, a) => k.metal(x, a, { bright: 0.5 }), { rings: 8, sharp: 4 }); } },
+    // A star with five points in a ring that touches all of them. One point is up.
+    "pentagram-staff": { handle: (k) => rod(k, -BELOW, 19.6, 0.5), metal: (k) => {
+        const X = 27.2, R = 5.1, point = (i) => { const a = (i * 2 * TAU) / 5; return [X + Math.cos(a) * R, Math.sin(a) * R, 0]; };
+        k.bar(18.6, 22, (x) => 0.72 + 0.35 * bump(x, 19.3, 0.4) + 0.25 * bump(x, 21.4, 0.5), k.metal, { rings: 20, sharp: 10 }); ring(k, X, R, 0.52);
+        for (let i = 0; i < 5; i++) k.wire((t) => mix(point(i), point(i + 1), t), () => 0.36, k.metal, { rings: 20 }); } },
+    // The head of the Cross Staff, larger, with a lozenge at each of its three free ends.
+    "great-cross-staff": { handle: (k) => rod(k, -BELOW, 21, 0.52), metal: (k) => { const flare = (d) => 0.82 + 0.5 * step(0.7, 1, d) ** 1.5, M = 30.1, H = 6.3, W = 5.6;
+        k.bar(19.8, 22, (x) => 0.8 + 0.45 * bump(x, 20.9, 0.5), k.metal, { rings: 12, sharp: 8 });
+        k.bar(21.6, M + H, (x) => [flare(Math.max(0, (x - M) / H)), 0.68], k.metal, { rings: 40, sides: 20, power: 0.35, sharp: 30 }); k.across(M, -W, W, (y) => [flare(Math.abs(y) / W), 0.68], k.metal, { rings: 36, sides: 20, power: 0.35, sharp: 30 });
+        k.bar(M - 1.15, M + 1.15, () => [1.15, 0.95], (x, a) => k.metal(x, a, { bright: 0.5 }), { rings: 8, sharp: 4 });
+        lozenge(k, M + H + 1.3, 0, 2.1, 1.7, 1); for (const s of [1, -1]) lozenge(k, M, s * (W + 1.2), 1.7, 2.1, 1); } },
+    // Bones, one after the other, with a forearm and an open hand at the upper end. A little shorter than the other staffs.
+    "bone-hand-staff": { handle: (k) => { const joints = [-29, -20, -11.4, -3.2, 5.2, 10.6]; for (let i = 0; i < joints.length - 1; i++) bone(k, [joints[i], 0, 0], [joints[i + 1], 0, 0], 0.62, 1.55); },
+      metal: (k) => {
+        bone(k, [10.4, -0.45, 0.1], [18.4, -0.7, 0], 0.5); bone(k, [10.4, 0.5, -0.1], [18.2, 0.65, 0], 0.44);
+        for (const [x, y] of [[18.9, -0.95], [19.1, 0], [18.9, 0.95], [19.7, -0.45], [19.7, 0.5]]) k.m.surface(8, 12, (t, a) => { const b = Math.PI * Math.min(0.99, Math.max(0.01, t)), r = Math.sin(b) * 0.55; return { at: k.at(x - Math.cos(b) * 0.55, y + Math.cos(a) * r, Math.sin(a) * r), color: mix(k.color, BLACK, 0.2), shine: 0.2 }; });
+        // Four fingers and a thumb: [side at the wrist, at the knuckle, at the tip, length]. They are almost straight.
+        for (const [from, knuckle, tip, long] of [[-1, -1.9, -3.1, 0.86], [-0.35, -0.7, -1.1, 1], [0.35, 0.55, 0.9, 0.96], [0.95, 1.75, 2.7, 0.78]]) {
+          const at = (t) => [23.2 + 5.6 * long * t, knuckle + (tip - knuckle) * 0.55 * t, 0.25 * t * t];
+          bone(k, [20, from, 0], [23, knuckle, 0], 0.36); for (const [a, b, r] of [[0, 0.44, 0.34], [0.46, 0.76, 0.3], [0.78, 1.02, 0.25]]) bone(k, at(a), at(b), r);
+        }
+        for (const [a, b, r] of [[[19.6, 1.2, 0.1], [21.4, 2.6, 0.5], 0.38], [[21.5, 2.7, 0.5], [23.3, 3.5, 0.65], 0.33], [[23.4, 3.55, 0.65], [25, 4.1, 0.75], 0.27]]) bone(k, a, b, r);
+      } },
+    // A small skull with the horns of a ram on a short seat. All of it is metal.
+    "horned-skull-staff": { handle: (k) => rod(k, -BELOW, 20.4, 0.52), metal: (k) => {
+        k.bar(19.6, 24.2, (x) => 0.75 + 0.35 * bump(x, 20.4, 0.4) + 1.0 * step(22, 24, x), k.metal, { rings: 26, sides: 20, sharp: 12 });
+        // It looks to where the knuckles look.
+        NV.hangingShapes.skull(k.m, (u, v, w) => k.at(24.1 + 5.6 - v, w * 1, u * 1), 0, "#" + k.color.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join(""), 0.86);
+        for (const s of [1, -1]) k.wire((x) => { const t = Math.min(1, Math.max(0, x)), a = -0.5 + x * TAU * 1.12, r = 2.35 * (1 - 0.52 * x); return [27.4 + r * Math.cos(a) * 1.05, -0.9 - r * Math.sin(a), s * (1.75 + 2.1 * t ** 0.8)]; }, (t) => 0.92 * (1 - t) ** 0.65 + 0.06, (x, a) => k.metal(x, a, { bright: 0.3 }), { rings: 90, sides: 14 });
+      } },
+    // Three roots that are turned around each other, and open into bent ends. Only one picture: all of it is wood.
+    "twisted-root-staff": { handle: (k) => {
+        for (let i = 0; i < 3; i++) { const own = (i * TAU) / 3, thick = 0.5 - 0.05 * i;
+          k.wire((t) => { const x = -BELOW + (BELOW + 23) * t, a = own + x * 0.3 + 0.3 * Math.sin(x * 0.4 + i), r = 0.42 + 0.2 * step(8, 20, x) + 0.1 * Math.sin(x * 0.7 + i * 2), [y, z] = crooked(0.6)(x); return [x, y + Math.cos(a) * r, z + Math.sin(a) * r]; }, (t) => thick * (0.72 + 0.35 * t), k.wood, { rings: 170, sides: 12 }); }
+        for (const [a, far, high, curl] of [[0.3, 2.6, 8.4, 1.5], [1.5, 2.2, 6.6, -1.3], [2.8, 3, 7.6, 1.6], [4.1, 2.1, 9.4, -1.2], [5.3, 2.7, 6, 1.2]]) { const c = Math.cos(a), q = Math.sin(a);
+          k.wire(through([[21.4, c * 0.3, q * 0.3], [23.4, c * 0.9, q * 0.9], [21.6 + high * 0.55, c * far, q * far], [21.6 + high, c * far * 0.95 - q * curl * 0.5, q * far * 0.95 + c * curl * 0.5], [21.4 + high * 0.96, c * far * 0.45 - q * curl, q * far * 0.45 + c * curl]]), (t) => 0.56 * (1 - t) ** 0.55 + 0.06, k.wood, { rings: 50, sides: 10 }); }
+      } },
 
-    "two-handed-knight-sword": { two: true, handle: grip(-8.4, 2.6, "wrap", 0.46), metal: (k) => { k.blade(straight(2.5, 43), pointed(1.6, 0.35, 0.9), pointed(1.6, 0.35, 0.9), { thick: 0.42, rings: 80 }); guard(k, 2.5, 6.4, 0.52); k.ball(-9.2, 1.05); } },
+    "two-handed-knight-sword": { two: true, handle: grip(-8.4, 2.6, "wrap", 0.46), metal: (k) => { k.blade(straight(2.5, 43), pointed(1.6, 0.35, 0.9), pointed(1.6, 0.35, 0.9), { thick: 0.42, rings: 80 }); guard(k, 2.5, 9.6, 0.55); for (const y of [-10.4, 10.4]) k.across(2.5, y - 1.9, y + 1.9, (v) => { const wide = Math.max(0.05, 1 - Math.abs(v - y) / 1.9); return [1.55 * wide, 0.75 * wide]; }, k.metal, { rings: 16, sides: 16, power: 0.9, sharp: 400 }); k.ball(-9.2, 1.05); } },
     "two-handed-ranger-sword": { two: true, handle: grip(-8.2, 2.6, "wrap", 0.44), metal: (k) => { k.blade(straight(2.5, 44), pointed(1.35, 0.72, 0.82, 1), pointed(1.35, 0.72, 0.82, 1), { thick: 0.42, till: 0.8, rings: 80 }); k.across(2.5, -4.8, 4.8, () => 0.46, k.metal, { bend: (y) => 0.075 * y * y }); k.bar(-9.6, -8, (x) => 0.5 + 0.28 * (-8 - x), k.metal, { rings: 8, sharp: 6 }); } },
-    "two-handed-broad-sword": { two: true, handle: grip(-7.6, 2.6, "wrap", 0.5), metal: (k) => { k.blade(straight(2.5, 39), pointed(2.75, 0.18, 0.86, 1.8), pointed(2.75, 0.18, 0.86, 1.8), { thick: 0.46, till: 0.7, rings: 80 }); guard(k, 2.5, 5, 0.62); k.ball(-8.5, 1.15); } },
     "giant-sword": { two: true, handle: grip(-9, 3, "wrap", 0.56), metal: (k) => { k.blade((t) => [3 + 45 * t, 0], pointed(3.1, 0.05, 0.9, 1.3), pointed(3.1, 0.05, 0.9, 1.3), { thick: 0.95, till: 0.8, rings: 90 }); k.across(3, -5.2, 5.2, () => [0.85, 0.95], k.metal, { power: 0.4, sides: 20 }); k.bar(-10.6, -8.8, () => 1.15, k.metal, { rings: 8, sharp: 5, power: 0.6 }); } },
     "two-handed-curved-sword": { two: true, handle: grip(-7.6, 2.6, "wrap", 0.46), metal: (k) => { k.blade(bent(2.5, 40, 7.5, 2), (t) => (1.15 + 0.35 * bump(t, 0.7, 0.25)) * Math.max(0, 1 - Math.max(0, (t - 0.8) / 0.2) ** 1.8) + 0.004, (t) => 0.55 * (1 - 0.95 * step(0.82, 1, t)), { thick: 0.42, till: 0.7, rings: 80 }); guard(k, 2.5, 3.2, 0.48); k.across(-8, -0.5, 1.5, () => 0.6, k.metal, { rings: 10, sharp: 5 }); } },
     "heavy-blade": { two: true, handle: grip(-8, 2.6, "wrap", 0.52), metal: (k) => { k.blade((t) => [2.8 + 32 * t, 1.1 * Math.sin(Math.PI * t) - 1.6 * step(0.8, 1, t)], (t) => (1.5 + 2.7 * step(0.05, 0.75, t)) * Math.max(0, 1 - Math.max(0, (t - 0.78) / 0.22) ** 2.4) + 0.004, (t) => 0.95 * (1 - 0.98 * step(0.86, 1, t)), { thick: 0.7, rings: 80 }); k.bar(2.2, 3, () => [1.9, 1.15], k.metal, { rings: 6, sharp: 8, sides: 22 }); k.wire((t) => [-9.6 - 1.35 * Math.cos(t * TAU), 1.35 * Math.sin(t * TAU), 0], () => 0.36, k.metal, { rings: 30, closed: true }); } },
@@ -181,9 +215,25 @@
     "two-handed-axe": { two: true, handle: longShaft(-11, 29), metal: (k) => { k.axeHead(25, 11.5, (t) => 1.4 + 6.4 * t ** 2, { round: 3.4, slope: -1.8, thick: 1 }); collar(k, 22.6, 27.4); k.across(25, -5.5, -0.4, (y) => [1.3 * ((y + 5.5) / 5.1) ** 0.8 + 0.03, 0.75 * ((y + 5.5) / 5.1) ** 0.8 + 0.03], k.metal, { rings: 16, power: 0.7, bend: (y) => -0.04 * y * y }); spikeUp(k, 27.2, 32.5); } },
     "giant-axe": { two: true, handle: longShaft(-11, 29), metal: (k) => { for (const s of [1, -1]) k.axeHead(24.5, 11.6, (t) => 1.8 + 8 * Math.sin((Math.PI / 2) * t) ** 1.55, { round: 6.6, s, thick: 1.05 }); collar(k, 21.8, 27.2, 1.3); spikeUp(k, 27, 31); } },
     "square-hammer": { two: true, handle: longShaft(-11, 27), metal: (k) => { const near = (y) => step(4.9, 5.2, Math.abs(y)); k.across(24.5, -8, 8, (y) => [3.9 + 0.55 * near(y), 3.5 + 0.55 * near(y)], (y, a) => k.metal(y, a * 3, { bright: 0.6 * step(7.4, 7.9, Math.abs(y)), dark: bump(Math.abs(y), 5, 0.2) }), { rings: 48, sides: 36, power: 0.26, sharp: 26 }); k.bar(28, 29.4, () => 1.1, k.metal, { rings: 6, sharp: 6 }); collar(k, 19.2, 21.2, 1.05); } },
-    "round-hammer": { two: true, handle: longShaft(-11, 27.4), metal: (k) => { k.across(24.5, -6.6, 6.6, (y) => { const d = Math.abs(y) / 6.6; return 2.9 + 0.95 * step(0.45, 0.7, d) - 0.5 * step(0.8, 1, d); }, (y, a) => k.metal(y, a * 3, { bright: 0.5 * step(5.9, 6.4, Math.abs(y)), dark: bump(Math.abs(y), 3.4, 0.3) }), { rings: 50, sides: 36, sharp: 16 }); k.bar(27.2, 28.6, () => 1, k.metal, { rings: 6, sharp: 6 }); collar(k, 20.2, 22.4, 1.05); } },
     scythe: { two: true, handle: longShaft(-13, 32), metal: (k) => { k.blade((t) => [31 + 3.2 * Math.sin(Math.PI * Math.min(1, t * 1.15) * 0.62) - 9.5 * t ** 2.2, -0.8 + 21 * t], (t) => (1.7 - 0.5 * t) * (1 - t ** 3.2) + 0.004, (t) => 0.7 * (1 - 0.9 * step(0.6, 1, t)), { thick: 0.42, rings: 80, groove: 0 }); collar(k, 28.8, 32.8, 1.05); } },
   });
+
+  // ---- Gems for the Staff with a Socket ----
+  // They lie on the seat at 25.2 and just touch its four thorns, which are about 2.2 away from the middle.
+  const GEMS = {
+    // A cut crystal. Every face has one tone, so its edges are sharp.
+    "crystal-gem": (k) => { const rows = [[25, 0.95], [26.7, 2.05], [28.7, 2.1], [32.9, 0.01]], N = 6;
+      k.m.surface(60, 96, (t, a) => { const x = Math.min(2.999, t * 3), i = Math.floor(x), [far, r] = mix(rows[i], rows[i + 1], x - i), n = Math.floor((a / TAU) * N), b = ((a / TAU) * N - n - 0.5) * (TAU / N), R = Math.max(0.01, (r * Math.cos(Math.PI / N)) / Math.cos(b));
+        const light = 0.5 + 0.5 * Math.sin(n * 2.4 + i * 1.9 + 0.6), edge = Math.max(step(0.42, 0.5, Math.abs(b) / (TAU / N)), i < 2 ? step(0.93, 1, x - i) : 0), glint = step(0.16, 0.05, Math.abs(b / (TAU / N) + 0.25 - 0.3 * (x - i))) * (n % 2 ? 1 : 0) * (i ? 1 : 0);
+        return { at: k.at(far, Math.cos(a) * R, Math.sin(a) * R), color: mix(mix(k.color, BLACK, 0.55 * (1 - light)), [1, 1, 1], Math.min(0.85, 0.5 * edge + 0.45 * glint + 0.12 * light)), shine: 1.4 }; }); },
+    // A polished ball: dark at the side of the light, with a small bright spot, and light that shines through to its other side.
+    "orb-gem": (k) => k.m.surface(48, 64, (t, a) => { const b = Math.PI * Math.min(0.995, Math.max(0.005, t)), R = 2.15, up = -Math.cos(b), q = Math.sin(b);
+      const deep = step(0.1, -0.9, up), spot = step(0.3, 0.12, Math.hypot(up - 0.55, 0.9 * Math.sin(a * 2 + 0.5) * q)), veil = 0.3 * cloud(a * 1.2 + 4, up * 2.2);
+      return { at: k.at(27.35 + up * R, Math.cos(a) * q * R, Math.sin(a) * q * R), color: mix(mix(k.color, BLACK, 0.3 + veil - 0.25 * deep), [1, 1, 1], 0.75 * spot + 0.12 * deep), shine: 1.6 }; }),
+    // A small skull. It looks to where the knuckles look, and a little up.
+    "skull-gem": (k) => NV.hangingShapes.skull(k.m, (u, v, w) => { const T = 0.4, x = v - 2.3; return k.at(27.5 - x * Math.cos(T) + w * Math.sin(T), w * Math.cos(T) + x * Math.sin(T), u); }, 0, "#" + k.color.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join(""), 0.74),
+  };
+  for (const [name, gem] of Object.entries(GEMS)) NV.REAL_ART[name] = (m, tint, slot) => { const s = slot === "offHand" ? -1 : 1; if (!m.palms[s].way) return; m.fine = true; gem(tools(m, s, tint)); m.fine = false; };
 
   const draw = (name, part) => (m, tint, slot) => {
     const arm = ARMS[name], s = slot === "offHand" ? -1 : 1;

@@ -7,7 +7,7 @@
 //
 // It can only show what there are sheets for. Everything else is not drawn.
 ((NV) => {
-  const { EQUIPMENT, FIXED, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, holeBehindCloak, heldHoleBehindCloak } = NV;
+  const { EQUIPMENT, FIXED, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, heldHoleBehindCloak, waistInCloak } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 6000;
 
   // ---- Sizes ----
@@ -38,20 +38,30 @@
     const plates = of("torso", "plate"), shirts = layer("torso").filter((l) => !plates.includes(l)), hidden = hiddenParts(layers.map((l) => l.art), hair?.art);
     // All pictures of an item, each with its tint.
     const images = (item) => (item ? [{ ...item, art: EQUIPMENT[item.art].art ?? item.art }, ...(item.extra_images ?? [])] : []);
+    // The horns of a mask are not drawn with the mask, but after the hair. A mask can have pictures of both kinds.
+    const above = new Set(layer("face").flatMap(({ art }) => EQUIPMENT[art].extra_images ?? []).filter(({ above_hair }) => above_hair).map(({ art }) => art));
+    const mask = (horns) => (hidden.mask || (horns && hidden.horns) ? [] : layer("face").flatMap(images).filter(({ art }) => above.has(art) === horns));
     const list = [];
     let step = null;
     const add = (kind, look, item = {}, light = "light") => list.push({ name: `${kind}/${look}/${pose}`, tint: item.art in FIXED ? null : item.tint, light, art: item.art, opacity: item.opacity, step });
     // Clothes that cover the hips were made for every Build.
     const fitting = (kind, art) => `${sheetOf(`${kind}/${own}-${art}/${pose}`) ? own : upper}-${art}`;
-    const hold = (kind, slot) => layer(slot).flatMap(images).forEach((image) => add(kind, `${upper}-${slot}-${image.art}`, image));
+    // A gem is only there together with its staff.
+    const inHand = (slot) => layer(slot).filter(({ art }) => !EQUIPMENT[art].fits || layer(slot).some((other) => EQUIPMENT[art].fits.includes(other.art)));
+    const hold = (kind, slot) => inHand(slot).flatMap(images).forEach((image) => add(kind, `${upper}-${slot}-${image.art}`, image));
     // Hoods and helmets can hide a part of the hair. The rest has pictures of its own.
     const hairLook = hair && `${type}-${hair.art}${{ back: "-face", top: "-low" }[hidden.hair] ?? ""}`, noHair = !hair || hidden.hair === "all";
 
+    // The round plates on the shoulders. The cloak or robe says where they are.
+    const shoulders = (place) => {
+      if (place !== (EQUIPMENT[cloak?.art]?.shoulder_plates ?? "above")) return;
+      for (const { art, tint } of plates.filter((l) => l.art.startsWith("plate-armour")).flatMap((l) => l.extra_images ?? [])) add("torso", `${upper}-${art}`, { art, tint });
+    };
     const steps = {
       behind() {
         for (const what of behindOrder(facing, stance)) {
           if (what === "cloak") for (const image of images(cloak).reverse()) add("cloak-back", `${upper}-${image.art}`, image);
-          else if (what === "headgear") headgear && add("headgear-back", `${type}-${headgear.art}`, headgear);
+          else if (what === "headgear") mask(true).forEach((image) => add("mask-back", `${type}-${image.art}`, image)), headgear && add("headgear-back", `${type}-${headgear.art}`, headgear);
           else if (what === "hair") noHair || add("hair-back", hairLook, hair, "hair");
           else hold("held-back", what);
         }
@@ -83,6 +93,7 @@
           for (const inner of shirts) add("sleeves", fitting("sleeves", inner.art), inner);
           if (full) add("torso", `${upper}-plate-arms`, item);
         }
+        shoulders("below");
         // They are outside of everything else on the arms.
         for (const image of layer("gauntlets").flatMap(images)) add("gauntlets", `${upper}-${image.art}`, image);
       },
@@ -93,13 +104,14 @@
       cloak() {
         for (const image of images(cloak)) add("cloak", `${upper}-${image.art}`, image);
         if (cloak && emblem) add("emblem", `${upper}-${cloak.art}`, { tint: emblem.tint });
-        // The plates on the shoulders lie on the cloak.
-        for (const { art, tint } of plates.filter((l) => l.art.startsWith("plate-armour")).flatMap((l) => l.extra_images ?? [])) add("torso", `${upper}-${art}`, { art, tint });
+        shoulders("above");
       },
+      cloakOver: () => thing && images(cloak).forEach((image) => add("cloak-over", `${upper}-${image.art}`, image)),
       // Hair hangs over a mask, and headgear covers both.
       head() {
-        if (!hidden.mask) for (const image of layer("face").flatMap(images)) add("mask", `${type}-${image.art}`, image);
+        for (const image of mask(false)) add("mask", `${type}-${image.art}`, image);
         if (!noHair && !(hidden.hair === "front" && onlyHairBehind(facing, stance))) add("hair", hairLook, hair, "hair");
+        for (const image of mask(true)) add("mask", `${type}-${image.art}`, image);
         if (!headgear) return;
         const [main, ...extras] = images(headgear), all = [...extras, ...decorations.filter(({ art }) => EQUIPMENT[art].fits.includes(headgear.art))];
         for (const image of all) add("decoration-under", `${type}-${image.art}`, image);
@@ -137,15 +149,12 @@
       return pieces;
     };
   }
-  // The cloak can divide a thing at the waist into pieces, and only the piece with its upper end is drawn, or one that is
-  // more than half of the thing.
+  // A thing at the waist does not come out again at the back of a cloak that covers it. In these Facings the front is on the left,
+  // so in every row, nothing is drawn to the right of the cloak. A few pixels of cloth do not count.
   function waistHole(thing, cloak, width) {
-    const rows = [], hole = new Uint8Array(thing.length);
-    thing.forEach((on, at) => on && rows.push(Math.floor(at / width)));
-    if (!rows.length) return hole;
-    const first = rows[0], upper = first + 0.12 * (rows.at(-1) - first);
-    for (const { list, top } of piecesOf(thing, cloak, width)((at) => thing[at] && !cloak[at]))
-      if (!(list.length > 0.5 * rows.length || (top <= upper && list.length > 0.04 * rows.length))) for (const at of list) hole[at] = 1;
+    const hole = new Uint8Array(thing.length);
+    for (let row = 0; row < thing.length; row += width)
+      for (let x = 0, covered = 0; x < width; x++) cloak[row + x] ? covered++ : thing[row + x] && covered > 2 && (hole[row + x] = 1);
     return hole;
   }
   // A small piece of a held item in the middle of the cloak, away from the rest of the item, is a hole too. unit is one
@@ -159,13 +168,13 @@
   function holesOf({ facing, frame, animation, bodyType, layers }) {
     if (!layers.some((l) => l.slot === "back")) return {};
     const { stance } = NV.SHEETS.animations[bodyType][animation][frame], held = heldHoleBehindCloak(facing, stance) && { mainHand: heldHole, offHand: heldHole };
-    return { ...held, ...(holeBehindCloak(facing, stance) && { waist: waistHole }) };
+    return { ...held, ...(waistInCloak(facing, stance) && { waist: waistHole }) };
   }
 
   // ---- Loading ----
   // Unpacked sheets are large. So only a few are kept, and the others are loaded from
   // their files again. The one that was not wanted for the longest time goes first.
-  const MAX_SHEETS = 90, loaded = new Map();
+  const MAX_SHEETS = 160, loaded = new Map();
   const fileOf = (name) => NV.SHEETS_FOLDER + size + "/" + name + ".png";
   async function load(file) {
     const image = new Image();
@@ -186,7 +195,12 @@
     return sheet;
   }
   // Ready when all sheets of the Animation of this figure are loaded.
-  const loadSheets = (figure) => Promise.all(sheetsOf(figure).map(({ name }) => want(name).ready));
+  // Some sheets are only shown in some Facings and frames.
+  const loadSheets = (figure) => {
+    const names = new Set();
+    for (const facing of NV.SHEETS.sizes[size].facings) for (let frame = 0; frame < framesOf(figure.animation); frame++) for (const { name } of sheetsOf({ ...figure, facing, frame })) names.add(name);
+    return Promise.all([...names].map((name) => want(name).ready));
+  };
 
   // ---- Tint ----
   // Skin and hair are painted in a light colour. A tint is multiplied, so it is the
@@ -249,15 +263,15 @@
     const mine = placed(things), theirs = placed(cloaks);
     if ([...mine, ...theirs].some(({ picture }) => !picture)) return {}; // Not loaded yet.
     const left = Math.min(...mine.map(({ corner }) => corner[0])), top = Math.min(...mine.map(({ corner }) => corner[1])), width = Math.max(1, ...mine.map(({ corner, picture }) => corner[0] - left + picture.width)), height = Math.max(1, ...mine.map(({ corner, picture }) => corner[1] - top + picture.height));
-    const covered = (list) => {
+    const covered = (list, least = 127) => {
       const c = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d", { willReadFrequently: true });
       for (const { corner, picture } of list) c.drawImage(picture, corner[0] - left, corner[1] - top);
       const { data } = c.getImageData(0, 0, width, height);
-      return Uint8Array.from({ length: width * height }, (_, i) => (data[i * 4 + 3] > 127 ? 1 : 0));
+      return Uint8Array.from({ length: width * height }, (_, i) => (data[i * 4 + 3] > least ? 1 : 0));
     };
     const out = {};
     if (mine.length && theirs.length) {
-      const hole = make(covered(mine), covered(theirs), width, NV.SHEETS.sizes[size].scale);
+      const hole = make(covered(mine, make === waistHole ? 0 : 127), covered(theirs), width, NV.SHEETS.sizes[size].scale);
       if (hole.includes(1)) for (const { name, corner, picture } of mine) {
         const canvas = (out[name] = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height })), c = canvas.getContext("2d");
         c.drawImage(picture, 0, 0);
@@ -288,21 +302,32 @@
       for (const step in holes) {
         try {
           const things = list.filter((l) => l.step === step);
-          if (things.length) Object.assign(cuts, withHole(holes[step], things, cloaks, figure, at));
+          if (things.length) Object.assign(cuts, withHole(holes[step], things, step === "waist" ? list.filter((l) => l.step === "cloakOver") : cloaks, figure, at));
         } catch (error) {
           if (error.name !== "SecurityError") throw error;
           canRead = false; // The page is a local file.
         }
       }
+      const pictures = [];
       for (const { name, tint, light, opacity } of list) {
         const corner = sheetOf(name).at[at], picture = corner && (cuts[name] ?? cell(name, tint, light, facing, frame));
-        if (!picture) continue;
+        if (picture) pictures.push({ corner, picture, opacity });
+      }
+      if (!pictures.length) return;
+      // The pictures are put on each other pixel for pixel, and then the whole figure is drawn in its size. If each one had its
+      // own size, the background would shine through the edges between them, such as those of the two pictures of a robe.
+      const [left, top] = [0, 1].map((i) => Math.min(...pictures.map(({ corner }) => corner[i]))), width = Math.max(...pictures.map(({ corner, picture }) => corner[0] + picture.width)) - left, height = Math.max(...pictures.map(({ corner, picture }) => corner[1] + picture.height)) - top;
+      const whole = (this.whole ??= document.createElement("canvas").getContext("2d"));
+      if (whole.canvas.width < width || whole.canvas.height < height) Object.assign(whole.canvas, { width: Math.max(width, whole.canvas.width), height: Math.max(height, whole.canvas.height) });
+      else whole.clearRect(0, 0, whole.canvas.width, whole.canvas.height);
+      for (const { corner, picture, opacity } of pictures) {
         // In a sheet of thin cloth, only the edges are solid. SHEETS.sheer is how much denser
         // they are than the rest.
-        ctx.globalAlpha = opacity ? Math.min(1, opacity * NV.SHEETS.sheer) : 1;
-        ctx.drawImage(picture, X + corner[0] * k, Y + corner[1] * k, picture.width * k, picture.height * k);
-        ctx.globalAlpha = 1;
+        whole.globalAlpha = opacity ? Math.min(1, opacity * NV.SHEETS.sheer) : 1;
+        whole.drawImage(picture, corner[0] - left, corner[1] - top);
       }
+      whole.globalAlpha = 1;
+      ctx.drawImage(whole.canvas, 0, 0, width, height, X + left * k, Y + top * k, width * k, height * k);
     }
     // A soft shadow on the ground.
     shadow({ facing }, X, Y, scale, { fall, height }) {

@@ -295,4 +295,5 @@
   };
   for (const [name, [make, hard, extra, hardExtra]] of Object.entries(HEADGEAR)) { art(name, make, hard); if (extra) art(`${name}-extra`, extra, hardExtra); }
   NV.HEADGEAR = Object.keys(HEADGEAR);
+  NV.headgearShapes = { way, tube, pair, ball, leather, bone, metal, horned, dark, line, signed, rgb, mix, art };
 })((globalThis.NV ??= {}));

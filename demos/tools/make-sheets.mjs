@@ -3,7 +3,7 @@
 //
 //   node demos/tools/make-sheets.mjs                    everything that is not made yet
 //   node demos/tools/make-sheets.mjs female 180 run     only what has all these words
-//   node demos/tools/make-sheets.mjs run tower-shield   only this equipment in this Animation
+//   node demos/tools/make-sheets.mjs run tower-shield   only this equipment in this Animation. There can be several of them
 //   node demos/tools/make-sheets.mjs --index            only writes index.js and index.json again
 //
 //   --out=folder       where the sheets go, in the place of demos/sheets
@@ -21,7 +21,7 @@
 //
 // The work is divided into jobs. A finished job leaves a file in the folder jobs, with its part of the index. A job
 // that has such a file is not made again. So the work can stop at any time and go on later. To make sheets again,
-// delete the files of their jobs.
+// delete the files of their jobs. An empty file also counts: with it, one computer tells another one that it has made this job.
 //
 // There is a folder for every size. It is the height of a standing man in pixels. The game uses 180. 233 has only
 // the peaceful idle that faces south.
@@ -52,17 +52,18 @@
 //   legs, feet                   <lower>-<art>/<pose>       Knee Guards are <type>-<art>
 //   headgear-back, headgear      <type>-<art>/<pose>
 //   decoration-under, decoration <type>-<art>/<pose>        what lies below its headgear, and on it
-//   mask                         <type>-<art>/<pose>
+//   mask-back, mask              <type>-<art>/<pose>        only the horns of a mask have a picture behind the body
 //   torso                        <own or upper>-<art>/<pose>
 //   trim                         <own>-<art>/<pose>         the lighter edges and belt of a dress
 //   sleeves                      <own or upper>-<art>/<pose>   what is in front of a breastplate
 //   gauntlets, necklace          <upper>-<art>/<pose>
 //   belt, waist                  <own>-<art>/<pose>
 //   cloak-back, cloak, emblem    <upper>-<art>/<pose>       cloaks and robes
+//   cloak-over                   <upper>-<art>/<pose>       the part of them in front of a thing at the waist
 //   held-back, held              <upper>-<slot>-<art>/<pose>
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
@@ -70,8 +71,8 @@ import { deflateSync } from "node:zlib";
 
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), "..");
 const load = createRequire(import.meta.url);
-for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
-const { ANIMATIONS, BEARDS, EQUIPMENT, FACES, FACINGS, FIXED, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate } = globalThis.NV;
+for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
+const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, FIXED, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate, waistInCloak, waistPlate } = globalThis.NV;
 
 // ---- What is made ----
 // Pixels per unit for every size. A standing man is almost 65 units high in a picture.
@@ -310,13 +311,30 @@ function itemsOf({ type, build, pose }) {
         prints[art] = m.print;
         c.part(art, shapes[art], m.print && { ...m.print, emblem: null });
       }
+      c.part("waist-plate", c.drawnBy((f) => waistPlate(f)));
+      // All women share these pictures. So a cloak has its hole where the body of any Build is before it, or it would cover the
+      // stronger legs of some of them. The picture behind the body fills the rest of the hole.
+      const others = type === "female" ? Object.keys(BUILDS.female).filter((other) => other !== build) : [], bodies = others.map((other) => "body-" + other), dressed = others.map((other) => "dressed-" + other);
+      others.forEach((other, i) => {
+        const whole = c.drawnBy((f) => REAL_PARTS.body(f, SKIN), c.figureWith({ build: other }));
+        c.part(bodies[i], whole);
+        c.part(dressed[i], whole.filter((s) => !s.bare));
+      });
       const front = ({ depth, wide, EMPTY, facing }) => {
-        const under = depth(...BODY), edge = wide(["dressed"], 5), room = robe ? -ROBE_ROOM[facing] : facing <= 2 ? 1.5 : 0, all = images.length > 1 ? depth(...images) : null;
+        const under = depth(...BODY, ...bodies), edge = wide(["dressed", ...dressed], 5), room = robe ? -ROBE_ROOM[facing] : facing <= 2 ? 1.5 : 0, all = images.length > 1 ? depth(...images) : null;
         return (d, at) => d >= (under[at] === EMPTY ? edge[at] + room : under[at] - (robe ? 1.5 : 0)) && (!all || d >= all[at] - 0.9);
       };
       for (const art of images) {
         const name = `cloak/${upper}-${art}`;
         c.sheet(name, art, front);
+        // The part in front of a thing at the waist. It is only needed close to such a thing. The outer side of the cloth always
+        // covers the thing, also when the cloth lies so close that the thing would come through it. The inner side is behind it.
+        c.part(art + "-side", shapes[art].map((s) => ({ ...s, places: null, colors: s.colors.map((_, i) => (s.lift && i % s.sides >= s.sides / 2 ? [0, 0, 0] : [1, 1, 1])) })));
+        c.sheet(`cloak-over/${upper}-${art}`, art, (tools) => {
+          if (!waistInCloak(tools.facing, c.stance)) return () => false;
+          const seen = front(tools), plate = tools.wide(["waist-plate"], 10), { EMPTY } = tools, { data } = tools.pixels(art + "-side"), NUMBERS = 8, COLOUR = 3;
+          return (d, at, inPart) => plate[at] !== EMPTY && (data[inPart * NUMBERS + COLOUR] > 0.5 || d >= plate[at]) && seen(d, at);
+        });
         c.sheet(`cloak-back/${upper}-${art}`, art, () => always, { without: [name + "/" + pose, "body"] });
       }
       if (!withEmblem) return;
@@ -356,7 +374,12 @@ function itemsOf({ type, build, pose }) {
     });
     each(wornOn("head", "decoration"), (c, { images: [art], fits: bases }) => decoration(c, art, bases));
     // A mask lies on the face, so the face never comes through it.
-    each(wornOn("face"), (c, { images }) => images.forEach((art) => c.sheet(`mask/${type}-${c.art(art, "face")}`, art, ({ depth }) => ((under) => (d, at) => d >= under[at] - 1.2)(depth(...BODY)))));
+    each(wornOn("face"), (c, { id, images }) => {
+      const horns = (EQUIPMENT[id].extra_images ?? []).filter(({ above_hair }) => above_hair).map(({ art }) => art), flat = images.filter((art) => !horns.includes(art));
+      images.forEach((art) => c.art(art, "face"));
+      flat.forEach((art) => c.sheet(`mask/${type}-${art}`, art, ({ depth }) => ((under, all) => (d, at) => d >= under[at] - 1.2 && d >= all[at])(depth(...BODY), depth(...flat))));
+      horns.forEach((art) => onHead(c, "mask", art));
+    });
   }
 
   // ---- Held items ----
@@ -365,16 +388,18 @@ function itemsOf({ type, build, pose }) {
       for (const item of wornOn(slot)) {
         const like = heldLike(item.id, slot), { weapons, twoHanded } = ANIMATIONS[pose];
         // The arrow is only there together with a bow.
+        // A gem lies between the thorns of the socket.
+        const around = item.fits ? wornOn(slot).filter(({ id }) => item.fits.includes(id)).flatMap(({ images }) => images) : [];
         if (weapons ? !(item.id === "arrow" ? weapons.offHand.includes("bow") : weapons[slot].includes(like)) : twoHanded && like === "two-handed-sword") continue;
         items[`${slot} ${item.id}`] = (c) => {
-          const names = item.images.map((art) => c.part(slot + art, c.drawnBy((m) => REAL_ART[art](m, FIXED[art] ?? LIGHT, slot))) && slot + art);
+          const [names, others] = [item.images, around].map((arts) => arts.map((art) => c.part(slot + art, c.drawnBy((m) => REAL_ART[art](m, FIXED[art] ?? LIGHT, slot))) && slot + art));
           // In Walk Battle, the lower half of a bow reaches back between the legs.
           const behindLegs = pose === "walkBattle" && like === "bow", { legs } = c.figure, hips = (legs[1].hip[2] + legs[-1].hip[2]) / 2;
           if (behindLegs) c.part("bare-legs", c.whole.filter((s) => !s.limb && s.points.reduce((sum, p) => sum + p[2], 0) / s.points.length < hips));
           const front = ({ depth, wide, facing, EMPTY }) => {
             // Seen from behind, this bow is held in front of the body, so everything else is drawn over it.
             if (behindLegs && FACINGS[facing] === "north") return () => false;
-            const under = depth(...BODY), close = wide(BODY, 1.2), beside = wide(BODY, heldRoom(facing, c.stance)), all = depth(...names);
+            const under = depth(...BODY), close = wide(BODY, 1.2), beside = wide(BODY, heldRoom(facing, c.stance)), all = depth(...names, ...others);
             // From this side only its lower half is behind the body: the legs are drawn over it.
             const leg = behindLegs && FACINGS[facing] === "north-east" ? wide(["bare-legs"], 1.2) : null;
             return (d, at) => (!leg || leg[at] === EMPTY) && d >= all[at] && d >= (under[at] === EMPTY ? beside[at] : close[at]);
@@ -382,7 +407,7 @@ function itemsOf({ type, build, pose }) {
           item.images.forEach((art, i) => {
             const look = `${upper}-${slot}-${art}/${pose}`;
             c.sheet(`held/${upper}-${slot}-${art}`, names[i], front);
-            c.sheet(`held-back/${upper}-${slot}-${art}`, names[i], ({ depth }) => ((all) => (d, at) => d >= all[at])(depth(...names)), { without: ["held/" + look, "body"] });
+            c.sheet(`held-back/${upper}-${slot}-${art}`, names[i], ({ depth }) => ((all) => (d, at) => d >= all[at])(depth(...names, ...others)), { without: ["held/" + look, "body"] });
           });
         };
       }
@@ -537,14 +562,15 @@ else {
   const words = given.filter((word) => !word.startsWith("--")), out = resolve(valueOf("out") ?? join(DEMOS, "sheets")), JOBS = join(out, "jobs"), started = Date.now();
   const isDone = ({ id }) => existsSync(join(JOBS, id + ".json"));
   const list = jobs().map((job) => {
-    // An equipment is a word too, and then the job makes only this one.
-    const art = words.find((word) => word in EQUIPMENT), items = art ? job.items.filter((name) => name.split(" ").at(-1) === art) : job.items;
-    return art ? { ...job, id: job.id + "." + art, items } : job;
+    // An equipment is a word too, and then the job makes only this one, or all of these.
+    const arts = words.filter((word) => word in EQUIPMENT), items = arts.length ? job.items.filter((name) => arts.includes(name.split(" ").at(-1))) : job.items;
+    return arts.length ? { ...job, id: [job.id, items.map((name) => name.split(" ").at(-1)).join("+")].join("."), items } : job;
   }).filter(({ items, type, build, pose, size }) => items.length && words.every((word) => word in EQUIPMENT || [type, build, pose, size].includes(word)));
   mkdirSync(JOBS, { recursive: true });
   const writeIndex = () => {
     const index = { skin: SKIN, hair: HAIR, light: LIGHT, underwear: UNDERWEAR, sheer: DENSEST / SHEER, trim: TRIM, animations: {}, sizes: Object.fromEntries(Object.entries(SIZES).map(([size, scale]) => [size, { sheets: {}, scale, facings: size === "180" ? ALL : LARGE.facings, ...(size !== "180" && { animations: [LARGE.pose] }) }])) };
-    for (const file of readdirSync(JOBS).filter((name) => name.endsWith(".json"))) {
+    // An empty file means that another computer has made this job, and that its sheets are not here yet.
+    for (const file of readdirSync(JOBS).filter((name) => name.endsWith(".json") && statSync(join(JOBS, name)).size)) {
       const { type, pose, size, frames, sheets } = JSON.parse(readFileSync(join(JOBS, file), "utf8"));
       (index.animations[type] ??= {})[pose] = frames;
       for (const { name, bytes, ...sheet } of sheets) index.sizes[size].sheets[name] = sheet;

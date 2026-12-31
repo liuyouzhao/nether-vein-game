@@ -9,17 +9,24 @@
   // A list of [frame counted from 1, milliseconds]. Frames can be left out or come again. Without
   // such a list, all frames take the same time.
   const frames = (from, to, time) => Array.from({ length: to - from + 1 }, (_, i) => [from + i, time]);
-  // The deeper a blow is, the more frames are left out on the way down. It hits in frame 5, 7 or 9.
-  const BLOW = {
-    Light: [[1, 45], [2, 45], [3, 75], [4, 30], [5, 45], [6, 90], [12, 55]],
-    Medium: [[1, 50], [2, 50], [3, 130], [4, 30], [5, 25], [7, 45], [8, 130], [11, 45], [12, 50]],
-    Heavy: [[1, 60], [2, 60], [3, 240], [4, 30], [7, 25], [9, 45], [10, 190], [11, 50], [12, 50]],
-  };
-  // With one hand, the medium and the heavy blow do not wait before or after they hit.
+  // The frames of a blow: 1 to 7 go up, 8 to 10 wind up a little further, 12 is over the head, 14 to 18 go deeper and deeper,
+  // and 19 to 24 go back. A blow has four parts:
+  //   - it winds up slowly, and nearly stops in frames 7 to 10. The heavier, the longer
+  //   - it comes down in one or two frames. The others are left out, so that it is sudden
+  //   - it stops where it hits, as if the weapon were stuck: frame 14, 15 or 16. At the end of the stop the body trembles
+  //   - its weight takes it deeper, where it brakes, and then it goes back
+  // Times are steps of a screen with 60 pictures a second. The third number is how far the body trembles, in pixels of a sheet.
+  const steps = (...list) => list.map(([frame, count, tremble = 0]) => [frame, (count * 1000) / 60, tremble]);
+  const each = (...list) => list.map((frame) => [frame, 1]);
   const ONE_HAND_BLOW = {
-    Light: BLOW.Light,
-    Medium: [[1, 50], [2, 50], [3, 50], [4, 30], [5, 25], [7, 45], [8, 45], [11, 45], [12, 50]],
-    Heavy: [[1, 60], [2, 60], [3, 60], [4, 30], [7, 25], [9, 45], [10, 50], [11, 50], [12, 50]],
+    Light: steps(...each(1, 3, 4, 6, 7, 9, 10, 12), [14, 2], [15, 2], ...each(20, 22, 24)),
+    Medium: steps(...each(1, 2, 4, 5, 6), [7, 2], [8, 1], [9, 1], [10, 2], [11, 1], [13, 1], [15, 4, 1], [16, 3], ...each(19, 20, 21, 22, 23, 24)),
+    Heavy: steps([1, 2], ...each(2, 3, 4, 5, 6), [7, 3], [8, 2], [9, 2], [10, 3], [11, 1], [13, 1], [16, 6, 1.5], [17, 2], [18, 3], ...each(19, 20, 21), [22, 2], [23, 1], [24, 2]),
+  };
+  const BLOW = {
+    Light: steps(...each(1, 2, 4, 5, 6), [7, 2], ...each(8, 9, 10, 12), [14, 3, 1], [15, 3], ...each(20, 21, 22, 24)),
+    Medium: steps([1, 2], ...each(2, 3, 4, 5, 6), [7, 3], [8, 2], [9, 2], [10, 3], [11, 1], [13, 1], [15, 5, 1.5], [16, 3], [17, 2], ...each(19, 20, 21), [22, 2], [23, 1], [24, 2]),
+    Heavy: steps([1, 2], [2, 1], [3, 2], [4, 1], [5, 1], [6, 2], [7, 5], [8, 4], [9, 4], [10, 4], [11, 1], [13, 1], [16, 6, 2], [17, 3], [18, 5], [19, 2], [20, 2], [21, 2], [22, 2], [23, 1], [24, 2]),
   };
   const KICK = { Kick: [[1, 60], [2, 60], [3, 60], [4, 40], [5, 150], [6, 60], [7, 60], [8, 60]] };
   const DODGE = { Dodge: [[1, 40], [2, 40], [3, 40], [4, 60], [5, 150], [6, 60], [7, 60], [8, 60]] };
@@ -48,22 +55,21 @@
     idlePeace: { name: "Idle Peace", seconds: 2.4, frames: 8, loop: true },
     idleBattle: { name: "Idle Battle", seconds: 1.6, frames: 8, loop: true, twoHanded: "idleBattleTwoHanded" },
     idleBattleTwoHanded: { name: "Idle Battle, two hands", seconds: 1.6, frames: 8, loop: true, ...TWO_HANDED },
-    walkPeace: { name: "Walk Peace", seconds: 0.95, frames: 8, loop: true, wind: "walk" },
-    walkBattle: { name: "Walk Battle", seconds: 0.95, frames: 8, loop: true, wind: "walk", twoHanded: "walkBattleTwoHanded" },
-    walkBattleTwoHanded: { name: "Walk Battle, two hands", seconds: 0.95, frames: 8, loop: true, wind: "walk", ...TWO_HANDED },
+    walkPeace: { name: "Walk Peace", seconds: 1.05, frames: 16, loop: true, wind: "walk" },
+    walkBattle: { name: "Walk Battle", seconds: 0.95, frames: 16, loop: true, wind: "walk", twoHanded: "walkBattleTwoHanded" },
+    walkBattleTwoHanded: { name: "Walk Battle, two hands", seconds: 0.95, frames: 16, loop: true, wind: "walk", ...TWO_HANDED },
     run: { name: "Run", seconds: 0.64, frames: 16, loop: true, wind: "run" },
-    // Also throws weapons.
-    mainHandAttack: { name: "Main-Hand Attack", seconds: 0.6, frames: 12, loop: false, settle: 9, plays: ONE_HAND_BLOW, needs: "mainHand", weapons: { mainHand: ["sword"], offHand: ["sword", "shield"] } },
-    offHandAttack: { name: "Off-Hand Attack", seconds: 0.6, frames: 12, loop: false, settle: 9, plays: ONE_HAND_BLOW, needs: "offHand", weapons: { mainHand: ["sword", "staff"], offHand: ["sword"] } },
-    twoHandedAttack: { name: "Two-Handed Attack", seconds: 0.65, frames: 12, loop: false, settle: 9, plays: BLOW, ...TWO_HANDED },
+    mainHandAttack: { name: "Main-Hand Attack", seconds: 0.6, frames: 24, loop: false, settle: 17, plays: ONE_HAND_BLOW, needs: "mainHand", weapons: { mainHand: ["sword", "staff"], offHand: ["sword", "shield"] } },
+    offHandAttack: { name: "Off-Hand Attack", seconds: 0.6, frames: 24, loop: false, settle: 17, plays: ONE_HAND_BLOW, needs: "offHand", weapons: { mainHand: ["sword", "staff", "wand"], offHand: ["sword"] } },
+    twoHandedAttack: { name: "Two-Handed Attack", seconds: 0.65, frames: 24, loop: false, settle: 17, plays: BLOW, ...TWO_HANDED },
     // The Off hand holds the bow, and the Main hand draws it.
     bowShoot: { name: "Bow Shoot", seconds: 0.7, frames: 8, loop: false, plays: { Shoot: [...frames(1, 5, 90), [6, 220], [7, 90], [8, 160]] }, needs: "offHand", weapons: { mainHand: [], offHand: ["bow"] } },
-    magicShoot: { name: "Magic Shoot", seconds: 1.1, frames: 16, loop: false, plays: MAGIC, needs: "mainHand", weapons: { mainHand: ["staff"], offHand: ["sword", "shield"] } },
+    magicShoot: { name: "Magic Shoot", seconds: 1.1, frames: 16, loop: false, plays: MAGIC, needs: "mainHand", weapons: { mainHand: ["staff", "wand"], offHand: ["sword", "shield"] } },
     kicking: { name: "Kicking", seconds: 0.5, frames: 8, loop: false, plays: KICK, twoHanded: "kickingTwoHanded" },
     kickingTwoHanded: { name: "Kicking, two hands", seconds: 0.5, frames: 8, loop: false, plays: KICK, ...TWO_HANDED },
-    offHandParry: { name: "Off-Hand Parry", seconds: 0.25, frames: 4, loop: false, plays: PARRY, needs: "offHand", weapons: { mainHand: ["sword", "staff"], offHand: ["sword"] } },
+    offHandParry: { name: "Off-Hand Parry", seconds: 0.25, frames: 4, loop: false, plays: PARRY, needs: "offHand", weapons: { mainHand: ["sword", "staff", "wand"], offHand: ["sword"] } },
     doubleHandParry: { name: "Double-Hand Parry", seconds: 0.25, frames: 4, loop: false, plays: PARRY, ...TWO_HANDED },
-    shieldBlock: { name: "Shield Block", seconds: 0.2, frames: 3, loop: false, plays: { Block: [[1, 40], [2, 70], [3, 60]] }, needs: "offHand", weapons: { mainHand: ["sword", "staff"], offHand: ["shield"] } },
+    shieldBlock: { name: "Shield Block", seconds: 0.2, frames: 3, loop: false, plays: { Block: [[1, 40], [2, 70], [3, 60]] }, needs: "offHand", weapons: { mainHand: ["sword", "staff", "wand"], offHand: ["shield"] } },
     dodge: { name: "Dodge", seconds: 0.5, frames: 8, loop: false, plays: DODGE, twoHanded: "dodgeTwoHanded" },
     dodgeTwoHanded: { name: "Dodge, two hands", seconds: 0.5, frames: 8, loop: false, plays: DODGE, ...TWO_HANDED },
     hurt: { name: "Hurt", seconds: 0.3, frames: 4, loop: false, plays: HURT, twoHanded: "hurtTwoHanded" },
@@ -98,8 +104,18 @@
     return (list.find(([, time]) => (left -= time) < 0) ?? list.at(-1))[0] - 1;
   }
 
+  // How far the body trembles to the side at a time: only in the last three steps of a stop, to and fro.
+  function trembleAt(animation, seconds, play) {
+    let left = seconds * 1000;
+    for (const [, time, far = 0] of playOf(animation, play)) {
+      if (left < time) { const step = Math.floor(((time - left) * 60) / 1000); return far && step < 3 ? (step % 2 ? far : -far) : 0; }
+      left -= time;
+    }
+    return 0;
+  }
+
   // From the middle of these Animations on, the character lies on the ground.
   const isLying = (animation, frame) => ["death", "falldown"].includes(animation) && frame >= framesOf(animation) / 2;
 
-  Object.assign(NV, { FACINGS, ANIMATIONS, framesOf, canPlay, playOf, secondsOf, frameAt, isLying });
+  Object.assign(NV, { FACINGS, ANIMATIONS, framesOf, canPlay, playOf, secondsOf, frameAt, trembleAt, isLying });
 })((globalThis.NV ??= {}));

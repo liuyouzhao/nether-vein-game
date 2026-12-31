@@ -282,6 +282,11 @@
   }
   // Belts can be worn without a thing. Leather and buckle have pictures of their own. They always cover the belt of a coat.
   Object.assign(NV.REAL_ART, { "thin-belt": belt(THIN), "wide-belt": belt(WIDE), "small-buckle": buckle(THIN, 1.15, 0.2), "large-buckle": buckle(WIDE, 1.1, 0.33) });
+  // A thin plate through the middle of a thing at the waist. What is behind it, is behind the thing.
+  NV.waistPlate = (m) => {
+    const at = hang(m, 11, 2.2);
+    m.surface(20, 32, (t, a) => ({ at: at(Math.sin(a) * 4 * Math.sqrt(Math.max(0.01, Math.min(1, t * 6, (1 - t) * 6))), t * 21, Math.cos(a) * 0.2), color: [1, 1, 1], shine: 0 }));
+  };
   NV.WAIST_THINGS = Object.keys(THINGS);
   NV.hangingShapes = { worn, lathe, cord, ring, block, skull, glass, twisted };
 })((globalThis.NV ??= {}));

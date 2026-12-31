@@ -14,20 +14,21 @@
     waist: ["the thing at the waist and its fittings"],
     necklace: ["necklace"],
     cloak: ["cloak or robe", "emblem", "round shoulder plates"],
-    head: ["mask", "hair", "headgear and its decoration"],
+    cloakOver: ["the part of the cloak or robe in front of a thing at the waist"],
+    head: ["mask", "hair", "horns of a mask", "headgear and its decoration"],
     offHand: ["held item of the Off hand"],
-    mainHand: ["held item of the Main hand"],
+    mainHand: ["held item of the Main hand", "gem"],
   };
 
   // The thing at the waist hangs at the left hip. So it is before the clothes where the left side can be seen, and
   // behind the body everywhere else. The hand that is closer comes last.
   const STANDING = [
     /* 0 south-east */ ["behind", "waist", "body", "torso", "belt", "necklace", "cloak", "head", "offHand", "mainHand"],
-    /* 1 south      */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "offHand", "mainHand"],
+    /* 1 south      */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
     /* 2 south-west */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
     /* 3 west       */ ["behind", "body", "torso", "belt", "waist", "necklace", "cloak", "head", "mainHand", "offHand"],
     /* 4 north-west */ ["behind", "necklace", "body", "torso", "belt", "waist", "cloak", "head", "mainHand", "offHand"],
-    /* 5 north      */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "mainHand", "offHand"],
+    /* 5 north      */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "offHand", "mainHand"],
     /* 6 north-east */ ["behind", "waist", "necklace", "body", "torso", "belt", "cloak", "head", "offHand", "mainHand"],
     /* 7 east       */ ["behind", "waist", "body", "torso", "belt", "necklace", "cloak", "head", "offHand", "mainHand"],
   ];
@@ -67,10 +68,9 @@
 
   // Where a cloak or robe hides the thing at the waist completely, so that it is not drawn at all.
   const HIDDEN_BY_CLOAK = { standing: [5, 6], onItsBack: [], onItsFront: [0, 1, 5, 6, 7] };
-  // Where the thing at the waist has a hole behind a cloak or robe: when the cloak covers its middle, the lower end must
-  // not come out again, so it is not drawn. Where the cloak does not cover it, it is whole, and lies on the leg.
-  // This hole depends on both pictures, so it is made when they are shown.
-  const HOLE_BEHIND_CLOAK = { standing: [1, 2, 3, 4], onItsBack: [], onItsFront: [] };
+  // Where the thing at the waist hangs between the inner side of a cloak or robe and its outer side: it comes after the cloak,
+  // and then the part of the cloak that is in front of it comes again.
+  const WAIST_IN_CLOAK = { standing: [1, 2, 3, 4], onItsBack: [], onItsFront: [] };
 
   // Where a held item has a hole behind a cloak or robe: a small piece of it that comes out in the middle of the cloak, away
   // from the rest of the item, is not drawn. This hole depends on both pictures, so it is made when they are shown.
@@ -96,9 +96,10 @@
     const order = ORDERS[way][own].filter((step) => !(step === "waist" && stance.cloak && HIDDEN_BY_CLOAK[way].includes(own)));
     if (!stance.cloak) return order;
     const below = (step) => HELD_BELOW_CLOAK[step]?.includes(own);
-    return order.flatMap((step) => (step === "cloak" ? [...order.filter(below), step] : below(step) ? [] : [step]));
+    const inside = waistInCloak(facing, stance);
+    return order.flatMap((step) => (step === "cloak" ? [...order.filter(below), step, ...(inside ? ["waist", "cloakOver"] : [])] : below(step) || (inside && step === "waist") ? [] : [step]));
   }
-  const holeBehindCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return HOLE_BEHIND_CLOAK[way].includes(own); };
+  const waistInCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return WAIST_IN_CLOAK[way].includes(own); };
   const heldHoleBehindCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return HELD_HOLE_BEHIND_CLOAK[way].includes(own); };
   // The hole in the front picture of a held item beside the body, for each Facing: up to this distance from the body, it is
   // only drawn where it is closer than the body. A wide cloak covers it there. Without a cloak nothing is missing, because
@@ -107,5 +108,5 @@
   const heldRoom = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return HELD_ROOM[way][own]; };
   const behindOrder = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); const hands = ["mainHand", "offHand"], below = (hand) => HELD_BELOW_CLOAK[hand].includes(own); return [...hands.filter(below), ...BEHIND[way][own], ...hands.filter((hand) => !below(hand))]; };
   const onlyHairBehind = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return ONLY_HAIR_BEHIND[way].includes(own); };
-  Object.assign(NV, { heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, HOLE_BEHIND_CLOAK, holeBehindCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
+  Object.assign(NV, { heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, WAIST_IN_CLOAK, waistInCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
 })((globalThis.NV ??= {}));

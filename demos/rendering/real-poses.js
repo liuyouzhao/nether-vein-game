@@ -189,26 +189,51 @@
     }
     reachGround(out, size);
   }
-  // A loose walk. The arms swing against the legs, and take with them what they hold.
+  // The angles of the leg of a person who walks at ease, in degrees: [share of the loop, angle]. A step begins when the heel comes
+  // down, with the knee a little bent. It gives way under the weight, and is almost straight when the body is over the foot.
+  // The foot leaves the ground at 0.62 and swings close over it. The knee opens only just before the heel comes down again,
+  // or the walk looks like a parade.
+  // hip: the thigh to the front. knee: how far it is bent. foot: the toes down, or up when it is negative.
+  const GAIT = {
+    hip: [[0, 16], [0.12, 14.5], [0.25, 6.5], [0.4, -2.5], [0.5, -7], [0.62, 0], [0.75, 13], [0.88, 18.5]],
+    knee: [[0, 8], [0.12, 16], [0.25, 9], [0.4, 6], [0.5, 13], [0.62, 36], [0.73, 45], [0.87, 26]],
+    foot: [[0, -9], [0.08, 0], [0.38, 0], [0.5, 16], [0.62, 38], [0.75, 22], [0.88, 2], [0.96, -8]],
+  };
+  // A smooth line through the points of a loop. Between two points it never goes beyond them.
+  function around(keys, t) {
+    const n = keys.length, at = (i) => { const k = ((i % n) + n) % n; return [keys[k][0] + Math.floor(i / n), keys[k][1]]; };
+    let i = n - 1;
+    while (i > 0 && keys[i][0] > t) i--;
+    const slope = (k) => (at(k + 1)[1] - at(k)[1]) / (at(k + 1)[0] - at(k)[0]), rise = (k) => { const a = slope(k - 1), b = slope(k); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); };
+    const [from, low] = at(i), [to, high] = at(i + 1), long = to - from, x = (t - from) / long, y = 1 - x;
+    return low * y * y * (1 + 2 * x) + high * x * x * (3 - 2 * x) + long * x * y * (rise(i) * y - rise(i + 1) * x);
+  }
+  // A loose walk. The hips lead: they go over the leg that carries the body, turn with the leg that steps to the front, and sink
+  // a little on its side. The shoulders turn against them, and the head stays quiet. The arms swing against the legs, the
+  // forearms a little later than the upper arms, and take with them what they hold.
   function stroll(out, loop, size) {
-    const leg = size.thigh + size.shin, a = 2 * Math.PI * loop;
+    const leg = size.thigh + size.shin, a = 2 * Math.PI * loop, DEGREE = Math.PI / 180;
     stand(out, STANCES.peace, 0, size);
-    const LONG = 0.27, HIGH = 0.075;
-    out.drop = (0.028 + 0.012 * Math.cos(2 * a)) * leg;
-    out.lean = 0.04;
-    out.shift = [0, 0.012 * leg * Math.cos(a)];
-    out.twist += Math.sin(a) * 0.1;
-    for (const s of [1, -1]) {
-      // On the ground the foot goes back evenly. In the air it swings to the front.
-      const t = (((loop + (s > 0 ? 0.25 : 0.75)) % 1) + 1) % 1, GROUND = 0.58, air = Math.max(0, (t - GROUND) / (1 - GROUND)), eased = air * air * (3 - 2 * air);
-      const along = t < GROUND ? 1 - (2 * t) / GROUND : -1 + 2 * eased;
-      const { step } = NV.realMath, down = 0.62 * step(GROUND * 0.62, GROUND, t) * (1 - step(0, 0.55, air)) - 0.3 * (t < GROUND ? 1 - step(0, 0.14, t) : step(0.6, 1, air));
-      out.feet[s] = [(along * LONG - 0.02) * leg, size.hipWidth * s, size.ankle + HIGH * leg * Math.sin(Math.PI * air)];
+    out.lean = 0.035;
+    out.shift = [0, 0.02 * leg * Math.cos(a)];
+    out.side = (-0.75 * out.shift[1]) / (size.neck - size.hip);
+    out.twist -= Math.sin(a - 0.3) * 0.085;
+    // The right leg is behind at a quarter of the loop.
+    out.hips = { turn: 0.075 * Math.sin(a), sink: 0.012 * leg * Math.cos(a) };
+    // Where the ankles are, from the hips. The foot that is lowest stands on the ground, and this gives the height of the hips.
+    const legs = [1, -1].map((s) => {
+      const t = (loop + (s > 0 ? 0.25 : 0.75)) % 1, [hip, knee, foot] = ["hip", "knee", "foot"].map((name) => around(GAIT[name], t) * DEGREE);
+      return { s, down: foot, along: size.thigh * Math.sin(hip) + size.shin * Math.sin(hip - knee) - size.hipWidth * s * Math.sin(out.hips.turn), below: size.thigh * Math.cos(hip) + size.shin * Math.cos(hip - knee) - out.hips.sink * s };
+    });
+    const high = Math.max(...legs.map(({ below, down }) => below + overGround(down, size)));
+    out.drop = size.hip - high;
+    for (const { s, down, along, below } of legs) {
+      out.feet[s] = [along, 0.82 * size.hipWidth * s, high - below];
       out.toes[s] = { out: 0.12, down };
-      const angle = 0.42 * Math.sin(a) * s, long = (size.shoulder - out.hands[s][2]) * (1 - 0.05 * Math.max(0, angle / 0.42)), [f, , z] = out.ways[s].way;
-      out.hands[s] = [out.hands[s][0] + Math.sin(angle) * long, out.hands[s][1], size.shoulder - Math.cos(angle) * long];
+      const swing = (late) => 0.24 * Math.sin(a - late) * s, upper = swing(0.1) - 0.03, bent = swing(0.65) + 0.2 + 0.1 * Math.max(0, Math.sin(a - 0.65) * s);
+      out.hands[s] = [size.upperArm * Math.sin(upper) + size.forearm * Math.sin(bent), out.hands[s][1], size.shoulder - (size.upperArm * Math.cos(upper) + size.forearm * Math.cos(bent)) * 0.985];
       // Behind the body the wrist holds back, or a long sword would go into the ground.
-      const turned = angle * (angle < 0 ? 0.25 : 1);
+      const [f, , z] = out.ways[s].way, angle = swing(0.65), turned = angle * (angle < 0 ? 0.25 : 1);
       out.ways[s] = { way: [f * Math.cos(turned) - z * Math.sin(turned), out.ways[s].way[1], z * Math.cos(turned) + f * Math.sin(turned)], share: 1 };
     }
     // A shield always faces the same way, although the shoulders turn.
@@ -263,7 +288,7 @@
     return [front * Math.cos(twist) + right * Math.sin(twist), right * Math.cos(twist) - front * Math.sin(twist), up * Math.cos(side) + r * Math.sin(side)];
   }
   // A movement that starts in a stance, and most often ends in it. Keys belong to frames, counted
-  // from 1, and "stance" is the stance itself.
+  // from 1, or to the times of the frames when a movement has a list of times, and "stance" is the stance itself.
   //   body   [frame, twist to the right, lean to the front, lean to the right, hip to the front,
   //          hip down, left foot, right foot]. Lengths are shares of the leg.
   //   hands  for each side [frame, [front, right, up], [front, right, up]]: the place from the middle
@@ -271,9 +296,11 @@
   //          the space of the ground, so they do not lean with the body.
   //   grip   the same for two hands on one weapon.
   //   elbows for each side [frame, front, right, up], in the space of the shoulders.
+  //   edge   for each side [frame, share]: how far the wrist turns the edge of a weapon into the way of the blow. Without it,
+  //          an arm in one line with its weapon would turn the weapon around.
   // A side without keys keeps its place in front of the leaning body.
   function act(out, stance, moves, frame, size) {
-    const { curve, unit } = NV.realMath, leg = size.thigh + size.shin, reach = size.upperArm + size.forearm, at = frame + 1;
+    const { curve, unit } = NV.realMath, leg = size.thigh + size.shin, reach = size.upperArm + size.forearm, at = moves.times?.[frame] ?? frame + 1;
     stand(out, stance, 0, size);
     const first = { twist: out.twist, lean: out.lean, side: 0 }, start = [first.twist, first.lean, 0, out.shift[0] / leg, out.drop / leg, stance.feet[-1][0], stance.feet[1][0]];
     const value = (keys, rest, pick) => curve(keys.map(([time, ...k]) => [time, k[0] === "stance" ? rest : pick(k)]), at);
@@ -313,6 +340,7 @@
     // nudge moves a hand from its place in the stance: [frame, front, to the outside, up].
     for (const s of [1, -1]) if (moves.nudge?.[s]) out.hands[s] = out.hands[s].map((v, i) => v + value(moves.nudge[s], 0, (k) => k[i]) * (i === 1 ? s : 1) * reach);
     for (const s of [1, -1]) if (moves.elbows?.[s]) out.elbows[s] = out.elbows[s].map((rest, i) => value(moves.elbows[s], rest, (k) => k[i]));
+    if (moves.edge) out.edge = { 1: 0, "-1": 0, ...Object.fromEntries(Object.entries(moves.edge).map(([s, keys]) => [s, value(keys, 0, (k) => k[0])])) };
     if (moves.knee) {
       out.knees = { 1: [1, 0, value(moves.knee, 0, (k) => k[0])] };
       out.toes[1].out = value(moves.knee, 0, (k) => k[1]);
@@ -321,15 +349,19 @@
     if (moves.straight) reachGround(out, size, 0.9995, [-1]);
     else reachGround(out, size);
   }
-  // The frames of a blow, counted from 1. Between the top and a hit are only two or three frames, so
-  // that the weapon comes down at once. After every hit is a frame in which the body follows the weapon.
+  // The keys of a blow, counted from 1:
   //   1 stance   2 up   3 wound up   4 over the head   5 light hit   6 after it   7 medium hit
   //   8 after it   9 heavy hit   10 after it   11 and 12 up again
+  // Between 3 and 3.2 the body winds up a little further, as slowly as if it held its breath.
+  // BLOW_TIMES has the time of each of the 24 frames. Most are on the way up and on the way back, which are slow enough to be
+  // seen: there the weapon turns about 15 degrees from one frame to the next.
   // legs is the side to which the body leans when it winds up.
+  const BLOW_TIMES = [1, 1.37, 1.75, 2.1, 2.37, 2.65, 3, 3.045, 3.09, 3.15, 3.6, 4, 4.5, 5, 6, 7, 8, 9, 10.15, 10.5, 10.8, 11.15, 11.6, 12];
   const chop = (twist, legs) => [
     [1, "stance"],
     [2, twist[0] * 0.6 + 0.17, 0, legs * 0.06, -0.02, 0.12, 0.34, -0.35],
     [3, twist[0], -0.2, legs * 0.15, -0.08, 0.11, 0.3, -0.35],
+    [3.2, twist[0] * 1.06, -0.25, legs * 0.17, -0.1, 0.12, 0.3, -0.35],
     [4, twist[1], 0.12, legs * 0.04, 0.05, 0.12, 0.44, -0.35],
     [5, twist[2], 0.44, 0, 0.12, 0.19, 0.5, -0.35],
     [6, twist[3], 0.52, 0, 0.13, 0.21, 0.5, -0.35],
@@ -341,18 +373,20 @@
     [12, twist[5], 0.28, 0, 0.03, 0.14, 0.38, -0.35],
   ];
   // s is the side of the weapon.
+  // The hand never goes lower than the hips: in a deep blow the body goes down, and not the arm.
   const oneHand = (s) => [
     [1, "stance"],
     [2, [0.12, 0.62 * s, 0.3], [-0.15, 0.1 * s, 0.98]],
     [3, [-0.3, 0.55 * s, 0.5], [-0.8, 0.15 * s, 0.55]],
+    [3.2, [-0.33, 0.55 * s, 0.51], [-0.88, 0.16 * s, 0.4]],
     [4, [0.45, 0.35 * s, 0.68], [0.3, 0.06 * s, 0.95]],
     [5, [0.98, 0.12 * s, -0.08], [0.96, -0.08 * s, 0.22]],
-    [6, [0.92, 0.02 * s, -0.28], [0.98, -0.12 * s, 0.02]],
-    [7, [0.86, 0, -0.5], [0.95, -0.1 * s, -0.2]],
-    [8, [0.76, -0.06 * s, -0.62], [0.93, -0.14 * s, -0.3]],
-    [9, [0.64, -0.03 * s, -0.78], [0.96, -0.12 * s, -0.26]],
-    [10, [0.52, -0.08 * s, -0.86], [0.98, -0.14 * s, -0.13]],
-    [11, [0.6, 0.12 * s, -0.6], [0.88, 0, 0.35]],
+    [6, [0.95, 0.03 * s, -0.24], [0.98, -0.12 * s, 0.02]],
+    [7, [0.93, 0.02 * s, -0.34], [0.95, -0.1 * s, -0.24]],
+    [8, [0.93, 0.02 * s, -0.24], [0.93, -0.12 * s, -0.33]],
+    [9, [0.93, 0.02 * s, -0.12], [0.91, -0.12 * s, -0.4]],
+    [10, [0.92, 0.02 * s, -0.12], [0.91, -0.12 * s, -0.4]],
+    [11, [0.74, 0.14 * s, -0.44], [0.88, 0, 0.35]],
     [12, [0.5, 0.36 * s, -0.42], [0.5, 0, 0.85]],
   ];
   // The other hand stays beside the body, and does not go through it when it bends.
@@ -365,6 +399,7 @@
     [11, [0.38, 0.74 * s, -0.46], [0.42, 0.1 * s, 0.9]],
     [12, [0.46, 0.5 * s, -0.4], [0.3, 0.04 * s, 0.95]],
   ];
+  const EDGE = [[1, 0], [2, 0.5], [3, 1], [11, 1], [12, 0.5]];
   const swung = (s) => [[1, "stance"], [3, -0.35, 0.95 * s, -0.2], [4, -0.1, 0.8 * s, -0.6], [5, -0.1, 0.6 * s, -0.8], [11, -0.1, 0.6 * s, -0.8], [12, -0.3, 0.5 * s, -0.8]];
   // How the staff turns: a small circle of its head, that repeats after five frames.
   const circle = (i) => [[i + 4, [0.44, 0.48, 0.36], [0.1 + 0.09 * Math.cos((i * 2 * Math.PI) / 5), 0.09 * Math.sin((i * 2 * Math.PI) / 5), 0.99]]];
@@ -404,14 +439,15 @@
     doubleHandParry: { stance: "battleTwoHanded", body: brace(), grip: [[1, "stance"], [2, [0.6, -0.02, -0.2], [0.2, 0.6, 0.78]], [3, [0.68, -0.2, -0.02], [0.1, 0.99, 0.08]], [4, [0.63, -0.2, 0], [0.08, 0.99, 0.1]]], elbows: { 1: [[1, "stance"], [3, -0.1, 0.8, -0.6], [4, -0.1, 0.8, -0.6]] } },
     // A blow hits the shield, and it trembles.
     shieldBlock: { stance: "battle", body: [[1, 0.4, 0.17, 0, 0.02, 0.135, 0.34, -0.35], [2, 0.34, 0.03, 0, -0.05, 0.145, 0.34, -0.35], [3, 0.4, 0.1, 0, -0.01, 0.13, 0.34, -0.35]], nudge: { "-1": [[1, 0.05, 0, 0.06], [2, -0.13, 0.02, 0.02], [3, 0, -0.02, 0.07]] } },
-    mainHandAttack: { stance: "battle", steps: { "-1": 4.2 }, body: chop([1.05, 0.45, -0.2, -0.3, -0.36, 0.25], 1), hands: { 1: oneHand(1), "-1": aside(-1) }, elbows: { 1: swung(1) } },
-    offHandAttack: { stance: "battle", steps: { "-1": 4.2 }, body: chop([-0.4, 0.15, 0.7, 0.78, 0.82, 0.55], -1), hands: { "-1": oneHand(-1), 1: aside(1) }, elbows: { "-1": swung(-1) } },
+    mainHandAttack: { stance: "battle", times: BLOW_TIMES, steps: { "-1": 4.2 }, body: chop([1.05, 0.45, -0.2, -0.3, -0.36, 0.25], 1), hands: { 1: oneHand(1), "-1": aside(-1) }, elbows: { 1: swung(1) }, edge: { 1: EDGE } },
+    offHandAttack: { stance: "battle", times: BLOW_TIMES, steps: { "-1": 4.2 }, body: chop([-0.4, 0.15, 0.7, 0.78, 0.82, 0.55], -1), hands: { "-1": oneHand(-1), 1: aside(1) }, elbows: { "-1": swung(-1) }, edge: { "-1": EDGE } },
     twoHandedAttack: {
-      stance: "battleTwoHanded", steps: { "-1": 4.2 }, body: chop([1.1, 0.5, 0, -0.1, -0.16, 0.28], 1),
+      stance: "battleTwoHanded", times: BLOW_TIMES, edge: { 1: EDGE }, steps: { "-1": 4.2 }, body: chop([1.1, 0.5, 0, -0.1, -0.16, 0.28], 1),
       grip: [
         [1, "stance"],
         [2, [0.36, 0.34, 0.2], [-0.15, 0.12, 0.98]],
         [3, [0.04, 0.44, 0.46], [-0.82, 0.18, 0.55]],
+        [3.2, [0.01, 0.45, 0.47], [-0.9, 0.19, 0.4]],
         [4, [0.5, 0.2, 0.6], [0.25, 0.05, 0.97]],
         [5, [0.88, 0.02, -0.08], [0.97, -0.05, 0.2]],
         [6, [0.82, -0.02, -0.26], [0.99, -0.08, 0]],

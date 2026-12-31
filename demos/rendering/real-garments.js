@@ -376,9 +376,26 @@
     for (const surface of m.surfaces.slice(from)) Object.assign(surface, { mail: true, shines: surface.shines.map(() => 0.75) });
   };
 
+  // A mail shirt covers the collarbones. Its short collar lies on the trunk and then goes up around the neck.
+  const CLOSED = (m) => () => (m.female ? 0.93 : 0.945);
+  function mailCollar(m, tint) {
+    const h = m.size.height, color = rgb(tint), FOOT = m.female ? 0.9 : 0.915, TOP = 0.985, ROWS = 20, HIGH = 0.026, thick = (m.female ? 0.024 : 0.034) * h + 0.42;
+    cloth(m, (note) => m.surface(ROWS + 2, COLUMNS, (share, angle) => {
+      const j = Math.round(share * (ROWS + 2)), y = Math.min(1, j / ROWS), inside = j > ROWS, up = step(0.3, 0.75, y), c = Math.cos(angle), n = Math.sin(angle);
+      const onTrunk = trunkAt(m, FOOT + (TOP - FOOT) * Math.min(1, y / 0.75), angle, 0.45);
+      const r = thick - (j - ROWS) * (inside ? 0.35 : 0), high = m.size.neck + (HIGH * step(0.4, 1, y) - 0.012 - 0.006 * c - (inside ? 0.006 * (j - ROWS) : 0)) * h, along = 0.004 + 0.008 * Math.min(1, Math.max(0, (high - m.size.neck + 0.035 * h) / (0.085 * h)));
+      const p = [along * h + c * r, n * r * 0.98 * m.size.build.neck, high], onNeck = mix(m.lean(p), m.nod(p), 0.4 * y);
+      note(fromFront(angle) * (thick + 2.2 * (1 - up)), y * 7);
+      return { at: mix(onTrunk, onNeck, up), color: inside ? mix(color, [0, 0, 0], 0.7) : dyed(color, angle, y * 7, 0.8), shine: 0.03 };
+    }));
+  }
+
   NV.realGarments = { shirt, tube, cloth, dyed, COLUMNS, shirtRows, waistOf, armourHem, around, cloud };
   Object.assign(NV.REAL_ART, {
-    "mail-shirt": mail((m, tint) => shirt(m, tint, m.female ? { bottom: BELOW_BUST, sleeve: 0.5, folds: 0.3 } : { hem: armourHem(m), sleeve: 1.9, folds: 0.45, thick: 0.3 })),
+    "mail-shirt": mail((m, tint) => {
+      shirt(m, tint, { neckline: CLOSED(m), ...(m.female ? { bottom: BELOW_BUST, sleeve: 0.5, folds: 0.3 } : { hem: armourHem(m), sleeve: 1.9, folds: 0.45, thick: 0.3 }) });
+      mailCollar(m, tint);
+    }),
     "mail-leggings": mail((m, tint) => trousers(m, tint, { leg: 1.9, folds: 0.45 })),
     shirt: (m, tint) => shirt(m, tint, { sleeve: 1.93 }),
     "short-sleeved-shirt": (m, tint) => shirt(m, tint, { sleeve: 0.72 }),
