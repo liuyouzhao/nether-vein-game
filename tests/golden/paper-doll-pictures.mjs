@@ -2,25 +2,23 @@
 //
 //   node tests/golden/paper-doll-pictures.mjs
 //
-// It needs the finished sheets and Google Chrome (or its path in CHROME). The pictures go to build/paper-doll-pictures and
+// It needs paper-doll-characters.json, the finished sheets and Google Chrome (or its path in CHROME). The pictures go to build/paper-doll-pictures and
 // are not in the repository. Every one is a figure in the size of its sheets, without its shadow. list.txt says what they are.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NV } from "../../demos/tools/rules.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url)), DEMOS = join(HERE, "../../demos"), SAVED = join(DEMOS, "savings/paperdolls"), OUT = join(HERE, "../../build/paper-doll-pictures"), BROWSERS = 4;
+const HERE = dirname(fileURLToPath(import.meta.url)), DEMOS = join(HERE, "../../demos"), OUT = join(HERE, "../../build/paper-doll-pictures"), BROWSERS = 4;
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 // ---- What is shown ----
 let seed = 11;
 const random = (count) => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0), Math.floor((seed / 2 ** 32) * count));
-const made = JSON.parse(readFileSync(join(HERE, "paper-doll-characters.json"), "utf8"));
-const saved = readdirSync(SAVED, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap(({ name }) => readdirSync(join(SAVED, name)).filter((file) => file.endsWith(".json")).map((file) => `${name}/${file}`)).sort();
-const everybody = [...saved.map((name) => [name, JSON.parse(readFileSync(join(SAVED, name), "utf8"))]), ...made.map((character, i) => [`made-up/${i}`, character])], pictures = [];
+const everybody = Object.entries(JSON.parse(readFileSync(join(HERE, "paper-doll-characters.json"), "utf8"))), pictures = [];
 for (const [name, character] of everybody) {
   const possible = Object.keys(NV.ANIMATIONS).filter((id) => NV.canPlay(id, NV.heldKinds(character)));
   // Holes are made for things below a cloak or robe, so these characters are shown more often.

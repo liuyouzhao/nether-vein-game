@@ -231,14 +231,13 @@
     }),
     // A round bottle of rough glass with a long, straight neck. The hand holds the neck.
     "stoppered-spell-jar": hangs(10.2, 2.9, (m, at, c) => {
-      const glassy = (a, v, full, more = 0) => { const moss = cloud(a * 4 + 3, v * 1.8), seed = step(0.8, 0.87, cloud(a * 6 + 9, v * 2.9)), inside = mix(mix(c, BLACK, 0.45 + 0.4 * moss), mix(c, WHITE, 0.4), 0.8 * seed); return mix(mix(mix(c, BLACK, 0.26 + 0.2 * cloud(a, v)), inside, 0.92 * full), WHITE, more); };
+      const glassy = (a, v, full) => { const moss = cloud(a * 4 + 3, v * 1.8), seed = step(0.8, 0.87, cloud(a * 6 + 9, v * 2.9)), got = NV.hangingShapes.glass(c, { low: 10, top: 3.4, level: 7, dirt: 0.8 })(a, v); return { ...got, color: mix(mix(got.color, BLACK, 0.45 * full * moss), c.map((w) => w * 1.5), 0.6 * full * seed) }; };
       const Y = 7.1, B = 2.9; m.surface(60, 64, (t, a) => {
         const b = Math.PI * Math.min(0.995, Math.max(0.005, t)), v = Y - Math.cos(b) * B, r = Math.max(Math.sin(b) * B, v < Y - 1.5 ? 0.75 + 0.35 * step(Y - 2.2, Y - 2.9, v) * 0 : 0), top = Y - 0.1 + 0.25 * Math.sin(a * 2 + 1) + 0.25 * cloud(a * 3, 2);
-        const glint = Math.max(0.7 * step(0.34, 0.2, Math.hypot(every(a - 0.7, TAU) * 1.4, (v - Y + 1.1) * 0.8)), 0.4 * line(every(a - 3.6, TAU), 0, 0.12) * step(1.8, 1, Math.abs(v - Y)));
-        return { at: at(Math.sin(a) * r, v, Math.cos(a) * r), color: glassy(a, v, step(top - 0.15, top + 0.15, v), glint), shine: 1 };
+        return { at: at(Math.sin(a) * r, v, Math.cos(a) * r), ...glassy(a, v, step(top - 0.15, top + 0.15, v)) };
       });
       const neck = through([[0, 5, 0], [0, 2.8, 0], [0, 0.4, 0], [0, -1.6, 0], [0, -3.4, 0]]);
-      m.surface(90, 24, (t, a) => { const p = neck(t), d = unit(sub(neck(Math.min(1, t + 0.01)), neck(Math.max(0, t - 0.01)))), n = [-d[1], d[0], 0], r = (0.72 + 0.6 * step(0.14, 0, t) - 0.12 * step(0.3, 0.9, t) + 0.3 * bump(t, 0.96, 0.035)) * ends(t, 60, 40); return { at: at(p[0] + n[0] * Math.cos(a) * r, p[1] + n[1] * Math.cos(a) * r, Math.sin(a) * r), color: glassy(a, p[1], 0, 0.45 * line(every(a - 0.9, TAU), 0, 0.22)), shine: 1 }; });
+      m.surface(90, 24, (t, a) => { const p = neck(t), d = unit(sub(neck(Math.min(1, t + 0.01)), neck(Math.max(0, t - 0.01)))), n = [-d[1], d[0], 0], r = (0.72 + 0.6 * step(0.14, 0, t) - 0.12 * step(0.3, 0.9, t) + 0.3 * bump(t, 0.96, 0.035)) * ends(t, 60, 40); return { at: at(p[0] + n[0] * Math.cos(a) * r, p[1] + n[1] * Math.cos(a) * r, Math.sin(a) * r), ...glassy(a, p[1], 0) }; });
     }),
     "stoppered-spell-jar-fittings": hangs(10.2, 2.9, (m, at, c) => {
       const wax = share(c, [0.62, 0.17, 0.14]), waxy = (t, a) => ({ color: mix(wax, BLACK, 0.25 * cloud(a * 3, t * 4)), shine: 0.6 }), corked = (t, a) => ({ color: mix(c, BLACK, 0.1 + 0.5 * cloud(a * 4, t * 9)), shine: 0 });

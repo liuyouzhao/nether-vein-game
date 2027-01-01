@@ -347,6 +347,7 @@
       "name": "Preserved Head in a Bottle",
       "slots": ["waist"],
       "layer": "hanging",
+      "stone": true,
       "extra_images": [{"art":"preserved-head-in-a-bottle-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
     },
     {
@@ -389,6 +390,7 @@
       "name": "Holy Water",
       "slots": ["waist"],
       "layer": "hanging",
+      "stone": true,
       "extra_images": [{"art":"holy-water-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
     },
     {
@@ -427,7 +429,11 @@
       "name": "Potions",
       "slots": ["waist"],
       "layer": "hanging",
-      "extra_images": [{"art":"potions-second","name":"Second potion","tint":"#4f7a4a"},{"art":"potions-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+      "stone": true,
+      "extra_images": [
+        {"art":"potions-second","name":"Second potion","tint":"#4f7a4a","stone":true},
+        {"art":"potions-fittings","name":"Fittings","tint":"#8f9298","fixed":true}
+      ]
     },
     {
       "id": "gourd-bottle",
@@ -1392,6 +1398,7 @@
       "slots": ["offHand"],
       "layer": "held",
       "like": {"offHand":"censer"},
+      "stone": true,
       "extra_images": [{"art":"stoppered-spell-jar-fittings","name":"Fittings","tint":"#9a7a52"}]
     },
     {
@@ -1426,6 +1433,7 @@
       "slots": ["offHand"],
       "layer": "held",
       "like": {"offHand":"censer"},
+      "stone": true,
       "extra_images": [{"art":"spell-essence-bottle-chain","name":"Chain","tint":"#8f9298"}]
     },
     {
@@ -1605,6 +1613,7 @@
       "slots": ["offHand"],
       "layer": "held",
       "like": {"offHand":"censer"},
+      "stone": true,
       "extra_images": [{"art":"poison-bottle-seal","name":"Seal","tint":"#6e2a24"}]
     },
     {

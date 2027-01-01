@@ -116,9 +116,8 @@
       "": (k) => {
         const O = 9.3, R = 2.95;
         k.round([[4.9, 0], [4.9, 0.72], [5.15, 0.95], [5.4, 0.72], [6.3, 0.72], [6.75, 1.25], [7.5, 2.3], [8.5, 2.85], [O, R], [10.3, 2.8], [11.3, 2.15], [12, 1.1], [12.2, 0]], (a, v) => {
-          const level = O + 0.12 * Math.sin(a * 2 + 1), wet = step(level - 0.12, level + 0.12, v), rim = Math.abs(Math.sin(a * 0.5)) ** 8, glint = line(Math.hypot(every(a - 0.55, TAU) * 1.7, (v - 7.9) * 1.1), 0, 0.42) + 0.5 * line(Math.hypot(every(a + 0.7, TAU) * 2, v - 10.8), 0, 0.35), swirl = cloud(a * 1.8 + Math.sin(v * 1.7), v * 1.1);
-          const empty = mix(mix(k.c, WHITE, 0.55), BLACK, 0.04 + 0.2 * rim + 0.1 * cloud(a * 3, v)), full = mix(share(k.c, [0.6, 0.6, 0.6]), BLACK, 0.45 * step(0.35, 0.75, swirl) + 0.25 * step(10.4, 12, v));
-          return { color: mix(mix(mix(empty, full, wet), WHITE, 0.7 * line(v, level, 0.2)), WHITE, 0.75 * Math.min(1, glint)), shine: 1 };
+          const level = O + 0.12 * Math.sin(a * 2 + 1), wet = step(level - 0.12, level + 0.12, v), swirl = cloud(a * 1.8 + Math.sin(v * 1.7), v * 1.1);
+          const got = NV.hangingShapes.glass(k.c, { low: 12.2, top: 4.9, level: O, dirt: 0.75 })(a, v); return { ...got, color: k.dark(got.color, 0.4 * wet * step(0.35, 0.75, swirl)) };
         }, { rings: 120, sides: 72 });
       },
       "-chain": (k) => {
@@ -479,8 +478,8 @@
         const O = 9.5;
         k.round([[3.3, 0], [3.3, 0.8], [3.6, 0.95], [3.95, 0.7], [5, 0.72], [5.7, 1.15], [6.7, 2.35], [8.4, 2.75], [10.6, 2.65], [11.9, 2.15], [12.3, 2.35], [12.5, 0]], (a, v) => {
           const x = every(a, Math.PI) * 2.6, y = v - O + 0.3, ax = Math.abs(x), dome = Math.hypot(x / 1.5, (y + 0.3) / 1.3), jaw = ax < 0.85 && y > 0.5 && y < 1.75, on = dome < 1 || jaw, eye = Math.hypot((ax - 0.62) / 0.42, (y + 0.05) / 0.42), teeth = jaw && y > 1 ? line(every(x, 0.42), 0.21, 0.08) : 0, nose = Math.hypot(x / 0.2, (y - 0.62) / 0.26), bones = y > -2.4 && y < 2.6 ? line(Math.abs(Math.abs(x) * 0.62 - Math.abs(y - 0.35) * 0.9), 0, 0.28) * step(2.2, 2, ax) * (on ? 0 : 1) : 0;
-          const mark = on ? Math.max(0.2, 1 - Math.max(step(1.1, 0.8, eye), step(1.1, 0.7, nose), teeth)) : bones, hollow = on ? Math.max(step(1.1, 0.8, eye), step(1.1, 0.7, nose), 0.8 * teeth) : 0, fluid = step(7, 7.3, v), glint = line(every(a - 1.35, TAU), 0, 0.12) * step(6.4, 7.4, v) * step(11.4, 10.4, v);
-          const glass = k.dark(k.c, 0.2 + 0.32 * fluid + 0.25 * cloud(a * 2, v * 0.7)); return { color: mix(mix(mix(glass, mix(k.c, WHITE, 0.55), 0.85 * mark), BLACK, 0.8 * hollow), WHITE, 0.55 * glint), shine: 1, out: 0.12 * mark };
+          const mark = on ? Math.max(0.2, 1 - Math.max(step(1.1, 0.8, eye), step(1.1, 0.7, nose), teeth)) : bones, hollow = on ? Math.max(step(1.1, 0.8, eye), step(1.1, 0.7, nose), 0.8 * teeth) : 0;
+          const glass = NV.hangingShapes.glass(k.c, { low: 12.5, top: 3.3, level: 7.1, dirt: 0.8 })(a, v); return { color: mix(mix(k.dark(glass.color, 0.45 * step(7, 7.5, v)), k.c.map((c) => c * 1.45), 0.9 * mark), BLACK, 0.92 * hollow), shine: glass.shine - (glass.shine - 4) * (on ? 1 : mark), out: 0.12 * mark };
         }, { rings: 170, sides: 130 });
       },
       // Wax on its cork, and the cord that it hangs on.

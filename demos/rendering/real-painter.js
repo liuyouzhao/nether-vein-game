@@ -316,6 +316,19 @@
           // Polished metal has a shine of 2. It mirrors the bright sky, the dark ground, and
           // the light.
           const metal = data[o + 6] >= 1.95;
+          // Old glass has a shine of 4. What is above it, up to 1, says how clean it is here: dirt does not mirror the light. Its wall is
+          // darker at the edges, where more of it is seen. It mirrors a window as one tall, pale stripe.
+          if (data[o + 6] >= 3.95) {
+            const l = Math.hypot(data[o], data[o + 1], data[o + 2]) || 1, [sx, sy, sz] = [data[o] / l, data[o + 1] / l, data[o + 2] / l], clean = Math.max(0, data[o + 6] - 4);
+            const wall = (1 - Math.max(0, sy * EYE[1] + sz * EYE[2])) ** 2, front = Math.max(0, sx * LIGHT[0] + sy * LIGHT[1] + sz * LIGHT[2]), through = Math.max(0, sx * 0.9 - sz * 0.45);
+            const inside = (0.5 + 0.22 * front + 0.45 * through ** 1.5) * (1 - 0.6 * wall) * (0.7 + 0.3 * open) * (1 - 0.35 * shadow), stripe = Math.max(0, Math.min(1, (0.2 - Math.abs(sx + 0.5)) / 0.08)) * Math.max(0, Math.min(1, (sz + 0.35) / 0.2, (0.8 - sz) / 0.15));
+            const mirror = clean * (0.5 * stripe * (1 - 0.5 * shadow) + 0.22 * Math.max(0, sx) * wall);
+            for (let c = 0; c < 3; c++) {
+              const own = Math.min(1, Math.max(0, data[o + 3 + c]) * inside);
+              color[at * 3 + c] = own + (1 - own) * mirror;
+            }
+            continue;
+          }
           // A crystal or a gem has a shine of 3. Light falls into it at the side of the light, and comes out again at the other
           // side. Its surface mirrors the light as a small white spot. Its colour does not become warm, grey or white.
           if (data[o + 6] >= 2.95) {

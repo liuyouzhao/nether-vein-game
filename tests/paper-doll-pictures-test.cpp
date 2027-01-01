@@ -25,12 +25,6 @@ int difference(const Pixel& a, const Pixel& b) {
   return std::max({std::abs(a.r - b.r), std::abs(a.g - b.g), std::abs(a.b - b.b), std::abs(a.a - b.a)});
 }
 
-Character findCharacter(const std::string& name, const Json& madeUp) {
-  constexpr std::string_view kMadeUp = "made-up/";
-  if (name.starts_with(kMadeUp)) return Character::fromJson(madeUp.array().at(std::stoul(name.substr(kMadeUp.size()))));
-  return Character::load(kRoot / "demos/savings/paperdolls" / name);
-}
-
 int compareAll() {
   std::ifstream list(kPictures / "list.txt");
   if (!list || !std::filesystem::exists(kRoot / "demos/sheets/index.bin")) {
@@ -42,14 +36,14 @@ int compareAll() {
   const SheetIndex index(kRoot / "demos/sheets/index.bin");
   SheetStore store(kRoot / "demos/sheets", unpackPng, 8);
   FigureAssembler assembler(rules, index, store);
-  const Json madeUp = Json::load(std::filesystem::path(NV_GOLDEN_DIR) / "paper-doll-characters.json");
+  const Json characters = Json::load(std::filesystem::path(NV_GOLDEN_DIR) / "paper-doll-characters.json");
 
   std::map<int, long> counts;  // How many pixels have which difference.
   std::string number, name, animation;
   int size = 0, facing = 0, frame = 0, pictures = 0;
   while (list >> number >> name >> size >> animation >> facing >> frame) {
     pictures++;
-    const Figure figure = compose(findCharacter(name, madeUp).doll(rules), {static_cast<Facing>(facing), fromId<Animation>(animation), frame});
+    const Figure figure = compose(Character::fromJson(characters.at(name)).doll(rules), {static_cast<Facing>(facing), fromId<Animation>(animation), frame});
     std::optional<FigurePicture> made;
     while (!(made = assembler.assemble(figure, size))) store.wait();
     const Picture expected = unpackPng(kPictures / (number + ".png"));

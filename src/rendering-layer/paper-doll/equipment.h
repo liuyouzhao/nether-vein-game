@@ -23,7 +23,7 @@ struct ExtraImage {
   std::string name;
   std::optional<Tint> tint;  // The usual one. Without it, it has the colour of the item.
   bool fixed = false;        // Its colours never change.
-  bool stone = false;        // A crystal, a gem or ice. Its glints stay white in every tint.
+  bool stone = false;        // A crystal, a gem, ice or a bottle of glass. What it mirrors stays white.
   bool aboveCloak = false;   // Shoulder plates, which lie on a cloak.
   bool aboveHair = false;    // The horns of a mask.
 };
@@ -68,7 +68,7 @@ class Equipment {
   const EquipmentKind& operator[](std::string_view id) const;  // Throws when there is no such equipment.
   // Whether the colours of a picture never change.
   bool isFixed(std::string_view art) const { return fixed_.contains(art); }
-  // Whether a picture is a crystal, a gem or ice.
+  // Whether a picture is a crystal, a gem, ice or a bottle of glass.
   bool isStone(std::string_view art) const { return stones_.contains(art); }
 
  private:

@@ -221,7 +221,14 @@
 
   // ---- The things ----
   // long is how far the thing reaches down, and half how thick it is.
-  const glass = (color, dirt = 0.5) => (a, v) => ({ color: mix(mix(color, [1, 1, 1], 0.4 * line(Math.sin(a) * 1, 0.45, 0.13) * (Math.cos(a) > 0 ? 1 : 0)), [0.12, 0.1, 0.06], dirt * step(0.45, 0.85, cloud(a * 1.7, v * 0.8 + 2))), shine: 0.95 });
+  // Old, dirty glass. low and top are its ends (v goes down), and level is where its liquid begins: what is above it is empty and darker.
+  // dirt is from 0 to 1: it lies at both ends and in spots. A shine of 4 and more is glass, see real-painter.js.
+  const GLASS = 4;
+  const glass = (color, { low, top, level = top, dirt = 0.75 }) => (a, v) => {
+    const wet = step(level - 0.12, level + 0.12, v + 0.1 * Math.sin(a * 2)), spots = step(0.45, 0.68, cloud(a * 1.6 + 3, v * 0.9 + 2)), ends = Math.max(step(low - 1.1, low - 0.1, v), 0.7 * step(top + 0.9, top + 0.1, v)), dirty = Math.min(1, dirt * Math.max(0.75 * spots, ends));
+    const plain = color.map((c) => c * (0.55 + 0.65 * wet) + 0.35 * line(v + 0.1 * Math.sin(a * 2), level, 0.16));
+    return { color: plain.map((c, i) => c + (color[i] * [0.5, 0.44, 0.34][i] - c) * dirty), shine: GLASS + 0.95 * (1 - dirty) };
+  };
   const cork = (m, at, v, r, more) => lathe(m, at, [[v - 0.9, 0], [v - 0.9, r * 1.05], [v + 0.5, r * 0.9], [v + 0.5, 0]], (a, y) => ({ color: worn(rgb("#8a6a45"), a * 3, y * 3), shine: 0 }), { rings: 12, sides: 16, ...more });
   const flask = (v, s = 1) => [[0, 0.62], [0.15, 0.85], [0.35, 0.62], [1.5, 0.6], [2.2, 1.35], [3.3, 1.9], [4.4, 1.75], [5.1, 1.1], [5.2, 0]].map(([y, r]) => [v + y * s, r * s]);
   const vial = (v) => [[0, 0.5], [0.12, 0.72], [0.35, 0.5], [0.9, 0.5], [1.4, 1.05], [3.9, 1.05], [4.3, 0.8], [4.35, 0]].map(([y, r]) => [v + y, r]);
@@ -235,8 +242,8 @@
     // The glass is dirty: the head in it can only just be seen.
     "preserved-head-in-a-bottle": { long: 11, half: 3, draw: (m, at, tint) => lathe(m, at, JAR.map(([v, r]) => [v + 2.8, r]), (a, v) => {
         const c = rgb(tint), side = Math.sin(a) * 3.2, y = v - 2.8, ahead = Math.cos(a) > 0, d = Math.hypot(side / 2.15, (y - 4.6) / 2.9), head = step(1.02, 0.86, d), hair = head * step(-0.2, 0.3, (ahead ? 3.0 : 6) + 0.35 * Math.sin(side * 3) - y), face = ahead ? Math.max(step(1.1, 0.7, Math.hypot((Math.abs(side) - 0.85) / 0.5, (y - 4.3) / 0.36)), 0.7 * line(side, 0, 0.28) * step(4.5, 5, y) * step(5.7, 5.3, y), step(1.1, 0.6, Math.hypot(side / 0.8, (y - 6.35) / 0.3))) : 0;
-        let k = mix(mix(c, BLACK, 0.35), [0.62, 0.6, 0.42], 0.75 * head); k = mix(k, [0.08, 0.06, 0.04], Math.max(0.85 * hair, 0.85 * face * head)); k = mix(k, mix(c, BLACK, 0.2), 0.22);
-        const dirt = Math.max(0.7 * step(0.5, 0.85, cloud(a * 1.4 + 2, y * 0.5)), 0.65 * step(6.4, 8, y)); return { color: mix(mix(k, [0.13, 0.11, 0.06], dirt), [1, 1, 1], ahead ? 0.32 * line(side, -2.35, 0.22) * step(1.8, 2.4, y) * step(6.6, 5.4, y) : 0), shine: 0.85 };
+        let k = mix(mix(c, BLACK, 0.35), c.map((v, i) => v * [1.25, 1.2, 0.95][i] + 0.1), 0.8 * head); k = mix(k, [0.08, 0.06, 0.04], Math.max(0.85 * hair, 0.85 * face * head)); k = mix(k, mix(c, BLACK, 0.2), 0.16);
+        const dirt = Math.max(0.7 * step(0.45, 0.72, cloud(a * 1.4 + 2, y * 0.5)), 0.7 * step(6.4, 8, y), 0.5 * step(1.9, 1.1, y)); return { color: mix(k.map((v) => v * 1.05), c.map((v, i) => v * [0.5, 0.44, 0.34][i]), dirt), shine: GLASS + 0.95 * (1 - dirt) };
       }, { rings: 90, sides: 72 }),
       fittings: (m, at) => { lathe(m, at, [[2.1, 0], [2.15, 1.7], [2.4, 2], [3.3, 1.95], [3.4, 0]], (a, v) => ({ color: worn(rgb("#6f5538"), a * 4, v * 3), shine: 0 }), { rings: 16 }); cord(m, at, ring(0, 3.75, 0, 2.38, 2.38, 40), 0.28, twisted()); for (const s of [1, -1]) cord(m, at, [[0, 1.2, 0.1], [s * 1.6, 1.9, 0], [s * 2.4, 3.7, 0]], 0.25, twisted()); hanger(m, at, 1.4); } },
     skull: { long: 9.2, half: 2.3, draw: (m, at, tint) => skull(m, at, 2.7, tint),
@@ -249,10 +256,10 @@
         for (const [u, v] of [[0, 3.1], [0, 13], [-3.3, 6.4], [3.3, 6.4]]) lathe(m, at, [[v - 1.25, 0], [v - 0.9, 0.9], [v, 1.3], [v + 0.9, 0.9], [v + 1.25, 0]], (a, y) => ({ color: worn(c, a * 2, y * 2), shine: 0.8 }), { u, flat: 0.6, rings: 16, sides: 20 });
         lathe(m, at, [[5.3, 0], [5.6, 0.85], [6.4, 1.2], [7.2, 0.85], [7.5, 0]], (a, y) => ({ color: mix(c, BLACK, 0.45), shine: 0.9 }), { flat: 0.75, rings: 16, sides: 20 }); },
       fittings: (m, at) => { hanger(m, at, 1.7); cord(m, at, Array.from({ length: 21 }, (_, i) => { const b = (i / 20) * TAU; return [Math.sin(b) * 0.2, 2.1 + Math.cos(b) * 0.95, Math.sin(b) * 0.95]; }), 0.24, twisted()); } },
-    "holy-water": { long: 8.6, half: 1.8, draw: (m, at, tint) => lathe(m, at, flask(3, 1.12), glass(rgb(tint), 0.3), { rings: 80, sides: 64 }),
+    "holy-water": { long: 8.6, half: 1.8, draw: (m, at, tint) => lathe(m, at, flask(3, 1.12), glass(rgb(tint), { low: 8.8, top: 3, level: 6.3, dirt: 0.7 }), { rings: 80, sides: 64 }),
       fittings: (m, at) => { cork(m, at, 3, 0.62); cord(m, at, ring(0, 4, 0, 0.8, 0.8), 0.24, twisted()); hanger(m, at, 3.9, 0.85); } },
-    potions: { long: 8, half: 1.1, draw: (m, at, tint) => lathe(m, at, vial(3), glass(rgb(tint), 0.35), { u: 1.15, rings: 70, sides: 48 }),
-      second: (m, at, tint) => lathe(m, at, vial(4.1), glass(rgb(tint), 0.35), { u: -1.2, w: 0.3, rings: 70, sides: 48 }),
+    potions: { long: 8, half: 1.1, draw: (m, at, tint) => lathe(m, at, vial(3), glass(rgb(tint), { low: 7.35, top: 3, level: 5 }), { u: 1.15, rings: 70, sides: 48 }),
+      second: (m, at, tint) => lathe(m, at, vial(4.1), glass(rgb(tint), { low: 8.45, top: 4.1, level: 6.5 }), { u: -1.2, w: 0.3, rings: 70, sides: 48 }),
       fittings: (m, at) => { cork(m, at, 3, 0.5, { u: 1.15 }); cork(m, at, 4.1, 0.5, { u: -1.2, w: 0.3 }); cord(m, at, ring(1.15, 3.7, 0, 0.66, 0.66), 0.21, twisted()); cord(m, at, ring(-1.2, 4.8, 0.3, 0.66, 0.66), 0.21, twisted()); hanger(m, at, 3.6, 0.65, 1.1, 0.22); hanger(m, at, 4.7, 0.95, -1.15, 0.22); } },
     // It hangs with its opening to the front and up, so that the arrows can be taken out.
     quiver: { long: 13, half: 1.9, angle: -0.95, tilt: true, draw: (m, at, tint) => lathe(m, at, [[-2.5, 1.7], [-2.45, 2.1], [-1.9, 2.15], [10, 1.6], [12.6, 1.45], [13.2, 0.9], [13.3, 0]], (a, v) => { const seam = Math.max(0.6 * line(every(a, TAU), 1.7, 0.05), 0.65 * line(v, -1.4, 0.12), 0.5 * line(v, 3.6, 0.1), 0.5 * line(v, 5.2, 0.1), 0.65 * line(v, 11.3, 0.12)); return { color: mix(worn(rgb(tint), a * 2.4, v), BLACK, seam), shine: 0.2 }; }, { rings: 90, sides: 40 }),

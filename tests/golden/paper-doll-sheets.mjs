@@ -2,11 +2,11 @@
 //
 //   node tests/golden/paper-doll-sheets.mjs
 //
-// It needs the finished sheets. Run it again after every change of the rules, of the saved characters, or of the sheets.
+// It needs the finished sheets. Run it again after every change of the rules or of the sheets.
 //
 //   paper-doll-timing.txt       the frame and the tremble of every way to play an Animation, at many times
 //   paper-doll-weapons.txt      which Animations can be played with which weapons
-//   paper-doll-characters.json  made-up characters. Together they wear every equipment, in many combinations
+//   paper-doll-characters.json  { name: character }: copies of the saved characters, and made-up ones, which together wear every equipment
 //   paper-doll-sheets.txt       for every character and Animation, a check number over the lists of sheets of all its Facings and frames
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -57,14 +57,18 @@ for (const type of ["male", "female"]) for (let i = 0; i < 90; i++) {
     worn, tints: Object.fromEntries(Object.keys(worn).filter(() => random(2)).map((key) => [key, colour()])), partTints: Object.fromEntries(parts.map(({ art }) => [art, colour()])),
   });
 }
-save("paper-doll-characters.json", ["[", made.map((character) => JSON.stringify(character)).join(",\n"), "]"]);
+
+// ---- Everybody ----
+// The saved characters as they are now, so that somebody can change them without a new record.
+const saved = readdirSync(SAVED, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap(({ name }) => readdirSync(join(SAVED, name)).filter((file) => file.endsWith(".json")).map((file) => `${name}/${file}`)).sort();
+const everybody = [...saved.map((file) => [file, JSON.parse(readFileSync(join(SAVED, file), "utf8"))]), ...made.map((character, i) => [`made-up/${i}`, character])];
+save("paper-doll-characters.json", ["{", everybody.map(([name, character]) => `${JSON.stringify(name)}: ${JSON.stringify(character)}`).join(",\n"), "}"]);
 
 // ---- Lists of sheets ----
 // FNV-1a with 32 bits.
 const check = (sum, text) => { for (let i = 0; i < text.length; i++) sum = Math.imul(sum ^ text.charCodeAt(i), 16777619); return sum; };
 const line = ({ step, name, tint, light, opacity }) => [step, name, tint ?? "-", light, (opacity ? Math.min(1, opacity * NV.SHEETS.sheer) : 1).toFixed(3)].join(" ") + "\n";
-const saved = readdirSync(SAVED, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap(({ name }) => readdirSync(join(SAVED, name)).filter((file) => file.endsWith(".json")).map((file) => `${name}/${file}`)).sort();
-const everybody = [...saved.map((file) => [file, JSON.parse(readFileSync(join(SAVED, file), "utf8"))]), ...made.map((character, i) => [`made-up/${i}`, character])], sheets = [];
+const sheets = [];
 for (const [name, character] of everybody) for (const animation of Object.keys(ANIMATIONS)) {
   if (!NV.canPlay(animation, NV.heldKinds(character))) continue;
   const doll = NV.dollOf(character);

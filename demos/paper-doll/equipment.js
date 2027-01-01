@@ -37,7 +37,7 @@
   // shape: an item in the Off hand that a robe covers in another way than a censer. "upright" stands in the hand, and
   // "wide" hangs below it but is as wide as the body. See SHAPE_IN_ROBE in draw-order.js.
   // fixed: the tint does not change its colours. An extra image can have this too.
-  // stone: a crystal, a gem or ice. Its glints stay white in every tint. An extra image can have this too.
+  // stone: a crystal, a gem, ice or a bottle of glass. What it mirrors stays white in every tint. An extra image can have this too.
   // sheer: from 0 to 1, only for an extra image of a held item: how much of it can be seen. The images before it are seen through it.
   // body_type: only this body type can wear it. Without it, everybody can.
   // opacity: from 0 to 1, for thin cloth that shows the skin below it.
@@ -139,9 +139,9 @@
       "simple-magic-book": "Simple Magic Book", "solemn-magic-book": "Solemn Magic Book", "ornate-magic-book": "Ornate Magic Book", 
       "preserved-head-in-a-bottle": "Preserved Head in a Bottle", "preserved-head": "Preserved Head", "preserved-womans-head": "Preserved Woman's Head", skull: "Skull", urn: "Urn", "large-cross": "Cross", "holy-water": "Holy Water",
       quiver: "Quiver", pouch: "Pouch", lantern: "Lantern",
-    }, hanging),
+    }, (id, name) => ({ ...hanging(id, name), ...(["preserved-head-in-a-bottle", "holy-water"].includes(id) && { stone: true }) })),
     "forbidden-magic-book": and(kind("Forbidden Magic Book", ["waist"], "hanging"), ["forbidden-magic-book-second", "Stars", null, true], ["forbidden-magic-book-fittings", "Fittings", METAL, true]),
-    potions: and(kind("Potions", ["waist"], "hanging"), ["potions-second", "Second potion", "#4f7a4a"], ["potions-fittings", "Fittings", METAL, true]),
+    potions: { ...kind("Potions", ["waist"], "hanging"), stone: true, extra_images: [{ art: "potions-second", name: "Second potion", tint: "#4f7a4a", stone: true }, { art: "potions-fittings", name: "Fittings", tint: METAL, fixed: true }] },
     "gourd-bottle": and(kind("Gourd Bottle", ["waist"], "hanging"), ["gourd-bottle-fittings", "Fittings", CORD, true]),
     "grappling-hook": and(kind("Grappling Hook", ["waist"], "hanging"), ["grappling-hook-second", "Hook", "#5b5e64"], ["grappling-hook-fittings", "Fittings", CORD, true]),
     shirt: kind("Long-Sleeved Shirt", ["torso"], "shirt"),
@@ -273,13 +273,13 @@
     "prism-crystal": { ...upright("Prism Crystal"), stone: true },
     "reliquary-finger-cage": carried("Reliquary Finger-Cage", ["reliquary-finger-cage-finger", "Finger", "#c2a58a"]),
     "bound-twig-cross": upright("Bound Twig Cross", ["bound-twig-cross-rope", "Rope", "#8a7452"]),
-    "stoppered-spell-jar": carried("Stoppered Spell-Jar", ["stoppered-spell-jar-fittings", "Fittings", "#9a7a52"]),
+    "stoppered-spell-jar": { ...carried("Stoppered Spell-Jar", ["stoppered-spell-jar-fittings", "Fittings", "#9a7a52"]), stone: true },
     "fang-and-bone-fetish": upright("Fang and Bone Fetish", ["fang-and-bone-fetish-herbs", "Herbs", "#7a7048"]),
     // ---- The schools of magic ----
     // Energy.
     "chain-crystal": { ...carried("Chain Crystal", ["chain-crystal-chain", "Chain", METAL]), stone: true },
     "oil-bottle": carried("Oil Bottle", ["oil-bottle-cord", "Cord", "#8a7a5c"]),
-    "spell-essence-bottle": carried("Spell Essence Bottle", ["spell-essence-bottle-chain", "Chain", METAL]),
+    "spell-essence-bottle": { ...carried("Spell Essence Bottle", ["spell-essence-bottle-chain", "Chain", METAL]), stone: true },
     "ash-jar": carried("Ash Jar", ["ash-jar-cord", "Cord", "#6a5238"]),
     "jobs-whirlwind": carried("Job's Whirlwind", ["jobs-whirlwind-man", "Man", "#a08a72"]),
     "ice-bowl": { ...carried("Ice Bowl", ["ice-bowl-frame", "Frame", "#6c6e73"]), stone: true },
@@ -305,7 +305,7 @@
     "blackthorn-branch": upright("Blackthorn Branch", ["blackthorn-branch-berries", "Berries", "#3c4468"]),
     "oak-branch": upright("Oak Branch", ["oak-branch-leaves", "Leaves", "#8a6a34"]),
     "rotten-branch": upright("Rotten Branch", ["rotten-branch-mushrooms", "Mushrooms", "#a88a60"]),
-    "poison-bottle": carried("Poison Bottle", ["poison-bottle-seal", "Seal", "#6e2a24"]),
+    "poison-bottle": { ...carried("Poison Bottle", ["poison-bottle-seal", "Seal", "#6e2a24"]), stone: true },
     // Necromancy.
     "embalmed-head": carried("Embalmed Head", ["embalmed-head-hair", "Hair", "#3a2c22"]),
     "carried-urn": carried("Carried Urn", ["carried-urn-cord", "Cord", "#6a5238"]),
@@ -334,7 +334,7 @@
   // The pictures whose colours never change, with the tint that they are painted with: { art: tint }.
   const FIXED = Object.fromEntries(Object.entries(EQUIPMENT).flatMap(([id, item]) => [{ art: item.art ?? id, ...item }, ...(item.extra_images ?? [])]).filter(({ fixed }) => fixed).map(({ art, tint }) => [art, tint ?? LEATHER]));
 
-  // The pictures of crystals, gems and ice.
+  // The pictures of crystals, gems, ice and bottles of glass.
   const STONES = new Set(Object.entries(EQUIPMENT).flatMap(([id, item]) => [{ art: item.art ?? id, stone: item.stone }, ...(item.extra_images ?? [])]).filter(({ stone }) => stone).map(({ art }) => art));
 
   Object.assign(NV, { SLOTS, EQUIPMENT, HAIRSTYLES, BEARDS, FIXED, STONES, heldLike });

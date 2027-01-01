@@ -56,15 +56,14 @@ void inParallel(std::size_t count, const std::function<void(std::size_t)>& work)
 
 void testLists(const Rules& rules, const SheetIndex& index) {
   std::map<std::string, Character> characters;
-  const Json madeUp = Json::load(std::filesystem::path(NV_GOLDEN_DIR) / "paper-doll-characters.json");
-  for (std::size_t i = 0; i < madeUp.array().size(); i++) characters["made-up/" + std::to_string(i)] = Character::fromJson(madeUp.array()[i]);
+  const Json all = Json::load(std::filesystem::path(NV_GOLDEN_DIR) / "paper-doll-characters.json");
+  for (const auto& [name, character] : all.object()) characters[name] = Character::fromJson(character);
 
   std::vector<Expected> rows;
   test::eachGoldenRow("paper-doll-sheets.txt", [&](std::istringstream& in) {
     const auto name = test::read<std::string>(in);
     const auto animation = fromId<Animation>(test::read<std::string>(in));
     rows.push_back({name, animation, static_cast<std::uint32_t>(std::stoul(test::read<std::string>(in), nullptr, 16))});
-    if (!characters.contains(name)) characters[name] = Character::load(kRoot / "demos/savings/paperdolls" / name);
   });
 
   std::mutex mutex;
