@@ -21,7 +21,8 @@
     "waist-belt": "wide-belt-with-buckle",
     "torso-mail": "mail-shirt",
     "legs-shorts": "trousers",
-    "feet-footwear": "wizard-boots"
+    "feet-footwear": "wizard-boots",
+    "head-headgear": "circlet"
   },
   "tints": {
     "mainHand": "#c8cdd6",

@@ -12,7 +12,7 @@
   "hair": "#c9a05c",
   "underwear": "#2e2b31",
   "emblem": "none",
-  "mainHand": "rapier",
+  "mainHand": "mace",
   "offHand": "prism-crystal",
   "worn": {
     "torso-plate": "breastplate-skirt",
@@ -27,8 +27,7 @@
     "back-cloak": "knight-order-robe"
   },
   "tints": {
-    "mainHand": "#c8cdd6",
-    "offHand": "#5d4272",
+    "offHand": "#ffffff",
     "torso-plate": "#c8cdd6",
     "torso-mail": "#c8cdd6",
     "legs-shorts": "#35323a",

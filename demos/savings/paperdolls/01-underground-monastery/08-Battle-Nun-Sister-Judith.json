@@ -21,9 +21,9 @@
     "waist-belt": "wide-belt-with-buckle",
     "legs-shorts": "shorts",
     "gauntlets-gauntlets": "half-leather-gauntlets",
-    "feet-footwear": "knight-boots",
+    "feet-footwear": "short-boots",
     "face-mask": "metal-mask",
-    "legs-mail": "mail-leggings"
+    "legs-stockings": "sheer-stockings"
   },
   "tints": {
     "mainHand": "#8b8e94",
@@ -34,9 +34,9 @@
     "waist-belt": "#35323a",
     "legs-shorts": "#35323a",
     "gauntlets-gauntlets": "#35323a",
-    "feet-footwear": "#2e2b31",
     "face-mask": "#dfe3e6",
-    "legs-mail": "#787a7d"
+    "legs-stockings": "#0b0e0a",
+    "feet-footwear": "#474647"
   },
   "partTints": {
     "cross-staff-handle": "#4f3c2d",

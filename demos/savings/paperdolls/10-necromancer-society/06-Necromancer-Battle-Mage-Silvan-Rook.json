@@ -13,7 +13,7 @@
   "underwear": "#2e2b31",
   "emblem": "none",
   "mainHand": "bone-hand-staff",
-  "offHand": "sickle",
+  "offHand": "skull-pendant",
   "worn": {
     "torso-shirt": "shirt",
     "torso-plate": "leather-coat",
@@ -26,7 +26,6 @@
   },
   "tints": {
     "mainHand": "#cbbf9f",
-    "offHand": "#5b5e64",
     "torso-shirt": "#35323a",
     "torso-plate": "#35323a",
     "head-headgear": "#cbbf9f",

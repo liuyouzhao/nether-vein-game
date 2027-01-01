@@ -21,7 +21,8 @@
     "waist-belt": "thin-belt-with-buckle",
     "waist-hanging": "solemn-magic-book",
     "legs-shorts": "trousers",
-    "feet-footwear": "short-boots"
+    "feet-footwear": "short-boots",
+    "face-mask": "metal-mask"
   },
   "tints": {
     "offHand": "#a08a58",

@@ -5,8 +5,8 @@
   "title": "Knight of Miracles",
   "type": "female",
   "build": "attractive",
-  "face": "face-1",
-  "hairstyle": "half-up",
+  "face": "face-2",
+  "hairstyle": "high-ponytail",
   "beard": "none",
   "skin": "#d3a277",
   "hair": "#3b271d",
@@ -26,8 +26,7 @@
     "feet-footwear": "short-boots",
     "gauntlets-gauntlets": "half-plate-gauntlets",
     "back-cloak": "knight-robe",
-    "head-headgear": "wanderer-hood",
-    "face-mask": "cloth-mask"
+    "head-headgear": "circlet"
   },
   "tints": {
     "mainHand": "#8b8e94",
@@ -40,8 +39,6 @@
     "waist-belt": "#4f3c2d",
     "waist-hanging": "#4f3c2d",
     "gauntlets-gauntlets": "#8b8e94",
-    "head-headgear": "#77736c",
-    "face-mask": "#77736c",
     "legs-stockings": "#413e40",
     "feet-footwear": "#5c5a55",
     "back-cloak": "#696663"

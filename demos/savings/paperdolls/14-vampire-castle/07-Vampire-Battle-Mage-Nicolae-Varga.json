@@ -5,8 +5,8 @@
   "title": "Vampire Battle Mage",
   "type": "male",
   "build": "slim",
-  "face": "face-1",
-  "hairstyle": "medium-hair",
+  "face": "face-2",
+  "hairstyle": "elven",
   "beard": "none",
   "skin": "#f2ebe6",
   "hair": "#000000",
@@ -21,7 +21,8 @@
     "waist-belt": "wide-belt",
     "waist-hanging": "solemn-magic-book",
     "legs-shorts": "trousers",
-    "feet-footwear": "ranger-boots"
+    "feet-footwear": "ranger-boots",
+    "head-headgear": "felt-cap"
   },
   "tints": {
     "mainHand": "#8b8e94",
@@ -32,7 +33,8 @@
     "waist-belt": "#35323a",
     "waist-hanging": "#35323a",
     "legs-shorts": "#8e1216",
-    "feet-footwear": "#35323a"
+    "feet-footwear": "#35323a",
+    "head-headgear": "#3a3b42"
   },
   "partTints": {
     "metal-wand-handle": "#35323a",

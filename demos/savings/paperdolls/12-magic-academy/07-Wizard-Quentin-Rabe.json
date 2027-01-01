@@ -13,7 +13,7 @@
   "underwear": "#2e2b31",
   "emblem": "none",
   "mainHand": "metal-wand",
-  "offHand": "none",
+  "offHand": "spell-essence-bottle",
   "worn": {
     "torso-plate": "wizard-coat",
     "head-headgear": "wizard-hood",

@@ -13,7 +13,7 @@
   "underwear": "#2e2b31",
   "emblem": "none",
   "mainHand": "staff",
-  "offHand": "handbell",
+  "offHand": "oil-bottle",
   "worn": {
     "torso-plate": "wizard-coat",
     "head-headgear": "round-hat",
@@ -26,7 +26,6 @@
   },
   "tints": {
     "mainHand": "#4f3c2d",
-    "offHand": "#94713f",
     "torso-plate": "#8a4a36",
     "head-headgear": "#8a4a36",
     "head-decoration": "#94713f",
@@ -34,7 +33,8 @@
     "waist-belt": "#4f3c2d",
     "waist-hanging": "#8a4a36",
     "legs-stockings": "#b8a888",
-    "feet-footwear": "#4f3c2d"
+    "feet-footwear": "#4f3c2d",
+    "offHand": "#e5ba42"
   },
   "partTints": {
     "handbell-handle": "#4f3c2d",

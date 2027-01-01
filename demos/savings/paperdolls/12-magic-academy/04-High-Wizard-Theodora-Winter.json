@@ -13,7 +13,7 @@
   "underwear": "#2e2b31",
   "emblem": "none",
   "mainHand": "staff-with-socket",
-  "offHand": "prism-crystal",
+  "offHand": "ice-bowl",
   "worn": {
     "mainHand-gem": "crystal-gem",
     "torso-plate": "high-wizard-coat",
@@ -30,7 +30,6 @@
   "tints": {
     "mainHand": "#e4e8ec",
     "mainHand-gem": "#a8c8dc",
-    "offHand": "#a8c8dc",
     "torso-plate": "#a8c8dc",
     "head-headgear": "#dcd8d0",
     "head-decoration": "#e4e8ec",
@@ -40,7 +39,8 @@
     "waist-hanging": "#4a5f86",
     "legs-stockings": "#dcd8d0",
     "legs-shorts": "#dcd8d0",
-    "feet-footwear": "#dcd8d0"
+    "feet-footwear": "#dcd8d0",
+    "offHand": "#98d3f5"
   },
   "partTints": {
     "staff-with-socket-handle": "#dcd8d0",

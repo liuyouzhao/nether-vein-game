@@ -13,32 +13,31 @@
   "underwear": "#2e2b31",
   "emblem": "none",
   "mainHand": "staff-with-socket",
-  "offHand": "astrolabe",
+  "offHand": "chain-crystal",
   "worn": {
     "mainHand-gem": "crystal-gem",
     "torso-plate": "head-wizard-coat",
-    "head-headgear": "pointed-hat",
-    "head-decoration": "head-wizard-pointed-hat-trim",
+    "head-headgear": "round-hat",
     "back-cloak": "long-head-wizard-robe",
     "neck-necklace": "crystal-necklace",
     "waist-belt": "wide-belt-with-buckle",
     "waist-hanging": "ornate-magic-book",
     "legs-shorts": "trousers",
-    "feet-footwear": "wizard-boots"
+    "feet-footwear": "wizard-boots",
+    "head-decoration": "head-wizard-round-hat-trim"
   },
   "tints": {
-    "mainHand": "#d0a040",
-    "mainHand-gem": "#4f8fd0",
-    "offHand": "#d0a040",
+    "mainHand": "#b4b9c2",
+    "mainHand-gem": "#c8a04a",
     "torso-plate": "#dcd8d0",
-    "head-headgear": "#4a5f86",
-    "head-decoration": "#d0a040",
     "back-cloak": "#4a5f86",
     "neck-necklace": "#4f8fd0",
     "waist-belt": "#4a5f86",
     "waist-hanging": "#4a5f86",
     "legs-shorts": "#4a5f86",
-    "feet-footwear": "#4a5f86"
+    "feet-footwear": "#4a5f86",
+    "offHand": "#ffc145",
+    "head-decoration": "#c29a45"
   },
   "partTints": {
     "staff-with-socket-handle": "#dcd8d0",

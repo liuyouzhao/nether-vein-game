@@ -22,7 +22,8 @@
     "waist-hanging": "holy-water",
     "feet-footwear": "sandals",
     "legs-shorts": "trousers",
-    "legs-stockings": "long-socks"
+    "legs-stockings": "long-socks",
+    "face-mask": "metal-mask"
   },
   "tints": {
     "mainHand": "#5b5e64",

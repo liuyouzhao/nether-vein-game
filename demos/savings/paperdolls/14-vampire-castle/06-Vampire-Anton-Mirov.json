@@ -12,8 +12,8 @@
   "hair": "#000000",
   "underwear": "#2e2b31",
   "emblem": "none",
-  "mainHand": "rapier",
-  "offHand": "fist-spike",
+  "mainHand": "wooden-wand",
+  "offHand": "scimitar",
   "worn": {
     "torso-shirt": "shirt",
     "torso-plate": "vampire-coat",
@@ -24,14 +24,12 @@
     "back-cloak": "pointed-cloak"
   },
   "tints": {
-    "mainHand": "#dfe3e6",
     "torso-shirt": "#dcd8d0",
     "torso-plate": "#35323a",
     "neck-necklace": "#5b5e64",
     "waist-belt": "#8e1216",
     "legs-shorts": "#35323a",
-    "feet-footwear": "#35323a",
-    "offHand": "#dfe3e6"
+    "feet-footwear": "#35323a"
   },
   "partTints": {
     "rapier-handle": "#35323a",

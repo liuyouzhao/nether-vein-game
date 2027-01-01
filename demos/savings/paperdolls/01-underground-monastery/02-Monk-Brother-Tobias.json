@@ -22,7 +22,8 @@
     "feet-footwear": "sandals",
     "legs-shorts": "trousers",
     "legs-stockings": "long-socks",
-    "back-cloak": "cloak"
+    "back-cloak": "cloak",
+    "face-mask": "metal-mask"
   },
   "tints": {
     "offHand": "#b4b9c2",
@@ -34,7 +35,8 @@
     "legs-shorts": "#77736c",
     "legs-stockings": "#585557",
     "back-cloak": "#797672",
-    "mainHand": "#dfe3e6"
+    "mainHand": "#dfe3e6",
+    "face-mask": "#8b8e94"
   },
   "partTints": {
     "clerical-iron-staff-handle": "#4f3c2d",

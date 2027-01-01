@@ -23,7 +23,8 @@
     "feet-footwear": "sandals",
     "gauntlets-gauntlets": "half-leather-gauntlets",
     "head-headgear": "monk-hood",
-    "back-cloak": "monastic-robe"
+    "back-cloak": "monastic-robe",
+    "face-mask": "metal-mask"
   },
   "tints": {
     "mainHand": "#8b8e94",

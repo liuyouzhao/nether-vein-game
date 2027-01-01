@@ -21,7 +21,8 @@
     "neck-necklace": "cross-necklace",
     "waist-belt": "thin-belt",
     "legs-shorts": "trousers",
-    "feet-footwear": "ranger-boots"
+    "feet-footwear": "ranger-boots",
+    "face-mask": "metal-mask"
   },
   "tints": {
     "mainHand": "#5b5e64",
