@@ -7,7 +7,7 @@
 //
 // It can only show what there are sheets for. Everything else is not drawn.
 ((NV) => {
-  const { EQUIPMENT, FIXED, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, heldHoleBehindCloak, waistInCloak } = NV;
+  const { EQUIPMENT, FIXED, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, heldBeforeWaist, heldHoleBehindCloak, heldLike, waistInCloak } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 6000;
 
   // ---- Sizes ----
@@ -32,9 +32,12 @@
   // opacity is only for thin cloth. step is its step in the draw order.
   function sheetsOf(figure) {
     const { bodyType: type, build, face, facing, frame, animation: pose, underwear, emblem, layers } = figure, male = type === "male";
-    const own = type + "-" + build, upper = male ? own : "female", lower = male ? "male" : own, stance = { ...NV.SHEETS.animations[type][pose][frame].stance, animation: pose, frame };
+    const own = type + "-" + build, upper = male ? own : "female", lower = male ? "male" : own;
     const layer = (slot) => layers.filter((l) => l.slot === slot), of = (slot, kind) => layer(slot).filter(({ art }) => EQUIPMENT[art].layer === kind);
     const skin = layer("body")[0]?.tint, [hair] = of("head", "hair"), [headgear] = of("head", "headgear"), decorations = of("head", "decoration"), [cloak] = layer("back"), [belt] = of("waist", "belt"), [thing] = of("waist", "hanging");
+    // What the draw order has to know about this frame, and about the cloak and the hands.
+    const held = Object.fromEntries(["mainHand", "offHand"].flatMap((slot) => layer(slot).filter(({ art }) => EQUIPMENT[art]).slice(0, 1).map(({ art }) => [slot, heldLike(art, slot)])));
+    const stance = { ...NV.SHEETS.animations[type][pose][frame].stance, animation: pose, frame, robe: Boolean(cloak?.art.endsWith("-robe")), held };
     const plates = of("torso", "plate"), shirts = layer("torso").filter((l) => !plates.includes(l)), hidden = hiddenParts(layers.map((l) => l.art), hair?.art);
     // All pictures of an item, each with its tint.
     const images = (item) => (item ? [{ ...item, art: EQUIPMENT[item.art].art ?? item.art }, ...(item.extra_images ?? [])] : []);
@@ -256,12 +259,13 @@
   // The pictures of one step with a hole: { name: canvas }. They are kept, because the same frames come again.
   const cut = new Map();
   let canRead = true;
-  function withHole(make, things, cloaks, figure, at) {
-    const key = [size, at, ...things.map(({ name, tint }) => name + tint), "|", ...cloaks.map(({ name }) => name)].join();
+  // items are held items that come before the things, but are drawn before them.
+  function withHole(make, things, cloaks, figure, at, items = []) {
+    const key = [size, at, ...things.map(({ name, tint }) => name + tint), "|", ...cloaks.map(({ name }) => name), "|", ...items.map(({ name }) => name)].join();
     if (cut.has(key)) return cut.get(key);
     const { facing, frame } = figure, placed = (list) => list.map((l) => ({ ...l, corner: sheetOf(l.name).at[at] })).filter(({ corner }) => corner).map((l) => ({ ...l, picture: cell(l.name, l.tint, l.light, facing, frame) }));
-    const mine = placed(things), theirs = placed(cloaks);
-    if ([...mine, ...theirs].some(({ picture }) => !picture)) return {}; // Not loaded yet.
+    const mine = placed(things), theirs = placed(cloaks), before = placed(items);
+    if ([...mine, ...theirs, ...before].some(({ picture }) => !picture)) return {}; // Not loaded yet.
     const left = Math.min(...mine.map(({ corner }) => corner[0])), top = Math.min(...mine.map(({ corner }) => corner[1])), width = Math.max(1, ...mine.map(({ corner, picture }) => corner[0] - left + picture.width)), height = Math.max(1, ...mine.map(({ corner, picture }) => corner[1] - top + picture.height));
     const covered = (list, least = 127) => {
       const c = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d", { willReadFrequently: true });
@@ -270,8 +274,9 @@
       return Uint8Array.from({ length: width * height }, (_, i) => (data[i * 4 + 3] > least ? 1 : 0));
     };
     const out = {};
-    if (mine.length && theirs.length) {
+    if (mine.length && (theirs.length || before.length)) {
       const hole = make(covered(mine, make === waistHole ? 0 : 127), covered(theirs), width, NV.SHEETS.sizes[size].scale);
+      if (before.length) covered(before).forEach((on, i) => on && (hole[i] = 1));
       if (hole.includes(1)) for (const { name, corner, picture } of mine) {
         const canvas = (out[name] = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height })), c = canvas.getContext("2d");
         c.drawImage(picture, 0, 0);
@@ -302,7 +307,11 @@
       for (const step in holes) {
         try {
           const things = list.filter((l) => l.step === step);
-          if (things.length) Object.assign(cuts, withHole(holes[step], things, step === "waist" ? list.filter((l) => l.step === "cloakOver") : cloaks, figure, at));
+          if (!things.length) continue;
+          if (step !== "waist") { Object.assign(cuts, withHole(holes[step], things, cloaks, figure, at)); continue; }
+          const { stance } = NV.SHEETS.animations[bodyType][animation][frame], first = list.indexOf(things[0]);
+          const items = list.filter((l, i) => i < first && ["mainHand", "offHand"].includes(l.step) && heldBeforeWaist(l.step, facing, stance));
+          Object.assign(cuts, withHole(holes[step], things, list.filter((l) => l.step === "cloakOver"), figure, at, items));
         } catch (error) {
           if (error.name !== "SecurityError") throw error;
           canRead = false; // The page is a local file.

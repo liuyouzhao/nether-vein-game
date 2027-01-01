@@ -79,6 +79,9 @@
   // Where a cloak or robe lies over the item in the hand that is farther away, so that this item comes just before the cloak.
   // The item in the hand that is closer stays before the cloak.
   const HELD_BELOW_CLOAK = { mainHand: [3, 4, 5], offHand: [5, 6, 7] };
+  // Where the item in a hand is closer than the thing at the waist. When this item is below the cloak, the thing at the waist comes
+  // after it. So the thing has a hole wherever the item is.
+  const HELD_BEFORE_WAIST = { mainHand: [1], offHand: [1, 2, 3, 4] };
   // Animations in which the body turns, so that a hand is on another side of the cloak than usual. "below" the cloak or "above" it
   // in all frames, or one letter for each frame.
   const HELD_IN_ANIMATION = {
@@ -102,8 +105,97 @@
     walkBattle: { mainHand: { "north-east": "below" }, offHand: { "north-west": "below", east: "above" } },
     walkBattleTwoHanded: { mainHand: { "north-east": "below" } },
   };
+  // A robe goes around the arms, so it can also cover what the closer hand holds: in "all" frames, or one letter for each frame,
+  // c where the held item is covered. Every kind of held item has its own table, and a wand uses the one of the sword. A shield is
+  // outside of the hand, so it has no table and stays before the robe. A cloak hangs behind the arms and does not cover the
+  // closer hand.
+  const HELD_IN_ROBE = {
+    mainHand: {
+      sword: {
+        death: { south: "-----c--", "north-east": "-c--c---" },
+        dodge: { "north-east": "--cc----" },
+        idlePeace: { "north-east": "all", east: "all" },
+        run: { "south-east": "--cccc----------", south: "----cc----------", "north-east": "all", east: "ccccccccc-------" },
+        walkPeace: { "south-east": "---ccccc--ccccc-", "north-east": "all", east: "all" },
+      },
+      staff: {
+        death: { "south-east": "----c-c-", south: "--cc-cc-", "north-east": "ccccc-cc", east: "c---c-c-" },
+        dodge: { "south-east": "-c-----c", "north-east": "cccc-ccc", east: "cc-----c" },
+        falldown: { south: "--cc----", "north-east": "ccc-----" },
+        getUp: { "south-east": "-cc-----", "north-east": "ccc----c", east: "cc-----c" },
+        hurt: { "north-east": "all" },
+        idleBattle: { "north-east": "all", east: "cccc-ccc" },
+        idlePeace: { south: "all", east: "all" },
+        kicking: { "north-east": "cc----cc", east: "-------c" },
+        magicShoot: { "south-east": "----------cc---c", "north-east": "ccccc----c---ccc", east: "c--------ccccccc" },
+        mainHandAttack: { "south-east": "--------------ccccc-----", south: "----------------cccc----", "north-east": "cc----------cccc-cc-cccc", east: "c------------ccccccc----" },
+        offHandAttack: { "north-east": "ccc-------cc------------", east: "c-----------------------" },
+        offHandParry: { "north-east": "all", east: "all" },
+        run: { "south-east": "--cccc--cc------", south: "----cc----------", "north-east": "-------cc-ccccc-", east: "----ccccc-c-ccc-" },
+        shieldBlock: { "south-east": "c-c", "north-east": "all", east: "all" },
+        walkBattle: { "north-east": "all", east: "cccc--------cc-c" },
+        walkPeace: { "south-east": "---ccccc--ccccc-", south: "----cc----------", east: "ccccc-----ccccc-" },
+      },
+      "two-handed-sword": {
+        death: { "south-east": "c---c---", south: "----ccc-", "north-east": "cc--c---", east: "---cc---" },
+        dodgeTwoHanded: { "south-east": "--c--c--", "north-east": "all", east: "---c-c--" },
+        doubleHandParry: { "north-east": "all" },
+        hurtTwoHanded: { "south-east": "c---", "north-east": "cc--" },
+        idleBattleTwoHanded: { "north-east": "all" },
+        idlePeace: { "south-east": "all", "north-east": "all", east: "all" },
+        kickingTwoHanded: { "north-east": "c------c" },
+        run: { "south-east": "-cccccccc-------", south: "-cccccccc-------", "north-east": "all", east: "ccccccccc-------" },
+        twoHandedAttack: { "north-east": "c---------------c-cc----" },
+        walkBattleTwoHanded: { "north-east": "all" },
+        walkPeace: { "south-east": "---ccccccccccccc", "north-east": "all", east: "ccccccc-cccccccc" },
+      },
+    },
+    offHand: {
+      sword: {
+        death: { "north-west": "--c-c---" },
+        dodge: { west: "--c---c-", "north-west": "-c----c-" },
+        getUp: { south: "c-------", "south-west": "c-------", west: "c-------", "north-west": "cc------" },
+        hurt: { "north-west": "c-c-" },
+        idlePeace: { west: "all", "north-west": "all" },
+        kicking: { "north-west": "--c--c--" },
+        mainHandAttack: { west: "------cccc--------------", "north-west": "----cccccc--------------" },
+        offHandAttack: { west: "-c----------------------", "north-west": "-c----------------------" },
+        run: { south: "------------cc--", "south-west": "----------ccccc-", west: "c-------cccccccc", "north-west": "all" },
+        walkPeace: { "south-west": "--cccc-----ccccc", west: "all", "north-west": "all" },
+      },
+      censer: {
+        death: { "north-west": "--ccc---" },
+        dodge: { south: "--c-----", "south-west": "--cc-c--", west: "--c--c--", "north-west": "-c-c--c-" },
+        getUp: { south: "c-------", "south-west": "c-------", west: "c-------", "north-west": "cc------" },
+        hurt: { "north-west": "ccc-" },
+        idlePeace: { west: "all", "north-west": "all" },
+        kicking: { west: "------c-", "north-west": "--cccc--" },
+        magicShoot: { west: "--------c-------" },
+        mainHandAttack: { "south-west": "------ccccc-------------", west: "--ccccccccc-------------", "north-west": "----ccccccc-------------" },
+        run: { south: "cc-----c--cccc--", "south-west": "cc-----cc-cccc-c", west: "cc-----ccccccccc", "north-west": "all" },
+        walkBattle: { west: "-----ccccccc----" },
+        walkPeace: { "south-west": "ccccccc--------c", west: "cccccccc-cc---cc", "north-west": "all" },
+      },
+      bow: {
+        death: { south: "----c---", "south-west": "c---c---", west: "ccc-c---", "north-west": "ccccc---" },
+        dodge: { south: "---c----", "south-west": "all", west: "all", "north-west": "all" },
+        falldown: { south: "----c--c", west: "cc------", "north-west": "ccc-----" },
+        getUp: { south: "cc------", "south-west": "cc------", west: "-cc-----", "north-west": "cccc----" },
+        hurt: { "south-west": "-c--", west: "cc-c", "north-west": "all" },
+        idleBattle: { "south-west": "all", west: "all", "north-west": "all" },
+        idlePeace: { south: "all", west: "all" },
+        kicking: { "south-west": "cc----cc", west: "-ccc-ccc", "north-west": "c-cccccc" },
+        run: { south: "-------cccc-ccc-", "south-west": "ccc--c-cc-ccccc-", west: "cccccc-----ccccc", "north-west": "cccccc---------c" },
+        walkBattle: { "south-west": "cccccccccccc--cc", west: "all", "north-west": "cccccc--c-cccccc" },
+        walkPeace: { "south-west": "--cccc-----ccccc", west: "all" },
+      },
+    },
+  };
   // Whether a held item comes before the cloak or robe, and is covered by it.
   function heldBelowCloak(hand, facing, stance) {
+    const kind = stance.held?.[hand] === "wand" ? "sword" : stance.held?.[hand];
+    const covered = stance.robe && HELD_IN_ROBE[hand]?.[kind]?.[stance.animation]?.[NV.FACINGS[facing]];
+    if (covered && (covered === "all" || covered[stance.frame] === "c")) return true;
     const own = HELD_IN_ANIMATION[stance.animation]?.[hand]?.[NV.FACINGS[facing]];
     if (own) return own === "below" || (own !== "above" && own[stance.frame] === "b");
     return HELD_BELOW_CLOAK[hand].includes(placeOf(facing, stance).own);
@@ -129,6 +221,7 @@
     return order.flatMap((step) => (step === "cloak" ? [...order.filter(below), step, ...(inside ? ["waist", "cloakOver"] : [])] : below(step) || (inside && step === "waist") ? [] : [step]));
   }
   const waistInCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return WAIST_IN_CLOAK[way].includes(own); };
+  const heldBeforeWaist = (hand, facing, stance) => HELD_BEFORE_WAIST[hand].includes(placeOf(facing, stance).own);
   const heldHoleBehindCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return HELD_HOLE_BEHIND_CLOAK[way].includes(own); };
   // The hole in the front picture of a held item beside the body, for each Facing: up to this distance from the body, it is
   // only drawn where it is closer than the body. A wide cloak covers it there. Without a cloak nothing is missing, because
@@ -137,5 +230,5 @@
   const heldRoom = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return HELD_ROOM[way][own]; };
   const behindOrder = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); const hands = ["mainHand", "offHand"], below = (hand) => heldBelowCloak(hand, facing, stance); return [...hands.filter(below), ...BEHIND[way][own], ...hands.filter((hand) => !below(hand))]; };
   const onlyHairBehind = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return ONLY_HAIR_BEHIND[way].includes(own); };
-  Object.assign(NV, { heldBelowCloak, heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, WAIST_IN_CLOAK, waistInCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
+  Object.assign(NV, { heldBelowCloak, heldBeforeWaist, heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, WAIST_IN_CLOAK, waistInCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
 })((globalThis.NV ??= {}));
