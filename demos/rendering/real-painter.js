@@ -316,6 +316,18 @@
           // Polished metal has a shine of 2. It mirrors the bright sky, the dark ground, and
           // the light.
           const metal = data[o + 6] >= 1.95;
+          // A crystal or a gem has a shine of 3. Light falls into it at the side of the light, and comes out again at the other
+          // side. Its surface mirrors the light as a small white spot. Its colour does not become warm, grey or white.
+          if (data[o + 6] >= 2.95) {
+            const l = Math.hypot(data[o], data[o + 1], data[o + 2]) || 1, [sx, sy, sz] = [data[o] / l, data[o + 1] / l, data[o + 2] / l], flat = Math.hypot(LIGHT[0], LIGHT[2]);
+            const front = Math.max(0, sx * LIGHT[0] + sy * LIGHT[1] + sz * LIGHT[2]), through = Math.max(0, -(sx * LIGHT[0] + sz * LIGHT[2]) / flat), close = Math.max(0, sx * HALF[0] + sy * HALF[1] + sz * HALF[2]);
+            const inside = (0.16 + 0.34 * front + 0.95 * through ** 1.5) * (0.8 + 0.2 * open), spot = Math.max(0, Math.min(1, (close - 0.945) / 0.035)), mirror = Math.min(1, (spot + 0.24 * close ** 12) * (1 - 0.6 * shadow) + 0.38 * through ** 4);
+            for (let c = 0; c < 3; c++) {
+              const own = Math.min(1, Math.max(0, data[o + 3 + c]) * inside);
+              color[at * 3 + c] = own + (1 - own) * mirror;
+            }
+            continue;
+          }
           if (metal) {
             const twice = 2 * eye, up = twice * nz - EYE[2], right = twice * nx, toViewer = twice * ny - EYE[1];
             const sky = Math.max(0, Math.min(1, (up + 0.25) / 1.1)), sun = Math.max(0, right * LIGHT[0] + toViewer * LIGHT[1] + up * LIGHT[2]);

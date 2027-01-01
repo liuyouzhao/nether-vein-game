@@ -248,16 +248,18 @@
 
   // ---- Gems for the Staff with a Socket ----
   // They lie on the seat at 25.2 and just touch its four thorns, which are about 2.2 away from the middle.
+  const STONE = 3; // As a shine, this is a crystal or a gem. See real-painter.js.
+  // The colour of a face of a stone. Above 1, it is clearer. white is for its edges and glints.
+  const bright = (color, much, white = 0) => color.map((v) => v * much + white);
   const GEMS = {
     // A cut crystal. Every face has one tone, so its edges are sharp.
     "crystal-gem": (k) => { const rows = [[25, 0.95], [26.7, 2.05], [28.7, 2.1], [32.9, 0.01]], N = 6;
       k.m.surface(60, 96, (t, a) => { const x = Math.min(2.999, t * 3), i = Math.floor(x), [far, r] = mix(rows[i], rows[i + 1], x - i), n = Math.floor((a / TAU) * N), b = ((a / TAU) * N - n - 0.5) * (TAU / N), R = Math.max(0.01, (r * Math.cos(Math.PI / N)) / Math.cos(b));
         const light = 0.5 + 0.5 * Math.sin(n * 2.4 + i * 1.9 + 0.6), edge = Math.max(step(0.42, 0.5, Math.abs(b) / (TAU / N)), i < 2 ? step(0.93, 1, x - i) : 0), glint = step(0.16, 0.05, Math.abs(b / (TAU / N) + 0.25 - 0.3 * (x - i))) * (n % 2 ? 1 : 0) * (i ? 1 : 0);
-        return { at: k.at(far, Math.cos(a) * R, Math.sin(a) * R), color: mix(mix(k.color, BLACK, 0.55 * (1 - light)), [1, 1, 1], Math.min(0.85, 0.5 * edge + 0.45 * glint + 0.12 * light)), shine: 1.4 }; }); },
-    // A polished ball: dark at the side of the light, with a small bright spot, and light that shines through to its other side.
+        return { at: k.at(far, Math.cos(a) * R, Math.sin(a) * R), color: bright(k.color, 0.75 + 0.85 * light, 0.9 * edge + 1.3 * glint), shine: STONE }; }); },
+    // A polished ball without any mark. All that is seen in it is light: see real-painter.js.
     "orb-gem": (k) => k.m.surface(48, 64, (t, a) => { const b = Math.PI * Math.min(0.995, Math.max(0.005, t)), R = 2.15, up = -Math.cos(b), q = Math.sin(b);
-      const deep = step(0.1, -0.9, up), spot = step(0.3, 0.12, Math.hypot(up - 0.55, 0.9 * Math.sin(a * 2 + 0.5) * q)), veil = 0.3 * cloud(a * 1.2 + 4, up * 2.2);
-      return { at: k.at(27.35 + up * R, Math.cos(a) * q * R, Math.sin(a) * q * R), color: mix(mix(k.color, BLACK, 0.3 + veil - 0.25 * deep), [1, 1, 1], 0.75 * spot + 0.12 * deep), shine: 1.6 }; }),
+      return { at: k.at(27.35 + up * R, Math.cos(a) * q * R, Math.sin(a) * q * R), color: bright(k.color, 1.15), shine: STONE }; }),
     // A small skull. It looks to where the knuckles look, and a little up.
     "skull-gem": (k) => NV.hangingShapes.skull(k.m, (u, v, w) => { const T = 0.4, x = v - 2.3; return k.at(27.5 - x * Math.cos(T) + w * Math.sin(T), w * Math.cos(T) + x * Math.sin(T), u); }, 0, "#" + k.color.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join(""), 0.74),
   };

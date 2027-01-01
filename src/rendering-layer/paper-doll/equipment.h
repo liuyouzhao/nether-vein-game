@@ -23,6 +23,7 @@ struct ExtraImage {
   std::string name;
   std::optional<Tint> tint;  // The usual one. Without it, it has the colour of the item.
   bool fixed = false;        // Its colours never change.
+  bool stone = false;        // A crystal, a gem or ice. Its glints stay white in every tint.
   bool aboveCloak = false;   // Shoulder plates, which lie on a cloak.
   bool aboveHair = false;    // The horns of a mask.
 };
@@ -44,6 +45,7 @@ struct EquipmentKind {
   Table<Hand, std::string> like;       // The item that it is held like in each hand. Nothing: in its own way.
   std::string shape;                   // "upright" or "wide", when a robe covers it in another way.
   bool fixed = false;
+  bool stone = false;
   bool showsEmblem = false;
   bool coversBody = true;              // False for something on the back that leaves hips and hands free.
   ShoulderPlates shoulderPlates = ShoulderPlates::Above;
@@ -66,12 +68,14 @@ class Equipment {
   const EquipmentKind& operator[](std::string_view id) const;  // Throws when there is no such equipment.
   // Whether the colours of a picture never change.
   bool isFixed(std::string_view art) const { return fixed_.contains(art); }
+  // Whether a picture is a crystal, a gem or ice.
+  bool isStone(std::string_view art) const { return stones_.contains(art); }
 
  private:
   Table<Slot, std::vector<Layer>> layers_;
   std::vector<EquipmentKind> kinds_;
   ById<std::size_t> places_;
-  std::set<std::string, std::less<>> fixed_;
+  std::set<std::string, std::less<>> fixed_, stones_;
 };
 
 }  // namespace nv::paperdoll

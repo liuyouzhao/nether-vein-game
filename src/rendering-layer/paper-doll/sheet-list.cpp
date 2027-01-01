@@ -233,6 +233,7 @@ class SheetLister {
 
   void add(const std::string& kind, const std::string& body, const TintedArt& image, Ground ground = Ground::Light,
            SheetKind use = SheetKind::Other, double opacity = 1) {
+    if (rules_.equipment.isStone(image.art)) ground = Ground::Stone;
     add(kind, body + "-" + image.art, rules_.equipment.isFixed(image.art) ? std::nullopt : image.tint, ground, use, opacity);
   }
 

@@ -14,10 +14,11 @@
   const inwards = (m) => m.surfaces.at(-1).normals.forEach((n) => { for (const i of [0, 1, 2]) n[i] = -n[i]; });
   const hoop = (k, x, r, thick, turn, look = k.metal) => k.wire((t) => { const a = t * TAU, c = Math.cos(a) * r, s = Math.sin(a) * r; return [x + s * Math.cos(turn[0]), c * Math.cos(turn[1]) - s * Math.sin(turn[0]) * Math.sin(turn[1]), c * Math.sin(turn[1]) + s * Math.sin(turn[0]) * Math.cos(turn[1])]; }, () => thick, look, { rings: 56, sides: 8, closed: true });
   // A stone or a crystal with six flat sides. Every side has one tone, so its edges are sharp.
+  const STONE = 3; // As a shine, this is a crystal or a gem. See real-painter.js.
   const prism = (at, color, rows, seed = 0) => (t, a) => {
     const N = 6, x = Math.min(rows.length - 1 - 1e-3, t * (rows.length - 1)), i = Math.floor(x), [far, r] = mix(rows[i], rows[i + 1], x - i), n = Math.floor((a / TAU) * N) % N, b = (((a / TAU) * N) % 1 - 0.5) * (TAU / N), R = Math.max(0.01, (r * Math.cos(Math.PI / N)) / Math.cos(b));
-    const light = 0.5 + 0.5 * Math.sin(n * 2.4 + i * 1.9 + seed), edge = Math.max(step(0.42, 0.5, Math.abs(b) / (TAU / N)), step(0.94, 1, x - i)), crack = step(0.62, 0.8, cloud(far * 0.7 + n * 7 + seed, b * 5)), veil = 0.35 * cloud(far * 0.35 + seed, n * 3);
-    return { at: at(far, Math.cos(a) * R, Math.sin(a) * R), color: mix(mix(color, BLACK, 0.5 * (1 - light) + 0.5 * veil), WHITE, Math.min(0.8, 0.42 * edge + 0.2 * crack + 0.1 * light)), shine: 1.3 };
+    const light = 0.5 + 0.5 * Math.sin(n * 2.4 + i * 1.9 + seed), edge = Math.max(step(0.42, 0.5, Math.abs(b) / (TAU / N)), step(0.94, 1, x - i)), glint = step(0.16, 0.05, Math.abs(b / (TAU / N) + 0.25 - 0.3 * (x - i))) * (n % 2);
+    return { at: at(far, Math.cos(a) * R, Math.sin(a) * R), color: color.map((v) => v * (0.75 + 0.85 * light) + 0.9 * edge + 1.1 * glint), shine: STONE };
   };
 
   // ---- Soul Lantern ----

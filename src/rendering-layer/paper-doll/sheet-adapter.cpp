@@ -15,6 +15,7 @@ Texture2D makeTexture(const Picture& picture) {
   // Most figures are shown smaller than their sheets.
   GenTextureMipmaps(&texture);
   SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
+  SetTextureWrap(texture, TEXTURE_WRAP_CLAMP);  // Otherwise one edge would shine through at the other one.
   return texture;
 }
 

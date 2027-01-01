@@ -273,7 +273,8 @@
     // The setting of the stone.
     const p = bandAt(0, 0.03); add(20, 32, (t, a) => { const r = 0.02 + 0.055 * Math.sin(Math.PI * Math.min(0.999, t)) ** 0.5; return { at: [p[0] - 0.02 + 0.035 * (1 - t), Math.sin(a) * r * 0.82, p[2] + Math.cos(a) * r * -1.15], ...iron(c, 0.4, 0.2) }; });
   };
-  const stone = (add, c) => { const p = bandAt(0, 0.045); ball(add, p, [0.035, 0.042, 0.06], (n) => { const f = Math.floor((Math.atan2(n[2], n[1]) / TAU + 0.5) * 6); return { color: mix(dark(c, 0.35 * (0.5 + 0.5 * Math.sin(f * 2.3))), [1, 1, 1], 0.45 * step(0.35, 0.15, Math.hypot(n[1] + 0.3, n[2] - 0.4))), shine: 0.95 }; }); };
+  const STONE = 3; // As a shine, this is a crystal or a gem. See real-painter.js.
+  const stone = (add, c) => { const p = bandAt(0, 0.045); ball(add, p, [0.035, 0.042, 0.06], (n) => { const f = Math.floor((Math.atan2(n[2], n[1]) / TAU + 0.5) * 6); return { color: c.map((v) => v * (1.1 + 0.3 * Math.sin(f * 2.3)) + 3 * step(0.75, 0.5, Math.hypot(n[1] + 0.35, n[2] - 0.45))), shine: STONE }; }); };
   const smallWings = (add, c) => wing(add, c, [0.14, 0.4, 0.79], 0.55, 4);
 
   // ---- The arts ----

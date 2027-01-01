@@ -7,7 +7,7 @@
 //
 // It can only show what there are sheets for. Everything else is not drawn.
 ((NV) => {
-  const { EQUIPMENT, FIXED, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, heldBeforeWaist, heldBackBeforeWaist, heldHoleBehindCloak, heldLike, waistInCloak } = NV;
+  const { EQUIPMENT, FIXED, STONES, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, heldBeforeWaist, heldBackBeforeWaist, heldHoleBehindCloak, heldLike, waistInCloak } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 6000;
 
   // ---- Sizes ----
@@ -31,7 +31,7 @@
   const covers = ({ slot, art }) => slot === "back" && EQUIPMENT[art]?.covers_body !== false;
 
   // The sheets of a figure from back to front: [{ name, tint, light, art, opacity, step }].
-  // light says in which colour a sheet with a tint was painted: skin, hair, underwear or light.
+  // light says in which colour a sheet with a tint was painted: skin, hair, underwear, stone or light.
   // opacity is only for thin cloth. step is its step in the draw order.
   function sheetsOf(figure) {
     const { bodyType: type, build, face, facing, frame, animation: pose, underwear, emblem, layers } = figure, male = type === "male";
@@ -49,7 +49,7 @@
     const mask = (horns) => (hidden.mask || (horns && hidden.horns) ? [] : layer("face").flatMap(images).filter(({ art }) => above.has(art) === horns));
     const list = [];
     let step = null;
-    const add = (kind, look, item = {}, light = "light") => list.push({ name: `${kind}/${look}/${pose}`, tint: item.art in FIXED ? null : item.tint, light, art: item.art, opacity: item.opacity, step });
+    const add = (kind, look, item = {}, light = "light") => list.push({ name: `${kind}/${look}/${pose}`, tint: item.art in FIXED ? null : item.tint, light: STONES.has(item.art) ? "stone" : light, art: item.art, opacity: item.opacity, step });
     // Clothes that cover the hips were made for every Build.
     const fitting = (kind, art) => `${sheetOf(`${kind}/${own}-${art}/${pose}`) ? own : upper}-${art}`;
     // A gem is only there together with its staff.
@@ -236,6 +236,22 @@
     return `rgb(${to.map((v, i) => Math.min(255, Math.round((v / from[i]) * 255))).join()})`;
   }
 
+  // A crystal or a gem. What is darker than the grey that it was painted in gets the tint, and what is
+  // brighter is on its way from the tint to white. So its glints are white in every tint.
+  function tintStone(canvas, tint) {
+    const { width, height } = canvas, c = canvas.getContext("2d"), painted = rgb(NV.SHEETS.stone)[0], rest = `rgb(${[255 - painted, 255 - painted, 255 - painted].join()})`;
+    // Put on itself, every half transparent edge becomes solid.
+    for (let i = 0; i < 4; i++) c.drawImage(canvas, 0, 0);
+    const glints = Object.assign(document.createElement("canvas"), { width, height }), g = glints.getContext("2d");
+    g.drawImage(canvas, 0, 0);
+    const fill = (on, how, style) => ((on.globalCompositeOperation = how), (on.fillStyle = style), on.fillRect(0, 0, width, height));
+    fill(g, "color-burn", rest); // From the grey to white: 0 to 1.
+    fill(c, "color-dodge", rest); // From black to the grey: 0 to 1.
+    fill(c, "multiply", tint);
+    c.globalCompositeOperation = "screen";
+    c.drawImage(glints, 0, 0);
+  }
+
   // ---- Cells ----
   // One picture of a sheet in its tint. The oldest ones are dropped first, and give their memory
   // back at once. A browser that is short of memory can lose pictures. These are made again.
@@ -259,9 +275,12 @@
       // Drawn again and again, half transparent edges become solid, but keep their
       // colour. Otherwise the tint would shine through them.
       for (let i = 0; i < 6; i++) draw();
-      c.globalCompositeOperation = "multiply";
-      c.fillStyle = factor(tint, NV.SHEETS[light]);
-      c.fillRect(0, 0, width, height);
+      if (light === "stone") tintStone(canvas, tint);
+      else {
+        c.globalCompositeOperation = "multiply";
+        c.fillStyle = factor(tint, NV.SHEETS[light]);
+        c.fillRect(0, 0, width, height);
+      }
       // Only where the picture was.
       c.globalCompositeOperation = "destination-in";
       draw();

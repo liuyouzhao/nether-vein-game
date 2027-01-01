@@ -46,7 +46,7 @@ SheetIndex::SheetIndex(const std::filesystem::path& file) {
   if (in.text(kMark.size()) != kMark) throw std::runtime_error("This is not an index of sheets: " + file.string());
 
   const Json head = Json::parse(in.text(in.whole(4)));
-  for (const auto& [ground, name] : {std::pair{Ground::Skin, "skin"}, {Ground::Hair, "hair"}, {Ground::Underwear, "underwear"}, {Ground::Light, "light"}})
+  for (const auto& [ground, name] : {std::pair{Ground::Skin, "skin"}, {Ground::Hair, "hair"}, {Ground::Underwear, "underwear"}, {Ground::Light, "light"}, {Ground::Stone, "stone"}})
     ground_[static_cast<std::size_t>(ground)] = Tint::parse(head.at(name).text());
   trim = head.at("trim").number();
   sheer = head.at("sheer").number();

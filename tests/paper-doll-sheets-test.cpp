@@ -31,7 +31,7 @@ class CheckNumber {
 };
 
 std::string lineOf(const SheetUse& use) {
-  constexpr const char* kGrounds[] = {"skin", "hair", "underwear", "light"};
+  constexpr const char* kGrounds[] = {"skin", "hair", "underwear", "light", "stone"};
   char opacity[16];
   std::snprintf(opacity, sizeof opacity, "%.3f", use.opacity);
   return std::string(idOf(use.step)) + " " + use.name + " " + (use.tint ? use.tint->text() : "-") + " " + kGrounds[static_cast<int>(use.ground)] + " " + opacity + "\n";

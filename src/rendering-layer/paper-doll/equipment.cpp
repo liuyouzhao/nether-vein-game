@@ -17,6 +17,7 @@ ExtraImage readImage(const Json& data) {
   image.name = data.at("name").text();
   if (const Json* tint = data.find("tint")) image.tint = Tint::parse(tint->text());
   image.fixed = data.truthOr("fixed", false);
+  image.stone = data.truthOr("stone", false);
   image.aboveCloak = data.truthOr("above_cloak", false);
   image.aboveHair = data.truthOr("above_hair", false);
   return image;
@@ -39,6 +40,7 @@ EquipmentKind readKind(const Json& data) {
     for (const Hand hand : kHands) kind.like[hand] = like->textOr(idOf(hand), "");
   kind.shape = data.textOr("shape", "");
   kind.fixed = data.truthOr("fixed", false);
+  kind.stone = data.truthOr("stone", false);
   kind.showsEmblem = data.truthOr("shows_emblem", false);
   kind.coversBody = data.truthOr("covers_body", true);
   kind.shoulderPlates = readShoulderPlates(data.textOr("shoulder_plates", "above"));
@@ -58,8 +60,11 @@ Equipment::Equipment(const Json& data) {
     const EquipmentKind& kind = kinds_.emplace_back(readKind(item));
     places_.emplace(kind.id, kinds_.size() - 1);
     if (kind.fixed) fixed_.insert(kind.art);
-    for (const ExtraImage& image : kind.extraImages)
+    if (kind.stone) stones_.insert(kind.art);
+    for (const ExtraImage& image : kind.extraImages) {
       if (image.fixed) fixed_.insert(image.art);
+      if (image.stone) stones_.insert(image.art);
+    }
   }
 }
 

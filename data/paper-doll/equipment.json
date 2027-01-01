@@ -90,7 +90,13 @@
       "layer": "headgear",
       "extra_images": [{"art":"plague-mask-extra","name":"Glasses","tint":"#8f9298"}]
     },
-    {"id":"circlet","name":"Circlet","slots":["head"],"layer":"headgear","extra_images":[{"art":"circlet-extra","name":"Stone","tint":"#7a2430"}]},
+    {
+      "id": "circlet",
+      "name": "Circlet",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"circlet-extra","name":"Stone","tint":"#7a2430","stone":true}]
+    },
     {
       "id": "winged-circlet",
       "name": "Winged Circlet",
@@ -177,6 +183,7 @@
       "name": "Crystal Necklace",
       "slots": ["neck"],
       "layer": "necklace",
+      "stone": true,
       "extra_images": [{"art":"crystal-necklace-setting","name":"Setting","tint":"#8f9298"},{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
     },
     {
@@ -184,6 +191,7 @@
       "name": "Gem Necklace",
       "slots": ["neck"],
       "layer": "necklace",
+      "stone": true,
       "extra_images": [{"art":"gem-necklace-setting","name":"Setting","tint":"#8f9298"},{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
     },
     {
@@ -1046,8 +1054,8 @@
       "like": {"mainHand":"staff"},
       "art": "twisted-root-staff-handle"
     },
-    {"id":"crystal-gem","name":"Crystal","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"]},
-    {"id":"orb-gem","name":"Orb","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"]},
+    {"id":"crystal-gem","name":"Crystal","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"],"stone":true},
+    {"id":"orb-gem","name":"Orb","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"],"stone":true},
     {"id":"skull-gem","name":"Skull","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"]},
     {
       "id": "two-handed-sword",
@@ -1351,7 +1359,16 @@
       "shape": "upright",
       "extra_images": [{"art":"hourglass-sand","name":"Sand","tint":"#b39a5c"}]
     },
-    {"id":"prism-crystal","name":"Prism Crystal","slots":["offHand"],"layer":"held","like":{"offHand":"censer"},"shape":"upright","extra_images":[]},
+    {
+      "id": "prism-crystal",
+      "name": "Prism Crystal",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "stone": true,
+      "extra_images": []
+    },
     {
       "id": "reliquary-finger-cage",
       "name": "Reliquary Finger-Cage",
@@ -1392,6 +1409,7 @@
       "slots": ["offHand"],
       "layer": "held",
       "like": {"offHand":"censer"},
+      "stone": true,
       "extra_images": [{"art":"chain-crystal-chain","name":"Chain","tint":"#8f9298"}]
     },
     {
@@ -1432,6 +1450,7 @@
       "slots": ["offHand"],
       "layer": "held",
       "like": {"offHand":"censer"},
+      "stone": true,
       "extra_images": [{"art":"ice-bowl-frame","name":"Frame","tint":"#6c6e73"}]
     },
     {

@@ -28,6 +28,7 @@
 //
 // Everything with a tint is painted in a light colour, and gets its own colour when it is
 // shown. What has a tint of its own is a sheet of its own: underwear, beards, handles, fittings, the emblem.
+// Crystals and gems are painted in a darker grey, so that there is room above it for their glints, which stay white.
 // The trim of a dress is lighter than its cloth, which cannot be seen in a light colour, so it is also
 // a sheet of its own. The trim of robes and coats is only a lighter tone in the same sheet.
 //
@@ -74,14 +75,16 @@ import { packIndex } from "./sheet-index.mjs";
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), "..");
 const load = createRequire(import.meta.url);
 for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-school-items", "real-work-wear", "real-common-clothes", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
-const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, FIXED, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate, waistInCloak, waistPlate } = globalThis.NV;
+const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, FIXED, STONES, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate, waistInCloak, waistPlate } = globalThis.NV;
 
 // ---- What is made ----
 // Pixels per unit for every size. A standing man is almost 65 units high in a picture.
 const SIZES = { 180: 2.783, 233: 3.6 }, ALL = FACINGS.map((_, facing) => facing);
 // 233 has only this.
 const LARGE = { pose: "idlePeace", facings: [FACINGS.indexOf("south")] };
-const SKIN = "#f3d9c4", HAIR = "#d9d5cf", LIGHT = "#d8d5d0", EMBLEM = "wolf";
+const SKIN = "#f3d9c4", HAIR = "#d9d5cf", LIGHT = "#d8d5d0", STONE = "#999999", EMBLEM = "wolf";
+// The colour that an equipment is painted in.
+const lightOf = (art) => FIXED[art] ?? (STONES.has(art) ? STONE : LIGHT);
 // Clothes and plate for the torso. Those that cover the hips are made for all 6 Builds, and the others only for the 4
 // upper bodies.
 const SHIRTS = ["cropped-shirt", "mail-shirt", "short-shirt"], LONG_SHIRTS = ["shirt", "short-sleeved-shirt", "battle-dress", "strapped-bodysuit", "short-dress", "slit-dress", "corset-dress", "peasant-tunic", "patched-shirt", "laced-shirt", "vest-and-shirt", "merchants-tunic", "work-apron", "peasant-dress", "apron-dress", "tavern-dress", "ragged-tunic"];
@@ -174,7 +177,7 @@ class Character {
     return surfaces;
   }
   // One picture of an equipment as a part, once.
-  art(art, slot, tint = FIXED[art] ?? LIGHT) {
+  art(art, slot, tint = lightOf(art)) {
     if (!this.parts[art]) this.part(art, this.drawnBy((m) => REAL_ART[art](m, tint, slot)));
     return art;
   }
@@ -404,7 +407,7 @@ function itemsOf({ type, build, pose }) {
         const around = item.fits ? wornOn(slot).filter(({ id }) => item.fits.includes(id)).flatMap(({ images }) => images) : [];
         if (weapons ? !(item.id === "arrow" ? weapons.offHand.includes("bow") : weapons[slot].includes(like)) : twoHanded && like === "two-handed-sword") continue;
         items[`${slot} ${item.id}`] = (c) => {
-          const [names, others] = [item.images, around].map((arts) => arts.map((art) => c.part(slot + art, c.drawnBy((m) => REAL_ART[art](m, FIXED[art] ?? LIGHT, slot))) && slot + art));
+          const [names, others] = [item.images, around].map((arts) => arts.map((art) => c.part(slot + art, c.drawnBy((m) => REAL_ART[art](m, lightOf(art), slot))) && slot + art));
           // In Walk Battle, the lower half of a bow reaches back between the legs.
           const behindLegs = pose === "walkBattle" && like === "bow", { legs } = c.figure, hips = (legs[1].hip[2] + legs[-1].hip[2]) / 2;
           if (behindLegs) c.part("bare-legs", c.whole.filter((s) => !s.limb && s.points.reduce((sum, p) => sum + p[2], 0) / s.points.length < hips));
@@ -583,7 +586,7 @@ else {
   }).filter(({ items, type, build, pose, size }) => items.length && words.every((word) => word in EQUIPMENT || [type, build, pose, size].includes(word)));
   mkdirSync(JOBS, { recursive: true });
   const writeIndex = () => {
-    const index = { skin: SKIN, hair: HAIR, light: LIGHT, underwear: UNDERWEAR, sheer: DENSEST / SHEER, trim: TRIM, animations: {}, sizes: Object.fromEntries(Object.entries(SIZES).map(([size, scale]) => [size, { sheets: {}, scale, facings: size === "180" ? ALL : LARGE.facings, ...(size !== "180" && { animations: [LARGE.pose] }) }])) };
+    const index = { skin: SKIN, hair: HAIR, light: LIGHT, stone: STONE, underwear: UNDERWEAR, sheer: DENSEST / SHEER, trim: TRIM, animations: {}, sizes: Object.fromEntries(Object.entries(SIZES).map(([size, scale]) => [size, { sheets: {}, scale, facings: size === "180" ? ALL : LARGE.facings, ...(size !== "180" && { animations: [LARGE.pose] }) }])) };
     // An empty file means that another computer has made this job, and that its sheets are not here yet.
     for (const file of readdirSync(JOBS).filter((name) => name.endsWith(".json") && statSync(join(JOBS, name)).size)) {
       const { type, pose, size, frames, sheets } = JSON.parse(readFileSync(join(JOBS, file), "utf8"));

@@ -37,6 +37,7 @@
   // shape: an item in the Off hand that a robe covers in another way than a censer. "upright" stands in the hand, and
   // "wide" hangs below it but is as wide as the body. See SHAPE_IN_ROBE in draw-order.js.
   // fixed: the tint does not change its colours. An extra image can have this too.
+  // stone: a crystal, a gem or ice. Its glints stay white in every tint. An extra image can have this too.
   // sheer: from 0 to 1, only for an extra image of a held item: how much of it can be seen. The images before it are seen through it.
   // body_type: only this body type can wear it. Without it, everybody can.
   // opacity: from 0 to 1, for thin cloth that shows the skin below it.
@@ -99,7 +100,7 @@
     "antler-headdress": and(kind("Antler Headdress", ["head"], "headgear"), ["antler-headdress-extra", "Antlers", "#a8987a"]),
     ...all({ "leather-helmet": "Leather Helmet", "bishop-crown": "Bishop's Crown", "bishop-mitre": "Bishop's Mitre", "straw-hat": "Conical Straw Hat", "inquisitor-hat": "Inquisitor's Hat", headscarf: "Headscarf" }, (id, name) => kind(name, ["head"], "headgear")),
     "plague-mask": and(kind("Plague Mask", ["head"], "headgear"), ["plague-mask-extra", "Glasses", METAL]),
-    circlet: and(kind("Circlet", ["head"], "headgear"), ["circlet-extra", "Stone", "#7a2430"]),
+    circlet: { ...kind("Circlet", ["head"], "headgear"), extra_images: [{ art: "circlet-extra", name: "Stone", tint: "#7a2430", stone: true }] },
     "winged-circlet": and(kind("Winged Circlet", ["head"], "headgear"), ["winged-circlet-extra", "Wings", METAL]),
     "wolf-head": and(kind("Wolf Head", ["head"], "headgear"), ["wolf-head-extra", "Teeth", "#cfc6b0"]),
     "bear-head": and(kind("Bear Head", ["head"], "headgear"), ["bear-head-extra", "Teeth", "#cfc6b0"]),
@@ -121,7 +122,7 @@
     "metal-mask": kind("Metal Mask", ["face"], "mask"),
     "eye-patch": kind("Eye Patch", ["face"], "mask"),
     "demon-mask": { ...kind("Demon Mask", ["face"], "mask"), extra_images: [{ art: "demon-mask-teeth", name: "Teeth", tint: "#c8bc9c" }, { art: "demon-mask-horns", name: "Horns", tint: "#8a7a60", above_hair: true }] },
-    ...all({ "crystal-necklace": "Crystal Necklace", "gem-necklace": "Gem Necklace", "wolf-tooth-necklace": "Wolf Tooth Necklace", "horn-necklace": "Horn Necklace" }, (id, name) => and(kind(name, ["neck"], "necklace"), [`${id}-setting`, "Setting", METAL], ["necklace-cord", "Cord", LEATHER])),
+    ...all({ "crystal-necklace": "Crystal Necklace", "gem-necklace": "Gem Necklace", "wolf-tooth-necklace": "Wolf Tooth Necklace", "horn-necklace": "Horn Necklace" }, (id, name) => ({ ...and(kind(name, ["neck"], "necklace"), [`${id}-setting`, "Setting", METAL], ["necklace-cord", "Cord", LEATHER]), ...(["crystal-necklace", "gem-necklace"].includes(id) && { stone: true }) })),
     ...all({ "cross-necklace": "Cross Necklace", "skull-necklace": "Skull Necklace", "leaf-necklace": "Leaf Necklace", "pentagram-necklace": "Pentagram Necklace",
       "sword-necklace": "Sword Necklace", "crescent-necklace": "Crescent Necklace", "triangle-necklace": "Triangle Necklace", "eagle-necklace": "Eagle Necklace", "rune-necklace": "Rune Necklace",
       "ring-necklace": "Ring Necklace", "hexagram-necklace": "Hexagram Necklace", "bat-necklace": "Bat Necklace",
@@ -243,7 +244,7 @@
     }),
     // It is all wood too.
     "twisted-root-staff": { ...heldAs("staff", kind("Twisted Root Staff", ["mainHand"], "held")), art: "twisted-root-staff-handle" },
-    ...all({ "crystal-gem": "Crystal", "orb-gem": "Orb", "skull-gem": "Skull" }, (id, name) => ({ ...heldAs("staff", kind(name, ["mainHand"], "gem")), fits: ["staff-with-socket"] })),
+    ...all({ "crystal-gem": "Crystal", "orb-gem": "Orb", "skull-gem": "Skull" }, (id, name) => ({ ...heldAs("staff", kind(name, ["mainHand"], "gem")), fits: ["staff-with-socket"], ...(id !== "skull-gem" && { stone: true }) })),
     // The Off hand helps with these while they strike.
     ...all({
       "two-handed-sword": "Two-Handed Sword", "two-handed-knight-sword": "Two-Handed Knight Sword", "two-handed-ranger-sword": "Two-Handed Ranger Sword",
@@ -269,19 +270,19 @@
     handbell: carried("Handbell", ["handbell-handle", "Handle", LEATHER]),
     astrolabe: upright("Astrolabe", ["astrolabe-handle", "Handle", LEATHER]),
     hourglass: upright("Hourglass", ["hourglass-sand", "Sand", "#b39a5c"]),
-    "prism-crystal": upright("Prism Crystal"),
+    "prism-crystal": { ...upright("Prism Crystal"), stone: true },
     "reliquary-finger-cage": carried("Reliquary Finger-Cage", ["reliquary-finger-cage-finger", "Finger", "#c2a58a"]),
     "bound-twig-cross": upright("Bound Twig Cross", ["bound-twig-cross-rope", "Rope", "#8a7452"]),
     "stoppered-spell-jar": carried("Stoppered Spell-Jar", ["stoppered-spell-jar-fittings", "Fittings", "#9a7a52"]),
     "fang-and-bone-fetish": upright("Fang and Bone Fetish", ["fang-and-bone-fetish-herbs", "Herbs", "#7a7048"]),
     // ---- The schools of magic ----
     // Energy.
-    "chain-crystal": carried("Chain Crystal", ["chain-crystal-chain", "Chain", METAL]),
+    "chain-crystal": { ...carried("Chain Crystal", ["chain-crystal-chain", "Chain", METAL]), stone: true },
     "oil-bottle": carried("Oil Bottle", ["oil-bottle-cord", "Cord", "#8a7a5c"]),
     "spell-essence-bottle": carried("Spell Essence Bottle", ["spell-essence-bottle-chain", "Chain", METAL]),
     "ash-jar": carried("Ash Jar", ["ash-jar-cord", "Cord", "#6a5238"]),
     "jobs-whirlwind": carried("Job's Whirlwind", ["jobs-whirlwind-man", "Man", "#a08a72"]),
-    "ice-bowl": carried("Ice Bowl", ["ice-bowl-frame", "Frame", "#6c6e73"]),
+    "ice-bowl": { ...carried("Ice Bowl", ["ice-bowl-frame", "Frame", "#6c6e73"]), stone: true },
     "brimstone-pendant": carried("Brimstone Pendant", ["brimstone-pendant-chain", "Chain", "#5b5a5c"]),
     "bull-and-barrels-pendant": carried("Bull and Barrels Pendant", ["bull-and-barrels-pendant-barrels", "Barrels", "#7a5838"]),
     // Spells.
@@ -333,5 +334,8 @@
   // The pictures whose colours never change, with the tint that they are painted with: { art: tint }.
   const FIXED = Object.fromEntries(Object.entries(EQUIPMENT).flatMap(([id, item]) => [{ art: item.art ?? id, ...item }, ...(item.extra_images ?? [])]).filter(({ fixed }) => fixed).map(({ art, tint }) => [art, tint ?? LEATHER]));
 
-  Object.assign(NV, { SLOTS, EQUIPMENT, HAIRSTYLES, BEARDS, FIXED, heldLike });
+  // The pictures of crystals, gems and ice.
+  const STONES = new Set(Object.entries(EQUIPMENT).flatMap(([id, item]) => [{ art: item.art ?? id, stone: item.stone }, ...(item.extra_images ?? [])]).filter(({ stone }) => stone).map(({ art }) => art));
+
+  Object.assign(NV, { SLOTS, EQUIPMENT, HAIRSTYLES, BEARDS, FIXED, STONES, heldLike });
 })((globalThis.NV ??= {}));

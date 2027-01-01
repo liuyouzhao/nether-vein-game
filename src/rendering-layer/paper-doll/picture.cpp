@@ -88,4 +88,19 @@ void multiply(Picture& picture, const Factor& factor) {
   }
 }
 
+void tintStone(Picture& picture, Tint wanted, Tint painted) {
+  const int grey = painted.r, rest = 255 - grey;
+  for (Pixel& p : picture.pixels) {
+    if (p.a == 0) continue;
+    const auto part = [&](int colour, int tint) {
+      // As if an edge was solid.
+      const int plain = std::min(255, (colour * 255 + p.a / 2) / p.a);
+      const int inside = share(std::min(255, (plain * 255 + grey / 2) / grey), tint);
+      const int glint = std::max(0, 255 - ((255 - plain) * 255 + rest / 2) / rest);
+      return share(inside + glint - share(inside, glint), p.a);
+    };
+    p = {part(p.r, wanted.r), part(p.g, wanted.g), part(p.b, wanted.b), p.a};
+  }
+}
+
 }  // namespace nv::paperdoll

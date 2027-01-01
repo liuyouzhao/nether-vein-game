@@ -162,12 +162,13 @@
     const [, hv, hw] = bookSize(b), cv = BOOK.top + hv;
     for (const s of [1, -1]) block(m, at, [0, cv, s * (hw - 0.02)], [2.75, 3.8, 0.06], (x, y) => ({ color: galaxy(x, y), shine: 0.35 }), { sides: 210, rings: 130 });
   }
+  const STONE = 3; // As a shine, this is a crystal or a gem. See real-painter.js.
   function bookFittings(m, at, b, tint) {
     const [hu, hv, hw] = bookSize(b), cv = BOOK.top + hv, metal = rgb(tint), METAL = (x, y) => ({ color: worn(metal, x * 2, y * 2), shine: 0.75 });
     // The pages.
     block(m, at, [0.1, cv, 0], [hu - 0.3, hv - 0.3, hw - 0.3], (x, y) => ({ color: mix(rgb("#b3a27e"), BLACK, 0.15 + 0.25 * cloud(y * 9, x) + 0.15 * cloud(y * 0.7, x)), shine: 0 }), { rings: 40, sides: 48 });
     if (b.corners) for (const s of [1, -1]) for (const x of [1, -1]) for (const y of [1, -1]) if (x > 0 || !b.bands || true) block(m, at, [x * (hu - 0.5), cv + y * (hv - 0.5), s * (hw - 0.12)], [0.62, 0.62, 0.24], METAL, { rings: 14, sides: 24 });
-    if (b.stone) lathe(m, at, [[-0.75, 0], [-0.6, 0.45], [0, 0.75], [0.6, 0.45], [0.75, 0]].map(([v, r]) => [v + cv, r]), () => ({ color: rgb("#7a1420"), shine: 0.95 }), { w: hw, flat: 0.6, rings: 14, sides: 16 });
+    if (b.stone) lathe(m, at, [[-0.75, 0], [-0.6, 0.45], [0, 0.75], [0.6, 0.45], [0.75, 0]].map(([v, r]) => [v + cv, r]), (a, v) => ({ color: rgb("#d01830").map((c) => c * 1.2 + 3 * step(0.35, 0.15, Math.hypot(v - cv + 0.25, Math.sin(a) * 0.75 * Math.sign(Math.cos(a)) + 0.2))), shine: STONE }), { w: hw, flat: 0.6, rings: 14, sides: 16 });
     // A strap goes around the book in both directions.
     const strap = (places, wide) => cord(m, at, places, wide, (t, a, p) => ({ color: worn(rgb(LEATHER), p[0] * 3, p[1] * 3), shine: 0.2 })), box = (n, half, deep) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * TAU, f = 1 / (Math.abs(Math.cos(a)) ** 12 + Math.abs(Math.sin(a)) ** 12) ** (1 / 12); return [Math.sin(a) * f * half, Math.cos(a) * f * deep]; });
     if (b.stone || b.galaxy) for (const y of [-0.62, 0.62]) strap(box(40, hu + 0.35, hw + 0.12).map(([x, z]) => [x, cv + y * hv, z]), 0.22);

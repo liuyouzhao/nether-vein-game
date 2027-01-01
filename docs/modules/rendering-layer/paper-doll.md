@@ -108,6 +108,7 @@ The viewer offers all equipment that has sheets. So new equipment needs its entr
 - The game uses one size, in which a standing man is 180 pixels high. There is a second size of 233 pixels, only for Idle Peace that faces south.
 - A weapon only has sheets for the Animations that can be played with it.
 - Everything with a tint is painted in a light colour, and the tint is multiplied.
+- Crystals, gems and ice are painted in a darker grey. Darker parts get the tint, and brighter parts are on their way from the tint to white. So their glints stay white in every tint. `stone` in `equipment.js` marks them. They do not glow, and they cannot be seen through.
 - The sheet of Sheer Stockings is denser than they are, and the `opacity` makes it lighter when it is shown.
 - A lighter trim, or a lace that is lighter than its shoe, is a lighter tone in the same picture. A part with a tint of its own is a sheet of its own.
 - A sheet is only cut by the body. It does not know what else is worn. So one picture of a hairstyle or a shirt fits every other equipment. Every cloak, robe, hairstyle, headgear and held item has two pictures: one behind the body, and one in front of it.

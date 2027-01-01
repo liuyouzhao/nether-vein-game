@@ -15,7 +15,7 @@
 namespace nv::paperdoll {
 
 // The light colour that a sheet with a tint was painted in.
-enum class Ground { Skin, Hair, Underwear, Light };
+enum class Ground { Skin, Hair, Underwear, Light, Stone };
 
 // From the ground point between the feet to the upper left corner of a picture, in pixels.
 struct Corner {
@@ -60,7 +60,7 @@ class SheetIndex {
   double sheer = 1;  // How much denser the sheets of thin cloth are at their edges.
 
  private:
-  std::array<Tint, 4> ground_;
+  std::array<Tint, 5> ground_;
   std::map<int, SheetSize> sizes_;
   std::vector<Corner> corners_;
   Table<BodyType, Table<Animation, std::vector<BodyPose>>> poses_;

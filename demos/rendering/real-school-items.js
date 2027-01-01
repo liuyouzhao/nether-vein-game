@@ -78,12 +78,13 @@
   }
 
   // ---- Energy ----
+  const STONE = 3; // As a shine, this is a crystal, a gem or ice. See real-painter.js.
   const ENERGY = {
     // One big crystal below a short chain, in a claw of metal.
     "chain-crystal": { long: 14, half: 2.3, parts: {
       "": ({ m, at, c }) => {
         // Clearer than the Prism Crystal.
-        const clear = (sides) => (t, a) => { const got = sides(t, a); return { ...got, color: mix(got.color, mix(c, WHITE, 0.15), 0.4) }; };
+        const clear = (sides) => (t, a) => { const got = sides(t, a); return { ...got, color: got.color.map((v, i) => v + 0.15 * c[i]) }; };
         m.surface(100, 96, clear(NV.sixSides((x, y, z) => at(y, x, z), c, [[4.6, 0.3], [6, 1.55], [10.6, 2.15], [14, 0.02]])));
         for (const [a, lean, long, r, seed] of [[0.5, 0.62, 4.2, 0.72, 3], [2.7, 0.75, 3.4, 0.6, 6], [4.6, 0.55, 3.8, 0.66, 9]]) { const C = Math.cos(lean), S = Math.sin(lean); m.surface(44, 72, clear(NV.sixSides((x, y, z) => { const o = x * S + y * C + 0.3; return at(o * Math.sin(a) + z * Math.cos(a), 5.4 + x * C - y * S, o * Math.cos(a) - z * Math.sin(a)); }, c, [[0, r * 0.7], [long * 0.62, r], [long, 0.02]], seed))); }
       },
@@ -175,7 +176,7 @@
     // A bowl of ice in a frame of metal, on three chains.
     "ice-bowl": { long: 13, half: 3.1, lean: 0.07, parts: {
       "": (k) => {
-        const ice = (a, v, more = 0) => { const edge = line(every(a + 0.25 * Math.floor(v * 0.9), TAU / 7), 0, 0.06), crack = line(cloud(a * 2.2 + 3, v * 1.1), 0.5, 0.035); return { color: mix(k.dark(mix(k.c, WHITE, 0.2 * edge), 0.02 + 0.26 * step(0.4, 0.8, cloud(a * 1.7, v * 0.8 + 5)) + more), WHITE, 0.6 * crack), shine: 1.25 }; }, flat = (a) => Math.cos(Math.PI / 7) / Math.cos(every(a, TAU / 7));
+        const ice = (a, v, more = 0) => { const edge = line(every(a + 0.25 * Math.floor(v * 0.9), TAU / 7), 0, 0.06), crack = line(cloud(a * 2.2 + 3, v * 1.1), 0.5, 0.035); return { color: k.c.map((c) => c * (1.5 - 1.2 * more - 0.35 * step(0.4, 0.8, cloud(a * 1.7, v * 0.8 + 5))) + 0.6 * edge + 0.8 * crack), shine: STONE }; }, flat = (a) => Math.cos(Math.PI / 7) / Math.cos(every(a, TAU / 7));
         const N = [[8.1, 2.3], [8, 2.75], [8.5, 2.9], [9.6, 2.65], [10.7, 1.85], [11.4, 0.9], [11.6, 0.02]];
         k.m.surface(70, 84, (t, a) => { const q = Math.min(5.999, t * 6), i = Math.floor(q), [v, r] = mix(N[i], N[i + 1], q - i), tooth = i < 2 ? 0.5 * cloud(a * 4, 7) : 0, R = r * flat(a); return { at: k.at(Math.sin(a) * R, v - tooth, Math.cos(a) * R), ...ice(a, v) }; });
         // Its inner side: a frozen hollow.

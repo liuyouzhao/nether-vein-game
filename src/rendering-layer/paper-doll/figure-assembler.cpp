@@ -43,7 +43,11 @@ std::optional<FigurePicture> FigureAssembler::assemble(const Figure& figure, int
     if (!isComplete) continue;  // Still asks for the others.
     const auto [width, height] = std::pair{use.sheet->width, use.sheet->height};
     Picture picture = sheet->part(figure.frame * width, row * height, width, height);
-    if (use.tint) multiply(picture, factorFor(*use.tint, index_.groundColour(use.ground)));
+    if (use.tint) {
+      const Tint painted = index_.groundColour(use.ground);
+      if (use.ground == Ground::Stone) tintStone(picture, *use.tint, painted);
+      else multiply(picture, factorFor(*use.tint, painted));
+    }
     cells.push_back({std::move(use), corner, std::move(picture)});
   }
   if (!isComplete) return std::nullopt;

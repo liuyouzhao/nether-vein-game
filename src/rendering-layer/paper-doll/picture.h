@@ -42,5 +42,8 @@ struct Factor {
 // Turns the light colour that something was painted in into the wanted one.
 Factor factorFor(Tint wanted, Tint painted);
 void multiply(Picture& picture, const Factor& factor);
+// For a crystal or a gem. What is darker than the grey that it was painted in gets the tint, and what is
+// brighter is on its way from the tint to white. So its glints are white in every tint.
+void tintStone(Picture& picture, Tint wanted, Tint painted);
 
 }  // namespace nv::paperdoll
