@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Gerd Stone",
+  "title": "Mason",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "stubble",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "hammer",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "patched-shirt",
+    "head-headgear": "linen-coif",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "work-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "torso-shirt": "#6e6a62",
+    "head-headgear": "#a89a7c",
+    "legs-shorts": "#4c4a48",
+    "feet-footwear": "#4a3426",
+    "gauntlets-gauntlets": "#4a3426",
+    "mainHand": "#5b5e64"
+  },
+  "partTints": {}
+}

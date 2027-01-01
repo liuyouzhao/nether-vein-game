@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Silas Mould",
+  "title": "Gravedigger",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "wild-hair",
+  "beard": "stubble",
+  "skin": "#f3d9c4",
+  "hair": "#8b8783",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "miners-pickaxe",
+  "offHand": "oil-lamp",
+  "worn": {
+    "torso-shirt": "ragged-tunic",
+    "head-headgear": "liripipe-hood",
+    "legs-shorts": "wrapped-trousers",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#35323a",
+    "head-headgear": "#4c4a48",
+    "legs-shorts": "#6e6a62",
+    "feet-footwear": "#35323a",
+    "mainHand": "#5b5e64",
+    "offHand": "#77736c"
+  },
+  "partTints": {}
+}

@@ -1,0 +1,34 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Otto Crumb",
+  "title": "Baker",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "side-whiskers",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "head-headgear": "linen-coif",
+    "legs-shorts": "loose-breeches",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#c4b9a2",
+    "head-headgear": "#c4b9a2",
+    "legs-shorts": "#8f8266",
+    "legs-stockings": "#c4b9a2",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {
+    "work-apron-apron": "#c4b9a2"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dame Maren Holt",
+  "title": "Knight",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "knight-sword",
+  "offHand": "wall-shield",
+  "worn": {
+    "torso-plate": "plate-armour-skirt",
+    "torso-mail": "mail-shirt",
+    "torso-shirt": "shirt",
+    "head-headgear": "knight-helmet",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "holy-water",
+    "legs-plate": "plate-leggings",
+    "legs-mail": "mail-leggings",
+    "gauntlets-gauntlets": "full-plate-gauntlets",
+    "feet-footwear": "knight-boots",
+    "back-cloak": "knight-robe"
+  },
+  "tints": {
+    "torso-plate": "#8b8e94",
+    "torso-mail": "#5b5e64",
+    "torso-shirt": "#a8a298",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#a8a298",
+    "legs-plate": "#8b8e94",
+    "legs-mail": "#8b8e94",
+    "gauntlets-gauntlets": "#8b8e94",
+    "feet-footwear": "#838381",
+    "back-cloak": "#a7a4a0",
+    "head-decoration": "#b4b9c2"
+  },
+  "partTints": {
+    "mace-handle": "#4f3c2d",
+    "wall-shield-fittings": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Finn Carrow",
+  "title": "Expelled Student",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "medium-hair",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "wooden-wand",
+  "offHand": "stoppered-spell-jar",
+  "worn": {
+    "torso-shirt": "short-sleeved-shirt",
+    "neck-necklace": "triangle-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "simple-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "shoes",
+    "back-cloak": "short-apprentice-robe"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#93a56f",
+    "torso-shirt": "#b8a888",
+    "neck-necklace": "#94713f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#5f6e42",
+    "feet-footwear": "#4f3c2d",
+    "back-cloak": "#3f4936"
+  },
+  "partTints": {
+    "stoppered-spell-jar-fittings": "#7a5a40",
+    "necklace-cord": "#7a5a40"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Elsbeth Furrow",
+  "title": "Farmer",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#3b271d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "head-headgear": "headscarf",
+    "legs-shorts": "rolled-up-trousers",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#4f5a3c",
+    "head-headgear": "#7a4a36",
+    "legs-shorts": "#6b553e",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "work-apron-apron": "#a89a7c"
+  }
+}

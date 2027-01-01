@@ -1,0 +1,35 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Bram Axtell",
+  "title": "Woodcutter",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#f0c8a2",
+  "hair": "#b5572f",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "two-handed-axe",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "patched-shirt",
+    "head-headgear": "felt-cap",
+    "waist-belt": "wide-belt",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "work-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "torso-shirt": "#7a4a36",
+    "head-headgear": "#35323a",
+    "waist-belt": "#4a3426",
+    "legs-shorts": "#57473a",
+    "feet-footwear": "#4a3426",
+    "gauntlets-gauntlets": "#4a3426",
+    "mainHand": "#5b5e64"
+  },
+  "partTints": {}
+}

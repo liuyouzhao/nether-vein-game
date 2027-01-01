@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Piers Last",
+  "title": "Cobbler",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "medium-hair",
+  "beard": "side-whiskers",
+  "skin": "#f3d9c4",
+  "hair": "#8b8783",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "legs-shorts": "loose-breeches",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#54606a",
+    "legs-shorts": "#57473a",
+    "legs-stockings": "#6e6a62",
+    "feet-footwear": "#5a4030"
+  },
+  "partTints": {
+    "work-apron-apron": "#7a5a40"
+  }
+}

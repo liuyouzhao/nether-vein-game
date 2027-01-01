@@ -11,13 +11,15 @@
 // Without a rule everything is drawn, and the picture of the headgear covers the hair below it.
 ((NV) => {
   const HELMETS = ["open-helmet", "full-helmet", "round-helmet", "nasal-helmet", "knight-helmet", "great-helm", "greek-helmet", "samurai-helmet", "skull-helmet", "goat-skull-helmet", "leather-helmet"];
-  const HATS = ["round-hat", "pointed-hat", "wizard-hat", "bishop-mitre", "straw-hat", "inquisitor-hat", "headscarf"], HOODS = ["wizard-hood", "monk-hood", "nun-veil", "wanderer-hood"], ANIMAL_HEADS = ["wolf-head", "bear-head"];
+  const HATS = ["round-hat", "pointed-hat", "wizard-hat", "bishop-mitre", "straw-hat", "inquisitor-hat", "headscarf", "linen-coif", "felt-cap", "flat-cap", "farmers-straw-hat", "merchants-chaperon", "bonnet"], HOODS = ["wizard-hood", "monk-hood", "nun-veil", "wanderer-hood", "mail-hood", "liripipe-hood", "wimple"], ANIMAL_HEADS = ["wolf-head", "bear-head"];
   // Everything on the head except the circlets, the crown and the antlers, which are open above the hair.
   const COVERS = [...HELMETS, ...HATS, ...HOODS, ...ANIMAL_HEADS, "plague-mask"];
   const HIDDEN_PARTS = [
     // The whole face is covered.
     { worn: ["knight-helmet", "great-helm", "plague-mask", "goat-skull-helmet"], hair: "all", beard: true, mask: true },
     { worn: ["greek-helmet"], hair: "front" },
+    // It lies close to the head, so that no hair can be seen.
+    { worn: ["mail-hood"], hair: "all" },
     { worn: ["metal-mask", "demon-mask"], beard: true },
     // The horns of a mask have no room there. Its teeth stay.
     { worn: [...COVERS, "bishop-crown", "antler-headdress"], horns: true },

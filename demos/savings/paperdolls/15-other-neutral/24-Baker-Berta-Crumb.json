@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Berta Crumb",
+  "title": "Baker",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "apron-dress",
+    "head-headgear": "bonnet",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#8c6f38",
+    "head-headgear": "#c4b9a2",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {
+    "apron-dress-apron": "#c4b9a2"
+  }
+}

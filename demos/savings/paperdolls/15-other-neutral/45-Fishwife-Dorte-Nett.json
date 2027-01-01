@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dorte Nett",
+  "title": "Fishwife",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#3b271d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "hunting-knife",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "head-headgear": "headscarf",
+    "legs-shorts": "rolled-up-trousers",
+    "feet-footwear": "carved-clogs"
+  },
+  "tints": {
+    "torso-shirt": "#46566a",
+    "head-headgear": "#c4b9a2",
+    "legs-shorts": "#6e6a62",
+    "feet-footwear": "#9a7c54",
+    "mainHand": "#77736c"
+  },
+  "partTints": {
+    "work-apron-apron": "#8f8266"
+  }
+}

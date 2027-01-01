@@ -1,0 +1,35 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dunstan Anvil",
+  "title": "Blacksmith",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#c98f67",
+  "hair": "#1f1b1d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "hammer",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-shorts": "trousers",
+    "feet-footwear": "work-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "torso-shirt": "#4c4a48",
+    "waist-belt": "#4a3426",
+    "legs-shorts": "#57473a",
+    "feet-footwear": "#4a3426",
+    "gauntlets-gauntlets": "#4a3426",
+    "mainHand": "#5b5e64"
+  },
+  "partTints": {
+    "work-apron-apron": "#5a4030"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Joss Furrow",
+  "title": "Farmer",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "medium-hair",
+  "beard": "full-beard",
+  "skin": "#d3a277",
+  "hair": "#3b271d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "scythe",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "patched-shirt",
+    "head-headgear": "felt-cap",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "carved-clogs"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "head-headgear": "#57473a",
+    "legs-shorts": "#6b553e",
+    "feet-footwear": "#9a7c54",
+    "mainHand": "#6b6a68"
+  },
+  "partTints": {}
+}

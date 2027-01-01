@@ -1,0 +1,48 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Bram Tillery",
+  "title": "Exiled Wizard",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "stubble",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff-with-socket",
+  "offHand": "scimitar",
+  "worn": {
+    "mainHand-gem": "orb-gem",
+    "torso-shirt": "cropped-shirt",
+    "torso-plate": "studded-leather-armour",
+    "neck-necklace": "rune-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "potions",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots",
+    "back-cloak": "long-apprentice-robe"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "mainHand-gem": "#4f8fd0",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "neck-necklace": "#77736c",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f8fd0",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d",
+    "back-cloak": "#7c5236"
+  },
+  "partTints": {
+    "staff-with-socket-handle": "#4f3c2d",
+    "scimitar-handle": "#4f3c2d",
+    "studded-leather-armour-studs": "#5b5e64",
+    "necklace-cord": "#35323a",
+    "potions-second": "#5f6e42"
+  }
+}

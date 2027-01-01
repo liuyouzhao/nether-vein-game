@@ -1,0 +1,35 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Yrsa Dill",
+  "title": "Herb Seller",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "fringe-waves",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#3b271d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "oak-branch",
+  "worn": {
+    "torso-shirt": "peasant-dress",
+    "head-headgear": "headscarf",
+    "neck-necklace": "leaf-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "potions",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "torso-shirt": "#42503e",
+    "head-headgear": "#4f5a3c",
+    "neck-necklace": "#4f7a4a",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "feet-footwear": "#7a5a40",
+    "offHand": "#6a5440"
+  },
+  "partTints": {}
+}

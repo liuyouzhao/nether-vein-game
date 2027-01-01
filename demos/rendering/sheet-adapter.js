@@ -7,7 +7,7 @@
 //
 // It can only show what there are sheets for. Everything else is not drawn.
 ((NV) => {
-  const { EQUIPMENT, FIXED, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, heldBeforeWaist, heldHoleBehindCloak, heldLike, waistInCloak } = NV;
+  const { EQUIPMENT, FIXED, framesOf, drawOrder, behindOrder, onlyHairBehind, hiddenParts, heldBeforeWaist, heldBackBeforeWaist, heldHoleBehindCloak, heldLike, waistInCloak } = NV;
   const HALF_ROOT = Math.SQRT1_2, FLATTEN = 0.53, MAX_CACHED_CELLS = 6000;
 
   // ---- Sizes ----
@@ -78,13 +78,13 @@
         add("underwear", own, { tint: underwear }, "underwear");
         add("head", `${type}-${face}`, { tint: skin }, "skin");
         if (!hidden.beard) for (const beard of of("head", "beard")) add("beard", `${type}-${face}-${beard.art}`, beard, "hair");
-        for (const item of layer("legs")) add("legs", `${item.art === "knee-guards" ? type : lower}-${item.art}`, item);
+        for (const image of layer("legs").flatMap(images)) add("legs", `${image.art === "knee-guards" ? type : lower}-${image.art}`, image);
         for (const image of layer("feet").flatMap(images)) add("feet", `${lower}-${image.art}`, image);
         add("arms", upper, { tint: skin }, "skin");
       },
       torso() {
         for (const item of shirts) {
-          add("torso", fitting("torso", item.art), item);
+          for (const image of images(item)) add("torso", fitting("torso", image.art), image);
           // The trim is lighter than the cloth, in every tint.
           if (item.tint) add("trim", fitting("trim", item.art), { ...item, tint: lighter(item.tint, NV.SHEETS.trim) });
         }
@@ -156,11 +156,15 @@
     };
   }
   // A thing at the waist does not come out again at the back of a cloak that covers it. In these Facings the front is on the left,
-  // so in every row, nothing is drawn to the right of the cloak. A few pixels of cloth do not count.
-  function waistHole(thing, cloak, width) {
+  // so in every row, nothing is drawn to the right of the part of the cloak in front of the thing. A few pixels of cloth do not
+  // count. whole is a robe, which goes around the body: nothing is drawn beyond its outer edge either, because its part in front
+  // can be very narrow, and the thing would come and go from frame to frame. A cloak only hangs at the back.
+  function waistHole(thing, cloak, width, unit, whole) {
     const hole = new Uint8Array(thing.length);
-    for (let row = 0; row < thing.length; row += width)
-      for (let x = 0, covered = 0; x < width; x++) cloak[row + x] ? covered++ : thing[row + x] && covered > 2 && (hole[row + x] = 1);
+    for (let row = 0; row < thing.length; row += width) {
+      const edge = whole.subarray(row, row + width).lastIndexOf(1);
+      for (let x = 0, covered = 0; x < width; x++) cloak[row + x] ? covered++ : thing[row + x] && (covered > 2 || (edge >= 0 && x > edge)) && (hole[row + x] = 1);
+    }
     return hole;
   }
   // A small piece of a held item in the middle of the cloak, away from the rest of the item, is a hole too. unit is one
@@ -172,9 +176,10 @@
   }
   // The steps of a figure that need a hole, and how it is made.
   function holesOf({ facing, frame, animation, bodyType, layers }) {
-    if (!layers.some(covers)) return {};
-    const { stance } = NV.SHEETS.animations[bodyType][animation][frame], held = heldHoleBehindCloak(facing, stance) && { mainHand: heldHole, offHand: heldHole };
-    return { ...held, ...(waistInCloak(facing, stance) && { waist: waistHole }) };
+    const { stance } = NV.SHEETS.animations[bodyType][animation][frame], swings = heldBackBeforeWaist(facing, { animation, frame }) && { waist: waistHole };
+    if (!layers.some(covers)) return { ...swings };
+    const held = heldHoleBehindCloak(facing, stance) && { mainHand: heldHole, offHand: heldHole };
+    return { ...held, ...swings, ...(waistInCloak(facing, stance) && { waist: waistHole }) };
   }
 
   // ---- Loading ----
@@ -274,13 +279,14 @@
   // The pictures of one step with a hole: { name: canvas }. They are kept, because the same frames come again.
   const cut = new Map();
   let canRead = true;
-  // items are held items that come before the things, but are drawn before them.
-  function withHole(make, things, cloaks, figure, at, items = []) {
-    const key = [size, at, ...things.map(({ name, tint }) => name + tint), "|", ...cloaks.map(({ name }) => name), "|", ...items.map(({ name }) => name)].join();
+  // items are held items that come before the things, but are drawn before them. behind are those in the picture behind the body:
+  // they only count where none of the sheets in over covers them.
+  function withHole(make, things, cloaks, figure, at, items = [], behind = [], over = [], whole = []) {
+    const key = [size, at, ...things.map(({ name, tint }) => name + tint), "|", ...cloaks.map(({ name }) => name), "|", ...[...items, ...behind, ...over, ...whole].map(({ name }) => name)].join();
     if (cut.has(key)) return cut.get(key);
     const { facing, frame } = figure, placed = (list) => list.map((l) => ({ ...l, corner: sheetOf(l.name).at[at] })).filter(({ corner }) => corner).map((l) => ({ ...l, picture: cell(l.name, l.tint, l.light, facing, frame) }));
-    const mine = placed(things), theirs = placed(cloaks), before = placed(items);
-    if ([...mine, ...theirs, ...before].some(({ picture }) => !picture)) return {}; // Not loaded yet.
+    const mine = placed(things), theirs = placed(cloaks), before = placed(items), farther = placed(behind), between = placed(over), entire = placed(whole);
+    if ([...mine, ...theirs, ...before, ...farther, ...between, ...entire].some(({ picture }) => !picture)) return {}; // Not loaded yet.
     const left = Math.min(...mine.map(({ corner }) => corner[0])), top = Math.min(...mine.map(({ corner }) => corner[1])), width = Math.max(1, ...mine.map(({ corner, picture }) => corner[0] - left + picture.width)), height = Math.max(1, ...mine.map(({ corner, picture }) => corner[1] - top + picture.height));
     const covered = (list, least = 127) => {
       const c = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d", { willReadFrequently: true });
@@ -289,9 +295,10 @@
       return Uint8Array.from({ length: width * height }, (_, i) => (data[i * 4 + 3] > least ? 1 : 0));
     };
     const out = {};
-    if (mine.length && (theirs.length || before.length)) {
-      const hole = make(covered(mine, make === waistHole ? 0 : 127), covered(theirs), width, NV.SHEETS.sizes[size].scale);
+    if (mine.length && (theirs.length || before.length || farther.length)) {
+      const hole = make(covered(mine, make === waistHole ? 0 : 127), covered(theirs), width, NV.SHEETS.sizes[size].scale, covered(entire));
       if (before.length) covered(before).forEach((on, i) => on && (hole[i] = 1));
+      if (farther.length) { const hidden = covered(between); covered(farther).forEach((on, i) => on && !hidden[i] && (hole[i] = 1)); }
       if (hole.includes(1)) for (const { name, corner, picture } of mine) {
         const canvas = (out[name] = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height })), c = canvas.getContext("2d");
         c.drawImage(picture, 0, 0);
@@ -326,7 +333,9 @@
           if (step !== "waist") { Object.assign(cuts, withHole(holes[step], things, cloaks, figure, at)); continue; }
           const { stance } = NV.SHEETS.animations[bodyType][animation][frame], first = list.indexOf(things[0]);
           const items = list.filter((l, i) => i < first && ["mainHand", "offHand"].includes(l.step) && heldBeforeWaist(l.step, facing, stance));
-          Object.assign(cuts, withHole(holes[step], things, list.filter((l) => l.step === "cloakOver"), figure, at, items));
+          const behind = heldBackBeforeWaist(facing, { animation, frame }) ? list.filter(({ name }) => /^held-back\/.*-offHand-/.test(name)) : [], last = Math.max(...behind.map((l) => list.indexOf(l)));
+          const over = behind.length ? list.filter((l, i) => i > last && i < first && !["mainHand", "offHand"].includes(l.step)) : [];
+          Object.assign(cuts, withHole(holes[step], things, list.filter((l) => l.step === "cloakOver"), figure, at, items, behind, over, waistInCloak(facing, stance) ? cloaks.filter(({ name }) => /-robe\//.test(name)) : []));
         } catch (error) {
           if (error.name !== "SecurityError") throw error;
           canRead = false; // The page is a local file.

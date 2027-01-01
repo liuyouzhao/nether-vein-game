@@ -1,0 +1,31 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Mother Wrack",
+  "title": "Beggar",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "wolf-cut",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#d9d5cf",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "ragged-tunic",
+    "head-headgear": "liripipe-hood",
+    "back-cloak": "shroud-robe",
+    "feet-footwear": "foot-wraps"
+  },
+  "tints": {
+    "torso-shirt": "#4c4a48",
+    "head-headgear": "#57473a",
+    "back-cloak": "#6a5f4e",
+    "feet-footwear": "#6e6a62",
+    "mainHand": "#5a4030"
+  },
+  "partTints": {}
+}

@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Rosie Flagon",
+  "title": "Tavern Maid",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "soft-waves",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#b5572f",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "tavern-dress",
+    "waist-belt": "thin-belt",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#c4b9a2",
+    "waist-belt": "#4a3426",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {
+    "tavern-dress-dress": "#6a342c"
+  }
+}

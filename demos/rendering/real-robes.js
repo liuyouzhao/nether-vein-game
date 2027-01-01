@@ -278,13 +278,13 @@
 
   // ---- Coats ----
   // Thin cloth close to the body, with many folds. It is open below the neck, crosses on the chest, and ends above the knee.
-  function coat(m, tint, { long = 0.66, flare = 0.42, pleats = 13, deep = 0.3, sleeve = 1.9, folds = 1.7, trim, upperTrim, sleeveTrim = none, tear = 0.06, neckline = V_NECK(m), accent }) {
+  function coat(m, tint, { long = 0.66, flare = 0.42, pleats = 13, deep = 0.3, sleeve = 1.9, folds = 1.7, trim, upperTrim, sleeveTrim = none, tear = 0.06, neckline = V_NECK(m), accent, drapes = false, gap = 0.42 }) {
     const c = rgb(tint), light = accent ?? lighter(c), start = m.surfaces.length;
     upper(m, tint, tint, { sleeve, loose: 0.3, folds, slope: 1.9, neckline, look: (x, y, v, a) => {
       const fold = Math.sin(x * 1.5 + 0.9 * Math.sin(y * 0.6)) * step(0.35, 0.95, v), [w, k = light] = [upperTrim(x, y, v, a)].flat(0).length ? [upperTrim(x, y, v, a)] : [0];
       return w > 0.02 ? [w, k, 0.1] : [0.3 * step(0.1, -1, fold), BLACK, 0.13 * fold];
     } }, (x) => x, (x, y) => [sleeveTrim(x, y), light]);
-    const from = m.surfaces.length, options = { panels: NV.WHOLE_SKIRT, long, flare, sewn: Infinity, edge: 0.45, gap: 0.42, round: true }, name = `coat-${long}-${flare}`, found = NV.skirtOf(m.figure, name, options), wide = m.size.trunkUnit * 0.95;
+    const from = m.surfaces.length, options = { panels: NV.WHOLE_SKIRT, long, flare, sewn: Infinity, edge: 0.45, gap, round: true, drapes }, name = `coat-${long}-${flare}${drapes ? "-drapes" : ""}`, found = NV.skirtOf(m.figure, name, options), wide = m.size.trunkUnit * 0.95;
     painted(m, () => NV.drawSkirt(m, tint, name, options), (row, k, s, n) => {
       const across = s.sides / 2;
       if (k > across - 1) return null;
@@ -442,6 +442,7 @@
     });
     m.fine = false;
   }
+  NV.coatShapes = { painted, coat, belt, cord, collar, line, every, signed, dark };
   Object.assign(NV.REAL_ART, { "studded-leather-armour": studdedLeather, "studded-leather-armour-studs": studs, "corset-dress": corsetDress });
   // ---- Bloodstained cloak ----
   // A long cloak that is torn at its lower edge. The old blood is a part of the picture, so it gets darker with the tint.

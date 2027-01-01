@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Lazar Goldwin",
+  "title": "Merchant",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "full-beard",
+  "skin": "#d3a277",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "penitents-quarterstaff",
+  "offHand": "torch",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "leather-coat",
+    "head-headgear": "round-hat",
+    "back-cloak": "backpack",
+    "neck-necklace": "ring-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#dcd8d0",
+    "torso-plate": "#5d4272",
+    "head-headgear": "#5d4272",
+    "back-cloak": "#8a7454",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

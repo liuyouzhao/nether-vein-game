@@ -1,0 +1,31 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Blind Harrow",
+  "title": "Beggar",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "full-beard",
+  "skin": "#d3a277",
+  "hair": "#d9d5cf",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "ragged-tunic",
+    "head-headgear": "wanderer-hood",
+    "face-mask": "cloth-mask",
+    "feet-footwear": "foot-wraps"
+  },
+  "tints": {
+    "torso-shirt": "#6e6a62",
+    "head-headgear": "#57473a",
+    "face-mask": "#4c4a48",
+    "feet-footwear": "#a89a7c",
+    "mainHand": "#6a4a32"
+  },
+  "partTints": {}
+}

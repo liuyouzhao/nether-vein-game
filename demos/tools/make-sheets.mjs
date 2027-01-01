@@ -4,7 +4,7 @@
 //   node demos/tools/make-sheets.mjs                    everything that is not made yet
 //   node demos/tools/make-sheets.mjs female 180 run     only what has all these words
 //   node demos/tools/make-sheets.mjs run tower-shield   only this equipment in this Animation. There can be several of them
-//   node demos/tools/make-sheets.mjs --index            only writes index.js and index.json again
+//   node demos/tools/make-sheets.mjs --index            only writes index.js, index.json and index.bin again
 //
 //   --out=folder       where the sheets go, in the place of demos/sheets
 //   --threads=7        how many pictures are painted at the same time
@@ -17,7 +17,7 @@
 // Facings and one column for each frame. All cells of a sheet have the same size, and
 // each one has its picture in the upper left corner, without the empty space around
 // it. index.json says where that corner is, seen from the ground point between the feet.
-// index.js is the same for pages that are opened as local files.
+// index.js is the same for pages that are opened as local files, and index.bin is for the C++ version: see sheet-index.mjs.
 //
 // The work is divided into jobs. A finished job leaves a file in the folder jobs, with its part of the index. A job
 // that has such a file is not made again. So the work can stop at any time and go on later. To make sheets again,
@@ -69,10 +69,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { deflateSync } from "node:zlib";
+import { packIndex } from "./sheet-index.mjs";
 
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), "..");
 const load = createRequire(import.meta.url);
-for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-school-items", "real-work-wear", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
+for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-school-items", "real-work-wear", "real-common-clothes", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
 const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, FIXED, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate, waistInCloak, waistPlate } = globalThis.NV;
 
 // ---- What is made ----
@@ -83,7 +84,7 @@ const LARGE = { pose: "idlePeace", facings: [FACINGS.indexOf("south")] };
 const SKIN = "#f3d9c4", HAIR = "#d9d5cf", LIGHT = "#d8d5d0", EMBLEM = "wolf";
 // Clothes and plate for the torso. Those that cover the hips are made for all 6 Builds, and the others only for the 4
 // upper bodies.
-const SHIRTS = ["cropped-shirt", "mail-shirt", "short-shirt"], LONG_SHIRTS = ["shirt", "short-sleeved-shirt", "battle-dress", "strapped-bodysuit", "short-dress", "slit-dress", "corset-dress"];
+const SHIRTS = ["cropped-shirt", "mail-shirt", "short-shirt"], LONG_SHIRTS = ["shirt", "short-sleeved-shirt", "battle-dress", "strapped-bodysuit", "short-dress", "slit-dress", "corset-dress", "peasant-tunic", "patched-shirt", "laced-shirt", "vest-and-shirt", "merchants-tunic", "work-apron", "peasant-dress", "apron-dress", "tavern-dress", "ragged-tunic"];
 // These have a trim.
 const TRIMMED = ["battle-dress", "slit-dress"];
 const PLATES = ["breastplate", "curved-breastplate", "chest-plate", "left-chest-plate", "rib-breastplate"], LONG_PLATES = ["breastplate-front", "breastplate-skirt"];
@@ -225,7 +226,7 @@ function itemsOf({ type, build, pose }) {
 
   // ---- Legs and feet ----
   if (hasLower) {
-    each(wornOn("legs").filter(({ id }) => id !== "knee-guards"), (c, { id }, images) => images.forEach((art) => c.sheet(`legs/${lower}-${art}`, c.art(art, "legs"), before("body"), { sheer: Boolean(EQUIPMENT[id].opacity) })));
+    each(wornOn("legs").filter(({ id }) => id !== "knee-guards"), (c, { id, images }, fresh) => (images.forEach((art) => c.art(art, "legs")), fresh).forEach((art) => c.sheet(`legs/${lower}-${art}`, art, among(["body"], images), { sheer: Boolean(EQUIPMENT[id].opacity) })));
     each(wornOn("feet"), (c, { images }, fresh) => {
       images.forEach((art) => c.art(art, "feet"));
       fresh.forEach((art) => c.sheet(`feet/${lower}-${art}`, art, among(["body"], images)));
@@ -245,11 +246,12 @@ function itemsOf({ type, build, pose }) {
   };
   const shirt = (fit, art) => (c) => {
     const surfaces = c.part(art, c.drawnBy((m) => REAL_ART[art](m, LIGHT, "torso"))), SKIRT = c.art("breastplate-skirt", "torso");
-    c.sheet(`torso/${fit}-${art}`, art, before(...BODY));
+    const images = [art, ...(EQUIPMENT[art].extra_images ?? []).map((image) => c.art(image.art, "torso"))];
+    for (const image of images) c.sheet(`torso/${fit}-${image}`, image, among(BODY, images));
     if (TRIMMED.includes(art)) c.sheet(`trim/${fit}-${art}`, art, before(...BODY), { looks: trimLooks(c, art, surfaces), lifted: true });
     c.sheet(`sleeves/${fit}-${art}`, art, ({ depth, pixels, EMPTY }) => {
-      const under = depth(...BODY), plate = depth(SKIRT), { arms } = pixels(art);
-      return (d, at, inPart) => arms?.[inPart] && plate[at] !== EMPTY && d >= under[at] && d >= plate[at];
+      const under = depth(...BODY), plate = depth(SKIRT), all = depth(...images), { arms } = pixels(art);
+      return (d, at, inPart) => arms?.[inPart] && plate[at] !== EMPTY && d >= under[at] && d >= plate[at] && d >= all[at];
     });
   };
   const plate = (fit, art) => (c) => {
@@ -591,6 +593,7 @@ else {
     }
     const text = JSON.stringify(index);
     writeFileSync(join(out, "index.json"), text);
+    writeFileSync(join(out, "index.bin"), packIndex(index));
     writeFileSync(join(out, "index.js"), `(globalThis.NV ??= {}).SHEETS = ${text};\n`);
     for (const [size, { sheets }] of Object.entries(index.sizes)) console.log(`${size}: ${Object.keys(sheets).length} sheets`);
   };

@@ -1,0 +1,31 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ailis Fell",
+  "title": "Shepherd",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "fringe-waves",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#b5572f",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "peasant-dress",
+    "head-headgear": "liripipe-hood",
+    "waist-hanging": "pouch",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#4f5a3c",
+    "head-headgear": "#6b553e",
+    "waist-hanging": "#7a5a40",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#6a4a32"
+  },
+  "partTints": {}
+}

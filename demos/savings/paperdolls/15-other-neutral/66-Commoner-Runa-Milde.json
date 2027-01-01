@@ -1,0 +1,28 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Runa Milde",
+  "title": "Commoner",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "pixie-cut",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#c9a05c",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "laced-shirt",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "legs-shorts": "#4f5a3c",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {}
+}

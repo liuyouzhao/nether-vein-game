@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Gertie Loam",
+  "title": "Farmer",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#8b8783",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "apron-dress",
+    "head-headgear": "linen-coif",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#57473a",
+    "head-headgear": "#c4b9a2",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {
+    "apron-dress-apron": "#8f8266"
+  }
+}

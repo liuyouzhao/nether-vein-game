@@ -1,0 +1,37 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Wil Adze",
+  "title": "Carpenter",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "ranger",
+  "beard": "stubble",
+  "skin": "#e8b991",
+  "hair": "#c9a05c",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "hammer",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "vest-and-shirt",
+    "head-headgear": "flat-cap",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#8f8266",
+    "head-headgear": "#6e6a62",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#6e6a62",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#77736c"
+  },
+  "partTints": {
+    "vest-and-shirt-vest": "#7a5a40"
+  }
+}

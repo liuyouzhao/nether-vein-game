@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hanno Pell",
+  "title": "Commoner",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "stubble",
+  "skin": "#6b432e",
+  "hair": "#1f1b1d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "vest-and-shirt",
+    "legs-shorts": "loose-breeches",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "legs-shorts": "#4c4a48",
+    "legs-stockings": "#8f8266",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "vest-and-shirt-vest": "#54606a"
+  }
+}

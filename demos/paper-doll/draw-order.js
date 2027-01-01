@@ -82,6 +82,21 @@
   // Where the item in a hand is closer than the thing at the waist. When this item is below the cloak, the thing at the waist comes
   // after it. So the thing has a hole wherever the item is.
   const HELD_BEFORE_WAIST = { mainHand: [1], offHand: [1, 2, 3, 4] };
+  // While the left hand swings past the hip, a part of its item is in the picture behind the body, which comes before the thing at
+  // the waist. Here this part is closer than the thing, too, so the thing also has a hole there. "all", or one letter for each
+  // frame: "h" when the item is closer.
+  const HELD_BACK_BEFORE_WAIST = {
+    death: { "south-east": "-h------" },
+    dodge: { "south-east": "-hh---h-", west: "---hhh--", "north-west": "---hh---", east: "-hh---hh" },
+    falldown: { "south-east": "h-------", "north-west": "------h-", north: "------h-" },
+    getUp: { "south-east": "------hh" },
+    idlePeace: { "north-west": "all" },
+    kicking: { "south-east": "-hhhhhh-", east: "h-----hh" },
+    magicShoot: { "south-east": "------------hh--" },
+    mainHandAttack: { "south-east": "--hhhhhhhh--------------", south: "-----------hh---------hh", east: "------hh----------------" },
+    run: { "south-east": "hhhhhhhh--------", "north-west": "all", north: "---------hhhhhhh", "north-east": "h--------h----hh", east: "hh-------------h" },
+    walkPeace: { "north-west": "-hhhhhhhh-------", north: "---h------------" },
+  };
   // Animations in which the body turns, so that a hand is on another side of the cloak than usual. "below" the cloak or "above" it
   // in all frames, or one letter for each frame.
   const HELD_IN_ANIMATION = {
@@ -248,6 +263,7 @@
   }
   const waistInCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return WAIST_IN_CLOAK[way].includes(own); };
   const heldBeforeWaist = (hand, facing, stance) => HELD_BEFORE_WAIST[hand].includes(placeOf(facing, stance).own);
+  const heldBackBeforeWaist = (facing, { animation, frame }) => { const row = HELD_BACK_BEFORE_WAIST[animation]?.[NV.FACINGS[facing]]; return row === "all" || row?.[frame] === "h"; };
   const heldHoleBehindCloak = (facing, stance) => { const { way, own } = placeOf(facing, stance); return HELD_HOLE_BEHIND_CLOAK[way].includes(own); };
   // The hole in the front picture of a held item beside the body, for each Facing: up to this distance from the body, it is
   // only drawn where it is closer than the body. A wide cloak covers it there. Without a cloak nothing is missing, because
@@ -256,5 +272,5 @@
   const heldRoom = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return HELD_ROOM[way][own]; };
   const behindOrder = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); const hands = ["mainHand", "offHand"], below = (hand) => heldBelowCloak(hand, facing, stance); return [...hands.filter(below), ...BEHIND[way][own], ...hands.filter((hand) => !below(hand))]; };
   const onlyHairBehind = (facing, stance = {}) => { const { way, own } = placeOf(facing, stance); return ONLY_HAIR_BEHIND[way].includes(own); };
-  Object.assign(NV, { heldBelowCloak, heldBeforeWaist, heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, WAIST_IN_CLOAK, waistInCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, HIDDEN_BY_CLOAK, drawOrder });
+  Object.assign(NV, { heldBelowCloak, heldBeforeWaist, heldBackBeforeWaist, heldRoom, behindOrder, onlyHairBehind, heldHoleBehindCloak, ROBE_ROOM, WAIST_IN_CLOAK, waistInCloak, DRAW_ORDERS: ORDERS, DRAW_STEPS: STEPS, DRAW_TABLES: { BEHIND, ONLY_HAIR_BEHIND, HELD_HOLE_BEHIND_CLOAK, HELD_BELOW_CLOAK, HELD_BEFORE_WAIST, HELD_BACK_BEFORE_WAIST, HELD_IN_ANIMATION, HELD_IN_ROBE, SHAPE_IN_ROBE }, HIDDEN_BY_CLOAK, drawOrder });
 })((globalThis.NV ??= {}));

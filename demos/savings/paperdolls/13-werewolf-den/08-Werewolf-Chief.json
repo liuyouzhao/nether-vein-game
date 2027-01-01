@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Torin Dan",
+  "title": "Chief",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "ranger",
+  "beard": "stubble",
+  "skin": "#96603f",
+  "hair": "#5b3a26",
+  "underwear": "#e6e2da",
+  "emblem": "#d8c9a4",
+  "mainHand": "giant-axe",
+  "offHand": "none",
+  "worn": {
+    "feet-footwear": "greaves",
+    "back-cloak": "fur-cloak",
+    "waist-hanging": "lantern",
+    "neck-necklace": "wolf-tooth-necklace",
+    "torso-plate": "leather-coat",
+    "gauntlets-gauntlets": "half-leather-gauntlets",
+    "waist-belt": "wide-belt",
+    "legs-shorts": "trousers",
+    "head-headgear": "wolf-head"
+  },
+  "tints": {
+    "offHand": "#dfe3e6",
+    "back-cloak": "#7a5436",
+    "torso-plate": "#4a3a2e",
+    "waist-hanging": "#4d4d4c",
+    "head-headgear": "#7d5d31"
+  },
+  "partTints": {
+    "metal-wand-handle": "#77736c",
+    "rapier-handle": "#77736c",
+    "crystal-necklace-setting": "#dfe3e6",
+    "necklace-cord": "#7a5a44"
+  }
+}

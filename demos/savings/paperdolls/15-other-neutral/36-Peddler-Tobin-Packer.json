@@ -1,0 +1,40 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Tobin Packer",
+  "title": "Peddler",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "stubble",
+  "skin": "#c98f67",
+  "hair": "#7d3b22",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "oil-lamp",
+  "worn": {
+    "torso-shirt": "vest-and-shirt",
+    "head-headgear": "flat-cap",
+    "back-cloak": "backpack",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "wrapped-trousers",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "head-headgear": "#6b553e",
+    "back-cloak": "#8a7454",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#6e6a62",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#6a4a32",
+    "offHand": "#77736c"
+  },
+  "partTints": {
+    "vest-and-shirt-vest": "#4f5a3c"
+  }
+}

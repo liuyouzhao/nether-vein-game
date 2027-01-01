@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Petra Lowell",
+  "title": "Cave Explorer",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "hunting-knife",
+  "offHand": "torch",
+  "worn": {
+    "torso-shirt": "short-shirt",
+    "head-headgear": "headscarf",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "grappling-hook",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#5b5e64",
+    "torso-shirt": "#77736c",
+    "head-headgear": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "feet-footwear": "#7a5a40",
+    "gauntlets-gauntlets": "#7a5a40"
+  },
+  "partTints": {
+    "hunting-knife-handle": "#7a5a40",
+    "torch-handle": "#4f3c2d",
+    "grappling-hook-second": "#5b5e64"
+  }
+}

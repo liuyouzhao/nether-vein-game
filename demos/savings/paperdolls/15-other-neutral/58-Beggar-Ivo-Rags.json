@@ -1,0 +1,29 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ivo Rags",
+  "title": "Beggar",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "wild-hair",
+  "beard": "full-beard",
+  "skin": "#e8b991",
+  "hair": "#8b8783",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "ragged-tunic",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "foot-wraps"
+  },
+  "tints": {
+    "torso-shirt": "#57473a",
+    "legs-shorts": "#6e6a62",
+    "feet-footwear": "#8f8266",
+    "mainHand": "#4a3a2e"
+  },
+  "partTints": {}
+}

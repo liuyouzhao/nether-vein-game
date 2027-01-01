@@ -1,0 +1,28 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Pia Cinder",
+  "title": "Beggar",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "feather-cut",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#3b271d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "ragged-tunic",
+    "head-headgear": "headscarf",
+    "feet-footwear": "foot-wraps"
+  },
+  "tints": {
+    "torso-shirt": "#6b553e",
+    "head-headgear": "#6e6a62",
+    "feet-footwear": "#8f8266"
+  },
+  "partTints": {}
+}

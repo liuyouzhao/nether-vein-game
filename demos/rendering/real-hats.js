@@ -235,6 +235,23 @@
       look: (a, x, under) => ({ color: under ? mix(color, [0, 0, 0], 0.7) : mix(dyed(color, a, 20 + x * 8, 0.75 + 0.25 * Math.sin(a * 7 + 1), 0.15 * around(a, x * 3, 1.3, 95)), [0, 0, 0], 0.35 * bump(x, 0.92, 0.012)), shine: FELT }) });
   });
 
+  // ---- The hood of mail ----
+  // It lies close to the head, leaves only the face free, covers the chin and the throat, and lies on the shoulders. Its rings
+  // are painted in real-painter.js, as on all mail.
+  const mailHood = (tint) => shapes((add) => {
+    const color = rgb(tint), OPEN_AT = 0.86, dark = mix(color, [0, 0, 0], 0.8), iron = (a, v, fold) => dyed(color, a, v, fold), FRONT = 0.475, WIDE = 0.405;
+    const sag = (x, z) => 0.012 * Math.sin(z * 17 + 2.2 * x) * step(0.9, 1.7, x) * step(0.75, 0.3, z);
+    cap(add, { open: OPEN_AT, arch: 0.9, low: -0.16, size: { high: 0.455, front: FRONT, back: 0.525, wide: WIDE }, thick: 0.03,
+      more: (x, z) => sag(x, z) - 0.03 * step(0.4, 0, z) * step(1.2, 2.2, x),
+      look: (a, z, inside) => ({ color: inside ? dark : iron(a, 3 + z * 12, 0.75 + 20 * sag(Math.abs(a), z)), shine: 0.75 }) });
+    // In front it is closed up to the chin.
+    add(26, 72, (t, q) => {
+      const inner = t > 0.7, v = inner ? (1 - t) / 0.3 : t / 0.7, a = (q < Math.PI ? 1 - (2 * q) / Math.PI : (2 * (q - Math.PI)) / Math.PI - 1) * (OPEN_AT + 0.1), x = Math.abs(a) / OPEN_AT, top = 0.05 + 0.4 * Math.min(1, x) ** 3, z = top + (-0.18 - top) * v, flat = 1 / Math.hypot(Math.cos(a) / FRONT, Math.sin(a) / WIDE), r = flat - 0.045 * step(0.35, 0, v) * (1 - Math.min(1, x)) - (inner || q > Math.PI ? 0.03 : 0);
+      return { at: [Math.cos(a) * r, Math.sin(a) * r, z], color: inner || q > Math.PI ? dark : iron(a, 3 + z * 12, 0.75), shine: 0.75 };
+    });
+    cape(add, { keys: [[0, 0.37, 0.42, 0], [0.12, 0.45, 0.47, -0.1], [0.3, 0.62, 0.55, -0.17], [0.62, 0.86, 0.61, -0.29], [1, 1.02, 0.65, -0.5]], folds: 0.016, back: 0.9, look: (a, x, under) => ({ color: under ? dark : iron(a, 20 + x * 8, 0.75 + 0.25 * Math.sin(a * 7 + 1)), shine: 0.75 }) });
+  });
+
   // ---- The hood of a wanderer, and the mask ----
   // Plain cloth that lies loosely on the head and in folds around the neck, on a short cape. No trim and no point.
   const plainHood = (add, color, { open, tall, deep, cape: keys, sag }) => {
@@ -297,11 +314,20 @@
     // The threads of the cloth.
     for (const s of m.surfaces.slice(from)) {
       s.lift = 0.6;
+      if (name === "mail-hood") {
+        // All rings have the same size, also where the mail is wide and flat.
+        const head = m.size.head, cape = s.rings === 50, wide = cape ? 0.6 : 0.47, high = cape ? 0.8 : 1, far = [0];
+        for (let i = 1; i <= s.rings; i++) far.push(far[i - 1] + Math.hypot(...sub3(s.points[i * s.sides + (s.sides >> 2)], s.points[(i - 1) * s.sides + (s.sides >> 2)])));
+        s.mail = true;
+        s.places = s.points.flatMap((p, i) => [1.6 * Math.abs(signed(((i % s.sides) / s.sides) * TAU)) * head * wide * (s.sides === 72 ? 0.45 : 1), 1.6 * high * far[Math.floor(i / s.sides)]]);
+        continue;
+      }
       s.places = s.points.flatMap((p, i) => [1.6 * Math.abs(signed(((i % s.sides) / s.sides) * TAU)) * m.size.head * 0.5, 1.6 * p[2]]);
     }
   };
-  const HATS = { "pointed-hat": pointed, "round-hat": round, "wizard-hood": hood, "monk-hood": monk, "nun-veil": nun("veil"), "nun-veil-cloth": nun("cloth"), "wanderer-hood": wanderer, mask };
+  const HATS = { "pointed-hat": pointed, "round-hat": round, "wizard-hood": hood, "monk-hood": monk, "nun-veil": nun("veil"), "nun-veil-cloth": nun("cloth"), "wanderer-hood": wanderer, "mail-hood": mailHood, mask };
   // The four levels of wizards share a hat, and differ in its decoration.
   ["apprentice", "wizard", "high-wizard", "head-wizard"].forEach((level, i) => { for (const [name, trim] of [["pointed-hat", pointedTrim], ["round-hat", roundTrim], ["wizard-hood", hoodTrim]]) HATS[`${level}-${name}-trim`] = trim(i); });
   for (const name in HATS) NV.REAL_ART[name] = hat(name, HATS[name]);
+  NV.hatShapes = { shapes, cap, cape, hat, FELT };
 })((globalThis.NV ??= {}));

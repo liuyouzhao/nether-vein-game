@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Lyra Dan",
+  "title": "Princess",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "wolf-cut",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#5b3a26",
+  "underwear": "#e6e2da",
+  "emblem": "#d8c9a4",
+  "mainHand": "twisted-root-staff",
+  "offHand": "double-axe",
+  "worn": {
+    "feet-footwear": "ranger-boots",
+    "back-cloak": "fur-cloak",
+    "waist-hanging": "lantern",
+    "neck-necklace": "leaf-necklace",
+    "torso-plate": "leather-coat",
+    "gauntlets-gauntlets": "half-leather-gauntlets",
+    "waist-belt": "wide-belt",
+    "head-headgear": "wolf-head",
+    "legs-shorts": "trousers"
+  },
+  "tints": {
+    "neck-necklace": "#a5a1a1",
+    "back-cloak": "#8d8882",
+    "torso-plate": "#5a5753",
+    "head-headgear": "#8b8e94",
+    "waist-hanging": "#414244",
+    "legs-shorts": "#b1b0af",
+    "feet-footwear": "#5a5958"
+  },
+  "partTints": {
+    "metal-wand-handle": "#77736c",
+    "rapier-handle": "#77736c",
+    "crystal-necklace-setting": "#dfe3e6",
+    "necklace-cord": "#7a5a44"
+  }
+}

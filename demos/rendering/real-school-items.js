@@ -511,13 +511,15 @@
   const sign = (x, y) => { const d = Math.hypot(x, y + 0.35), a = Math.abs(x); return Math.max(line(d, 0.95, 0.15) * (y < 0.35 ? 1 : 0), line(x, 0, 0.13) * (y > -1.3 && y < 1.9 ? 1 : 0), line(y - 0.95 + 0.0 * a, 0, 0.13) * (a < 0.85 ? 1 : 0), line(a - (y - 1.15) * 0.75, 0, 0.14) * (y > 1.15 && y < 2 ? 1 : 0), a < 0.6 ? line(y + 0.35 - 0.3 * (1 - (a / 0.6) ** 2), 0, 0.12) : 0); };
   // A slender leg: a thin ankle, a full calf on its back, and narrow again below the knee. v is down from the hand, and the front is at the angle 0.
   const LEG = [[0, -0.5, 0], [0, 1.6, 0.05], [0.05, 4.4, 0.1], [0.05, 7, 0], [0, 10, 0.05], [0, 12.8, 0.1]];
-  const legRadius = (t, a) => { const back = Math.max(0, -Math.cos(a)), side = Math.abs(Math.sin(a)); return 0.6 + 0.16 * bump(t, 0.02, 0.07) + 0.56 * step(0.12, 0.62, t) + bump(t, 0.55, 0.19) * (0.1 + 0.98 * back ** 1.2 + 0.16 * side) + 0.14 * step(0.8, 1, t); };
+  const legRadius = (t, a) => { const back = Math.max(0, -Math.cos(a)), side = Math.abs(Math.sin(a)); return 0.6 + 0.16 * bump(t, 0.02, 0.07) + 0.56 * step(0.12, 0.62, t) + bump(t, 0.55, 0.19) * (0.1 + 0.98 * back ** 1.2 + 0.16 * side) + 0.06 * step(0.8, 1, t); };
+  // Where a knife has cut the leg: a slanted face that looks to the calf and to the outer side.
+  const cutAt = (a) => 12 - 1.05 * Math.cos(a + 2.3);
   // The place on the leg at the height v and the angle a around it, and how far outside of the skin.
   const onLeg = (v, a, out = 0) => { const t = Math.min(1, Math.max(0, (v + 0.5) / 13.3)), p = through(LEG)(t), R = legRadius(t, a) + out; return [p[0] + Math.sin(a) * R * 0.94, v, p[2] + Math.cos(a) * R]; };
   // Two small flowers in the skin above the ankle, on the outer side: [angle, height, size, turn].
   const FLOWERS = [[-1.75, 3.5, 0.78, 0.2], [-1.45, 4.75, 0.46, 0.9]];
   // A torn veil carries the leg: a cup around the lower end, and one strip that goes up into the fist. veilEdge is its upper edge.
-  const veilEdge = (a) => 10.9 + 0.45 * Math.sin(a + 2) - 10.4 * Math.max(0, Math.cos(a - 0.55)) ** 5, veilFold = (v, a) => Math.sin(a * 6 + 1.3 * Math.sin(a * 2 + 1) + v * 0.35) + 0.5 * Math.sin(a * 11 + 2 - v * 0.5), veilOut = (v, a) => 0.2 + 0.3 * step(8.5, 11, v) + 0.1 * veilFold(v, a) * step(4, 10, v);
+  const veilEdge = (a) => 10.3 + 0.45 * Math.sin(a + 2) - 9.8 * Math.max(0, Math.cos(a - 0.55)) ** 5, veilFold = (v, a) => Math.sin(a * 6 + 1.3 * Math.sin(a * 2 + 1) + v * 0.35) + 0.5 * Math.sin(a * 11 + 2 - v * 0.5), veilOut = (v, a) => 0.16 + 0.08 * veilFold(v, a) * step(4, 10, v);
   // The edge as a line with its length, and the way out of the cloth at each place.
   const VEIL = (() => { const n = 1120, at = list(n, (i) => { const a = (i * TAU) / n; return [a, veilEdge(a)]; }); let long = 0; return at.map(([a, v], i) => { const [b, w] = at[(i + 1) % n], [c, u] = at[(i + n - 1) % n], x = every(b - c, TAU) * 1.5, y = w - u, l = Math.hypot(x, y) || 1, got = { a, v, long, way: [y / l, -x / l] }; long += Math.hypot(every(b - a, TAU) * 1.5, w - v); return got; }); })();
   const DEAD = {
@@ -527,19 +529,26 @@
       "-cord": (k) => { k.hoop([0, 5.75, 0], 1.68, 1.68, 0.26, k.wrap); k.hoop([0, 6.1, 0], 1.78, 1.78, 0.24, k.wrap); for (const s of [1, -1]) { k.curve([[0, -0.15, 0], [0.9 * s, 0.9, 0], [2 * s, 3.4, 0], [1.75 * s, 5.8, 0]], 0.26, k.wrap, { rings: 44, sides: 8 }); k.curve([[1.7 * s, 5.9, 0.2], [2.35 * s, 7.1, 0.5], [2.75 * s, 8.6, 0.7]], (t) => 0.2 + 0.14 * bump(t, 0.95, 0.07), k.wrap, { rings: 20, sides: 7 }); } },
     } },
     // The lower leg of a dead bride, which never decayed. The hand holds its ankle, its calf looks to the front, and its toes to the
-    // one who carries it. A cap of silver covers its other end. The veil is a thin cloth that shows the leg below it.
-    "incorrupt-shin": { long: 14.6, half: 2, lean: 0.05, turn: Math.PI + 0.35, parts: {
+    // one who carries it. Its other end is raw flesh, and has stained the veil, a thin cloth that shows the leg below it.
+    "incorrupt-shin": { long: 14, half: 2, lean: 0.05, turn: Math.PI + 0.35, parts: {
       "": (k) => {
         const skin = (x, y, more = 0) => ({ color: k.dark(share(k.c, mix(WHITE, [0.95, 0.94, 0.96], step(0.4, 0.8, cloud(x * 0.5, y * 0.4)))), 0.04 * cloud(x, y) + more), shine: 0.35 });
         // at(u, v, w): w is the front of the leg, where the foot points to.
         k.m.surface(200, 110, (t, a) => {
-          const v = -0.5 + 13.3 * t, l = skin(a, v); let color = l.color;
-          for (const [A, V, size, turn] of FLOWERS) { const x = every(a - A, TAU) * legRadius(t, a), y = v - V, d = Math.hypot(x, y) / size; if (d > 1.1) continue; const petal = 0.28 + 0.72 * Math.sqrt(Math.abs(Math.cos((Math.atan2(y, x) + turn) * 2.5))); color = mix(color, share(k.c, [1, 0.56, 0.68]), 0.95 * step(petal + 0.1, petal - 0.1, d)); color = mix(color, share(k.c, [0.75, 0.3, 0.3]), 0.8 * step(0.26, 0.16, d)); }
-          return { at: k.at(...onLeg(v, a, -legRadius(t, a) * (1 - Math.sqrt(Math.min(1, Math.max(0.001, (1 - t) * 30)))))), ...l, color };
+          const end = cutAt(a), v = -0.5 + (end + 0.5) * t, T = (v + 0.5) / 13.3, l = skin(a, v); let color = l.color;
+          for (const [A, V, size, turn] of FLOWERS) { const x = every(a - A, TAU) * legRadius(T, a), y = v - V, d = Math.hypot(x, y) / size; if (d > 1.1) continue; const petal = 0.28 + 0.72 * Math.sqrt(Math.abs(Math.cos((Math.atan2(y, x) + turn) * 2.5))); color = mix(color, share(k.c, [1, 0.56, 0.68]), 0.95 * step(petal + 0.1, petal - 0.1, d)); color = mix(color, share(k.c, [0.75, 0.3, 0.3]), 0.8 * step(0.26, 0.16, d)); }
+          // Dried blood close to the cut, and a few thin lines of it.
+          const up = end - v, blood = Math.max(step(0.55, 0.15, up - 0.7 * cloud(a * 3, 4)), 0.8 * line(cloud(a * 4 + 7, v * 0.25), 0.5, 0.05) * step(2.6, 1, up));
+          return { at: k.at(...onLeg(v, a)), ...l, color: mix(color, share(k.c, [0.46, 0.07, 0.07]), 0.85 * blood) };
+        });
+        // The cut: skin, a little fat, flesh with fibres, and two bones.
+        k.m.surface(40, 110, (t, a) => {
+          const rim = onLeg(cutAt(a), a), middle = [0, 12, 0.1], p = mix(rim, middle, t), x = p[0], z = p[2] - 0.1, fibre = cloud(x * 5 + 3, z * 5), shin = Math.hypot(x - 0.15, z - 0.4), thin = Math.hypot(x + 0.62, z + 0.1);
+          let color = mix(share(k.c, [0.6, 0.1, 0.09]), share(k.c, [0.3, 0.03, 0.04]), step(0.35, 0.7, fibre)); color = mix(color, share(k.c, [0.9, 0.62, 0.48]), 0.8 * step(0.13, 0.05, t)); color = mix(color, share(k.c, [0.95, 0.85, 0.7]), step(0.44, 0.38, shin)); color = mix(color, share(k.c, [0.45, 0.14, 0.1]), step(0.24, 0.18, shin)); color = mix(color, share(k.c, [0.95, 0.85, 0.7]), step(0.23, 0.17, thin));
+          return { at: k.at(x, p[1] + 0.1 * (fibre - 0.5) * step(0, 0.2, t), p[2]), color, shine: 0.7 };
         });
         // The foot: a high arch, the heel, and toes that point forward.
-        k.m.surface(50, 36, (t, a) => { const q = t, z = -1.0 + 5.1 * q, top = -2.1 + 0.75 * step(0.25, 0.85, q), high = (0.9 - 0.56 * step(0.2, 0.9, q)) * Math.sqrt(Math.min(1, Math.max(0.002, q * 9))) * Math.sqrt(Math.min(1, (1 - q) * 9 + 0.002)), wide = (0.6 + 0.24 * bump(q, 0.72, 0.18)) * Math.sqrt(Math.min(1, q * 8 + 0.002)) * Math.sqrt(Math.min(1, (1 - q) * 7 + 0.002)); return { at: k.at(Math.sin(a) * wide, -1.1 + 0.1 * top - 0.25 * bump(q, 0.45, 0.2) - Math.cos(a) * high, z), ...skin(a, z, q > 0.84 ? 0.3 * line(every(Math.sin(a) * wide, 0.32), 0.16, 0.05) : 0) }; });
-        k.round([[11.1, 0], [11.15, 1.42], [11.35, 1.6], [11.6, 1.5], [12.6, 1.46], [13, 1.2], [13.3, 0]], (a, v) => k.iron(a * 2, v * 2, 0.3 * line(v, 11.65, 0.09), [0.62, 0.65, 0.7]), { rings: 40, sides: 64 });
+        k.m.surface(50, 36, (t, a) => { const q = t, z = -1.25 + 6.7 * q, top = -2.1 + 0.75 * step(0.25, 0.85, q), high = (1.1 - 0.66 * step(0.2, 0.9, q)) * Math.sqrt(Math.min(1, Math.max(0.002, q * 9))) * Math.sqrt(Math.min(1, (1 - q) * 9 + 0.002)), wide = (0.76 + 0.34 * bump(q, 0.72, 0.18)) * Math.sqrt(Math.min(1, q * 8 + 0.002)) * Math.sqrt(Math.min(1, (1 - q) * 7 + 0.002)); return { at: k.at(Math.sin(a) * wide, -1.2 + 0.1 * top - 0.25 * bump(q, 0.45, 0.2) - Math.cos(a) * high, z), ...skin(a, z, q > 0.84 ? 0.3 * line(every(Math.sin(a) * wide, 0.42), 0.21, 0.06) : 0) }; });
         // The lace on the edge of the veil: a thread, and bows along it.
         const on = (e, q) => { const v = Math.max(0.2, e.v + e.way[1] * q), a = e.a + (e.way[0] * q) / 1.6; return onLeg(v, a, veilOut(v, a) + 0.06); }, lace = () => ({ color: k.dark(mix(k.c, WHITE, 0.6), 0.02), shine: 0.05 }), edge = (t) => VEIL[((Math.round(t * VEIL.length) % VEIL.length) + VEIL.length) % VEIL.length];
         k.tube((t) => on(edge(t), 0), 0.055, lace, { rings: 1120, sides: 5, closed: true });
@@ -548,8 +557,10 @@
       },
       "-veil": (k) => {
         k.m.surface(110, 200, (t, a) => {
-          const from = veilEdge(a), v = from + (14.6 - from) * t, tied = 1 - 0.62 * bump(v, 13.5, 0.28) + 0.12 * step(13.7, 14.6, v) * (1 + Math.sin(a * 7)), p = onLeg(Math.min(v, 12.8), a, veilOut(v, a)), fold = Math.min(1, Math.max(0, 0.5 + 0.35 * veilFold(v, a)));
-          return { at: k.at(p[0] * tied, v + 0.25 * step(14, 14.6, v) * Math.sin(a * 5), p[2] * tied), color: k.dark(k.c, 0.02 + 0.16 * (1 - fold) * step(3, 9, v) + 0.1 * line(v, 13.5, 0.15)), shine: 0.05 };
+          // Below the cut it hangs together, with a torn hem.
+          const from = veilEdge(a), hem = 13.1 + 0.35 * Math.sin(a * 3 + 1) + 0.25 * Math.sin(a * 7), v = from + (hem - from) * t, tied = 1 - 0.2 * step(12.3, 13.8, v), p = onLeg(Math.min(v, 12.8), a, veilOut(v, a)), fold = Math.min(1, Math.max(0, 0.5 + 0.35 * veilFold(v, a)));
+          const blood = step(0.3, 0.65, cloud(a * 1.6 + 2, v * 0.6) * step(10.8, 12.8, v)) * 0.85;
+          return { at: k.at(p[0] * tied, v, p[2] * tied), color: mix(k.dark(k.c, 0.02 + 0.16 * (1 - fold) * step(3, 9, v)), share(k.c, [0.62, 0.08, 0.08]), blood), shine: 0.05 };
         });
       },
     } },
@@ -608,6 +619,7 @@
     }
     m.fine = false;
   };
+  NV.heldThing = held;
   for (const school of [ENERGY, SPELLS, MIRACLES, PROPHECY, NATURE, DEAD, VOID]) for (const [id, item] of Object.entries(school)) for (const part in item.parts) NV.REAL_ART[id + part] = held(item, item.parts[part]);
   NV.SCHOOL_ITEMS = Object.assign({}, ENERGY, SPELLS, MIRACLES, PROPHECY, NATURE, DEAD, VOID);
 })((globalThis.NV ??= {}));

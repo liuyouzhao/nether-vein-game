@@ -286,7 +286,7 @@
     }
   }
 
-  NV.realFeet = { onLeg, onFoot, upper, FOOT, strip };
+  NV.realFeet = { onLeg, onFoot, upper, sole, shaft, hide, FOOT, strip };
   Object.assign(NV.REAL_ART, { "knee-guards": kneeGuards, greaves, sandals, "wooden-clogs": clogs, "wooden-clogs-straps": clogStraps });
   Object.assign(NV.REAL_ART, { shoes, "ranger-boots": ranger, "short-boots": short, "hide-boots": hideBoots, "wizard-boots": wizard, "knight-boots": knight });
 })((globalThis.NV ??= {}));

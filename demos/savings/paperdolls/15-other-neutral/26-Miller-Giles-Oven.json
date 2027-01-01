@@ -1,0 +1,34 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Giles Oven",
+  "title": "Miller",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#f3d9c4",
+  "hair": "#8b8783",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "vest-and-shirt",
+    "head-headgear": "felt-cap",
+    "legs-shorts": "loose-breeches",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "carved-clogs"
+  },
+  "tints": {
+    "torso-shirt": "#c4b9a2",
+    "head-headgear": "#a89a7c",
+    "legs-shorts": "#a89a7c",
+    "legs-stockings": "#c4b9a2",
+    "feet-footwear": "#9a7c54"
+  },
+  "partTints": {
+    "vest-and-shirt-vest": "#8f8266"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Clarice Thimble",
+  "title": "Seamstress",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "side-part-waves",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#5b3a26",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "apron-dress",
+    "head-headgear": "bonnet",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#46566a",
+    "head-headgear": "#a89a7c",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "apron-dress-apron": "#c4b9a2"
+  }
+}

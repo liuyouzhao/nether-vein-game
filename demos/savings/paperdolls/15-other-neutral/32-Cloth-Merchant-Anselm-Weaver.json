@@ -1,0 +1,36 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Anselm Weaver",
+  "title": "Cloth Merchant",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "side-whiskers",
+  "skin": "#e8b991",
+  "hair": "#3b271d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "merchants-tunic",
+    "head-headgear": "merchants-chaperon",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "legs-shorts": "two-coloured-hose",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#54405a",
+    "head-headgear": "#5a2c30",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#5a2c30",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "two-coloured-hose-left": "#8c6f38"
+  }
+}

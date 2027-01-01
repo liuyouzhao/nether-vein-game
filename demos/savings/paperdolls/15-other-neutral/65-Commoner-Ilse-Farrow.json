@@ -1,0 +1,28 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ilse Farrow",
+  "title": "Commoner",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "hime-cut",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#1f1b1d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "peasant-dress",
+    "waist-belt": "thin-belt",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#54606a",
+    "waist-belt": "#4a3426",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {}
+}

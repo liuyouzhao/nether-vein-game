@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Casimir Dragan",
+  "title": "High Vampire Battle Mage",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "ranger",
+  "beard": "none",
+  "skin": "#f2ebe6",
+  "hair": "#000000",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff-with-socket",
+  "offHand": "rapier",
+  "worn": {
+    "mainHand-gem": "orb-gem",
+    "torso-plate": "high-vampire-coat",
+    "back-cloak": "vampire-count-robe",
+    "neck-necklace": "bat-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "preserved-head-in-a-bottle",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#3a3b42",
+    "mainHand-gem": "#c8501c",
+    "offHand": "#dfe3e6",
+    "torso-plate": "#8e1216",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#8e1216",
+    "waist-hanging": "#c8501c",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "staff-with-socket-handle": "#35323a",
+    "rapier-handle": "#8e1216",
+    "necklace-cord": "#35323a",
+    "small-buckle": "#e4e8ec"
+  }
+}

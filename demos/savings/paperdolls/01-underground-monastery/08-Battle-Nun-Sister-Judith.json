@@ -1,0 +1,48 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sister Judith",
+  "title": "Battle Nun",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "cross-staff",
+  "offHand": "sword",
+  "worn": {
+    "torso-shirt": "battle-dress",
+    "head-headgear": "nun-veil",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-shorts": "shorts",
+    "gauntlets-gauntlets": "half-leather-gauntlets",
+    "feet-footwear": "knight-boots",
+    "face-mask": "metal-mask",
+    "legs-mail": "mail-leggings"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#35323a",
+    "head-headgear": "#35323a",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#35323a",
+    "legs-shorts": "#35323a",
+    "gauntlets-gauntlets": "#35323a",
+    "feet-footwear": "#2e2b31",
+    "face-mask": "#dfe3e6",
+    "legs-mail": "#787a7d"
+  },
+  "partTints": {
+    "cross-staff-handle": "#4f3c2d",
+    "sword-handle": "#4f3c2d",
+    "nun-veil-cloth": "#35323a",
+    "necklace-cord": "#e4e8ec",
+    "large-buckle": "#8b8e94"
+  }
+}

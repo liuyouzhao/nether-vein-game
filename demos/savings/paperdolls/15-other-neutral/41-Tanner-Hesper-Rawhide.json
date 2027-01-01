@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hesper Rawhide",
+  "title": "Tanner",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#6b432e",
+  "hair": "#1f1b1d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "hunting-knife",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "head-headgear": "headscarf",
+    "legs-shorts": "rolled-up-trousers",
+    "feet-footwear": "carved-clogs"
+  },
+  "tints": {
+    "torso-shirt": "#6b553e",
+    "head-headgear": "#4c4a48",
+    "legs-shorts": "#57473a",
+    "feet-footwear": "#9a7c54",
+    "mainHand": "#77736c"
+  },
+  "partTints": {
+    "work-apron-apron": "#4a3426"
+  }
+}

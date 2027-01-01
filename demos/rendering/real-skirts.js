@@ -83,6 +83,44 @@
     return touched;
   }
 
+  // Cloth that drapes: in front it lies over a lifted knee and hangs down from there. This is how far forward the legs are, for
+  // every place across (cells) and every height (levels). Below and beside a knee the cloth falls back only slowly.
+  const CELL = 0.75, CELLS = 48, LEVELS = 64, BACK = 0.3 * CELL, BESIDE = 1.1 * CELL, DRAPED = 0.35;
+  const axesOf = (ahead) => { const side = unit(cross([0, 0, 1], ahead)); return { ahead, side, up: cross(ahead, side) }; };
+  function frontOf(tubes, { ahead, side, up }, out) {
+    out.fill(-1e3);
+    const put = (p) => { const q = Math.round(dot(p, side) / CELL) + CELLS / 2, l = Math.round(dot(p, up) / CELL); if (q >= 0 && q < CELLS && l >= 0 && l < LEVELS) out[l * CELLS + q] = Math.max(out[l * CELLS + q], dot(p, ahead)); };
+    for (const tube of tubes.slice(1, 5)) for (let i = 0; i + SIZE < tube.length; i += SIZE) for (let u = 0; u < 1; u += 0.25) {
+      const at = (n) => tube[i + n] + (tube[i + SIZE + n] - tube[i + n]) * u;
+      for (let k = 0; k < AROUND; k++) { const c = Math.cos((k / AROUND) * TAU) * at(9 + k), s = Math.sin((k / AROUND) * TAU) * at(9 + k); put([0, 1, 2].map((n) => at(n) + at(3 + n) * c + at(6 + n) * s)); }
+    }
+    for (let l = LEVELS - 1; l >= 0; l--) {
+      const o = l * CELLS;
+      if (l < LEVELS - 1) for (let q = 0; q < CELLS; q++) out[o + q] = Math.max(out[o + q], out[o + CELLS + q] - BACK);
+      for (let q = 1; q < CELLS; q++) out[o + q] = Math.max(out[o + q], out[o + q - 1] - BESIDE);
+      for (let q = CELLS - 2; q >= 0; q--) out[o + q] = Math.max(out[o + q], out[o + q + 1] - BESIDE);
+    }
+    return out;
+  }
+  // The same for the back half of a skirt: how far forward its cloth is.
+  function behindOf(x, from, columns, rows, { ahead, side, up }, out) {
+    out.fill(-1e3);
+    const at = (i, j) => { const o = from + (j * columns + i) * 3; return [x[o], x[o + 1], x[o + 2]]; };
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < columns - 1; i++) for (let u = 0; u < 1; u += 0.2) for (let v = 0; v < 1; v += 0.25) {
+      const p = add(add(add([0, 0, 0], at(i, j), (1 - u) * (1 - v)), at(i + 1, j), u * (1 - v)), add(add([0, 0, 0], at(i, j + 1), 1 - u), at(i + 1, j + 1), u), v), q = Math.round(dot(p, side) / CELL) + CELLS / 2, l = Math.round(dot(p, up) / CELL);
+      if (q >= 0 && q < CELLS && l >= 0 && l < LEVELS) out[l * CELLS + q] = Math.max(out[l * CELLS + q], dot(p, ahead));
+    }
+    return out;
+  }
+  // Brings a point of the cloth in front of the legs.
+  function drape(x, o, front, { ahead, side, up }, gap) {
+    const p = [x[o], x[o + 1], x[o + 2]], y = dot(p, side) / CELL + CELLS / 2, z = dot(p, up) / CELL, q = Math.floor(y), l = Math.floor(z);
+    if (q < 0 || q > CELLS - 2 || l < 0 || l > LEVELS - 2) return;
+    const a = y - q, b = z - l, i = l * CELLS + q, least = (front[i] * (1 - a) + front[i + 1] * a) * (1 - b) + (front[i + CELLS] * (1 - a) + front[i + CELLS + 1] * a) * b + gap, more = least - dot(p, ahead);
+    // Far behind the legs is only the cloth that was never in front.
+    if (more > 0 && more < 40) for (let c = 0; c < 3; c++) x[o + c] += ahead[c] * more;
+  }
+
   // ---- The cloth ----
   // The upper edge at an angle around the waist, and the angle of a column of a panel.
   const edgeAt = (m, angle, out = 0.8) => m.fall(trunkAt(m, WAIST, (angle + TAU) % TAU, out, m.size.build));
@@ -90,7 +128,7 @@
   // A skirt is a list of panels: { from, to, columns } around the waist. long is the lower end as
   // a share of the leg (1 is the knee, and 2 the ankle), flare is how much wider it gets, and
   // the sides of neighbours are sewn together down to the share sewn of the leg.
-  function clothFor(m, { panels, long, flare, sewn = -1, tight = false, edge: out, gap = GAP }) {
+  function clothFor(m, { panels, long, flare, sewn = -1, tight = false, edge: out, gap = GAP, drapes = false }) {
     const { size } = m, leg = (u) => size.hip - Math.min(1, u) * size.thigh - Math.max(0, u - 1) * size.shin, top = m.lean([0, 0, 0])[2] * 0 + trunkAt(m, WAIST, 0, 0, size.build)[2];
     const length = top - leg(long), rows = Math.round(length / ROW) + 1, down = length / (rows - 1), tubes = tubesOf(m), offsets = [];
     // The pattern is a shape around the standing body, which only gets narrower when it is tight.
@@ -102,7 +140,7 @@
     // A tight one follows the hips and the thighs down to the knee, and then hangs straight.
     const hip = skin.filter((p) => p[2] > leg(tight ? 1.02 : 0.45)), reach = (angle, z) => Math.max(...hip.filter((p) => (tight ? Math.abs(p[2] - Math.max(z, leg(0.95))) < 1.7 : p[2] > z)).map((p) => p[0] * Math.cos(angle) + p[1] * Math.sin(angle)));
     let count = 0;
-    const homes = [];
+    const homes = [], draped = [];
     const start = [], pins = [], links = [], link = (a, b, rest, strength) => links.push([a, b, rest, strength]);
     for (const panel of panels) {
       offsets.push(count);
@@ -116,6 +154,7 @@
         const R = j ? (tight ? r : Math.max(Math.hypot(edge[0], edge[1]), r)) * (1 + flare * v) : Math.hypot(edge[0], edge[1]);
         shape.push([middle + Math.cos(angle) * R, Math.sin(angle) * R, z]);
         homes.push(Math.cos(angle) > 0.35 ? 1 : Math.cos(angle) < -0.35 ? -1 : 0);
+        draped.push(Math.cos(angle) > DRAPED);
         if (!j) pins.push([at(i, 0), angle]);
       }
       const far = (a, b) => Math.hypot(...sub(shape[a - offsets.at(-1)], shape[b - offsets.at(-1)]));
@@ -138,10 +177,10 @@
       for (let j = 1; j < Math.min(rows, sewn === Infinity ? rows : seam); j++) pairs.push([offsets[n] + j * panel.columns + panel.columns - 1, offsets[next] + j * panels[next].columns]);
     });
     for (const [a, b] of pairs) link(a, b, 0, 1);
-    return { pairs, gap, rows, count, down, length, panels, offsets, pins, links, homes, start: Float64Array.from(start.flat()) };
+    return { pairs, gap, front: drapes ? new Float64Array(CELLS * LEVELS) : null, rows, count, down, length, panels, offsets, pins, links, homes, draped, start: Float64Array.from(start.flat()) };
   }
 
-  function advance(cloth, state, top, tubes, ahead, wind, dt, slowing, rest) {
+  function advance(cloth, state, top, tubes, ahead, upright, wind, dt, slowing, rest) {
     const { count, rows, panels, offsets, links, pins } = cloth, { x, v, old, fixed, touched } = state, keep = Math.exp(-slowing * dt);
     old.set(x);
     panels.forEach(({ columns }, n) => {
@@ -158,6 +197,8 @@
     pins.forEach(([p], n) => { for (let c = 0; c < 3; c++) x[p * 3 + c] = top[n * 3 + c]; });
     if (rest) for (let o = 0; o < x.length; o++) if (!fixed[(o / 3) | 0]) x[o] += (rest.shape[o] - x[o]) * rest.share;
     touched.fill(0);
+    const axes = cloth.front && axesOf(upright);
+    if (axes) frontOf(tubes, axes, cloth.front);
     for (let turn = 0; turn < REPEATS; turn++) {
       for (const [a, b, length, strength] of links) {
         const i = a * 3, j = b * 3, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
@@ -167,6 +208,7 @@
         x[j] -= dx * share * kb; x[j + 1] -= dy * share * kb; x[j + 2] -= dz * share * kb;
       }
       if (turn % 3 === 0) for (let p = 0; p < count; p++) if (!fixed[p] && pushOut(x, p * 3, tubes, cloth.gap, cloth.homes[p], ahead)) touched[p] = 1;
+      if (axes && turn % 3 === 0) for (let p = 0; p < count; p++) if (!fixed[p] && cloth.draped[p]) drape(x, p * 3, cloth.front, axes, cloth.gap);
     }
     for (let p = 0; p < count; p++) for (let c = 0; c < 3; c++) v[p * 3 + c] = ((x[p * 3 + c] - old[p * 3 + c]) / dt) * (touched[p] ? 0.75 : 1);
   }
@@ -202,7 +244,7 @@
       for (let i = 1; i <= steps; i++) {
         const t = i / steps, turned = b.fall - a.fall;
         if (turned) turnWith(a.fall + (turned * (i - 1)) / steps, a.fall + turned * t);
-        advance(cloth, state, between(a.top, b.top, t), a.tubes.map((tube, k) => between(tube, b.tubes[k], t)), aheadOf(a.m, a.fall + turned * t, bentOf(a.m) * (1 - t) + bentOf(b.m) * t), wind, time / steps, slowing, rest);
+        advance(cloth, state, between(a.top, b.top, t), a.tubes.map((tube, k) => between(tube, b.tubes[k], t)), aheadOf(a.m, a.fall + turned * t, bentOf(a.m) * (1 - t) + bentOf(b.m) * t), aheadOf(a.m, a.fall + turned * t), wind, time / steps, slowing, rest);
       }
     };
     const time = seconds / (FRAME_COUNT - EARLIER), shapes = [], LAST = FRAME_COUNT - 1;
@@ -253,7 +295,8 @@
     }
     // Small creases are smoothed, and then the cloth is brought out of the body again.
     shapes.forEach((shape, i) => {
-      const { fall, tubes, m } = frames[i];
+      const { fall, tubes, m } = frames[i], axes = cloth.front && axesOf(aheadOf(m, fall));
+      if (axes) frontOf(tubes, axes, cloth.front);
       for (let turn = 0; turn < 3; turn++) {
         const old = shape.slice();
         cloth.panels.forEach(({ columns }, k) => {
@@ -266,6 +309,15 @@
           }
         });
         for (let p = 0; p < cloth.count; p++) if (!state.fixed[p]) pushOut(shape, p * 3, tubes, cloth.gap, cloth.homes[p], aheadOf(m, fall, bentOf(m)));
+        if (axes) {
+          for (let p = 0; p < cloth.count; p++) if (!state.fixed[p] && cloth.draped[p]) drape(shape, p * 3, cloth.front, axes, cloth.gap);
+          // In a deep bend the front hangs in front of the back, and never goes through it.
+          if (bentOf(m) > 0.02 && cloth.panels.length === 2) {
+            const [first, second] = cloth.offsets, behind = behindOf(shape, second * 3, cloth.panels[1].columns, cloth.rows, axes, cloth.front);
+            for (let p = first + cloth.panels[0].columns; p < second; p++) drape(shape, p * 3, behind, axes, 1);
+            frontOf(tubes, axes, cloth.front);
+          }
+        }
         // A seam stays closed.
         for (const [a, b] of cloth.pairs) for (let c = 0; c < 3; c++) shape[a * 3 + c] = shape[b * 3 + c] = (shape[a * 3 + c] + shape[b * 3 + c]) / 2;
       }

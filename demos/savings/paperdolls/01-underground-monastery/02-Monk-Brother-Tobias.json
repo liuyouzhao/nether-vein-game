@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Brother Tobias",
+  "title": "Monk",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "none",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "censer-flail",
+  "offHand": "bound-twig-cross",
+  "worn": {
+    "torso-plate": "monastic-coat",
+    "head-headgear": "monk-hood",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt",
+    "feet-footwear": "sandals",
+    "legs-shorts": "trousers",
+    "legs-stockings": "long-socks",
+    "back-cloak": "cloak"
+  },
+  "tints": {
+    "offHand": "#b4b9c2",
+    "torso-plate": "#77736c",
+    "head-headgear": "#77736c",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#4f3c2d",
+    "feet-footwear": "#4f3c2d",
+    "legs-shorts": "#77736c",
+    "legs-stockings": "#585557",
+    "back-cloak": "#797672",
+    "mainHand": "#dfe3e6"
+  },
+  "partTints": {
+    "clerical-iron-staff-handle": "#4f3c2d",
+    "bound-twig-cross-rope": "#b8a888",
+    "necklace-cord": "#7a5a40"
+  }
+}

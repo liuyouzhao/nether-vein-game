@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Tilda Churn",
+  "title": "Milkmaid",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "twin-tails",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#c9a05c",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "apron-dress",
+    "head-headgear": "bonnet",
+    "feet-footwear": "carved-clogs"
+  },
+  "tints": {
+    "torso-shirt": "#54606a",
+    "head-headgear": "#c4b9a2",
+    "feet-footwear": "#9a7c54"
+  },
+  "partTints": {
+    "apron-dress-apron": "#c4b9a2"
+  }
+}

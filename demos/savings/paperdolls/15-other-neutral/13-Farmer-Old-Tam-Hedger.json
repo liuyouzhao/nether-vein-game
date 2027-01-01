@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Old Tam Hedger",
+  "title": "Farmer",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "full-beard",
+  "skin": "#e8b991",
+  "hair": "#d9d5cf",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "peasant-tunic",
+    "head-headgear": "linen-coif",
+    "legs-shorts": "loose-breeches",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#57473a",
+    "head-headgear": "#c4b9a2",
+    "legs-shorts": "#6e6a62",
+    "legs-stockings": "#8f8266",
+    "feet-footwear": "#7a5a40",
+    "mainHand": "#6a4a32"
+  },
+  "partTints": {}
+}

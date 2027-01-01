@@ -320,7 +320,8 @@
       });
       // The arms can be in front of a breastplate that is worn over the shirt.
       if (sleeve) m.surfaces.at(-1).arm = true;
-      if (hung) lining.push(hung);
+      // A short sleeve ends before the place where its inner side can be seen.
+      if (hung && sleeve > 1.05) lining.push(hung);
     }
     // The dark inner side of wide sleeves.
     for (const arm of lining) {
@@ -331,7 +332,8 @@
 
   // ---- Trousers ----
   // They are tight. Folds are at the crotch, behind the knee and above the ankle.
-  function trousers(m, tint, { leg: end, folds = 1 }) {
+  // puff(t) is how much wider a leg is: t is 0 at the hip and 1 at the knee.
+  function trousers(m, tint, { leg: end, folds = 1, puff = () => 0 }) {
     const color = rgb(tint), { female } = m, top = waistOf(m) + 0.02, long = end > 1, [low, high] = NV.realTrunk.ends(m.size), LOOSE = m.female ? 0.16 : 0.1;
     // Room for the underwear. The briefs of a female body go straight over the hollow place at the side.
     const side = (t, a) => (female ? 0.3 * bump(t, 0.25, 0.075) * Math.sin(a) ** 2 : under(m) * (1 - step(0.27, 0.33, t)));
@@ -351,12 +353,12 @@
       points.forEach((_, i) => note(fromFront(((i % 96) / 96) * TAU) * m.size.trunkUnit * 0.7, 8 + Math.floor(i / 96)));
     });
     if (female) for (const s of SIDES)
-      tube(m, haunchShape(m, s), [0.02, 1.96], { color, sides: 56, rings: 52, high: 0.2 * folds, open: false, place: (t) => HAUNCH * (t - 1), loose: () => LOOSE, fold: (t, angle) => Math.max(0.08, 0.6 * groinFold(HAUNCH * (t - 1), angle, s)) });
+      tube(m, haunchShape(m, s), [0.02, 1.96], { color, sides: 56, rings: 52, high: 0.2 * folds, open: false, place: (t) => HAUNCH * (t - 1), loose: (t) => LOOSE + puff(HAUNCH * (t - 1)), fold: (t, angle) => Math.max(0.08, 0.6 * groinFold(HAUNCH * (t - 1), angle, s)) });
     for (const s of SIDES)
       tube(m, legShape(m, s), [female ? 0.4 : 0, end], {
         color, sides: 56, rings: long ? 72 : female ? 10 : 30, high: 0.2 * folds,
         // The underwear of a male body has a thickness.
-        loose: (t) => LOOSE + under(m) * (1 - step(0.42, 0.5, t)),
+        loose: (t) => LOOSE + under(m) * (1 - step(0.42, 0.5, t)) + puff(t),
         fold: (t, angle) => {
           const back = 0.5 - 0.5 * Math.cos(angle), front = 1 - back;
           const knee = bump(t, 1.02, 0.17) * ridge(t * 40 + 1.6 * Math.cos(angle * 2 + s)) * (0.35 + 0.65 * back), ankle = bump(t, 1.84, 0.13) * ridge(t * 62 + 1.4 * Math.cos(angle + s));
@@ -390,7 +392,7 @@
     }));
   }
 
-  NV.realGarments = { shirt, tube, cloth, dyed, COLUMNS, shirtRows, waistOf, armourHem, around, cloud };
+  NV.realGarments = { shirt, trousers, tube, cloth, dyed, COLUMNS, shirtRows, waistOf, armourHem, around, cloud };
   Object.assign(NV.REAL_ART, {
     "mail-shirt": mail((m, tint) => {
       shirt(m, tint, { neckline: CLOSED(m), ...(m.female ? { bottom: BELOW_BUST, sleeve: 0.5, folds: 0.3 } : { hem: armourHem(m), sleeve: 1.9, folds: 0.45, thick: 0.3 }) });

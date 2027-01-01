@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ned Halter",
+  "title": "Stable Hand",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "laced-shirt",
+    "waist-belt": "thin-belt",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "waist-belt": "#4a3426",
+    "legs-shorts": "#7a5a40",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {}
+}

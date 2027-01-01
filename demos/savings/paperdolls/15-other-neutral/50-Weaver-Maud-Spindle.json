@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Maud Spindle",
+  "title": "Weaver",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#8b8783",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "peasant-dress",
+    "head-headgear": "wimple",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#54405a",
+    "head-headgear": "#a89a7c",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {}
+}

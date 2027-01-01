@@ -1,0 +1,36 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Corwin Dusk",
+  "title": "Night Watchman",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "side-whiskers",
+  "skin": "#e8b991",
+  "hair": "#3b271d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "iron-shod-cudgel",
+  "offHand": "oil-lamp",
+  "worn": {
+    "torso-shirt": "peasant-tunic",
+    "head-headgear": "liripipe-hood",
+    "back-cloak": "cloak",
+    "waist-belt": "wide-belt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "torso-shirt": "#54606a",
+    "head-headgear": "#35323a",
+    "back-cloak": "#25232a",
+    "waist-belt": "#4a3426",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#77706a",
+    "offHand": "#77736c"
+  },
+  "partTints": {}
+}

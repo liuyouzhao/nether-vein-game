@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Wilma Ost",
+  "title": "Apprentice",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "fringe-waves",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "apprentice-coat",
+    "head-headgear": "wizard-hood",
+    "head-decoration": "apprentice-wizard-hood-trim",
+    "back-cloak": "long-apprentice-robe",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#5f6e42",
+    "head-headgear": "#5f6e42",
+    "head-decoration": "#b8a888",
+    "back-cloak": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

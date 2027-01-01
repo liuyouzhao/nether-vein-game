@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Mattes Nett",
+  "title": "Fisherman",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "stubble",
+  "skin": "#d3a277",
+  "hair": "#3b271d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "hunting-knife",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "laced-shirt",
+    "head-headgear": "felt-cap",
+    "waist-belt": "thin-belt",
+    "legs-shorts": "rolled-up-trousers",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "torso-shirt": "#54606a",
+    "head-headgear": "#6a342c",
+    "waist-belt": "#4a3426",
+    "legs-shorts": "#a89a7c",
+    "feet-footwear": "#7a5a40",
+    "mainHand": "#77736c"
+  },
+  "partTints": {}
+}

@@ -104,6 +104,10 @@
     "wolf-head": and(kind("Wolf Head", ["head"], "headgear"), ["wolf-head-extra", "Teeth", "#cfc6b0"]),
     "bear-head": and(kind("Bear Head", ["head"], "headgear"), ["bear-head-extra", "Teeth", "#cfc6b0"]),
     ...all({ ...HATS, "wanderer-hood": "Wanderer Hood" }, (id, name) => kind(name, ["head"], "headgear")),
+    "mail-hood": kind("Mail Hood", ["head"], "headgear"),
+    // ---- Headgear of common people ----
+    ...all({ "linen-coif": "Linen Coif", "felt-cap": "Felt Cap", "flat-cap": "Flat Cap", "farmers-straw-hat": "Farmer's Straw Hat", "liripipe-hood": "Liripipe Hood", "merchants-chaperon": "Merchant's Chaperon" }, (id, name) => kind(name, ["head"], "headgear")),
+    ...all({ wimple: "Wimple", bonnet: "Bonnet" }, (id, name) => female(name, ["head"], "headgear")),
     "monk-hood": male("Monk Hood", ["head"], "headgear"),
     "nun-veil": and(female("Nun Veil", ["head"], "headgear"), ["nun-veil-cloth", "Cloth", "#d8d2c6"]),
     // Decorations have their own pictures and tint. A figure has one of them.
@@ -132,7 +136,7 @@
     // These hang at the left hip.
     ...all({
       "simple-magic-book": "Simple Magic Book", "solemn-magic-book": "Solemn Magic Book", "ornate-magic-book": "Ornate Magic Book", 
-      "preserved-head-in-a-bottle": "Preserved Head in a Bottle", "preserved-head": "Preserved Head", skull: "Skull", urn: "Urn", "large-cross": "Cross", "holy-water": "Holy Water",
+      "preserved-head-in-a-bottle": "Preserved Head in a Bottle", "preserved-head": "Preserved Head", "preserved-womans-head": "Preserved Woman's Head", skull: "Skull", urn: "Urn", "large-cross": "Cross", "holy-water": "Holy Water",
       quiver: "Quiver", pouch: "Pouch", lantern: "Lantern",
     }, hanging),
     "forbidden-magic-book": and(kind("Forbidden Magic Book", ["waist"], "hanging"), ["forbidden-magic-book-second", "Stars", null, true], ["forbidden-magic-book-fittings", "Fittings", METAL, true]),
@@ -149,6 +153,14 @@
     "short-dress": female("Short Dress", ["torso"], "shirt"),
     "slit-dress": female("Slit Dress", ["torso"], "shirt"),
     "corset-dress": female("Corset Dress", ["torso"], "shirt"),
+    // Clothes of common people.
+    ...all({ "peasant-tunic": "Peasant Tunic", "patched-shirt": "Patched Shirt", "laced-shirt": "Laced Shirt", "ragged-tunic": "Ragged Tunic" }, (id, name) => kind(name, ["torso"], "shirt")),
+    "vest-and-shirt": and(kind("Vest and Shirt", ["torso"], "shirt"), ["vest-and-shirt-vest", "Vest", "#5c4632"]),
+    "work-apron": and(kind("Work Apron", ["torso"], "shirt"), ["work-apron-apron", "Apron", "#a3957a"]),
+    "merchants-tunic": male("Merchant's Tunic", ["torso"], "shirt"),
+    "peasant-dress": female("Peasant Dress", ["torso"], "shirt"),
+    "apron-dress": and(female("Apron Dress", ["torso"], "shirt"), ["apron-dress-apron", "Apron", "#b8ad96"]),
+    "tavern-dress": and(female("Tavern Dress", ["torso"], "shirt"), ["tavern-dress-dress", "Dress", "#6a3a30"]),
     "mail-shirt": kind("Mail Shirt", ["torso"], "mail"),
     "plate-armour": fullPlate(kind("Full Plate", ["torso"], "plate")),
     // Only the Real adapter draws all other plate.
@@ -176,13 +188,15 @@
     "sheer-stockings": { ...female("Sheer Stockings", ["legs"], "stockings"), opacity: 0.55 },
     shorts: kind("Shorts", ["legs"], "shorts"),
     trousers: kind("Trousers", ["legs"], "shorts"),
+    ...all({ "patched-trousers": "Patched Trousers", "loose-breeches": "Loose Breeches", "wrapped-trousers": "Wrapped Trousers", "rolled-up-trousers": "Rolled-up Trousers" }, (id, name) => kind(name, ["legs"], "shorts")),
+    "two-coloured-hose": and(kind("Two-Coloured Hose", ["legs"], "shorts"), ["two-coloured-hose-left", "Left leg", "#a08a50"]),
     "mail-leggings": kind("Mail Leggings", ["legs"], "mail", true),
     "plate-leggings": kind("Plate Leggings", ["legs"], "plate", true),
     // It can be worn over trousers and mail, and together with Greaves.
     "knee-guards": kind("Knee Guards", ["legs"], "plate"),
     boots: kind("Boots", ["feet"], "footwear"),
     shoes: kind("Shoes", ["feet"], "footwear"),
-    ...all({ "knight-boots": "Knight Boots", "ranger-boots": "Ranger Boots", "wizard-boots": "Wizard Boots", "short-boots": "Short Boots", "hide-boots": "Hide Boots", greaves: "Greaves", sandals: "Sandals" }, (id, name) => kind(name, ["feet"], "footwear")),
+    ...all({ "knight-boots": "Knight Boots", "ranger-boots": "Ranger Boots", "wizard-boots": "Wizard Boots", "short-boots": "Short Boots", "hide-boots": "Hide Boots", greaves: "Greaves", sandals: "Sandals", turnshoes: "Turnshoes", "work-boots": "Work Boots", "carved-clogs": "Carved Clogs", "foot-wraps": "Foot Wraps" }, (id, name) => kind(name, ["feet"], "footwear")),
     "wooden-clogs": and(kind("Wooden Clogs", ["feet"], "footwear"), ["wooden-clogs-straps", "Straps", LEATHER]),
     "samurai-boots": and(kind("Samurai Boots", ["feet"], "footwear"), ["samurai-boots-plates", "Plates", "#3a3a40"]),
     // The emblem of the Party is only on linen cloaks.
@@ -201,6 +215,9 @@
     }, (id, name) => ({ ...kind(name, ["back"], "cloak"), shoulder_plates: "hidden" })),
     // It hangs on the back like a cloak, but it covers neither the hips nor the hands.
     backpack: { ...and(kind("Backpack", ["back"], "cloak"), ["backpack-blanket", "Blanket", "#6a4038"]), covers_body: false },
+    // ---- Oil Lamp ----
+    // It hangs below either hand, and is not lit.
+    "oil-lamp": heldAs({ mainHand: "sword", offHand: "censer" }, and(kind("Oil Lamp", HANDS, "held"), ["oil-lamp-horn", "Horn", "#b89a5c"])),
     // ---- Weapons ----
     // Every weapon has a picture of its metal, and one of its handle.
     ...all({

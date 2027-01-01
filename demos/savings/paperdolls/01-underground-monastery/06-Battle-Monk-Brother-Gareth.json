@@ -1,0 +1,46 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Brother Gareth",
+  "title": "Battle Monk",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#c98f67",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "cross-staff",
+  "offHand": "flail",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "torso-plate": "left-chest-plate",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-shorts": "trousers",
+    "feet-footwear": "sandals",
+    "gauntlets-gauntlets": "half-leather-gauntlets",
+    "head-headgear": "monk-hood",
+    "back-cloak": "monastic-robe"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#5b5e64",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d",
+    "head-headgear": "#4f4e50",
+    "back-cloak": "#5a5753"
+  },
+  "partTints": {
+    "cross-staff-handle": "#4f3c2d",
+    "iron-shod-cudgel-handle": "#4f3c2d",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#8b8e94"
+  }
+}

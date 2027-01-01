@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Vera Holm",
+  "title": "Commoner",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "soft-waves",
+  "beard": "none",
+  "skin": "#96603f",
+  "hair": "#3b271d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "vest-and-shirt",
+    "legs-shorts": "wrapped-trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "torso-shirt": "#c4b9a2",
+    "legs-shorts": "#a89a7c",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "vest-and-shirt-vest": "#5a2c30"
+  }
+}

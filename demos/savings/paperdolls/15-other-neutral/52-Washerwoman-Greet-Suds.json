@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Greet Suds",
+  "title": "Washerwoman",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#7d3b22",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "tavern-dress",
+    "head-headgear": "headscarf",
+    "feet-footwear": "carved-clogs"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "head-headgear": "#a89a7c",
+    "feet-footwear": "#9a7c54"
+  },
+  "partTints": {
+    "tavern-dress-dress": "#54606a"
+  }
+}

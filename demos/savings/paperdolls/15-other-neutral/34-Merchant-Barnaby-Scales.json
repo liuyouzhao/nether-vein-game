@@ -1,0 +1,36 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Barnaby Scales",
+  "title": "Merchant",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#f0c8a2",
+  "hair": "#8b8783",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "merchants-tunic",
+    "head-headgear": "flat-cap",
+    "back-cloak": "short-cloak",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "torso-shirt": "#3f5452",
+    "head-headgear": "#35323a",
+    "back-cloak": "#6b553e",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {}
+}

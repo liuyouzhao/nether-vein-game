@@ -1,0 +1,31 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Wenna Tallow",
+  "title": "Candlemaker",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "high-ponytail",
+  "beard": "none",
+  "skin": "#6b432e",
+  "hair": "#1f1b1d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "oil-lamp",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "apron-dress",
+    "head-headgear": "headscarf",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#7a4a36",
+    "head-headgear": "#8c6f38",
+    "feet-footwear": "#7a5a40",
+    "mainHand": "#77736c"
+  },
+  "partTints": {
+    "apron-dress-apron": "#a89a7c"
+  }
+}

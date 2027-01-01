@@ -1,0 +1,37 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Wendel Tapper",
+  "title": "Innkeeper",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "oil-lamp",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "vest-and-shirt",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "legs-shorts": "loose-breeches",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#c4b9a2",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#6b553e",
+    "legs-stockings": "#8f8266",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#77736c"
+  },
+  "partTints": {
+    "vest-and-shirt-vest": "#5a2c30"
+  }
+}

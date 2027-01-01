@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sibyl Cradle",
+  "title": "Midwife",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#d9d5cf",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "oil-lamp",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "peasant-dress",
+    "head-headgear": "wimple",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#4c4a48",
+    "head-headgear": "#c4b9a2",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a5a40",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#77736c"
+  },
+  "partTints": {}
+}

@@ -158,4 +158,5 @@
   art("demon-mask-horns", demonHorns, false);
   for (const [name, [make, hard, extra]] of Object.entries(MORE)) { art(name, make, hard); if (extra) art(`${name}-extra`, extra, false); }
   NV.HEADGEAR.push(...Object.keys(MORE));
+  NV.turnedHats = { turned, cloth, thread };
 })((globalThis.NV ??= {}));

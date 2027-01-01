@@ -1,0 +1,36 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Cosimo Sackler",
+  "title": "Spice Merchant",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "elven",
+  "beard": "full-beard",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "merchants-tunic",
+    "head-headgear": "merchants-chaperon",
+    "neck-necklace": "ring-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#8c6f38",
+    "head-headgear": "#3f5452",
+    "neck-necklace": "#c29a45",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#7a4a36",
+    "legs-shorts": "#57473a",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {}
+}

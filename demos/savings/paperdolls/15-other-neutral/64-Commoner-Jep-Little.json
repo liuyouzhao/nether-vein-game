@@ -1,0 +1,28 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Jep Little",
+  "title": "Commoner",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#b5572f",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "patched-shirt",
+    "head-headgear": "flat-cap",
+    "legs-shorts": "rolled-up-trousers"
+  },
+  "tints": {
+    "torso-shirt": "#42503e",
+    "head-headgear": "#7a5a40",
+    "legs-shorts": "#6b553e"
+  },
+  "partTints": {}
+}

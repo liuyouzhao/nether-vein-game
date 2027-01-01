@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Jonah Reedwater",
+  "title": "Ferryman",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "full-beard",
+  "skin": "#c98f67",
+  "hair": "#d9d5cf",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "oil-lamp",
+  "worn": {
+    "torso-shirt": "vest-and-shirt",
+    "head-headgear": "flat-cap",
+    "legs-shorts": "rolled-up-trousers"
+  },
+  "tints": {
+    "torso-shirt": "#6e6a62",
+    "head-headgear": "#46566a",
+    "legs-shorts": "#8f8266",
+    "mainHand": "#6a4a32",
+    "offHand": "#77736c"
+  },
+  "partTints": {
+    "vest-and-shirt-vest": "#46566a"
+  }
+}

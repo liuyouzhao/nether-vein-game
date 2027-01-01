@@ -1,0 +1,31 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ulric Cole",
+  "title": "Charcoal Burner",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "wild-hair",
+  "beard": "full-beard",
+  "skin": "#c98f67",
+  "hair": "#1f1b1d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "oil-lamp",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "ragged-tunic",
+    "head-headgear": "liripipe-hood",
+    "legs-shorts": "patched-trousers",
+    "feet-footwear": "foot-wraps"
+  },
+  "tints": {
+    "torso-shirt": "#4c4a48",
+    "head-headgear": "#35323a",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#6e6a62",
+    "mainHand": "#77736c"
+  },
+  "partTints": {}
+}

@@ -15,7 +15,7 @@
   // ---- Alchemist's Apron ----
   // Thick leather with stains and holes from acid. It only covers the front. A strap goes around the neck, and a band around the waist.
   const WAIST = NV.skirtWaist, TOP = 0.79;
-  const hide = (c, x, y, low = 99) => {
+  const acid = (c, x, y, low = 99) => {
     const stain = step(0.56, 0.68, cloud(x * 0.34 + 4, y * 0.3 + 2)), spot = (X, Y, r) => Math.hypot(x - X, (y - Y) * 0.9) / r + 0.35 * (cloud(x * 1.3, y * 1.3) - 0.5);
     // Burns have a black middle and a pale rim.
     const burns = Math.min(...[[3.4, 21, 1.2], [-4.6, 29, 1.6], [-2.2, 8, 0.8]].map((q) => spot(...q))), splash = step(0.8, 0.88, cloud(x * 1.1 + 30, y * 1.0));
@@ -24,15 +24,16 @@
   };
   const seam = (d, along) => Math.max(0.3 * line(d, 0, 0.12), Math.abs(d - 0.55) < 0.14 && Math.abs(every(along, 0.95)) < 0.3 ? 0.5 : 0);
   const SIDE = 1.9, BIB = (t) => 0.66 + (SIDE - 0.66) * step(0.62, 0.42, t), OUT = 1.75;
-  function apron(m, tint) {
+  // hide gives the colour of the material, and pockets says whether the lower part has two of them.
+  function apron(m, tint, { hide = acid, pockets = true, shine = 0.3 } = {}) {
     const c = rgb(tint), wide = m.size.trunkUnit * 0.95, N = 120;
     m.surface(70, N, (q, angle) => {
       // Its outer side, and back again on the inner side.
       const t = TOP - (TOP - WAIST + 0.01) * q, u = angle / TAU, inner = u >= 0.5, s = inner ? 2 - u * 2 : u * 2, a = (s * 2 - 1) * BIB(t), x = a * wide, y = (TOP - t) * 42 + 0.01, edge = Math.min((1 - Math.abs(s * 2 - 1)) * BIB(t) * wide, y), sewn = seam(edge - 0.3, edge === y ? x : y);
-      return { at: on(m, a, t, inner ? OUT - 0.35 : OUT), color: mix(hide(c, x, y - 6), BLACK, inner ? 0.5 : sewn), shine: 0.3 };
+      return { at: on(m, a, t, inner ? OUT - 0.35 : OUT), color: mix(hide(c, x, y - 6), BLACK, inner ? 0.5 : sewn), shine };
     });
     // The lower part is one piece of stiff cloth. It is wide enough to stay on a knee that is raised. A narrow or a light one slips off it, to between the legs.
-    const options = { panels: [{ from: -SIDE, to: SIDE, columns: 39 }], long: 1.1, flare: 0.7, edge: 1.3, gap: 1.6, heavy: 0.007, shine: 0.25 }, found = NV.skirtOf(m.figure, "alchemists-apron", options);
+    const options = { panels: [{ from: -SIDE, to: SIDE, columns: 39 }], long: 1.1, flare: 0.7, edge: 1.3, gap: 1.6, heavy: 0.007, shine: shine * 0.83 }, found = NV.skirtOf(m.figure, "alchemists-apron", options);
     NV.drawSkirt(m, tint, "alchemists-apron", options);
     const s = m.surfaces.at(-1), across = s.sides / 2;
     // A knee can be faster than the leather in a kick.
@@ -40,12 +41,12 @@
     s.colors = s.colors.map((old, n) => {
       const row = Math.floor(n / s.sides), k = n % s.sides, inner = k >= across, i = inner ? s.sides - 1 - k : k, x = ((i / (across - 1)) * 2 - 1) * SIDE * wide, y = (row / s.rings) * found.length, side = SIDE * wide - Math.abs(x), low = found.length - y;
       // Two large pockets.
-      const px = Math.abs(x) - 4.6, py = y - 6.6, pocket = Math.max(Math.abs(px) - 3, Math.abs(py) - 2.9), sewn = Math.max(seam(Math.min(side, low) - 0.35, side < low ? y : x), pocket < 0.25 && pocket > -1 ? seam(-pocket, Math.abs(px) > Math.abs(py) ? y : x) : 0, pocket < 0 && py < -2.1 ? 0.35 : 0);
+      const px = Math.abs(x) - 4.6, py = y - 6.6, pocket = !pockets ? 9 : Math.max(Math.abs(px) - 3, Math.abs(py) - 2.9), sewn = Math.max(seam(Math.min(side, low) - 0.35, side < low ? y : x), pocket < 0.25 && pocket > -1 ? seam(-pocket, Math.abs(px) > Math.abs(py) ? y : x) : 0, pocket < 0 && py < -2.1 ? 0.35 : 0);
       return mix(hide(c, x, y + 11, low), BLACK, inner ? 0.5 : sewn);
     });
     // The band around the waist, with a knot and two ends behind.
     const band = mix(c, BLACK, 0.45);
-    m.surface(10, 96, (q, a) => { const y = (q - 0.5) * 2, end = q === 0 || q === 1; return { at: on(m, a, WAIST + 0.006 + y * 0.022, end ? 0.4 : 1.2 + (OUT - 1.08) * step(1.7, 1.1, Math.min(a, TAU - a)) + 0.2 * Math.sqrt(1 - 0.8 * y * y)), color: mix(band, BLACK, 0.3 * cloud(a * 6, y * 2) + 0.35 * line(Math.abs(y), 0.72, 0.15)), shine: 0.25 }; });
+    m.surface(10, 96, (q, a) => { const y = (q - 0.5) * 2, end = q === 0 || q === 1; return { at: on(m, a, WAIST + 0.006 + y * 0.022, end ? 0.4 : 1.2 + (OUT - 1.08) * step(1.7, 1.1, Math.min(a, TAU - a)) + 0.2 * Math.sqrt(1 - 0.8 * y * y)), color: mix(band, BLACK, 0.3 * cloud(a * 6, y * 2) + 0.35 * line(Math.abs(y), 0.72, 0.15)), shine: shine * 0.83 }; });
     const back = on(m, Math.PI, WAIST, 1.75), down = unit(sub(on(m, Math.PI, WAIST - 0.1, OUT), on(m, Math.PI, WAIST + 0.1, OUT))), left = unit(sub(on(m, Math.PI + 0.2, WAIST, OUT), on(m, Math.PI - 0.2, WAIST, OUT))), out = unit(sub(back, on(m, Math.PI, WAIST, 0)));
     for (const q of [1, -1]) tube(m, through([back, add(add(back, left, 0.9 * q), down, 2), add(add(back, left, 1.3 * q), down, 5.4 + q)]), () => [0.42, 0.16], (t) => ({ color: mix(band, BLACK, 0.25 * t), shine: 0.2 }), { rings: 20, out: () => out });
     m.surface(10, 14, (q, a) => { const b = Math.PI * Math.min(0.99, Math.max(0.01, q)), r = Math.sin(b); return { at: add(add(add(back, left, -Math.cos(b) * 1.1), down, Math.cos(a) * r * 0.75), out, Math.sin(a) * r * 0.55), color: mix(band, BLACK, 0.2), shine: 0.2 }; });
@@ -61,7 +62,7 @@
     m.fine = false;
   }
   // The pocket itself lies over them, so it belongs to the apron.
-  const withPocket = (m, tint) => { apron(m, tint); const c = rgb(tint), wide = m.size.trunkUnit * 0.95; m.surface(24, 60, (q, angle) => { const u = angle / TAU, inner = u >= 0.5, s = (inner ? 2 - u * 2 : u * 2) * 2 - 1, t = 0.68 - 0.1 * q, a = -0.05 + s * 0.42, e = q === 1 || Math.abs(s) > 0.985 ? 0 : 1, x = a * wide, edge = Math.min((1 - Math.abs(s)) * 0.42 * wide, q * 4.2, (1 - q) * 4.2); return { at: on(m, a, t, OUT + (inner ? 0.05 : 0.15 + 1.15 * e * (0.5 + 0.5 * (1 - s * s)))), color: mix(hide(c, x + 9, q * 5 + 40), BLACK, inner ? 0.5 : seam(edge - 0.25, x + q * 4)), shine: 0.3 }; }); };
+  const withPocket = (m, tint) => { apron(m, tint); const c = rgb(tint), wide = m.size.trunkUnit * 0.95; m.surface(24, 60, (q, angle) => { const u = angle / TAU, inner = u >= 0.5, s = (inner ? 2 - u * 2 : u * 2) * 2 - 1, t = 0.68 - 0.1 * q, a = -0.05 + s * 0.42, e = q === 1 || Math.abs(s) > 0.985 ? 0 : 1, x = a * wide, edge = Math.min((1 - Math.abs(s)) * 0.42 * wide, q * 4.2, (1 - q) * 4.2); return { at: on(m, a, t, OUT + (inner ? 0.05 : 0.15 + 1.15 * e * (0.5 + 0.5 * (1 - s * s)))), color: mix(acid(c, x + 9, q * 5 + 40), BLACK, inner ? 0.5 : seam(edge - 0.25, x + q * 4)), shine: 0.3 }; }); };
 
   // ---- Backpack ----
   // A sack of coarse cloth with patches, on two straps, and a rolled blanket on it. It is as stiff as what is in it.
@@ -98,5 +99,6 @@
     m.surface(70, 48, (t, a) => { const x = (t * 2 - 1) * L, e = t === 0 || t === 1 ? 0.02 : 1, tie = bump(Math.abs(x), 2.6, 0.3), r = (R * (1 - 0.16 * tie) + 0.1 * Math.sin(a * 5 + x) * 0.6) * e, end = t < 0.02 || t > 0.98; return { at: at(x, O[0] - Math.cos(a) * r, O[1] + Math.sin(a) * r), color: mix(c, BLACK, Math.min(0.85, 0.12 + 0.3 * cloud(x * 0.8, a * 1.5) + 0.4 * line(every(a - 0.25 * Math.sin(x), TAU), 1.9, 0.07) + 0.22 * line(every(x, 2.1), 0.5, 0.16) + (end ? 0.35 : 0))), shine: 0.02 }; });
     for (const x of [-2.6, 2.6]) { const path = (t) => at(x, O[0] - Math.cos(t * TAU) * (R + 0.12), O[1] + Math.sin(t * TAU) * (R + 0.12)); tube(m, path, () => 0.22, knit(share(c, [0.6, 0.52, 0.42])), { rings: 36, sides: 8, closed: true, out: () => [0.1, 1, 0.1] }); }
   }
+  NV.apronWith = apron;
   Object.assign(NV.REAL_ART, { "alchemists-apron": withPocket, "alchemists-apron-tools": tools, backpack, "backpack-blanket": blanket });
 })((globalThis.NV ??= {}));

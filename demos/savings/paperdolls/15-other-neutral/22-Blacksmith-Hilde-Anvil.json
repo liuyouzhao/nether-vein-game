@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hilde Anvil",
+  "title": "Blacksmith",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "high-ponytail",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#7d3b22",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "hammer",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "legs-shorts": "trousers",
+    "feet-footwear": "work-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "torso-shirt": "#7a4a36",
+    "legs-shorts": "#57473a",
+    "feet-footwear": "#4a3426",
+    "gauntlets-gauntlets": "#4a3426",
+    "mainHand": "#5b5e64"
+  },
+  "partTints": {
+    "work-apron-apron": "#5a4030"
+  }
+}

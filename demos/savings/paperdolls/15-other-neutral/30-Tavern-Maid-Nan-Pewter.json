@@ -1,0 +1,28 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Nan Pewter",
+  "title": "Tavern Maid",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "twin-tails",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#1f1b1d",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "tavern-dress",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "tavern-dress-dress": "#42503e"
+  }
+}

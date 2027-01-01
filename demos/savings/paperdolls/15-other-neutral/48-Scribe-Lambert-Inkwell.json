@@ -1,0 +1,36 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Lambert Inkwell",
+  "title": "Scribe",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#5b3a26",
+  "underwear": "#77736c",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "merchants-tunic",
+    "head-headgear": "linen-coif",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "simple-magic-book",
+    "legs-shorts": "two-coloured-hose",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#4c4a48",
+    "head-headgear": "#35323a",
+    "waist-belt": "#4a3426",
+    "waist-hanging": "#5a4030",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "two-coloured-hose-left": "#35323a"
+  }
+}

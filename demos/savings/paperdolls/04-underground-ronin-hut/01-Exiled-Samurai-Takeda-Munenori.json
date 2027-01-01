@@ -1,0 +1,51 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Takeda Munenori",
+  "title": "Exiled Samurai",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "samurai-tail",
+  "beard": "full-beard",
+  "skin": "#d3a277",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "samurai-long-blade",
+  "offHand": "none",
+  "worn": {
+    "torso-plate": "samurai-armour",
+    "torso-shirt": "shirt",
+    "head-headgear": "samurai-helmet",
+    "gauntlets-gauntlets": "samurai-gauntlets",
+    "waist-belt": "wide-belt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "samurai-boots",
+    "back-cloak": "samurai-cloak",
+    "face-mask": "demon-mask",
+    "torso-mail": "mail-shirt"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "torso-plate": "#3a3b42",
+    "torso-shirt": "#35323a",
+    "head-headgear": "#3a3b42",
+    "gauntlets-gauntlets": "#35323a",
+    "waist-belt": "#7a2a26",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a",
+    "back-cloak": "#35323a",
+    "face-mask": "#882a25",
+    "torso-mail": "#3a3b42"
+  },
+  "partTints": {
+    "samurai-long-blade-handle": "#35323a",
+    "samurai-armour-cords": "#7a2a26",
+    "samurai-helmet-extra": "#94713f",
+    "samurai-gauntlets-plates": "#3a3b42",
+    "samurai-boots-plates": "#3a3b42",
+    "samurai-cloak-plates": "#3a3b42",
+    "samurai-cloak-cords": "#7a2a26"
+  }
+}

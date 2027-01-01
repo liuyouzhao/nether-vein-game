@@ -1,0 +1,31 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hob Barley",
+  "title": "Farmer",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "stubble",
+  "skin": "#c98f67",
+  "hair": "#5b3a26",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "sickle",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "peasant-tunic",
+    "head-headgear": "farmers-straw-hat",
+    "legs-shorts": "wrapped-trousers",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#8f8266",
+    "head-headgear": "#a88c58",
+    "legs-shorts": "#a89a7c",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#6b6a68"
+  },
+  "partTints": {}
+}

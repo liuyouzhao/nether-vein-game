@@ -29,6 +29,7 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - The body is always drawn. Underwear is not equipment: it is a picture of its own over the body, and players can dye it.
 - Some equipment has `body_type: "female"`. Only female characters can wear it.
 - Hair is a replaceable part of the body.
+- The clothes of common people are on the same Layers. Some have a second picture with its own tint, such as an apron, a vest, or the left leg of hose.
 - All shirts are outside the trousers. The Long-Sleeved Shirt reaches the top of the thigh. The Cropped Shirt has almost no sleeves and ends just below the waist. The Short-Sleeved Shirt is as long as the Long-Sleeved Shirt, and only for men.
 - Only for women, on the same Layer as the shirts: Short Shirt, Battle Dress, Strapped Bodysuit, Short Dress, Slit Dress and Corset Dress. Mail and plate can be worn over them.
 - Long Socks and Sheer Stockings are on the innermost Layer of the legs, so trousers and shoes go over them. Long Socks end below the knee of a woman, and above the ankle of a man. Only women wear Sheer Stockings. They have an `opacity`, so the skin shows through.
@@ -102,7 +103,7 @@ These rules keep the number of pictures low.
 
 `demos/tools/make-sheets.mjs` paints all parts once, and `demos/paper-doll-viewer.html` shows characters from the finished pictures. A sheet is one picture with one part of a character in one Animation: 8 rows for the Facings and one column for each frame. The sheets are not in the repository.
 
-The viewer offers all equipment that has sheets. So new equipment needs its entry in `equipment.js`, its art, and new sheets, and the viewer does not change. It can save a character as a file and load it again.
+The viewer offers all equipment that has sheets. So new equipment needs its entry in `equipment.js`, its art, and new sheets, and the viewer does not change. It can save a character as a file and load it again. The characters are in `demos/savings/paperdolls/`. A file only says how a character looks, and has no attributes.
 
 - The game uses one size, in which a standing man is 180 pixels high. There is a second size of 233 pixels, only for Idle Peace that faces south.
 - A weapon only has sheets for the Animations that can be played with it.
@@ -136,7 +137,9 @@ What the order cannot solve is solved with a hole in a picture. There are two ki
 - **Holes that are painted.** They only depend on the body. A cloak has a hole where the body is closer, and a thing at the waist has one where an arm is closer. Legs and clothes never make a hole in a thing at the waist. A gem has one where the socket of its staff is closer.
 - **Holes that are made when a figure is shown.** They depend on two things that are worn together. What a cloak has covered does not come out again behind it: this is for things at the waist, and for small pieces of held items. The adapter reads the pixels of both pictures for them. A browser does not allow this for a page that was opened as a local file, so these holes are missing there.
 
-Seen from the south to the north-west, a thing at the waist hangs between the inner side and the outer side of a cloak. So it is drawn after the cloak, and then the part of the cloak in front of it is drawn again. This part is a sheet of its own.
+While the left hand swings past the hip, a part of its item is in the picture behind the body. Where this part is closer than the thing at the waist, the thing has a hole there, too. `HELD_BACK_BEFORE_WAIST` in `draw-order.js` lists these Animations, Facings and frames.
+
+Seen from the south to the north-west, a thing at the waist hangs between the inner side and the outer side of a cloak. So it is drawn after the cloak, and then the part of the cloak in front of it is drawn again. This part is a sheet of its own. The part of a robe can be very narrow. So nothing of the thing is drawn beyond the outer edge of the whole robe either, or it would come and go from frame to frame. A cloak hangs at the back, so it does not have this rule.
 
 In Bow Shoot the body is turned, and the order of the Facing of the body counts. Seen from the north and the north-east, a cloak or robe hides the thing at the waist, so it is not drawn.
 

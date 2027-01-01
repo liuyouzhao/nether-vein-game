@@ -180,16 +180,19 @@
 
   // ---- Heads and bones ----
   // A small dried head hangs by its hair. It is the head of a figure, in another place.
-  let headShape = null;
-  function headAt(m, at, top, scale, tint, hair) {
-    if (!headShape) {
-      const still = new NV.RealFigure({ bodyType: "male", build: "standard", face: "face-1", animation: "idlePeace", frame: 0, attackHand: "mainHand", emblem: null, layers: [] }, true), { neck, height } = still.size;
-      NV.REAL_PARTS.head(still, "#ffffff"); const skin = still.surfaces.length; NV.REAL_ART["short-hair"](still, "#ffffff", "head");
-      headShape = { surfaces: still.surfaces.map((s, i) => ({ ...s, hair: i >= skin })), neck, height };
+  // A woman's head has long hair, which hangs far below her chin.
+  const headShapes = {};
+  function headAt(m, at, top, scale, tint, hair, type = "male") {
+    if (!headShapes[type]) {
+      const still = new NV.RealFigure({ bodyType: type, build: "standard", face: "face-1", animation: "idlePeace", frame: 0, attackHand: "mainHand", emblem: null, layers: [] }, true), { neck, height } = still.size;
+      NV.REAL_PARTS.head(still, "#ffffff"); const skin = still.surfaces.length; NV.REAL_ART[type === "female" ? "bob" : "short-hair"](still, "#ffffff", "head");
+      headShapes[type] = { surfaces: still.surfaces.map((s, i) => ({ ...s, hair: i >= skin })), neck, height };
     }
-    const all = headShape.surfaces, high = Math.max(...all.flatMap((s) => s.points.map((p) => p[2]))), cut = headShape.neck + 0.006 * headShape.height, color = rgb(tint), HAIR = rgb(hair);
+    const headShape = headShapes[type], long = type === "female", all = headShape.surfaces, high = Math.max(...all.flatMap((s) => s.points.map((p) => p[2]))), cut = headShape.neck + 0.006 * headShape.height, color = rgb(tint), HAIR = rgb(hair);
+    // Long hair: what is below the ears is longer, with uneven ends, and falls together under the chin.
+    const ears = high - 0.5 * (high - cut), fall = (p) => { const low = Math.max(0, ears - p[2]), close = 1 - 0.3 * step(1.5, 5, low); return at(p[1] * scale * close, top + (high - p[2] + low * (0.75 + 0.5 * cloud(p[0] * 1.7 + 3, p[1] * 1.7))) * scale, p[0] * scale * close); };
     for (const s of all) {
-      const turned = (p) => at(p[1] * scale, top + (high - Math.max(cut + 0.5 * cloud(p[0] * 2, p[1] * 2), p[2])) * scale, p[0] * scale);
+      const turned = (p) => long && s.hair ? fall(p) : at(p[1] * scale, top + (high - Math.max(cut + 0.5 * cloud(p[0] * 2, p[1] * 2), p[2])) * scale, p[0] * scale);
       m.surface(s.rings, s.sides, (t, a) => {
         const i = Math.round(t * s.rings) * s.sides + (Math.round((a / TAU) * s.sides) % s.sides), p = s.points[i], c = s.colors[i], low = step(cut + 0.9, cut + 0.2, p[2]);
         const base = c.map((v, k) => v * (s.hair ? HAIR : color)[k]), stain = 0.42 * step(0.4, 0.9, cloud(p[1] * 0.9 + 4, p[2] * 0.9));
@@ -227,6 +230,7 @@
     ...Object.fromEntries(Object.entries(BOOKS).map(([name, b]) => [name, { long: BOOK.top + 2 * bookSize(b)[1], half: bookSize(b)[2], draw: (m, at, tint) => book(m, at, b, tint), second: b.galaxy && ((m, at) => stars(m, at, b)), fittings: (m, at, tint) => bookFittings(m, at, b, tint) }])),
     "preserved-head": { long: 10.5, half: 2.2, draw: (m, at, tint) => headAt(m, at, 3.4, 0.76, tint, "#2a1d16"),
       fittings: (m, at) => { hanger(m, at, 2.4); lathe(m, at, [[2, 0], [2.1, 0.5], [3, 0.42], [3.7, 1.2], [4, 0]], (a, v) => ({ color: mix(rgb("#2a1d16"), BLACK, 0.3 + 0.3 * Math.sin(a * 6)), shine: 0.1 })); cord(m, at, ring(0, 2.6, 0, 0.58, 0.58), 0.22, twisted()); } },
+    "preserved-womans-head": { long: 12.5, half: 2.2, draw: (m, at, tint) => headAt(m, at, 3.4, 0.76, tint, "#2a1d16", "female"), fittings: (m, at, tint) => THINGS["preserved-head"].fittings(m, at, tint) },
     // The glass is dirty: the head in it can only just be seen.
     "preserved-head-in-a-bottle": { long: 11, half: 3, draw: (m, at, tint) => lathe(m, at, JAR.map(([v, r]) => [v + 2.8, r]), (a, v) => {
         const c = rgb(tint), side = Math.sin(a) * 3.2, y = v - 2.8, ahead = Math.cos(a) > 0, d = Math.hypot(side / 2.15, (y - 4.6) / 2.9), head = step(1.02, 0.86, d), hair = head * step(-0.2, 0.3, (ahead ? 3.0 : 6) + 0.35 * Math.sin(side * 3) - y), face = ahead ? Math.max(step(1.1, 0.7, Math.hypot((Math.abs(side) - 0.85) / 0.5, (y - 4.3) / 0.36)), 0.7 * line(side, 0, 0.28) * step(4.5, 5, y) * step(5.7, 5.3, y), step(1.1, 0.6, Math.hypot(side / 0.8, (y - 6.35) / 0.3))) : 0;

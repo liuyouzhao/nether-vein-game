@@ -1,0 +1,30 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Lisbet Hops",
+  "title": "Tavern Maid",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "high-ponytail",
+  "beard": "none",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "tavern-dress",
+    "head-headgear": "headscarf",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#c4b9a2",
+    "head-headgear": "#5a2c30",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "tavern-dress-dress": "#8c6f38"
+  }
+}

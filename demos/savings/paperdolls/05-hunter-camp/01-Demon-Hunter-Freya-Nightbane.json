@@ -1,0 +1,48 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Freya Nightbane",
+  "title": "Demon Hunter",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "wolf-cut",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "demon-hunters-bow",
+  "worn": {
+    "torso-shirt": "strapped-bodysuit",
+    "torso-plate": "studded-leather-armour",
+    "head-headgear": "inquisitor-hat",
+    "back-cloak": "nightwalker-robe",
+    "neck-necklace": "wolf-tooth-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "quiver",
+    "legs-shorts": "shorts",
+    "gauntlets-gauntlets": "full-leather-gauntlets",
+    "feet-footwear": "knight-boots"
+  },
+  "tints": {
+    "offHand": "#3a3b42",
+    "torso-shirt": "#35323a",
+    "torso-plate": "#35323a",
+    "head-headgear": "#35323a",
+    "back-cloak": "#25232a",
+    "neck-necklace": "#cbbf9f",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#7a7975",
+    "legs-shorts": "#35323a",
+    "gauntlets-gauntlets": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "studded-leather-armour-studs": "#e4e8ec",
+    "wolf-tooth-necklace-setting": "#e4e8ec",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#e4e8ec"
+  }
+}

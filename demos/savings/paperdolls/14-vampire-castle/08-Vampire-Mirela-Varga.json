@@ -1,0 +1,40 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Mirela Varga",
+  "title": "Vampire",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "hime-cut",
+  "beard": "none",
+  "skin": "#f2ebe6",
+  "hair": "#000000",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "sickle",
+  "offHand": "scrying-mirror",
+  "worn": {
+    "torso-shirt": "slit-dress",
+    "neck-necklace": "bat-necklace",
+    "back-cloak": "vampire-robe",
+    "waist-belt": "thin-belt",
+    "legs-stockings": "sheer-stockings",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#35323a",
+    "neck-necklace": "#5b5e64",
+    "back-cloak": "#35323a",
+    "waist-belt": "#8e1216",
+    "legs-stockings": "#16141a",
+    "feet-footwear": "#35323a",
+    "offHand": "#dfe3e6",
+    "mainHand": "#dfe3e6"
+  },
+  "partTints": {
+    "rapier-handle": "#35323a",
+    "necklace-cord": "#35323a",
+    "scrying-mirror-glass": "#d8d2c6"
+  }
+}

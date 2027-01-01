@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Agatha Tapper",
+  "title": "Innkeeper",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "side-part-waves",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#7d3b22",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "apron-dress",
+    "neck-necklace": "ring-necklace",
+    "head-headgear": "wimple",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#5a2c30",
+    "neck-necklace": "#94713f",
+    "head-headgear": "#c4b9a2",
+    "feet-footwear": "#4a3426"
+  },
+  "partTints": {
+    "apron-dress-apron": "#c4b9a2"
+  }
+}

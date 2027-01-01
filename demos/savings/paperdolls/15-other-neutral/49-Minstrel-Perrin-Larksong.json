@@ -1,0 +1,37 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Perrin Larksong",
+  "title": "Minstrel",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "elven",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#7d3b22",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "portable-lyre",
+  "worn": {
+    "torso-shirt": "laced-shirt",
+    "head-headgear": "merchants-chaperon",
+    "back-cloak": "short-cloak",
+    "waist-belt": "thin-belt-with-buckle",
+    "legs-shorts": "two-coloured-hose",
+    "feet-footwear": "turnshoes"
+  },
+  "tints": {
+    "torso-shirt": "#c4b9a2",
+    "head-headgear": "#42503e",
+    "back-cloak": "#5a2c30",
+    "waist-belt": "#4a3426",
+    "legs-shorts": "#42503e",
+    "feet-footwear": "#7a5a40",
+    "offHand": "#7a5434"
+  },
+  "partTints": {
+    "two-coloured-hose-left": "#8c6f38"
+  }
+}

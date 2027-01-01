@@ -189,7 +189,7 @@ An Equipment slot of its own at the left hip, with a belt and a cord. It swings 
 | Equipment | State |
 | --- | --- |
 | Four magic books, from simple to forbidden. The stars on the forbidden one are a picture of their own | painted |
-| Preserved Head in a Bottle, Preserved Head, Skull, Urn | painted |
+| Preserved Head in a Bottle, Preserved Head, Preserved Woman's Head, Skull, Urn | painted |
 | Cross, Holy Water, Potions | painted |
 | Quiver | painted |
 | Gourd Bottle | painted |
@@ -221,7 +221,8 @@ What headgear and masks hide is one table of data, and never code for a single i
 | Greek Helmet | All hair except the hair behind the head |
 | Metal Mask, Demon Mask | The beard |
 | Anything on the head except the circlets | The horns of the Demon Mask. Its teeth stay |
-| Wizard Hood, Monk Hood, Nun Veil, Wanderer Hood | All hair except the hair on the head and beside the face |
+| Wizard Hood, Monk Hood, Nun Veil, Wanderer Hood, Liripipe Hood, Wimple | All hair except the hair on the head and beside the face |
+| Mail Hood | All hair |
 | Anything on the head except the circlets, the Bishop's Crown and the Antler Headdress, with the Hairstyle Samurai Tail | All hair |
 | Samurai Helmet, with the Hairstyles High Ponytail and Twin Tails | The upper part of the tied hair |
 
@@ -233,6 +234,7 @@ What headgear and masks hide is one table of data, and never code for a single i
 | Wolf Head, Bear Head | painted |
 | Goat Skull Helmet: a whole skull in front of the face. The horns have a tint of their own | painted |
 | Leather Helmet: a tight cap sewn from pieces | painted |
+| Mail Hood: rings of the same mail as the Mail Shirt, close to the head, and wide on the shoulders | painted |
 | Bishop's Crown, Bishop's Mitre | painted |
 | Conical Straw Hat: very wide, covers the eyes | painted |
 | Inquisitor's Hat: a wide, flat brim, sits low | painted |
@@ -320,13 +322,35 @@ All of these except the Crow Feather have two pictures, and each one has its own
 | Wildcraft | Poison Bottle | With a seal | painted |
 | Necromancy | Embalmed Head | Held by its hair. The face is not clear | painted |
 | Necromancy | Carried Urn | On a cord | painted |
-| Necromancy | Incorrupt Shin | Held by the ankle, with its calf to the front. A thin veil with lace carries it, one can see through it, and there are two small flowers above the ankle | painted |
+| Necromancy | Incorrupt Shin | Held by the ankle, with its calf to the front. A thin veil with lace carries it, one can see through it, and there are two small flowers above the ankle. Its other end is cut with a knife, and its blood has stained the veil | painted |
 | Necromancy | Bone Lantern | Made of small ribs | painted |
 | Necromancy | Skull Pendant | Large, on a chain | painted |
 | Voidcraft | Void Box | A cube of metal with a pattern. The chain holds it by a corner | painted |
 | Voidcraft | Void Pyramid | A regular tetrahedron with a pattern | painted |
 
-## 13. Not made
+## 13. Common people
+
+Cheap cloth and leather: faded, patched, and never ornate. These clothes do not give away any faction.
+
+| Equipment | Notes | State |
+| --- | --- | --- |
+| Peasant Tunic, Ragged Tunic | The ragged one has holes and a torn hem | painted |
+| Patched Shirt, Laced Shirt | | painted |
+| Vest and Shirt | The vest has its own tint | painted |
+| Work Apron | A shirt with an apron, which has its own tint | painted |
+| Merchant's Tunic | Only for men. Down to the knee | painted |
+| Peasant Dress, Apron Dress, Tavern Dress | Only for women. The apron, and the dress over the white blouse, have their own tint | painted |
+| Linen Coif, Felt Cap, Flat Cap, Farmer's Straw Hat, Merchant's Chaperon | | painted |
+| Liripipe Hood | With a long tail at the back | painted |
+| Wimple, Bonnet | Only for women | painted |
+| Patched Trousers, Loose Breeches, Wrapped Trousers, Rolled-Up Trousers | | painted |
+| Two-Coloured Hose | Each leg has its own tint | painted |
+| Turnshoes, Work Boots, Carved Clogs, Foot Wraps | | painted |
+| Oil Lamp | For both hands. Held like a weapon in the Main hand, and like a Censer in the Off hand. Drawn unlit | painted |
+
+The cloth of the long tunic and the long dresses hangs from a lifted knee, so that the knee never comes through it. The robes and the older dresses do not have this yet.
+
+## 14. Not made
 
 | Equipment | Reason |
 | --- | --- |

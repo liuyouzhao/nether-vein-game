@@ -1,0 +1,33 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Rolf Cleaver",
+  "title": "Butcher",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "medium-hair",
+  "beard": "side-whiskers",
+  "skin": "#e8b991",
+  "hair": "#3b271d",
+  "underwear": "#e6e2da",
+  "emblem": "none",
+  "mainHand": "broad-scimitar",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "work-apron",
+    "head-headgear": "flat-cap",
+    "legs-shorts": "trousers",
+    "feet-footwear": "work-boots"
+  },
+  "tints": {
+    "torso-shirt": "#a89a7c",
+    "head-headgear": "#4c4a48",
+    "legs-shorts": "#6b553e",
+    "feet-footwear": "#4a3426",
+    "mainHand": "#8b8e94"
+  },
+  "partTints": {
+    "work-apron-apron": "#6a342c"
+  }
+}

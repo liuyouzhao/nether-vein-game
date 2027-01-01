@@ -1,0 +1,40 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Jubei Sato",
+  "title": "Ronin Archer",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "side-whiskers",
+  "skin": "#c98f67",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "bow",
+  "worn": {
+    "torso-plate": "left-chest-plate",
+    "face-mask": "eye-patch",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wooden-clogs",
+    "gauntlets-gauntlets": "half-leather-gauntlets",
+    "torso-shirt": "cropped-shirt"
+  },
+  "tints": {
+    "offHand": "#7a5a40",
+    "torso-plate": "#5b5e64",
+    "face-mask": "#35323a",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#2c3c58",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "wooden-clogs-straps": "#35323a"
+  }
+}
