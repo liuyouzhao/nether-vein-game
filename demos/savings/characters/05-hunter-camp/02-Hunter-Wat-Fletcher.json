@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Wat Fletcher",
+  "title": "Hunter",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#c98f67",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "bow",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "ranger-coat",
+    "head-headgear": "leather-helmet",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "trousers",
+    "feet-footwear": "hide-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "offHand": "#7a5a40",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#5f6e42",
+    "head-headgear": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#7a5a40",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {}
+}

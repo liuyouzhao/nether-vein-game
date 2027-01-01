@@ -1,0 +1,37 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ned Hollis",
+  "title": "Hunter",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "ranger",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "short-bow",
+  "worn": {
+    "torso-shirt": "short-sleeved-shirt",
+    "head-headgear": "wanderer-hood",
+    "back-cloak": "leaf-robe",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots"
+  },
+  "tints": {
+    "offHand": "#4f3c2d",
+    "torso-shirt": "#77736c",
+    "head-headgear": "#5f6e42",
+    "back-cloak": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#7a5a40",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

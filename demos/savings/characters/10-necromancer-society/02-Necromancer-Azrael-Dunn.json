@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Azrael Dunn",
+  "title": "Necromancer",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "wild-hair",
+  "beard": "full-beard",
+  "skin": "#f3d9c4",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "horned-skull-staff",
+  "offHand": "hourglass",
+  "worn": {
+    "torso-plate": "nightwalker-coat",
+    "head-headgear": "goat-skull-helmet",
+    "back-cloak": "long-wizard-robe",
+    "neck-necklace": "pentagram-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "preserved-head",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#cbbf9f",
+    "offHand": "#3a3b42",
+    "torso-plate": "#77736c",
+    "head-headgear": "#cbbf9f",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#5b5e64",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#a08468",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "horned-skull-staff-handle": "#35323a",
+    "hourglass-sand": "#cbbf9f",
+    "goat-skull-helmet-extra": "#4f3c2d",
+    "necklace-cord": "#35323a"
+  }
+}

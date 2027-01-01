@@ -1,0 +1,38 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dodge Tanner",
+  "title": "Thief",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "ranger",
+  "beard": "side-whiskers",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "sickle",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "short-sleeved-shirt",
+    "head-headgear": "headscarf",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "grappling-hook",
+    "legs-shorts": "trousers",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#7a5a44",
+    "torso-shirt": "#b8a888",
+    "head-headgear": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#7a5a40",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "sickle-handle": "#7a5a40",
+    "grappling-hook-second": "#7a5a44"
+  }
+}

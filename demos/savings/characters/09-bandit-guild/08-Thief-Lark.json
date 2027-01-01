@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Lark",
+  "title": "Thief",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "twin-tails",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "hunting-knife",
+  "offHand": "hunting-knife",
+  "worn": {
+    "torso-shirt": "short-shirt",
+    "neck-necklace": "ring-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "grappling-hook",
+    "legs-shorts": "shorts",
+    "feet-footwear": "ranger-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#5f6e42",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#7a5a40",
+    "feet-footwear": "#7a5a40",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "hunting-knife-handle": "#4f3c2d",
+    "necklace-cord": "#4f3c2d",
+    "grappling-hook-second": "#5b5e64"
+  }
+}

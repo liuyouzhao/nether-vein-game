@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Corin Slate",
+  "title": "Cave Explorer",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "none",
+  "beard": "full-beard",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "spike",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "head-headgear": "headscarf",
+    "neck-necklace": "horn-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "grappling-hook",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots",
+    "gauntlets-gauntlets": "full-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "torso-shirt": "#8a4a36",
+    "head-headgear": "#7a2a26",
+    "neck-necklace": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#b8a888",
+    "legs-shorts": "#77736c",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#7a5a40"
+  },
+  "partTints": {
+    "spike-handle": "#4f3c2d",
+    "horn-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a",
+    "grappling-hook-second": "#8b8e94"
+  }
+}

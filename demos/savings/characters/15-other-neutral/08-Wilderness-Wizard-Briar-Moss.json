@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Briar Moss",
+  "title": "Wilderness Wizard",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "feather-cut",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "bound-twig-cross",
+  "worn": {
+    "torso-shirt": "slit-dress",
+    "back-cloak": "leaf-robe",
+    "neck-necklace": "leaf-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "gourd-bottle",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#7a5a40",
+    "torso-shirt": "#5f6e42",
+    "back-cloak": "#3b4a2f",
+    "neck-necklace": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "bound-twig-cross-rope": "#5f6e42",
+    "necklace-cord": "#7a5a40"
+  }
+}

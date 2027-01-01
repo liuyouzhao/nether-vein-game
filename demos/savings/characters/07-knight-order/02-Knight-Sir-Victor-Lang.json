@@ -1,0 +1,51 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sir Victor Lang",
+  "title": "Knight",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "knight-sword",
+  "offHand": "tower-shield",
+  "worn": {
+    "torso-plate": "plate-armour",
+    "torso-mail": "mail-shirt",
+    "head-headgear": "knight-helmet",
+    "head-decoration": "knight-helmet-extra",
+    "back-cloak": "knight-order-robe",
+    "neck-necklace": "eagle-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-plate": "plate-leggings",
+    "legs-mail": "mail-leggings",
+    "gauntlets-gauntlets": "full-plate-gauntlets",
+    "feet-footwear": "knight-boots"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "offHand": "#c8cdd6",
+    "torso-plate": "#c8cdd6",
+    "torso-mail": "#c8cdd6",
+    "head-headgear": "#c8cdd6",
+    "head-decoration": "#8e1216",
+    "back-cloak": "#cdc6b6",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#35323a",
+    "legs-plate": "#c8cdd6",
+    "legs-mail": "#c8cdd6",
+    "gauntlets-gauntlets": "#c8cdd6",
+    "feet-footwear": "#c8cdd6"
+  },
+  "partTints": {
+    "knight-sword-handle": "#35323a",
+    "tower-shield-fittings": "#d0a040",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

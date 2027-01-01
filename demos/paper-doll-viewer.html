@@ -27,6 +27,11 @@
       .choice .part + select { grid-column: 2 / 4; }
       .choice .note { grid-column: 2 / -1; margin: 0; }
       label { display: flex; gap: 8px; align-items: center; }
+      #who { margin-bottom: 10px; text-align: center; }
+      #who input { display: block; width: 100%; padding: 2px 6px; text-align: center; color: inherit; background: none; border: 1px solid transparent; }
+      #who input:hover, #who input:focus { background: #2c2838; border-color: #51495f; }
+      #who #name { font: 24px Georgia, serif; color: #edc891; }
+      #who #title { font: italic 15px Georgia, serif; }
       input[type="range"] { flex: 1; accent-color: #edc891; min-width: 60px; }
       canvas { display: block; width: 100%; background: #666677; }
       #plays { min-height: 29px; }
@@ -48,6 +53,7 @@
         <h1>Paper Doll Viewer</h1>
         <div class="row">
           <button id="save">Save</button>
+          <button id="save-as">Save As</button>
           <button id="load">Load</button>
           <input id="file" type="file" accept=".json,application/json" hidden />
         </div>
@@ -60,6 +66,10 @@
         <div id="equipment"></div>
       </section>
       <section>
+        <div id="who">
+          <input id="name" type="text" maxlength="60" placeholder="Name" aria-label="Name" autocomplete="off" spellcheck="false" />
+          <input id="title" type="text" maxlength="60" placeholder="Title" aria-label="Title" autocomplete="off" spellcheck="false" />
+        </div>
         <div class="row" id="animations"></div>
         <div class="row" id="plays" style="margin-top: 8px"></div>
         <canvas id="stage"></canvas>
@@ -122,7 +132,7 @@
         { slot: "head", layer: "decoration", name: "Decoration", tints: METALS },
         { slot: "face", layer: "mask", name: "Mask", tints: METALS },
         { slot: "neck", layer: "necklace", name: "Necklace", tints: STONES },
-        { slot: "back", layer: "cloak", name: "Cloak, robe", tints: CLOAKS },
+        { slot: "back", layer: "cloak", name: "Cloak, robe, backpack", tints: CLOAKS },
         { slot: "torso", layer: "plate", name: "Coat, plate", tints: METALS },
         { slot: "torso", layer: "mail", name: "Mail", tints: METALS },
         { slot: "torso", layer: "shirt", name: "Shirt, dress", tints: CLOTH },
@@ -166,6 +176,7 @@
       // look is what must be loaded before it can be shown. The rest changes at once. tints are the colours of rows and hands
       // that were chosen, and partTints those of other pictures of an item.
       let look = {
+        name: "", title: "",
         type: "male", build: "standard", face: "face-1", hairstyle: "short-hair", beard: NONE, skin: "#e8b991", hair: "#5b3a26", underwear: "#e6e2da", emblem: "#d8c9a4",
         mainHand: "knight-sword", offHand: "large-round-wooden-shield", button: "idlePeace", size: "180",
         worn: { "torso-shirt": "shirt", "legs-shorts": "trousers", "feet-footwear": "ranger-boots", "back-cloak": "cloak", "waist-hanging": "quiver", "head-headgear": "nasal-helmet" },
@@ -182,6 +193,12 @@
         "spine-whip-sword": "#cbbf9f", "fractured-phase-blade": "#7d7873", "censer-flail": "#8a6a40", "skull-heap-mace": "#bdb08f", "spine-and-skull-blade": "#cbbf9f", "inquisitors-handaxe": "#7f8288", "iron-shod-cudgel": "#77706a",
         swordbreaker: "#83858a", "jawbone-greatsword": "#cbbf9f", "executioners-crescent-axe": "#7d8086", "closed-hook-axe": "#7d8086", "jawbone-double-axe": "#cbbf9f", "branding-hammer": "#74382f", "reapers-bone-scythe": "#cbbf9f", "recurved-bone-blade": "#d8cfb8",
         "penitents-quarterstaff": "#77706a", "clerical-iron-staff": "#6c6e73", "bishops-serpent-cross-staff": "#a6a8ab", "archbishops-crown-staff": "#a08447",
+        "chain-crystal": "#9db4dc", "oil-bottle": "#8a5a3a", "spell-essence-bottle": "#6a8fa0", "ash-jar": "#a08f78", "jobs-whirlwind": "#6c7078", "ice-bowl": "#b4d4e6", "brimstone-pendant": "#8a7a3c",
+        "bull-and-barrels-pendant": "#8a7048", "pentagram-pendant": "#8b8e94", "crow-feather": "#3a3a44", "scrying-mirror": "#7a6238", "stuffed-owl": "#a88c68", "nailed-curse-doll": "#6a5844", "speared-curse-doll": "#5a4a4a",
+        "bound-curse-doll": "#4a4038", "mass-lamp": "#a08a58", "reliquary-box": "#5a3a30", "scripture-scroll": "#c0ae88", shofar: "#a8946c", "portable-lyre": "#7a5434", "prophecy-tablet": "#8c877c",
+        "blackthorn-branch": "#4a3c34", "oak-branch": "#6a5440", "rotten-branch": "#5c5044", "poison-bottle": "#4f6a42", "embalmed-head": "#a89878", "carried-urn": "#6a6560", "incorrupt-shin": "#e8dcd4",
+        "bone-lantern": "#cbbf9f", "skull-pendant": "#cbbf9f", "void-box": "#4c4c56", "void-pyramid": "#4c4c56", "demon-hunters-bow": "#5a4636", "knight-order-robe": "#cdc6b6", "alchemists-apron": "#8a6444",
+        backpack: "#8a7454",
         censer: "#94713f", "soul-lantern": "#5b5a5c", chalice: "#94713f", handbell: "#94713f", astrolabe: "#94713f", hourglass: "#6d6a68", "prism-crystal": "#77609c", "reliquary-finger-cage": "#94713f", "bound-twig-cross": "#4a3b30", "stoppered-spell-jar": "#5f7a4e", "overflowing-chalice": "#9a9a9c", "fang-and-bone-fetish": "#cbbf9f" };
       const usualTint = (id, tints) => (id in USUAL ? USUAL[id] : SHIELD_OF_WOOD.test(id) || OF_WOOD.test(id) ? "#6a4a32" : isCloth(id) ? "#7a5a40" : id.startsWith("samurai-armour") ? "#3a3b42" : Object.keys(tints)[0]);
       const tintOf = (l, key, id, tints) => l.tints[key] ?? usualTint(id, tints);
@@ -259,18 +276,43 @@
         showPlays();
       }
       const failed = () => ($("loading").hidden = false, message("A sheet could not be loaded. " + HELP));
-      const choose = (next) => change(next).catch(failed);
+      const choose = (next) => change(next).then(() => ($("loading").hidden = true), failed);
 
       // ---- Files ----
       // A file has everything that makes the character, but not the Animation and the size of the sheets.
       const FILE = "nether-vein-paper-doll", tell = (text) => ($("file-text").textContent = text);
-      function save() {
-        const { button, size, ...character } = latest, name = `paper-doll-${latest.type}-${latest.build}.json`;
-        const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify({ file: FILE, version: 1, ...character }, null, 2)], { type: "application/json" })), download: name });
+      const fileName = (text) => text.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+      const TYPES_OF_FILE = [{ description: "Paper doll", accept: { "application/json": [".json"] } }];
+      // The file that was loaded or saved last. Save writes into it. Only some browsers, such as Chrome and Edge, let a page write
+      // into a file. In all others, every file is a download.
+      let current = null;
+      const canWrite = "showSaveFilePicker" in window;
+      function textOf({ button, size, ...character }) {
+        return JSON.stringify({ file: FILE, version: 1, ...character }, null, 2);
+      }
+      async function write(handle) {
+        const text = textOf(latest), stream = await handle.createWritable();
+        await stream.write(text);
+        await stream.close();
+        current = handle;
+        tell("Saved " + handle.name);
+      }
+      async function saveAs() {
+        const name = ([latest.title, latest.name].map(fileName).filter(Boolean).join("-") || `paper-doll-${latest.type}-${latest.build}`) + ".json";
+        if (canWrite) return write(await showSaveFilePicker({ suggestedName: name, types: TYPES_OF_FILE, id: "paper-doll", ...(current && { startIn: current }) }));
+        const link = el("a", { href: URL.createObjectURL(new Blob([textOf(latest)], { type: "application/json" })), download: name });
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        tell("Saved as " + name);
+        tell(`Saved as ${name}. This browser cannot write into the loaded file.`);
       }
+      const save = () => (current ? write(current) : saveAs());
+      async function open() {
+        if (!canWrite) return $("file").click();
+        const [handle] = await showOpenFilePicker({ types: TYPES_OF_FILE, id: "paper-doll" });
+        if (await load(await handle.getFile())) current = handle;
+      }
+      // Nothing happens when the user closes the window for a file.
+      const withFiles = (action) => () => action().catch((error) => error.name !== "AbortError" && tell("It did not work: " + error.message));
       // What does not exist any more is left out, and the names of it are shown.
       async function load(file) {
         let saved;
@@ -286,17 +328,23 @@
           return fits;
         });
         latest = {
-          ...latest, type, build: pick("build", BUILDS[type], "standard"), face: pick("face", FACES, "face-1"),
+          ...latest, ...Object.fromEntries(WHO.map((key) => [key, typeof saved[key] === "string" ? saved[key].slice(0, 60) : ""])), type, build: pick("build", BUILDS[type], "standard"), face: pick("face", FACES, "face-1"),
           hairstyle: pick("hairstyle", { ...HAIRSTYLES[type], [NONE]: "" }, NONE), beard: pick("beard", { ...BEARDS, [NONE]: "" }, NONE),
           ...Object.fromEntries(["skin", "hair", "underwear", "emblem"].map((key) => [key, paint(key)])),
           ...Object.fromEntries(Object.keys(HANDS).map((hand) => [hand, pick(hand, choicesOf(hand, "held", type), NONE)])),
           worn: Object.fromEntries(worn), tints: colours(saved.tints), partTints: colours(saved.partTints),
         };
+        showWho();
         tell(`Loaded ${file.name}.` + (lost.length ? " Not available: " + lost.join(", ") : ""));
-        return choose({});
+        await choose({});
+        return true;
       }
-      $("save").onclick = save;
-      $("load").onclick = () => $("file").click();
+      // The name and the title of the character. They change no picture, so nothing has to be loaded.
+      const WHO = ["name", "title"], showWho = () => WHO.forEach((key) => ($(key).value = latest[key]));
+      for (const key of WHO) $(key).oninput = (e) => (latest = { ...latest, [key]: e.target.value });
+      $("save").onclick = withFiles(async () => save());
+      $("save-as").onclick = withFiles(saveAs);
+      $("load").onclick = withFiles(open);
       $("file").onchange = async (e) => {
         const [file] = e.target.files;
         if (file) await load(file);

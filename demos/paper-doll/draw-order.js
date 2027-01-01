@@ -166,13 +166,13 @@
       censer: {
         death: { "north-west": "--ccc---" },
         dodge: { south: "--c-----", "south-west": "--cc-c--", west: "--c--c--", "north-west": "-c-c--c-" },
-        getUp: { south: "c-------", "south-west": "c-------", west: "c-------", "north-west": "cc------" },
+        getUp: { "south-east": "all", south: "c-------", "south-west": "c-------", west: "c-------", "north-west": "cc------" },
         hurt: { "north-west": "ccc-" },
         idlePeace: { west: "all", "north-west": "all" },
         kicking: { west: "------c-", "north-west": "--cccc--" },
         magicShoot: { west: "--------c-------" },
         mainHandAttack: { "south-west": "------ccccc-------------", west: "--ccccccccc-------------", "north-west": "----ccccccc-------------" },
-        run: { south: "cc-----c--cccc--", "south-west": "cc-----cc-cccc-c", west: "cc-----ccccccccc", "north-west": "all" },
+        run: { south: "cc-----c--cccc--", west: "cccccccccc---ccc", "north-west": "all" },
         walkBattle: { west: "-----ccccccc----" },
         walkPeace: { "south-west": "ccccccc--------c", west: "cccccccc-cc---cc", "north-west": "all" },
       },
@@ -191,8 +191,34 @@
       },
     },
   };
+  // Where one shape of an item in the Off hand differs from the table of its kind: "all" and c as above, and "none" or a
+  // where it is not covered. Such a row counts alone. The shapes are in equipment.js. A bow is always one of its own.
+  const SHAPE_IN_ROBE = {
+    bow: {
+      death: { east: "aaaccccc", "south-east": "none" },
+      falldown: { "south-east": "all" },
+      getUp: { "south-east": "ccaaaaaa" },
+      hurt: { "south-west": "all" },
+      kicking: { east: "none" },
+    },
+    upright: {
+      dodge: { south: "none", "south-west": "none" },
+      mainHandAttack: { "south-west": "none" },
+      run: { south: "caaaaaaacccccccc", "south-west": "ccaaaaaacccccccc", west: "all" },
+      walkPeace: { "south-west": "aacccccaaaaaaaaa" },
+    },
+    wide: {
+      dodge: { south: "ccccaaaa" },
+      getUp: { "south-east": "all" },
+      idlePeace: { "south-west": "all" },
+      magicShoot: { east: "none" },
+      run: { south: "aaaaaaaaaacccaaa", "south-west": "none", west: "cccccccccaaaaccc" },
+    },
+  };
   // Whether a held item comes before the cloak or robe, and is covered by it.
   function heldBelowCloak(hand, facing, stance) {
+    const shape = hand === "offHand" && stance.robe && SHAPE_IN_ROBE[stance.shape ?? stance.held?.offHand]?.[stance.animation]?.[NV.FACINGS[facing]];
+    if (shape) return shape === "all" || shape[stance.frame] === "c";
     const kind = stance.held?.[hand] === "wand" ? "sword" : stance.held?.[hand];
     const covered = stance.robe && HELD_IN_ROBE[hand]?.[kind]?.[stance.animation]?.[NV.FACINGS[facing]];
     if (covered && (covered === "all" || covered[stance.frame] === "c")) return true;

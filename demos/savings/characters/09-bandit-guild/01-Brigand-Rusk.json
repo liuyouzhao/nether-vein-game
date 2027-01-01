@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Rusk",
+  "title": "Brigand",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "none",
+  "beard": "full-beard",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "axe",
+  "offHand": "small-round-wooden-shield",
+  "worn": {
+    "torso-plate": "left-chest-plate",
+    "neck-necklace": "skull-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#7a5a44",
+    "offHand": "#4f3c2d",
+    "torso-plate": "#7a5a44",
+    "neck-necklace": "#cbbf9f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "axe-handle": "#4f3c2d",
+    "small-round-wooden-shield-fittings": "#7a5a44",
+    "necklace-cord": "#35323a"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Mags Carver",
+  "title": "Brigand",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "wolf-cut",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "broad-scimitar",
+  "offHand": "axe",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "face-mask": "eye-patch",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "shorts",
+    "feet-footwear": "hide-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#7a5a44",
+    "offHand": "#7a5a44",
+    "torso-shirt": "#8a4a36",
+    "face-mask": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "broad-scimitar-handle": "#4f3c2d",
+    "axe-handle": "#4f3c2d"
+  }
+}

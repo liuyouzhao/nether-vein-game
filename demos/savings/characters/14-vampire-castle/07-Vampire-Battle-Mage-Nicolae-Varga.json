@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Nicolae Varga",
+  "title": "Vampire Battle Mage",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "none",
+  "skin": "#f2ebe6",
+  "hair": "#000000",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "metal-wand",
+  "offHand": "rapier",
+  "worn": {
+    "torso-plate": "vampire-coat",
+    "back-cloak": "vampire-robe",
+    "neck-necklace": "crystal-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "solemn-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#8b8e94",
+    "torso-plate": "#35323a",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#8e1216",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#35323a",
+    "legs-shorts": "#8e1216",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "metal-wand-handle": "#35323a",
+    "rapier-handle": "#35323a",
+    "crystal-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

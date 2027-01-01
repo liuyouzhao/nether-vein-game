@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Astrid Moon",
+  "title": "Werewolf Warrior",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "long-hair",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "short-claws",
+  "offHand": "short-claws",
+  "worn": {
+    "torso-shirt": "short-dress",
+    "torso-plate": "leather-coat",
+    "back-cloak": "fur-cloak",
+    "neck-necklace": "horn-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "pouch",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "hide-boots",
+    "gauntlets-gauntlets": "full-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "back-cloak": "#a8a298",
+    "neck-necklace": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-stockings": "#4f3c2d",
+    "feet-footwear": "#77736c",
+    "gauntlets-gauntlets": "#4f3c2d",
+    "offHand": "#8b8e94"
+  },
+  "partTints": {
+    "horn-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

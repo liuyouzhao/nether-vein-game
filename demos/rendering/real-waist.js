@@ -196,6 +196,8 @@
         return { at: turned(p), color: mix(mix(base, BLACK, s.hair ? 0.1 : 0.12 + stain), rgb("#3a0f0d"), s.hair ? 0 : 0.85 * low), shine: 0.05 };
       });
     }
+    // Which of these surfaces are hair.
+    return all.map(({ hair }) => hair);
   }
   const skullLook = (x, y, front) => { // x to the side and y down, from the middle of the eyes
     if (!front) return 0;
@@ -302,5 +304,5 @@
     m.surface(20, 32, (t, a) => ({ at: at(Math.sin(a) * 4 * Math.sqrt(Math.max(0.01, Math.min(1, t * 6, (1 - t) * 6))), t * 21, Math.cos(a) * 0.2), color: [1, 1, 1], shine: 0 }));
   };
   NV.WAIST_THINGS = Object.keys(THINGS);
-  NV.hangingShapes = { worn, lathe, cord, ring, block, skull, glass, twisted };
+  NV.hangingShapes = { worn, lathe, cord, ring, block, skull, head: headAt, glass, twisted };
 })((globalThis.NV ??= {}));

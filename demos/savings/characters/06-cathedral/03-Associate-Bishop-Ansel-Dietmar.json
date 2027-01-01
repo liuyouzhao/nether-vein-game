@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ansel Dietmar",
+  "title": "Associate Bishop",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "bishops-serpent-cross-staff",
+  "offHand": "handbell",
+  "worn": {
+    "head-headgear": "monk-hood",
+    "torso-plate": "priest-coat",
+    "back-cloak": "bishop-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "solemn-magic-book",
+    "feet-footwear": "shoes",
+    "legs-shorts": "trousers"
+  },
+  "tints": {
+    "mainHand": "#e4e8ec",
+    "offHand": "#d0a040",
+    "head-headgear": "#dcd8d0",
+    "torso-plate": "#fcfaf4",
+    "back-cloak": "#5d4272",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#dcd8d0",
+    "waist-hanging": "#5d4272",
+    "feet-footwear": "#dcd8d0",
+    "legs-shorts": "#dcd8d0"
+  },
+  "partTints": {
+    "bishops-serpent-cross-staff-handle": "#4f3c2d",
+    "handbell-handle": "#4f3c2d",
+    "necklace-cord": "#dcd8d0",
+    "small-buckle": "#d0a040"
+  }
+}

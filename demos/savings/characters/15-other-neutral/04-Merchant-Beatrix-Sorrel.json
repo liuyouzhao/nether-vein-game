@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Beatrix Sorrel",
+  "title": "Merchant",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "corset-dress",
+    "head-headgear": "headscarf",
+    "neck-necklace": "gem-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "back-cloak": "backpack",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#3b4a2f",
+    "head-headgear": "#b8902c",
+    "neck-necklace": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "back-cloak": "#8a7454",
+    "legs-stockings": "#b8a888",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "gem-necklace-setting": "#d0a040",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Livia Brandt",
+  "title": "Expelled Student",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "fringe-waves",
+  "beard": "none",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "astrolabe",
+  "worn": {
+    "torso-shirt": "corset-dress",
+    "neck-necklace": "hexagram-necklace",
+    "waist-hanging": "pouch",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#94713f",
+    "torso-shirt": "#2c3c58",
+    "neck-necklace": "#8b8e94",
+    "waist-hanging": "#4f3c2d",
+    "legs-stockings": "#77736c",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "astrolabe-handle": "#4f3c2d",
+    "necklace-cord": "#35323a"
+  }
+}

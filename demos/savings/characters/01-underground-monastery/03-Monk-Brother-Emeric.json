@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Brother Emeric",
+  "title": "Monk",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "stubble",
+  "skin": "#96603f",
+  "hair": "#6f676b",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "cross-staff",
+  "offHand": "handbell",
+  "worn": {
+    "torso-plate": "monastic-coat",
+    "back-cloak": "monastic-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "holy-water",
+    "feet-footwear": "sandals",
+    "legs-shorts": "trousers"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "torso-plate": "#ab9482",
+    "back-cloak": "#56483e",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#a8a298",
+    "feet-footwear": "#35323a",
+    "legs-shorts": "#4f3c2d",
+    "offHand": "#94713f"
+  },
+  "partTints": {
+    "cross-staff-handle": "#4f3c2d",
+    "necklace-cord": "#35323a"
+  }
+}

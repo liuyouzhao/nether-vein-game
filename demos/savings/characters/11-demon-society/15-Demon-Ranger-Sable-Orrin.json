@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sable Orrin",
+  "title": "Demon Ranger",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "metal-short-bow",
+  "worn": {
+    "torso-shirt": "battle-dress",
+    "torso-plate": "studded-leather-armour",
+    "face-mask": "demon-mask",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "shorts",
+    "feet-footwear": "ranger-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "offHand": "#3a3b42",
+    "torso-shirt": "#8e1216",
+    "torso-plate": "#35323a",
+    "face-mask": "#8e1216",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#35323a",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a",
+    "gauntlets-gauntlets": "#35323a"
+  },
+  "partTints": {
+    "studded-leather-armour-studs": "#8e1216",
+    "demon-mask-teeth": "#cbbf9f",
+    "demon-mask-horns": "#35323a"
+  }
+}

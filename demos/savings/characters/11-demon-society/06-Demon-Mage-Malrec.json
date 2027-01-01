@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Malrec",
+  "title": "Demon Mage",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "none",
+  "beard": "full-beard",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "horned-skull-staff",
+  "offHand": "brimstone-pendant",
+  "worn": {
+    "torso-plate": "rib-breastplate",
+    "head-headgear": "antler-headdress",
+    "back-cloak": "shroud-robe",
+    "neck-necklace": "pentagram-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "skull",
+    "legs-shorts": "trousers",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "mainHand": "#3a3b42",
+    "offHand": "#8a7a3c",
+    "torso-plate": "#3a3b42",
+    "head-headgear": "#35323a",
+    "back-cloak": "#8e1216",
+    "neck-necklace": "#5b5e64",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#cbbf9f",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "horned-skull-staff-handle": "#8e1216",
+    "antler-headdress-extra": "#8e1216",
+    "necklace-cord": "#35323a"
+  }
+}

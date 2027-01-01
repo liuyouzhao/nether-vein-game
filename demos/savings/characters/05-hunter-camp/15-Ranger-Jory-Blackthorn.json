@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Jory Blackthorn",
+  "title": "Ranger",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "ranger",
+  "beard": "stubble",
+  "skin": "#d3a277",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "two-handed-ranger-sword",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "leather-coat",
+    "face-mask": "cloth-mask",
+    "back-cloak": "pointed-cloak",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "torso-shirt": "#35323a",
+    "torso-plate": "#4f3c2d",
+    "face-mask": "#3b4a2f",
+    "back-cloak": "#3b4a2f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "two-handed-ranger-sword-handle": "#4f3c2d"
+  }
+}

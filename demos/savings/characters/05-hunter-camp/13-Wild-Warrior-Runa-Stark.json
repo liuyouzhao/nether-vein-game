@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Runa Stark",
+  "title": "Wild Warrior",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "long-hair",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "two-handed-axe",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "short-dress",
+    "torso-plate": "leather-coat",
+    "head-headgear": "antler-headdress",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "hide-boots",
+    "gauntlets-gauntlets": "full-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "torso-shirt": "#8a4a36",
+    "torso-plate": "#4f3c2d",
+    "head-headgear": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "legs-stockings": "#4f3c2d",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "two-handed-axe-handle": "#4f3c2d",
+    "antler-headdress-extra": "#cbbf9f",
+    "large-buckle": "#94713f"
+  }
+}

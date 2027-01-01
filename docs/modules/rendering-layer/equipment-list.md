@@ -92,6 +92,8 @@ On the Layer of plate in the Legs slot: a figure wears Knee Guards or Plate Legg
 | Bloodstained Cloak | A long cloak of linen with a torn lower edge. The old blood is a part of the picture. Shows the emblem like the other linen cloaks | painted |
 | Samurai Cloak | Wider than the other cloaks, ends at the knee, open in front, torn lower edge. Shows the emblem. Two very large, wide shoulder plates reach from the shoulder almost to the elbow and move with the arms. They have the same size for all Builds of men, and are only a little smaller for women. A collar of rows of the same plates hangs from the neck down on the chest and belongs to the cloak. Three picture groups, each with its own tint: cloth; shoulder and chest plates; cords of the shoulder and chest plates | painted |
 
+A Backpack is worn in the place of a cloak. It is a sack of coarse cloth with patches on two straps, with a rolled blanket on it. Sack and blanket each have their own tint. State: painted.
+
 ## 4. Weapons
 
 All one-handed weapons except the long staffs can also be held in the Off hand. A staff can also strike. Dagger, Spike, Hunting Knife and Ritual Dagger are held with the point down, in every frame of a blow. Every blade except the Sickle and the Scythe has a clear groove.
@@ -118,6 +120,9 @@ All one-handed weapons except the long staffs can also be held in the Off hand. 
 | More two-handed others | Executioner's Crescent Axe, Closed Hook Axe: two bows of steel that form a ring, Jawbone Double Axe, Branding Hammer, Reaper's Bone Scythe: larger than the Scythe | painted |
 | Staffs of the church | Penitent's Quarterstaff, Clerical Iron Staff, Bishop's Serpent Cross Staff: a cross with a snake around it, Archbishop's Crown Staff: gold and silver each have their own tint, and its stone is always red. The names do not say who can hold them | painted |
 | Light | Torch: a rough stick with burnt rags and a wire. Like every other one-handed weapon | painted |
+| Claws | Long Claws, Short Claws, Fist Spike: a fist holds them by a grip, and the blades go on from the hand. Blades and grip each have their own tint | painted |
+| Duelling Sword | Narrow, with a guard for the hand | painted |
+| Demon Hunter's Bow | Wood with blades and bands of silver. Wood and silver each have their own tint | painted |
 
 ### Shields
 
@@ -150,6 +155,7 @@ Every robe and coat has a trim of its own shape. It gets the same tint, only lig
 | Nightwalker | upper calf | yes | painted |
 | Ranger | upper calf | yes | painted |
 | Knight | upper calf, a large cross on the back | without sleeves, a cross on the chest | painted |
+| Knight Order | upper calf, pale, with a dark lining and a sun with an eye on the back. No cross | no | painted |
 | Vampire | upper calf | yes | painted |
 | Vampire Count | upper calf | yes | painted |
 | High Vampire | upper calf, black, with an edge and a lining in the tint | yes, the same way | painted |
@@ -173,6 +179,7 @@ On the Layer of coats and plate.
 | Equipment | Notes | State |
 | --- | --- | --- |
 | Studded Leather Armour | Without sleeves. Leather and studs each have their own tint | painted |
+| Alchemist's Apron | Leather with stains and burns from acid. It only covers the front. Tools stand in a pocket on the chest. Leather and tools each have their own tint | painted |
 | Breastplate of Ribs | Leather straps hold it, as with the Chest Plate | painted |
 
 ## 6. At the waist
@@ -281,6 +288,43 @@ These things are held like a shield in every Animation, also while the Main hand
 | Bound Twig Cross | Twigs that are bound with rope. Two tints | painted |
 | Stoppered Spell-Jar | A round bottle with a long, straight neck, a cork and wax. Bottle and fittings each have their own tint | painted |
 | Fang and Bone Fetish | Bones and herbs each have their own tint | painted |
+
+### For the schools of magic
+
+All of these except the Crow Feather have two pictures, and each one has its own tint.
+
+| School | Equipment | Notes | State |
+| --- | --- | --- | --- |
+| Evocation | Chain Crystal | One large crystal on a chain | painted |
+| Evocation | Oil Bottle | On a cord | painted |
+| Evocation | Spell Essence Bottle | Round and half full, on a chain | painted |
+| Evocation | Ash Jar | With a handle of cord and a Hebrew letter | painted |
+| Evocation | Job's Whirlwind | Bars of iron in a spiral. A man kneels in it and looks up | painted |
+| Evocation | Ice Bowl | Ice in a frame of metal on three chains | painted |
+| Evocation | Brimstone Pendant | Two Hebrew letters of metal bars on a large chain, without a plate behind them | painted |
+| Evocation | Bull and Barrels Pendant | The head of a bull, with a body of 12 barrels | painted |
+| Hexcraft | Pentagram Pendant | It lies flat on three chains | painted |
+| Hexcraft | Crow Feather | Large. One tint | painted |
+| Hexcraft | Scrying Mirror | Obsidian with scratches, held by its handle | painted |
+| Hexcraft | Stuffed Owl | A chain holds it by its head | painted |
+| Hexcraft | Nailed Curse Doll, Speared Curse Doll, Bound Curse Doll | Three dolls: with nails, with a spear, and with strips of cloth around it | painted |
+| Miracles | Mass Lamp | Plainer and calmer than the Soul Lantern | painted |
+| Miracles | Reliquary Box | Wood with fittings | painted |
+| Miracles | Scripture Scroll | Large, on two rods | painted |
+| Divination | Shofar | Large, below a chain | painted |
+| Divination | Portable Lyre | It hangs below the fist | painted |
+| Divination | Prophecy Tablet | Stone with Hebrew letters, on a cord | painted |
+| Wildcraft | Blackthorn Branch | Thorns and berries | painted |
+| Wildcraft | Oak Branch | Dry leaves | painted |
+| Wildcraft | Rotten Branch | Mushrooms | painted |
+| Wildcraft | Poison Bottle | With a seal | painted |
+| Necromancy | Embalmed Head | Held by its hair. The face is not clear | painted |
+| Necromancy | Carried Urn | On a cord | painted |
+| Necromancy | Incorrupt Shin | Held by the ankle, with its calf to the front. A thin veil with lace carries it, one can see through it, and there are two small flowers above the ankle | painted |
+| Necromancy | Bone Lantern | Made of small ribs | painted |
+| Necromancy | Skull Pendant | Large, on a chain | painted |
+| Voidcraft | Void Box | A cube of metal with a pattern. The chain holds it by a corner | painted |
+| Voidcraft | Void Pyramid | A regular tetrahedron with a pattern | painted |
 
 ## 13. Not made
 

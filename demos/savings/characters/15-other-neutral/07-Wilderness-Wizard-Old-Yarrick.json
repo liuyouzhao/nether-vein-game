@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Old Yarrick",
+  "title": "Wilderness Wizard",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "full-beard",
+  "skin": "#c98f67",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "fang-and-bone-fetish",
+  "worn": {
+    "torso-plate": "nightwalker-coat",
+    "head-headgear": "antler-headdress",
+    "back-cloak": "leaf-robe",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#cbbf9f",
+    "torso-plate": "#7a5a40",
+    "head-headgear": "#4f3c2d",
+    "back-cloak": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "fang-and-bone-fetish-herbs": "#5f6e42",
+    "antler-headdress-extra": "#cbbf9f"
+  }
+}

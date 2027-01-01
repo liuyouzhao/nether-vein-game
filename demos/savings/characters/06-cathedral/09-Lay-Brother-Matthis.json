@@ -1,0 +1,38 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Matthis",
+  "title": "Lay Brother",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#d3a277",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "bound-twig-cross",
+  "worn": {
+    "torso-shirt": "short-sleeved-shirt",
+    "head-headgear": "headscarf",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#4f3c2d",
+    "torso-shirt": "#a8a298",
+    "head-headgear": "#b8a888",
+    "waist-belt": "#7a5a40",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#7a5a40",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "bound-twig-cross-rope": "#b8a888"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Olaf Dreg",
+  "title": "Bandit Archer",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "full-beard",
+  "skin": "#f0c8a2",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "bow",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "face-mask": "eye-patch",
+    "back-cloak": "pointed-cloak",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "trousers",
+    "feet-footwear": "hide-boots"
+  },
+  "tints": {
+    "offHand": "#7a5a40",
+    "torso-shirt": "#77736c",
+    "face-mask": "#35323a",
+    "back-cloak": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#7a5a40",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Tamsin Yarrow",
+  "title": "Expelled Student",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "twin-tails",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "wooden-wand",
+  "offHand": "dagger",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "ranger-coat",
+    "head-headgear": "headscarf",
+    "neck-necklace": "leaf-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "simple-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#5f6e42",
+    "head-headgear": "#8a4a36",
+    "neck-necklace": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#8a4a36",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "dagger-handle": "#4f3c2d",
+    "necklace-cord": "#7a5a40"
+  }
+}

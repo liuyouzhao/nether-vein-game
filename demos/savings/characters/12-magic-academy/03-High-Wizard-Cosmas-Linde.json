@@ -1,0 +1,47 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Cosmas Linde",
+  "title": "High Wizard",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "ring-staff",
+  "offHand": "astrolabe",
+  "worn": {
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "round-hat",
+    "head-decoration": "high-wizard-round-hat-trim",
+    "back-cloak": "long-high-wizard-robe",
+    "neck-necklace": "crescent-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "solemn-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#e4e8ec",
+    "offHand": "#e4e8ec",
+    "torso-plate": "#2c3c58",
+    "head-headgear": "#2c3c58",
+    "head-decoration": "#e4e8ec",
+    "back-cloak": "#2c3c58",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#2c3c58",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "ring-staff-handle": "#2c3c58",
+    "astrolabe-handle": "#35323a",
+    "necklace-cord": "#35323a",
+    "small-buckle": "#e4e8ec"
+  }
+}

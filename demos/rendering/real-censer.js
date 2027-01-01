@@ -4,13 +4,13 @@
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const LONG = 8.8, LARGE = 1.18;
   // The space of a thing that hangs from the hand and swings lightly: at(u, v, w), with v down from the hand. long is how far
-  // it reaches, and half how thick it is. In a hand of a falling body that is lower than this, it lies beyond the hand.
-  function hangsFromHand(m, slot, long, half) {
+  // it reaches, half how thick it is, and lean how far it hangs away from the leg. In a hand of a falling body that is lower than this, it lies beyond the hand.
+  function hangsFromHand(m, slot, long, half, lean = 0) {
     const palm = m.palms[slot === "offHand" ? -1 : 1], { animation, frame } = m.figure, turn = (frame / NV.framesOf(animation)) * TAU;
     // The swing follows the Animation: less when the character stands.
     const much = /idle/.test(animation) ? 0.05 : /run|walk/.test(animation) ? 0.2 : 0.12, from = m.fall(palm.grip);
     // From here on in the space of the world, because it always hangs down.
-    let down = unit([much * Math.sin(turn), 0.5 * much * Math.cos(turn), -1]);
+    let down = unit([much * Math.sin(turn), 0.5 * much * Math.cos(turn) + (slot === "offHand" ? -lean : lean), -1]);
     const low = m.pose.fall ? Math.max(-0.2, Math.min(1, (from[2] - half) / long)) : 1;
     if (low < -down[2]) { const [f, r] = sub(m.fall(add(palm.grip, palm.along, 4)), from), far = Math.hypot(f, r) || 1, flat = Math.sqrt(1 - low * low); down = [(f / far) * flat, (r / far) * flat, -low]; }
     // The sides turn with it, without a twist.

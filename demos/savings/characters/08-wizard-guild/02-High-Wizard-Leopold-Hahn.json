@@ -1,0 +1,47 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Leopold Hahn",
+  "title": "High Wizard",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "medium-hair",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "ring-staff",
+  "offHand": "scrying-mirror",
+  "worn": {
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "round-hat",
+    "head-decoration": "high-wizard-round-hat-trim",
+    "back-cloak": "long-high-wizard-robe",
+    "neck-necklace": "crystal-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "ornate-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "offHand": "#7a6238",
+    "torso-plate": "#4a5f86",
+    "head-headgear": "#4a5f86",
+    "head-decoration": "#d0a040",
+    "back-cloak": "#2c3c58",
+    "neck-necklace": "#4f8fd0",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#4a5f86",
+    "legs-shorts": "#2c3c58",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "ring-staff-handle": "#4f3c2d",
+    "crystal-necklace-setting": "#d0a040",
+    "necklace-cord": "#35323a",
+    "small-buckle": "#d0a040"
+  }
+}

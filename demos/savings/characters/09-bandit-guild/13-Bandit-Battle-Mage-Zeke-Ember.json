@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Zeke Ember",
+  "title": "Bandit Battle Mage",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "side-whiskers",
+  "skin": "#d3a277",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "scimitar",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "leather-coat",
+    "neck-necklace": "horn-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "potions",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#7a5a44",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#8a4a36",
+    "neck-necklace": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#c8501c",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "scimitar-handle": "#4f3c2d",
+    "horn-necklace-setting": "#7a5a44",
+    "necklace-cord": "#35323a",
+    "potions-second": "#5f6e42"
+  }
+}

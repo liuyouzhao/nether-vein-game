@@ -1,0 +1,53 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sir Gerhard Falk",
+  "title": "Knight",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "side-whiskers",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "giant-sword",
+  "offHand": "none",
+  "worn": {
+    "torso-plate": "plate-armour-skirt",
+    "torso-mail": "mail-shirt",
+    "torso-shirt": "shirt",
+    "head-headgear": "great-helm",
+    "head-decoration": "metal-horns",
+    "back-cloak": "knight-order-robe",
+    "neck-necklace": "sword-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "legs-plate": "plate-leggings",
+    "legs-mail": "mail-leggings",
+    "gauntlets-gauntlets": "full-plate-gauntlets",
+    "feet-footwear": "knight-boots"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "torso-plate": "#c8cdd6",
+    "torso-mail": "#c8cdd6",
+    "torso-shirt": "#dcd8d0",
+    "head-headgear": "#c8cdd6",
+    "head-decoration": "#c8cdd6",
+    "back-cloak": "#cdc6b6",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#4f3c2d",
+    "legs-plate": "#c8cdd6",
+    "legs-mail": "#c8cdd6",
+    "gauntlets-gauntlets": "#c8cdd6",
+    "feet-footwear": "#c8cdd6"
+  },
+  "partTints": {
+    "giant-sword-handle": "#35323a",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

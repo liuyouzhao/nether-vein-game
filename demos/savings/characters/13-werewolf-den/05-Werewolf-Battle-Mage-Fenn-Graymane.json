@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Fenn Graymane",
+  "title": "Werewolf Battle Mage",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "wild-hair",
+  "beard": "side-whiskers",
+  "skin": "#d3a277",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "axe",
+  "worn": {
+    "torso-shirt": "short-sleeved-shirt",
+    "torso-plate": "studded-leather-armour",
+    "back-cloak": "fur-cloak",
+    "neck-necklace": "rune-necklace",
+    "waist-belt": "thin-belt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "hide-boots"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#5b5e64",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "back-cloak": "#77736c",
+    "neck-necklace": "#77736c",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "axe-handle": "#4f3c2d",
+    "studded-leather-armour-studs": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

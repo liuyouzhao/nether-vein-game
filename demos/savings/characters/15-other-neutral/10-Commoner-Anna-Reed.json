@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Anna Reed",
+  "title": "Commoner",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "corset-dress",
+    "head-headgear": "headscarf",
+    "waist-belt": "thin-belt",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#7a5a40",
+    "head-headgear": "#dcd8d0",
+    "waist-belt": "#4f3c2d",
+    "legs-stockings": "#dcd8d0",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Elin Marsh",
+  "title": "Hunter",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "bow",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "ranger-coat",
+    "head-headgear": "wanderer-hood",
+    "back-cloak": "ranger-robe",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots",
+    "gauntlets-gauntlets": "full-leather-gauntlets"
+  },
+  "tints": {
+    "offHand": "#4f3c2d",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "head-headgear": "#4f3c2d",
+    "back-cloak": "#3b4a2f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#3b4a2f",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {}
+}

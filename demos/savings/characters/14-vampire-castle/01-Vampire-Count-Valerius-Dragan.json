@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Valerius Dragan",
+  "title": "Vampire Count",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "elven",
+  "beard": "none",
+  "skin": "#f2ebe6",
+  "hair": "#000000",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "duelling-sword",
+  "offHand": "overflowing-chalice",
+  "worn": {
+    "torso-plate": "high-vampire-count-coat",
+    "back-cloak": "high-vampire-count-robe",
+    "neck-necklace": "gem-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "torso-mail": "mail-shirt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "offHand": "#e4e8ec",
+    "torso-plate": "#8e1216",
+    "back-cloak": "#8e1216",
+    "neck-necklace": "#8e1216",
+    "waist-belt": "#35323a",
+    "torso-mail": "#3a3b42",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "gem-necklace-setting": "#e4e8ec",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#e4e8ec"
+  }
+}

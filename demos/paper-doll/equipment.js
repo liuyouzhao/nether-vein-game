@@ -27,13 +27,17 @@
   // are drawn on the main one: [{ art, name, tint, above_cloak, above_hair }]. Without a tint they have the
   // colour of the main one. above_cloak: true is for shoulder plates, which lie on a cloak. above_hair: true is for
   // the horns of a mask, which are drawn after the hair.
+  // covers_body: false is for something on the back that leaves the hips and the hands free.
   // shoulder_plates: what happens to shoulder plates with this cloak or robe. They are "below" it, or "hidden" when it covers
   // both shoulders completely. Without it, they lie on it.
   //
   // art: the name of its picture, when it is not the name of the item itself.
   // fits: a decoration or a gem can only be used with one of these.
   // like: it is held like this item, and has the same Animations: { slot: id }. Without it, an item is held in its own way.
+  // shape: an item in the Off hand that a robe covers in another way than a censer. "upright" stands in the hand, and
+  // "wide" hangs below it but is as wide as the body. See SHAPE_IN_ROBE in draw-order.js.
   // fixed: the tint does not change its colours. An extra image can have this too.
+  // sheer: from 0 to 1, only for an extra image of a held item: how much of it can be seen. The images before it are seen through it.
   // body_type: only this body type can wear it. Without it, everybody can.
   // opacity: from 0 to 1, for thin cloth that shows the skin below it.
   const kind = (name, slots, layer, hide_lower_layers = false) => ({ name, slots, layer, hide_lower_layers });
@@ -52,6 +56,7 @@
   const armedIn = (slots, like, list) => Object.fromEntries(Object.entries(list).map(([id, [name, tint, part = "Handle"]]) => [id, heldAs(like, and(kind(name, slots, "held"), [`${id}-handle`, part, tint]))]));
   // Only for the Off hand. It is held like a shield, but it cannot attack, parry or block.
   const carried = (name, ...images) => heldAs("censer", and(kind(name, ["offHand"], "held"), ...images));
+  const upright = (...args) => ({ ...carried(...args), shape: "upright" }), wide = (...args) => ({ ...carried(...args), shape: "wide" });
   const hanging = (id, name) => and(kind(name, ["waist"], "hanging"), [`${id}-fittings`, "Fittings", METAL, true]);
   const LEVELS = { apprentice: "Apprentice", wizard: "Wizard", "high-wizard": "High Wizard", "head-wizard": "Head Wizard" };
   const HATS = { "pointed-hat": "Pointed Hat", "round-hat": "Round Hat", "wizard-hood": "Wizard Hood" };
@@ -163,6 +168,8 @@
       "apprentice-coat": "Apprentice Coat", "wizard-coat": "Wizard Coat", "high-wizard-coat": "High Wizard Coat", "head-wizard-coat": "Head Wizard Coat", "monastic-coat": "Monastic Coat", "nightwalker-coat": "Nightwalker Coat",
       "ranger-coat": "Ranger Coat", "knight-coat": "Knight Coat", "vampire-coat": "Vampire Coat", "vampire-count-coat": "Vampire Count Coat", "high-vampire-coat": "High Vampire Coat", "high-vampire-count-coat": "High Vampire Count Coat", "leather-coat": "Leather Coat", "priest-coat": "Priest's Coat", "bishop-coat": "Bishop's Coat",
     }, (id, name) => kind(name, ["torso"], "plate")),
+    // It only covers the front, so sleeves are in front of it, as with a breastplate.
+    "alchemists-apron": and(kind("Alchemist's Apron", ["torso"], "plate"), ["alchemists-apron-tools", "Tools", "#8fa89a"]),
     robe: kind("Robe", ["torso"], "robe", true),
     // Only the Real adapter draws socks and stockings.
     "long-socks": kind("Long Socks", ["legs"], "stockings"),
@@ -190,8 +197,10 @@
     ...all({
       "long-apprentice-robe": "Long Apprentice Robe", "short-apprentice-robe": "Short Apprentice Robe", "long-wizard-robe": "Long Wizard Robe", "short-wizard-robe": "Short Wizard Robe",
       "long-high-wizard-robe": "Long High Wizard Robe", "short-high-wizard-robe": "Short High Wizard Robe", "long-head-wizard-robe": "Long Head Wizard Robe", "short-head-wizard-robe": "Short Head Wizard Robe",
-      "monastic-robe": "Monastic Robe", "nightwalker-robe": "Nightwalker Robe", "ranger-robe": "Ranger Robe", "knight-robe": "Knight Robe", "vampire-robe": "Vampire Robe", "vampire-count-robe": "Vampire Count Robe", "high-vampire-robe": "High Vampire Robe", "high-vampire-count-robe": "High Vampire Count Robe", "bishop-robe": "Bishop's Robe", "shroud-robe": "Shroud Robe", "leaf-robe": "Leaf Robe",
+      "monastic-robe": "Monastic Robe", "nightwalker-robe": "Nightwalker Robe", "ranger-robe": "Ranger Robe", "knight-robe": "Knight Robe", "knight-order-robe": "Knight Order Robe", "vampire-robe": "Vampire Robe", "vampire-count-robe": "Vampire Count Robe", "high-vampire-robe": "High Vampire Robe", "high-vampire-count-robe": "High Vampire Count Robe", "bishop-robe": "Bishop's Robe", "shroud-robe": "Shroud Robe", "leaf-robe": "Leaf Robe",
     }, (id, name) => ({ ...kind(name, ["back"], "cloak"), shoulder_plates: "hidden" })),
+    // It hangs on the back like a cloak, but it covers neither the hips nor the hands.
+    backpack: { ...and(kind("Backpack", ["back"], "cloak"), ["backpack-blanket", "Blanket", "#6a4038"]), covers_body: false },
     // ---- Weapons ----
     // Every weapon has a picture of its metal, and one of its handle.
     ...all({
@@ -204,6 +213,7 @@
       "flame-bladed-sword": ["Flame-Bladed Sword", LEATHER], "spine-whip-sword": ["Spine Whip-Sword", LEATHER], "heretics-fork-blade": ["Heretic's Fork-Blade", LEATHER], "fractured-phase-blade": ["Fractured Phase-Blade", LEATHER],
       "spine-and-skull-blade": ["Spine and Skull Blade", "#33271f"], "inquisitors-handaxe": ["Inquisitor's Handaxe", "#5a4330"], "censer-flail": ["Censer Flail", "#5a4330"], "skull-heap-mace": ["Skull-Heap Mace", "#3a3836"],
       "holy-hammer": ["Holy Hammer", "#5a4330"], "iron-shod-cudgel": ["Iron-Shod Cudgel", "#5d4632"], "morning-star": ["Morning Star", "#5a4330"], flail: ["Flail", "#5a4330"],
+      "long-claws": ["Long Claws", LEATHER], "short-claws": ["Short Claws", LEATHER], "fist-spike": ["Fist Spike", LEATHER], "duelling-sword": ["Duelling Sword", LEATHER],
     }),
     // Magic Shoot is for wands in the Main hand. In the Off hand, they strike like a sword.
     ...all({ "metal-wand": "Metal Wand" }, armed(HANDS, { mainHand: "wand", offHand: "sword" })),
@@ -229,6 +239,7 @@
     }),
     // The Main hand draws the bow.
     ...all({ bow: "Long Bow", "short-bow": "Short Bow", "metal-long-bow": "Metal Long Bow", "metal-short-bow": "Metal Short Bow" }, (id, name) => heldAs("bow", and(kind(name, ["offHand"], "held"), [`${id}-string`, "String", null, true]))),
+    "demon-hunters-bow": heldAs("bow", and(kind("Demon Hunter's Bow", ["offHand"], "held"), ["demon-hunters-bow-silver", "Silver", "#d2d6dc"], ["demon-hunters-bow-string", "String", null, true])),
     arrow: { ...kind("Arrow", ["mainHand"], "held"), fixed: true },
     ...all({
       shield: "Large Wooden Shield", "small-round-wooden-shield": "Small Round Wooden Shield", "large-round-wooden-shield": "Large Round Wooden Shield", "small-round-metal-shield": "Small Round Metal Shield",
@@ -236,16 +247,56 @@
     }, (id, name) => heldAs("shield", and(kind(name, ["offHand"], "held"), [`${id}-fittings`, "Fittings", METAL]))),
     censer: carried("Censer"),
     "soul-lantern": carried("Soul Lantern", ["soul-lantern-glass", "Glass", "#7fa39a"]),
-    chalice: carried("Chalice"),
-    "overflowing-chalice": carried("Overflowing Chalice"),
+    chalice: upright("Chalice"),
+    "overflowing-chalice": upright("Overflowing Chalice"),
     handbell: carried("Handbell", ["handbell-handle", "Handle", LEATHER]),
-    astrolabe: carried("Astrolabe", ["astrolabe-handle", "Handle", LEATHER]),
-    hourglass: carried("Hourglass", ["hourglass-sand", "Sand", "#b39a5c"]),
-    "prism-crystal": carried("Prism Crystal"),
+    astrolabe: upright("Astrolabe", ["astrolabe-handle", "Handle", LEATHER]),
+    hourglass: upright("Hourglass", ["hourglass-sand", "Sand", "#b39a5c"]),
+    "prism-crystal": upright("Prism Crystal"),
     "reliquary-finger-cage": carried("Reliquary Finger-Cage", ["reliquary-finger-cage-finger", "Finger", "#c2a58a"]),
-    "bound-twig-cross": carried("Bound Twig Cross", ["bound-twig-cross-rope", "Rope", "#8a7452"]),
+    "bound-twig-cross": upright("Bound Twig Cross", ["bound-twig-cross-rope", "Rope", "#8a7452"]),
     "stoppered-spell-jar": carried("Stoppered Spell-Jar", ["stoppered-spell-jar-fittings", "Fittings", "#9a7a52"]),
-    "fang-and-bone-fetish": carried("Fang and Bone Fetish", ["fang-and-bone-fetish-herbs", "Herbs", "#7a7048"]),
+    "fang-and-bone-fetish": upright("Fang and Bone Fetish", ["fang-and-bone-fetish-herbs", "Herbs", "#7a7048"]),
+    // ---- The schools of magic ----
+    // Energy.
+    "chain-crystal": carried("Chain Crystal", ["chain-crystal-chain", "Chain", METAL]),
+    "oil-bottle": carried("Oil Bottle", ["oil-bottle-cord", "Cord", "#8a7a5c"]),
+    "spell-essence-bottle": carried("Spell Essence Bottle", ["spell-essence-bottle-chain", "Chain", METAL]),
+    "ash-jar": carried("Ash Jar", ["ash-jar-cord", "Cord", "#6a5238"]),
+    "jobs-whirlwind": carried("Job's Whirlwind", ["jobs-whirlwind-man", "Man", "#a08a72"]),
+    "ice-bowl": carried("Ice Bowl", ["ice-bowl-frame", "Frame", "#6c6e73"]),
+    "brimstone-pendant": carried("Brimstone Pendant", ["brimstone-pendant-chain", "Chain", "#5b5a5c"]),
+    "bull-and-barrels-pendant": carried("Bull and Barrels Pendant", ["bull-and-barrels-pendant-barrels", "Barrels", "#7a5838"]),
+    // Spells.
+    "pentagram-pendant": carried("Pentagram Pendant", ["pentagram-pendant-chains", "Chains", "#6c6e73"]),
+    "crow-feather": upright("Crow Feather"),
+    "scrying-mirror": upright("Scrying Mirror", ["scrying-mirror-glass", "Glass", "#3c3c44"]),
+    "stuffed-owl": carried("Stuffed Owl", ["stuffed-owl-chain", "Chain", "#6c6e73"]),
+    "nailed-curse-doll": carried("Nailed Curse Doll", ["nailed-curse-doll-nails", "Nails", "#77787c"]),
+    "speared-curse-doll": carried("Speared Curse Doll", ["speared-curse-doll-spear", "Spear", "#7d8086"]),
+    "bound-curse-doll": carried("Bound Curse Doll", ["bound-curse-doll-strips", "Strips", "#cfc8b8"]),
+    // Miracles.
+    "mass-lamp": carried("Mass Lamp", ["mass-lamp-glass", "Glass", "#d2cab4"]),
+    "reliquary-box": wide("Reliquary Box", ["reliquary-box-fittings", "Fittings", "#a08a50"]),
+    "scripture-scroll": upright("Scripture Scroll", ["scripture-scroll-rods", "Rods", "#5a3c28"]),
+    // Prophecy.
+    shofar: wide("Shofar", ["shofar-chain", "Chain", "#77787c"]),
+    "portable-lyre": wide("Portable Lyre", ["portable-lyre-strings", "Strings", "#c8bc9c"]),
+    "prophecy-tablet": wide("Prophecy Tablet", ["prophecy-tablet-cord", "Cord", "#6a5238"]),
+    // Nature.
+    "blackthorn-branch": upright("Blackthorn Branch", ["blackthorn-branch-berries", "Berries", "#3c4468"]),
+    "oak-branch": upright("Oak Branch", ["oak-branch-leaves", "Leaves", "#8a6a34"]),
+    "rotten-branch": upright("Rotten Branch", ["rotten-branch-mushrooms", "Mushrooms", "#a88a60"]),
+    "poison-bottle": carried("Poison Bottle", ["poison-bottle-seal", "Seal", "#6e2a24"]),
+    // Necromancy.
+    "embalmed-head": carried("Embalmed Head", ["embalmed-head-hair", "Hair", "#3a2c22"]),
+    "carried-urn": carried("Carried Urn", ["carried-urn-cord", "Cord", "#6a5238"]),
+    "incorrupt-shin": { ...carried("Incorrupt Shin"), extra_images: [{ art: "incorrupt-shin-veil", name: "Veil", tint: "#e8e4dc", sheer: 0.42 }] },
+    "bone-lantern": carried("Bone Lantern", ["bone-lantern-fittings", "Fittings", "#6c6a68"]),
+    "skull-pendant": carried("Skull Pendant", ["skull-pendant-chain", "Chain", "#6c6e73"]),
+    // Space and time.
+    "void-box": carried("Void Box", ["void-box-pattern", "Pattern", "#8a7ab0"]),
+    "void-pyramid": carried("Void Pyramid", ["void-pyramid-pattern", "Pattern", "#7a9ab0"]),
   };
 
   // The Hairstyles that a player can choose for each body type.

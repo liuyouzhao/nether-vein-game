@@ -1,0 +1,47 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sister Hedwig",
+  "title": "Battle Nun",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "clerical-iron-staff",
+  "offHand": "rapier",
+  "worn": {
+    "torso-plate": "monastic-coat",
+    "torso-mail": "mail-shirt",
+    "head-headgear": "nun-veil",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt",
+    "legs-stockings": "long-socks",
+    "legs-shorts": "trousers",
+    "feet-footwear": "sandals",
+    "waist-hanging": "large-cross"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "offHand": "#8b8e94",
+    "torso-plate": "#35323a",
+    "torso-mail": "#5b5e64",
+    "head-headgear": "#35323a",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#35323a",
+    "legs-stockings": "#35323a",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a",
+    "waist-hanging": "#8b8e94"
+  },
+  "partTints": {
+    "clerical-iron-staff-handle": "#4f3c2d",
+    "rapier-handle": "#4f3c2d",
+    "nun-veil-cloth": "#dcd8d0",
+    "necklace-cord": "#e4e8ec"
+  }
+}

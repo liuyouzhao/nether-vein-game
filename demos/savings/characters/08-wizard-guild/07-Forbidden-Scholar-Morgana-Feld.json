@@ -1,0 +1,49 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Morgana Feld",
+  "title": "Forbidden Scholar",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "long-hair",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "pentagram-staff",
+  "offHand": "reliquary-finger-cage",
+  "worn": {
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "pointed-hat",
+    "head-decoration": "high-wizard-pointed-hat-trim",
+    "back-cloak": "long-high-wizard-robe",
+    "neck-necklace": "pentagram-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "preserved-head-in-a-bottle",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "wizard-boots",
+    "legs-shorts": "trousers"
+  },
+  "tints": {
+    "mainHand": "#3a3b42",
+    "offHand": "#3a3b42",
+    "torso-plate": "#5d4272",
+    "head-headgear": "#35323a",
+    "head-decoration": "#3a3b42",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#5f6e42",
+    "legs-stockings": "#35323a",
+    "feet-footwear": "#35323a",
+    "legs-shorts": "#35323a"
+  },
+  "partTints": {
+    "pentagram-staff-handle": "#35323a",
+    "reliquary-finger-cage-finger": "#a08468",
+    "necklace-cord": "#35323a",
+    "small-buckle": "#e4e8ec"
+  }
+}

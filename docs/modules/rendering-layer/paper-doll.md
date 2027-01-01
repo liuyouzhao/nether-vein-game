@@ -22,7 +22,7 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 | Waist | thing at the waist, belt |
 | Legs | plate, mail, shorts, stockings |
 | Feet | footwear |
-| Back | cloak or robe |
+| Back | cloak, robe or backpack |
 | Main hand | gem, weapon |
 | Off hand | weapon, shield, or a thing that only the Off hand can hold |
 
@@ -35,12 +35,14 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - On a male body, the Mail Shirt is as long as the Long-Sleeved Shirt. On a female body, it ends below the chest and has short sleeves. Both cover the collarbones and have a short collar around the neck. Mail leggings are very tight.
 - The Breastplate has no arms. Full Plate is the same breastplate with round shoulders and plates on the upper arms, and the forearms stay free. Both exist without a skirt and with a skirt of plates, and for women also with only the front of the skirt. Each of these is its own equipment.
 - The Studded Leather Armour is on the Layer of plate and has no sleeves. So the sleeves of a shirt are in front of it, as with a Breastplate.
+- The Alchemist's Apron is on the same Layer and has no sleeves either. It is wide and heavy enough to stay on a knee that is raised.
 - The Curved Breastplate, the Chest Plate, the Left Chest Plate and the Breastplate of Ribs cover only the chest. Leather straps hold them, and always have the same colour.
 - The Open Helmet and the Full Helmet have the same shape for everybody. They are drawn after the hair, so long hair can be seen below them.
 - Plate Leggings cover the thigh, the knee and the shin.
 - Shorts and Trousers are on the same Layer, so only one of them can be worn.
 - Every picture has a tint, except for small fittings, strings and arrows, which are `fixed` in `equipment.js`. Who can dye what is a rule of the game, and is not decided here.
 - There are six cloaks: Short Cloak, Long Cloak, Pointed Cloak, Bloodstained Cloak, Fur Cloak and Samurai Cloak. All except the Fur Cloak show the emblem of the Party. They hang behind the arms, so that they do not go through a shield. A robe never shows the emblem.
+- A Backpack is on the Layer of cloaks, but it has `covers_body: false`: it covers neither the thing at the waist nor what the hands hold, and makes no holes in them.
 - Some equipment has more than one picture, and each one has its own colour. These are its `extra_images`. The round shoulder plates of Full Plate are one of them, because they lie on the cloak. `shoulder_plates` says what a cloak does with them: they are below the Fur Cloak and the Samurai Cloak, and a robe hides them.
 - A thing at the waist hangs on the belt that is worn, or on a thin belt when there is none.
 - A decoration of headgear only `fits` some headgear, and is not drawn with any other. In the same way, a gem only `fits` the Staff with a Socket. It is chosen on its own and has its own tint.
@@ -126,6 +128,8 @@ Every one of the 8 Facings has its own list of steps, from back to front. There 
 | cloakOver | The part of the cloak or robe in front of a thing at the waist |
 | head | Mask, hair, horns of a mask, headgear, decoration |
 | mainHand, offHand | What the hand holds, gem |
+
+A robe goes around the arms, so it can also cover what the closer hand holds. `HELD_IN_ROBE` in `draw-order.js` says it for every kind of held item, Animation and Facing, and where needed for every frame. Some things in the Off hand have a `shape` in `equipment.js`, because a robe covers them in another way than a Censer: `upright` for what stands in the hand, and `wide` for what hangs but is as wide as the body. `SHAPE_IN_ROBE` only has the rows in which they differ.
 
 What the order cannot solve is solved with a hole in a picture. There are two kinds:
 

@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Belladine",
+  "title": "Demon Mage",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "fringe-waves",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "pentagram-staff",
+  "offHand": "chalice",
+  "worn": {
+    "torso-shirt": "slit-dress",
+    "head-headgear": "circlet",
+    "back-cloak": "high-vampire-count-robe",
+    "neck-necklace": "pentagram-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "forbidden-magic-book",
+    "legs-stockings": "sheer-stockings",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#3a3b42",
+    "offHand": "#3a3b42",
+    "torso-shirt": "#8e1216",
+    "head-headgear": "#3a3b42",
+    "back-cloak": "#8e1216",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#35323a",
+    "legs-stockings": "#16141a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "pentagram-staff-handle": "#35323a",
+    "circlet-extra": "#8e1216",
+    "necklace-cord": "#35323a",
+    "small-buckle": "#d0a040"
+  }
+}

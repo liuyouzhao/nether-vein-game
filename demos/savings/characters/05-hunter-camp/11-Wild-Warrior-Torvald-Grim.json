@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Torvald Grim",
+  "title": "Wild Warrior",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "ranger",
+  "beard": "full-beard",
+  "skin": "#e8b991",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "double-axe",
+  "offHand": "large-round-wooden-shield",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "studded-leather-armour",
+    "head-headgear": "round-helmet",
+    "head-decoration": "metal-horns",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "hide-boots"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "offHand": "#7a5a40",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "head-headgear": "#5b5e64",
+    "head-decoration": "#cbbf9f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "double-axe-handle": "#4f3c2d",
+    "large-round-wooden-shield-fittings": "#5b5e64",
+    "studded-leather-armour-studs": "#8b8e94"
+  }
+}

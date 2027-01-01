@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hilda Coalby",
+  "title": "Miner",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "miners-pickaxe",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "short-shirt",
+    "head-headgear": "headscarf",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "lantern",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "torso-shirt": "#b8a888",
+    "head-headgear": "#8a4a36",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#5b5e64",
+    "legs-shorts": "#77736c",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "miners-pickaxe-handle": "#4f3c2d"
+  }
+}

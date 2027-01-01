@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Brida Oakes",
+  "title": "Hunter",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "high-ponytail",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "short-bow",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "torso-plate": "leather-coat",
+    "neck-necklace": "wolf-tooth-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "shorts",
+    "feet-footwear": "ranger-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "offHand": "#7a5a40",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#7a5a40",
+    "neck-necklace": "#cbbf9f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "wolf-tooth-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

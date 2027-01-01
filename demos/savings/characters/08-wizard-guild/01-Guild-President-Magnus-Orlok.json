@@ -1,0 +1,50 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Magnus Orlok",
+  "title": "Guild President",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "elven",
+  "beard": "full-beard",
+  "skin": "#f3d9c4",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff-with-socket",
+  "offHand": "astrolabe",
+  "worn": {
+    "mainHand-gem": "crystal-gem",
+    "torso-plate": "head-wizard-coat",
+    "head-headgear": "pointed-hat",
+    "head-decoration": "head-wizard-pointed-hat-trim",
+    "back-cloak": "long-head-wizard-robe",
+    "neck-necklace": "gem-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "forbidden-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#d0a040",
+    "mainHand-gem": "#5d4272",
+    "offHand": "#d0a040",
+    "torso-plate": "#5d4272",
+    "head-headgear": "#5d4272",
+    "head-decoration": "#d0a040",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#5d4272",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#5d4272",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "staff-with-socket-handle": "#35323a",
+    "astrolabe-handle": "#35323a",
+    "gem-necklace-setting": "#d0a040",
+    "necklace-cord": "#d0a040",
+    "large-buckle": "#d0a040"
+  }
+}

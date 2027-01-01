@@ -111,7 +111,7 @@
     if (turn < 0.01) return way;
     return unit(add(way.map((v) => v * Math.cos(turn)), unit(add(UP, way, -c)), Math.sin(turn)));
   };
-  NV.upward = upward;
+  Object.assign(NV, { upward, sixSides: prism });
   for (const name in things) NV.REAL_ART[name] = hand(things[name], upward);
   // The bell hangs down like the lantern, so it never lies on the arm.
   const hanging = (palm, pose, m) => { const at = NV.hangsFromHand(m, "offHand", 9.2, 3.3); return unit(sub(at(0, 1, 0), at(0, 0, 0))); };

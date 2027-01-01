@@ -1,0 +1,37 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Selene Morrow",
+  "title": "Exiled Wizard",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "side-part-waves",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "ring-staff",
+  "offHand": "prism-crystal",
+  "worn": {
+    "torso-shirt": "slit-dress",
+    "neck-necklace": "crescent-necklace",
+    "waist-belt": "thin-belt",
+    "legs-stockings": "sheer-stockings",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "offHand": "#4f8fd0",
+    "torso-shirt": "#2c3c58",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#35323a",
+    "legs-stockings": "#16141a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "ring-staff-handle": "#4f3c2d",
+    "necklace-cord": "#35323a"
+  }
+}

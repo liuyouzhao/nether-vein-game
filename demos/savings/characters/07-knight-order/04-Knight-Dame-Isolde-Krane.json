@@ -1,0 +1,53 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dame Isolde Krane",
+  "title": "Knight",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "morning-star",
+  "offHand": "large-metal-shield",
+  "worn": {
+    "torso-plate": "plate-armour-front",
+    "torso-mail": "mail-shirt",
+    "head-headgear": "full-helmet",
+    "head-decoration": "metal-horns",
+    "back-cloak": "knight-order-robe",
+    "neck-necklace": "ring-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "pouch",
+    "legs-plate": "plate-leggings",
+    "legs-mail": "mail-leggings",
+    "gauntlets-gauntlets": "full-plate-gauntlets",
+    "feet-footwear": "knight-boots"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "offHand": "#c8cdd6",
+    "torso-plate": "#c8cdd6",
+    "torso-mail": "#c8cdd6",
+    "head-headgear": "#c8cdd6",
+    "head-decoration": "#d0a040",
+    "back-cloak": "#cdc6b6",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#35323a",
+    "legs-plate": "#c8cdd6",
+    "legs-mail": "#c8cdd6",
+    "gauntlets-gauntlets": "#c8cdd6",
+    "feet-footwear": "#c8cdd6"
+  },
+  "partTints": {
+    "morning-star-handle": "#35323a",
+    "large-metal-shield-fittings": "#d0a040",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Lothar Wenck",
+  "title": "Bishop",
+  "type": "male",
+  "build": "strong",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "side-whiskers",
+  "skin": "#e8b991",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "bishops-serpent-cross-staff",
+  "offHand": "censer",
+  "worn": {
+    "head-headgear": "bishop-crown",
+    "torso-plate": "bishop-coat",
+    "back-cloak": "bishop-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "ornate-magic-book",
+    "feet-footwear": "knight-boots",
+    "legs-shorts": "trousers"
+  },
+  "tints": {
+    "mainHand": "#d0a040",
+    "offHand": "#d0a040",
+    "head-headgear": "#d0a040",
+    "torso-plate": "#8e1216",
+    "back-cloak": "#fcfaf4",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#dcd8d0",
+    "waist-hanging": "#35323a",
+    "feet-footwear": "#dcd8d0",
+    "legs-shorts": "#dcd8d0"
+  },
+  "partTints": {
+    "bishops-serpent-cross-staff-handle": "#35323a",
+    "necklace-cord": "#fcfaf4",
+    "large-buckle": "#d0a040"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dame Renata Voll",
+  "title": "Arcane Knight",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "side-part-waves",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "rapier",
+  "offHand": "prism-crystal",
+  "worn": {
+    "torso-plate": "breastplate-skirt",
+    "torso-mail": "mail-shirt",
+    "legs-shorts": "shorts",
+    "head-headgear": "winged-circlet",
+    "neck-necklace": "gem-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "greaves",
+    "gauntlets-gauntlets": "half-plate-gauntlets",
+    "back-cloak": "knight-order-robe"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "offHand": "#5d4272",
+    "torso-plate": "#c8cdd6",
+    "torso-mail": "#c8cdd6",
+    "legs-shorts": "#35323a",
+    "head-headgear": "#d0a040",
+    "neck-necklace": "#5d4272",
+    "waist-belt": "#35323a",
+    "legs-stockings": "#35323a",
+    "feet-footwear": "#c8cdd6",
+    "gauntlets-gauntlets": "#c8cdd6",
+    "back-cloak": "#cdc6b6"
+  },
+  "partTints": {
+    "rapier-handle": "#35323a",
+    "winged-circlet-extra": "#c8cdd6",
+    "gem-necklace-setting": "#d0a040",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

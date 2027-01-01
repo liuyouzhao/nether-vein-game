@@ -1,0 +1,46 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sister Ottilie",
+  "title": "Nun",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "soft-waves",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "ring-staff",
+  "offHand": "handbell",
+  "worn": {
+    "torso-shirt": "corset-dress",
+    "head-headgear": "nun-veil",
+    "back-cloak": "bishop-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "ornate-magic-book",
+    "legs-stockings": "sheer-stockings",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#d0a040",
+    "offHand": "#d0a040",
+    "torso-shirt": "#fcfaf4",
+    "head-headgear": "#4a5f86",
+    "back-cloak": "#4a5f86",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#dcd8d0",
+    "waist-hanging": "#4a5f86",
+    "legs-stockings": "#dcd8d0",
+    "feet-footwear": "#dcd8d0"
+  },
+  "partTints": {
+    "ring-staff-handle": "#dcd8d0",
+    "handbell-handle": "#dcd8d0",
+    "nun-veil-cloth": "#fcfaf4",
+    "necklace-cord": "#e4e8ec",
+    "small-buckle": "#d0a040"
+  }
+}

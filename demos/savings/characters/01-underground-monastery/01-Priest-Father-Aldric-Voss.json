@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Father Aldric Voss",
+  "title": "Priest",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "full-beard",
+  "skin": "#d3a277",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "great-cross-staff",
+  "offHand": "mass-lamp",
+  "worn": {
+    "torso-plate": "priest-coat",
+    "back-cloak": "monastic-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "solemn-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "offHand": "#a08a58",
+    "torso-plate": "#67626f",
+    "back-cloak": "#66636e",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#25232a",
+    "mainHand": "#8b8e94"
+  },
+  "partTints": {
+    "cross-staff-handle": "#4f3c2d",
+    "necklace-cord": "#565459",
+    "small-buckle": "#8b8e94"
+  }
+}

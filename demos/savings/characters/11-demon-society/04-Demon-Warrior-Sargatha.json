@@ -1,0 +1,48 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sargatha",
+  "title": "Demon Warrior",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "hime-cut",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "executioners-crescent-axe",
+  "offHand": "none",
+  "worn": {
+    "torso-plate": "plate-armour-front",
+    "torso-mail": "mail-shirt",
+    "head-headgear": "skull-helmet",
+    "neck-necklace": "pentagram-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-plate": "plate-leggings",
+    "legs-mail": "mail-leggings",
+    "gauntlets-gauntlets": "full-plate-gauntlets",
+    "feet-footwear": "knight-boots",
+    "back-cloak": "knight-robe"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "torso-plate": "#3a3b42",
+    "torso-mail": "#3a3b42",
+    "head-headgear": "#cbbf9f",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#35323a",
+    "legs-plate": "#3a3b42",
+    "legs-mail": "#3a3b42",
+    "gauntlets-gauntlets": "#3a3b42",
+    "feet-footwear": "#3a3b42",
+    "back-cloak": "#8e1216"
+  },
+  "partTints": {
+    "executioners-crescent-axe-handle": "#35323a",
+    "skull-helmet-extra": "#8e1216",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#8e1216"
+  }
+}

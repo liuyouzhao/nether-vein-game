@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sister Cordelia",
+  "title": "Nun",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "long-hair",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "cross-staff",
+  "offHand": "chalice",
+  "worn": {
+    "torso-plate": "monastic-coat",
+    "head-headgear": "nun-veil",
+    "back-cloak": "monastic-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "holy-water",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#d0a040",
+    "offHand": "#d0a040",
+    "torso-plate": "#fcfaf4",
+    "head-headgear": "#fcfaf4",
+    "back-cloak": "#fcfaf4",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#fcfaf4",
+    "waist-hanging": "#fcfaf4",
+    "legs-stockings": "#dcd8d0",
+    "feet-footwear": "#dcd8d0"
+  },
+  "partTints": {
+    "cross-staff-handle": "#dcd8d0",
+    "nun-veil-cloth": "#d0a040",
+    "necklace-cord": "#e4e8ec",
+    "small-buckle": "#d0a040"
+  }
+}

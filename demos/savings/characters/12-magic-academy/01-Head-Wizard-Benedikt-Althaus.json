@@ -1,0 +1,50 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Benedikt Althaus",
+  "title": "Head Wizard",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "elven",
+  "beard": "full-beard",
+  "skin": "#f0c8a2",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff-with-socket",
+  "offHand": "astrolabe",
+  "worn": {
+    "mainHand-gem": "crystal-gem",
+    "torso-plate": "head-wizard-coat",
+    "head-headgear": "pointed-hat",
+    "head-decoration": "head-wizard-pointed-hat-trim",
+    "back-cloak": "long-head-wizard-robe",
+    "neck-necklace": "crystal-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "ornate-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#d0a040",
+    "mainHand-gem": "#4f8fd0",
+    "offHand": "#d0a040",
+    "torso-plate": "#dcd8d0",
+    "head-headgear": "#4a5f86",
+    "head-decoration": "#d0a040",
+    "back-cloak": "#4a5f86",
+    "neck-necklace": "#4f8fd0",
+    "waist-belt": "#4a5f86",
+    "waist-hanging": "#4a5f86",
+    "legs-shorts": "#4a5f86",
+    "feet-footwear": "#4a5f86"
+  },
+  "partTints": {
+    "staff-with-socket-handle": "#dcd8d0",
+    "astrolabe-handle": "#dcd8d0",
+    "crystal-necklace-setting": "#d0a040",
+    "necklace-cord": "#d0a040",
+    "large-buckle": "#d0a040"
+  }
+}

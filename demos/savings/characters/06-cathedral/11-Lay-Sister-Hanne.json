@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hanne",
+  "title": "Lay Sister",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "penitents-quarterstaff",
+  "offHand": "hammer",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "leather-coat",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#5b5e64",
+    "torso-shirt": "#a8a298",
+    "torso-plate": "#a8a298",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-stockings": "#a8a298",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {
+    "penitents-quarterstaff-handle": "#7a5a40",
+    "hammer-handle": "#7a5a40"
+  }
+}

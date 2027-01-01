@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Brother Lucan",
+  "title": "Battle Monk",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "ranger",
+  "beard": "stubble",
+  "skin": "#e8b991",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "clerical-iron-staff",
+  "offHand": "knight-sword",
+  "worn": {
+    "torso-plate": "monastic-coat",
+    "head-headgear": "monk-hood",
+    "back-cloak": "short-cloak",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "offHand": "#8b8e94",
+    "torso-plate": "#35323a",
+    "head-headgear": "#25232a",
+    "back-cloak": "#25232a",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "clerical-iron-staff-handle": "#4f3c2d",
+    "knight-sword-handle": "#4f3c2d",
+    "necklace-cord": "#35323a"
+  }
+}

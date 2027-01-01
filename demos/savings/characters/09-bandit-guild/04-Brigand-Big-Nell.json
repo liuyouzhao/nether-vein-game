@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Big Nell",
+  "title": "Brigand",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "closed-hook-axe",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "short-dress",
+    "torso-plate": "leather-coat",
+    "head-headgear": "headscarf",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "gourd-bottle",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#7a5a44",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "head-headgear": "#7a2a26",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-stockings": "#8a4a36",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "closed-hook-axe-handle": "#4f3c2d"
+  }
+}

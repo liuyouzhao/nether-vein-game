@@ -1,0 +1,51 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sir Ruprecht Stahl",
+  "title": "Arcane Knight",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "ranger",
+  "beard": "full-beard",
+  "skin": "#d3a277",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "flail",
+  "offHand": "astrolabe",
+  "worn": {
+    "torso-mail": "mail-shirt",
+    "torso-plate": "knight-coat",
+    "head-headgear": "greek-helmet",
+    "neck-necklace": "gem-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-mail": "mail-leggings",
+    "legs-plate": "knee-guards",
+    "gauntlets-gauntlets": "half-plate-gauntlets",
+    "feet-footwear": "knight-boots",
+    "back-cloak": "knight-order-robe"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "offHand": "#d0a040",
+    "torso-mail": "#c8cdd6",
+    "torso-plate": "#2c3c58",
+    "head-headgear": "#c8cdd6",
+    "neck-necklace": "#8e1216",
+    "waist-belt": "#35323a",
+    "legs-mail": "#c8cdd6",
+    "legs-plate": "#c8cdd6",
+    "gauntlets-gauntlets": "#c8cdd6",
+    "feet-footwear": "#c8cdd6",
+    "back-cloak": "#cdc6b6"
+  },
+  "partTints": {
+    "flail-handle": "#35323a",
+    "astrolabe-handle": "#35323a",
+    "greek-helmet-extra": "#8e1216",
+    "gem-necklace-setting": "#d0a040",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

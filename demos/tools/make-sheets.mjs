@@ -31,7 +31,8 @@
 // The trim of a dress is lighter than its cloth, which cannot be seen in a light colour, so it is also
 // a sheet of its own. The trim of robes and coats is only a lighter tone in the same sheet.
 //
-// Stockings are thin cloth. Their sheet is as dense as possible in relation to its edges, and the
+// The thin cloth of a held item, as a veil, already has its opacity in its sheet: see sheer in paper-doll/equipment.js.
+// Stockings are thin cloth, too. Their sheet is as dense as possible in relation to its edges, and the
 // opacity of the equipment makes it lighter when it is shown.
 //
 // ---- What is shared ----
@@ -71,7 +72,7 @@ import { deflateSync } from "node:zlib";
 
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), "..");
 const load = createRequire(import.meta.url);
-for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
+for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-school-items", "real-work-wear", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
 const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, FIXED, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate, waistInCloak, waistPlate } = globalThis.NV;
 
 // ---- What is made ----
@@ -263,7 +264,7 @@ function itemsOf({ type, build, pose }) {
   for (const art of LONG_PLATES.filter((art) => type === "female" || art !== "breastplate-front")) items[art] = plate(own, art);
   // Coats and the Samurai Armour are on the Layer of plate too, but no sleeve is ever in front of them. The Studded Leather
   // Armour has no sleeves, so those of a shirt are in front of it, as with a breastplate.
-  each(wornOn("torso", "plate").filter(({ id }) => id.endsWith("-coat") || ["samurai-armour", "studded-leather-armour"].includes(id)), (c, { images }) => images.forEach((art, i) => c.sheet(`torso/${own}-${c.art(art, "torso")}`, art, before(...BODY, ...images.slice(0, i)))));
+  each(wornOn("torso", "plate").filter(({ id }) => id.endsWith("-coat") || ["samurai-armour", "studded-leather-armour", "alchemists-apron"].includes(id)), (c, { images }) => images.forEach((art, i) => c.sheet(`torso/${own}-${c.art(art, "torso")}`, art, before(...BODY, ...images.slice(0, i)))));
   if (hasUpper) {
     for (const art of SHIRTS.filter(fitting)) items[art] = shirt(upper, art);
     for (const art of PLATES.filter(fitting)) items[art] = plate(upper, art);
@@ -405,18 +406,20 @@ function itemsOf({ type, build, pose }) {
           // In Walk Battle, the lower half of a bow reaches back between the legs.
           const behindLegs = pose === "walkBattle" && like === "bow", { legs } = c.figure, hips = (legs[1].hip[2] + legs[-1].hip[2]) / 2;
           if (behindLegs) c.part("bare-legs", c.whole.filter((s) => !s.limb && s.points.reduce((sum, p) => sum + p[2], 0) / s.points.length < hips));
-          const front = ({ depth, wide, facing, EMPTY }) => {
+          // Thin cloth does not hide the other pictures of the same item.
+          const thinOf = (art) => EQUIPMENT[item.id].extra_images?.find((image) => image.art === art)?.sheer, dense = (art) => [...names.filter((_, i) => !thinOf(item.images[i]) || item.images[i] === art), ...others];
+          const front = (art) => ({ depth, wide, facing, EMPTY }) => {
             // Seen from behind, this bow is held in front of the body, so everything else is drawn over it.
             if (behindLegs && FACINGS[facing] === "north") return () => false;
-            const under = depth(...BODY), close = wide(BODY, 1.2), beside = wide(BODY, heldRoom(facing, c.stance)), all = depth(...names, ...others);
+            const under = depth(...BODY), close = wide(BODY, 1.2), beside = wide(BODY, heldRoom(facing, c.stance)), all = depth(...dense(art));
             // From this side only its lower half is behind the body: the legs are drawn over it.
             const leg = behindLegs && FACINGS[facing] === "north-east" ? wide(["bare-legs"], 1.2) : null;
             return (d, at) => (!leg || leg[at] === EMPTY) && d >= all[at] && d >= (under[at] === EMPTY ? beside[at] : close[at]);
           };
           item.images.forEach((art, i) => {
             const look = `${upper}-${slot}-${art}/${pose}`;
-            c.sheet(`held/${upper}-${slot}-${art}`, names[i], front);
-            c.sheet(`held-back/${upper}-${slot}-${art}`, names[i], ({ depth }) => ((all) => (d, at) => d >= all[at])(depth(...names, ...others)), { without: ["held/" + look, "body"] });
+            c.sheet(`held/${upper}-${slot}-${art}`, names[i], front(art), { thin: thinOf(art) });
+            c.sheet(`held-back/${upper}-${slot}-${art}`, names[i], ({ depth }) => ((all) => (d, at) => d >= all[at])(depth(...dense(art))), { without: ["held/" + look, "body"], thin: thinOf(art) });
           });
         };
       }
@@ -547,9 +550,10 @@ function make(job, out) {
         const all = { ...tools, wide, facing }, inside = c.sheets.some(({ without }) => without) ? tools.inside(tools.depth(...BODY), 0.9) : null;
         return c.sheets.map(({ shown, without = [], ...sheet }) => ({ ...sheet, shown: shown(all), without: without.map((other) => (other === "body" ? inside : other)) }));
       });
-      for (const { name, lifted, sheer } of c.sheets) {
+      for (const { name, lifted, sheer, thin } of c.sheets) {
         const { pictures: looks } = found[name];
         if (sheer && looks.length) paint.sheer(looks[0], scale, SHEER, DENSEST);
+        if (thin && looks.length) paint.sheer(looks[0], scale, thin);
         (pictures[name] ??= [])[row * count + frame] = looks.length ? trimmed(lifted ? liftedFrom(looks) : looks[0]) : NOTHING;
       }
     });

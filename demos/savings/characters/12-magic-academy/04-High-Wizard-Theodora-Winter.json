@@ -1,0 +1,51 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Theodora Winter",
+  "title": "High Wizard",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff-with-socket",
+  "offHand": "prism-crystal",
+  "worn": {
+    "mainHand-gem": "crystal-gem",
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "pointed-hat",
+    "head-decoration": "high-wizard-pointed-hat-trim",
+    "back-cloak": "long-high-wizard-robe",
+    "neck-necklace": "crystal-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "solemn-magic-book",
+    "legs-stockings": "long-socks",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#e4e8ec",
+    "mainHand-gem": "#a8c8dc",
+    "offHand": "#a8c8dc",
+    "torso-plate": "#a8c8dc",
+    "head-headgear": "#dcd8d0",
+    "head-decoration": "#e4e8ec",
+    "back-cloak": "#dcd8d0",
+    "neck-necklace": "#a8c8dc",
+    "waist-belt": "#dcd8d0",
+    "waist-hanging": "#4a5f86",
+    "legs-stockings": "#dcd8d0",
+    "legs-shorts": "#dcd8d0",
+    "feet-footwear": "#dcd8d0"
+  },
+  "partTints": {
+    "staff-with-socket-handle": "#dcd8d0",
+    "crystal-necklace-setting": "#e4e8ec",
+    "necklace-cord": "#e4e8ec",
+    "small-buckle": "#e4e8ec"
+  }
+}

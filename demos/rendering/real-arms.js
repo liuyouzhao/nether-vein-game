@@ -30,10 +30,11 @@
   }
 
   // Everything that a weapon needs to draw itself: at(x, y, z) is along it, to the knuckles, and out of the palm.
-  function tools(m, s, tint, down, lies = false) {
+  // twist turns the thing around its own axis.
+  function tools(m, s, tint, down, lies = false, twist = 0) {
     const { grip, way: up, along, palm } = m.palms[s], color = rgb(tint), way = typeof down === "function" ? down(m.palms[s], m.pose, m) : down ? downward(m.palms[s], m.pose) : up;
     const to = Math.abs(dot(along, way)) > 0.999 ? palm : along, edge = lies ? lying(m, s, way, unit(add(to, way, -dot(to, way)))) : unit(add(to, way, -dot(to, way))), flat = cross(way, edge), side = dot(flat, palm) < 0 ? -1 : 1;
-    const at = (x, y = 0, z = 0) => add(add(add(grip, way, x), edge, y), flat, z * side);
+    const C = Math.cos(twist), S = Math.sin(twist), at = (x, y = 0, z = 0) => add(add(add(grip, way, x), edge, y * C - z * S), flat, (z * C + y * S) * side);
     // Worn metal: bright at an edge, dark in a hollow place, with old stains.
     const metal = (x, y, { bright = 0, dark = 0 } = {}) => {
       const stain = step(0.5, 0.95, 0.65 * cloud(x * 0.8 + 7, y * 0.9) + 0.4 * cloud(x * 2.3, y * 2.1));

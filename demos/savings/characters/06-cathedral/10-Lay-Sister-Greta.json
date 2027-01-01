@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Greta",
+  "title": "Lay Sister",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "bound-twig-cross",
+  "worn": {
+    "torso-shirt": "corset-dress",
+    "head-headgear": "headscarf",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#b8a888",
+    "offHand": "#7a5a40",
+    "torso-shirt": "#b8a888",
+    "head-headgear": "#a8a298",
+    "neck-necklace": "#94713f",
+    "waist-belt": "#7a5a40",
+    "legs-stockings": "#b8a888",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {
+    "bound-twig-cross-rope": "#b8a888",
+    "necklace-cord": "#7a5a40"
+  }
+}

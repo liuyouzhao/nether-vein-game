@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Emil Stroh",
+  "title": "Apprentice",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "wooden-wand",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "apprentice-coat",
+    "head-headgear": "round-hat",
+    "head-decoration": "apprentice-round-hat-trim",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "simple-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#7a5a40",
+    "head-headgear": "#7a5a40",
+    "head-decoration": "#b8a888",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#77736c",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

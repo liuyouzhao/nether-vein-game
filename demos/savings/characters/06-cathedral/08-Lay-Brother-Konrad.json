@@ -1,0 +1,38 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Konrad",
+  "title": "Lay Brother",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "medium-hair",
+  "beard": "stubble",
+  "skin": "#c98f67",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "penitents-quarterstaff",
+  "offHand": "iron-shod-cudgel",
+  "worn": {
+    "torso-shirt": "shirt",
+    "waist-belt": "thin-belt",
+    "neck-necklace": "cross-necklace",
+    "legs-shorts": "trousers",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#5b5e64",
+    "torso-shirt": "#b8a888",
+    "waist-belt": "#7a5a40",
+    "neck-necklace": "#94713f",
+    "legs-shorts": "#77736c",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {
+    "penitents-quarterstaff-handle": "#b8a888",
+    "iron-shod-cudgel-handle": "#7a5a40",
+    "necklace-cord": "#7a5a40"
+  }
+}

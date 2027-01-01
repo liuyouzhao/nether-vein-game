@@ -1,0 +1,47 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dame Ursula Brandt",
+  "title": "Knight",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "high-ponytail",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "swordbreaker",
+  "offHand": "none",
+  "worn": {
+    "torso-plate": "breastplate-skirt",
+    "torso-mail": "mail-shirt",
+    "head-decoration": "metal-wings",
+    "head-headgear": "open-helmet",
+    "back-cloak": "knight-order-robe",
+    "neck-necklace": "sword-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "legs-shorts": "shorts",
+    "feet-footwear": "greaves",
+    "gauntlets-gauntlets": "full-plate-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#c8cdd6",
+    "torso-plate": "#c8cdd6",
+    "torso-mail": "#c8cdd6",
+    "head-decoration": "#c8cdd6",
+    "head-headgear": "#c8cdd6",
+    "back-cloak": "#cdc6b6",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#35323a",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#c8cdd6",
+    "gauntlets-gauntlets": "#c8cdd6"
+  },
+  "partTints": {
+    "swordbreaker-handle": "#35323a",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

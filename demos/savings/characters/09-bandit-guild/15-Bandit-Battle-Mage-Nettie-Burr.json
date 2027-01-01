@@ -1,0 +1,40 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Nettie Burr",
+  "title": "Bandit Battle Mage",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "wolf-cut",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "dagger",
+  "worn": {
+    "torso-shirt": "strapped-bodysuit",
+    "neck-necklace": "skull-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "potions",
+    "legs-shorts": "shorts",
+    "feet-footwear": "hide-boots"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#7a5a44",
+    "torso-shirt": "#4f3c2d",
+    "neck-necklace": "#cbbf9f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#5f6e42",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "dagger-handle": "#4f3c2d",
+    "necklace-cord": "#35323a",
+    "potions-second": "#c8501c"
+  }
+}

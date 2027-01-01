@@ -1,0 +1,35 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Rika Sly",
+  "title": "Bandit Archer",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "high-ponytail",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "short-bow",
+  "worn": {
+    "torso-shirt": "battle-dress",
+    "face-mask": "cloth-mask",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "shorts",
+    "feet-footwear": "ranger-boots"
+  },
+  "tints": {
+    "offHand": "#7a5a40",
+    "torso-shirt": "#7a2a26",
+    "face-mask": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

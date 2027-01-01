@@ -1,0 +1,42 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Gisela Thorn",
+  "title": "Cave Explorer",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "miners-pickaxe",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "studded-leather-armour",
+    "head-headgear": "leather-helmet",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "lantern",
+    "legs-shorts": "trousers",
+    "feet-footwear": "hide-boots",
+    "back-cloak": "short-cloak"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#7a5a40",
+    "head-headgear": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#8b8e94",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#7a5a40",
+    "back-cloak": "#4f3c2d"
+  },
+  "partTints": {
+    "miners-pickaxe-handle": "#4f3c2d",
+    "studded-leather-armour-studs": "#5b5e64"
+  }
+}

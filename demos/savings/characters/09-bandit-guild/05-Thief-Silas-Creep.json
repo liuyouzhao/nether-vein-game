@@ -1,0 +1,40 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Silas Creep",
+  "title": "Thief",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "dagger",
+  "offHand": "dagger",
+  "worn": {
+    "torso-plate": "nightwalker-coat",
+    "head-headgear": "wanderer-hood",
+    "face-mask": "cloth-mask",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "offHand": "#5b5e64",
+    "torso-plate": "#35323a",
+    "head-headgear": "#35323a",
+    "face-mask": "#35323a",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "dagger-handle": "#4f3c2d"
+  }
+}

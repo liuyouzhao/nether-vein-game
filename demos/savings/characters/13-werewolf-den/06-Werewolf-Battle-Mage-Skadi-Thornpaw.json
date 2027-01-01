@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Skadi Thornpaw",
+  "title": "Werewolf Battle Mage",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-2",
+  "hairstyle": "side-part-waves",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#7d3b22",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "double-axe",
+  "worn": {
+    "torso-shirt": "battle-dress",
+    "back-cloak": "fur-cloak",
+    "neck-necklace": "leaf-necklace",
+    "waist-belt": "wide-belt",
+    "legs-shorts": "shorts",
+    "feet-footwear": "hide-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#4f3c2d",
+    "back-cloak": "#4f3c2d",
+    "neck-necklace": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#7a5a40",
+    "gauntlets-gauntlets": "#7a5a40"
+  },
+  "partTints": {
+    "double-axe-handle": "#7a5a40",
+    "necklace-cord": "#35323a"
+  }
+}

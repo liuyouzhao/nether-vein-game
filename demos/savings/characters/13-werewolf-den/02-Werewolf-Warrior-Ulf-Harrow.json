@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ulf Harrow",
+  "title": "Werewolf Warrior",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "ranger",
+  "beard": "stubble",
+  "skin": "#e8b991",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "short-claws",
+  "offHand": "short-claws",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "torso-plate": "left-chest-plate",
+    "back-cloak": "fur-cloak",
+    "neck-necklace": "wolf-tooth-necklace",
+    "waist-belt": "wide-belt",
+    "waist-hanging": "gourd-bottle",
+    "legs-shorts": "trousers",
+    "feet-footwear": "hide-boots"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#5b5e64",
+    "back-cloak": "#77736c",
+    "neck-necklace": "#cbbf9f",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#77736c",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "wolf-tooth-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

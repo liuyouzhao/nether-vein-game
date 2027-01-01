@@ -138,7 +138,7 @@
   // ---- Bow ----
   // high is half its length, and back how far its ends turn to the front again. A metal bow is flat, with a thick middle.
   // The limbs and everything else are two pictures. The first bow is only one picture.
-  const BOWS = { bow: { high: 27.5, depth: 4.6, parts: true }, "short-bow": { high: 19, depth: 4.4, back: 3.4, parts: true }, "metal-short-bow": { high: 18.5, depth: 5, back: 4.4, parts: true, metal: true }, "metal-long-bow": { high: 27, depth: 5.4, back: 3.6, parts: true, metal: true } };
+  const BOWS = { bow: { high: 27.5, depth: 4.6, parts: true }, "short-bow": { high: 19, depth: 4.4, back: 3.4, parts: true }, "metal-short-bow": { high: 18.5, depth: 5, back: 4.4, parts: true, metal: true }, "metal-long-bow": { high: 27, depth: 5.4, back: 3.6, parts: true, metal: true }, "demon-hunters-bow": { high: 28.5, depth: 6, back: 5.4, parts: true, silver: true } };
   // How far a bow turns around the hand, seen from above, so that its lower half is beside the hip.
   const BOW_OUT = { male: 0.314, female: 0.454 };
   function bow(m, s, { high: BOW, depth, back: turnedBack = 0, parts = false, metal = false } = BOWS.bow, part = null, tint = null) {
@@ -164,6 +164,16 @@
       }, 90, 14, belly);
       return;
     }
+    // Blades of silver on the outer side of both limbs, like the feathers of a wing, and a point at each end.
+    if (part === "silver") {
+      const color = rgb(tint), look = (t, a) => ({ color: mix(mix(color, [0, 0, 0], 0.05 + 0.22 * cloud(t * 12, a * 2)), [1, 1, 1], 0.3 * step(0.7, 1, Math.abs(Math.cos(a)))), shine: 1.1 }), out = (p, x, far) => add(add(p, belly, -far), way, x);
+      for (const e of [1, -1]) {
+        for (const [from, long, far] of [[0.13, 11, 3.2], [0.22, 10, 3.7], [0.31, 8.6, 3.7], [0.4, 6.6, 3.2]]) tube(m, (t) => { const q = Math.min(1, Math.max(0, t)), p = limb(e * from), to = limb(e * (from + long / high)); return add(out(add(p, sub(to, p), q), 0, 0), belly, -0.5 - far * Math.sin(q * 1.9) * 0.62 * q ** 0.5); }, (t) => [0.95 * Math.sin(Math.PI * Math.min(0.98, 0.3 + 0.68 * t)) + 0.04, 0.26], look, 34, 12, belly);
+        tube(m, (t) => add(limb(e * (0.93 + 0.07 * t)), way, e * 3.6 * Math.max(0, t) ** 1.5), (t) => [0.3 * (1 - t) + 0.04, 0.78 * (1 - t) ** 0.8 + 0.04], look, 24, 12, belly);
+        for (const x of [0.115, 0.5, 0.72]) tube(m, (t) => limb(e * (x + 0.022 * t)), () => [0.74, 0.9], look, 6, 14, belly);
+      }
+      return;
+    }
     if (!parts) tube(m, (t) => limb(t * 2 - 1), (t) => {
       const x = Math.abs(t * 2 - 1);
       return [0.62 - 0.36 * x, 0.72 - 0.42 * x];
@@ -187,8 +197,8 @@
   Object.assign(NV.REAL_ART, {
     arrow: held(arrow),
   });
-  for (const name in BOWS) if (BOWS[name].parts) for (const part of ["limbs", "string"])
-    NV.REAL_ART[part === "limbs" ? name : `${name}-string`] = (m, tint, slot) => {
+  for (const name in BOWS) if (BOWS[name].parts) for (const part of ["limbs", "string", ...(BOWS[name].silver ? ["silver"] : [])])
+    NV.REAL_ART[part === "limbs" ? name : `${name}-${part}`] = (m, tint, slot) => {
       m.fine = true;
       bow(m, slot === "offHand" ? -1 : 1, BOWS[name], part, tint);
       m.fine = false;

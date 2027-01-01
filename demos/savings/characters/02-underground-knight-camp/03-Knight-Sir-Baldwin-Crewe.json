@@ -1,0 +1,53 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sir Baldwin Crewe",
+  "title": "Knight",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "none",
+  "beard": "side-whiskers",
+  "skin": "#f0c8a2",
+  "hair": "#8b8783",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "knight-sword",
+  "offHand": "wall-shield",
+  "worn": {
+    "torso-plate": "plate-armour",
+    "torso-mail": "mail-shirt",
+    "torso-shirt": "shirt",
+    "head-headgear": "knight-helmet",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "large-cross",
+    "legs-plate": "plate-leggings",
+    "legs-mail": "mail-leggings",
+    "gauntlets-gauntlets": "full-plate-gauntlets",
+    "feet-footwear": "knight-boots",
+    "back-cloak": "knight-robe"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#5b5e64",
+    "torso-plate": "#8b8e94",
+    "torso-mail": "#5b5e64",
+    "torso-shirt": "#77736c",
+    "head-headgear": "#8b8e94",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#5b5e64",
+    "legs-plate": "#8b8e94",
+    "legs-mail": "#5b5e64",
+    "gauntlets-gauntlets": "#8b8e94",
+    "feet-footwear": "#5b5e64",
+    "back-cloak": "#2c3c58"
+  },
+  "partTints": {
+    "knight-sword-handle": "#4f3c2d",
+    "wall-shield-fittings": "#8b8e94",
+    "necklace-cord": "#35323a",
+    "small-buckle": "#8b8e94"
+  }
+}

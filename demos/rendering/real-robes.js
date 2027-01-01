@@ -237,6 +237,19 @@
       const cross = (x, y) => { const q = y - 21, a = Math.abs(x), b = Math.abs(q), up = a < 1.5 + 0.09 * b && q > -12 && q < 19, over = b < 1.5 + 0.09 * a && a < 10.5; return up || over ? 0.95 * step(0.2, 0.42, NV.realGarments.cloud(x * 0.7 + 4, y * 0.55)) : 0; };
       drape(m, rgb(tint), "calf", { tear: 1.2, trim: (x, y, low, side) => Math.max(0.75 * line(side, 1.2, 0.75), 0.75 * line(low, 1.4, 0.75), cross(x, y)) });
     },
+    // The order above the ground: fine white cloth and broad borders outside, and a dark lining. On the back, an open eye in the
+    // middle of a sun looks at everybody.
+    "knight-order": () => (m, tint) => {
+      const c = rgb(tint), lining = c.map((v, i) => v * [0.34, 0.2, 0.2][i]), edge = (d, along) => Math.max(0.95 * line(d, 0.6, 0.55), 0.95 * line(d, 3.9, 0.42), d > 0.9 && d < 3.6 ? 0.75 * line(Math.abs(every(along, 3.4)) * 0.9 + 1.2, d, 0.26) : 0);
+      const sun = (place, y) => {
+        // The cloth lies in folds there, so everything gets narrower.
+        const x = place * 0.5, q = (y - 24) * 0.84, d = Math.hypot(x, q), a = Math.atan2(q, x), ray = d > 4.9 && d < 9.4 ? step(0.16, 0.08, Math.abs(every(a, TAU / 12)) * (d / (9.6 - d + 0.6))) : 0, lid = 1.75 * (1 - (x / 3.5) ** 2), eye = Math.abs(x) < 3.6 ? line(Math.abs(q), lid, 0.34) : 0;
+        return Math.max(line(d, 4.3, 0.42), ray * (Math.abs(every(a + TAU / 24, TAU / 6)) < TAU / 24 || d < 7.4 ? 1 : 0), eye, step(1.05, 0.85, d)) * (0.75 + 0.25 * step(0.2, 0.42, NV.realGarments.cloud(x * 0.7 + 4, y * 0.55)));
+      };
+      drape(m, c, "calf", { tear: 0.9, lining, trim: (x, y, low, side) => (side < 4.2 ? edge(side, y) : Math.max(edge(low - 0.2, x), 0.95 * sun(x, y))) });
+      // A short piece over the shoulders with pointed ends.
+      drape(m, mix(c, BLACK, 0.1), "calf", { to: 0.29, off: 0.5, tear: 0.35, seed: 4, lining, cut: (x) => (3.2 * 2 * Math.abs(every(x, 8.6))) / 8.6, trim: (x, y, low, side) => Math.max(0.85 * line(low, 0.55, 0.42), 0.6 * line(low, 1.9, 0.16), 0.85 * line(side, 0.55, 0.42)) });
+    },
     // Its lower edge has the shape of wings.
     vampire: () => (m, tint) => {
       const wing = (x) => 5.5 * (1 - Math.abs(every(x, 12.4) / 6.2) ** 2.4);

@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Freydis Howl",
+  "title": "Werewolf Warrior",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "wolf-cut",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "long-claws",
+  "offHand": "long-claws",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "back-cloak": "fur-cloak",
+    "neck-necklace": "wolf-tooth-necklace",
+    "waist-belt": "wide-belt",
+    "legs-shorts": "shorts",
+    "feet-footwear": "hide-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#7a5a40",
+    "back-cloak": "#7a5a40",
+    "neck-necklace": "#cbbf9f",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#7a5a40",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "wolf-tooth-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

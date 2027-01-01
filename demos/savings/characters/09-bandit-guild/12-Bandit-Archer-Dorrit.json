@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dorrit",
+  "title": "Bandit Archer",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "bow",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "leather-coat",
+    "head-headgear": "wanderer-hood",
+    "back-cloak": "short-cloak",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "offHand": "#4f3c2d",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#7a5a40",
+    "head-headgear": "#7a5a40",
+    "back-cloak": "#7a5a40",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

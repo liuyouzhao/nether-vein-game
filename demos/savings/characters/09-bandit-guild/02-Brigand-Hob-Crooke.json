@@ -1,0 +1,40 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hob Crooke",
+  "title": "Brigand",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "medium-hair",
+  "beard": "stubble",
+  "skin": "#e8b991",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "iron-shod-cudgel",
+  "offHand": "hammer",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "torso-plate": "studded-leather-armour",
+    "head-headgear": "round-helmet",
+    "waist-belt": "thin-belt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "mainHand": "#7a5a44",
+    "offHand": "#7a5a44",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "head-headgear": "#7a5a44",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#77736c",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "iron-shod-cudgel-handle": "#4f3c2d",
+    "hammer-handle": "#7a5a40",
+    "studded-leather-armour-studs": "#7a5a44"
+  }
+}

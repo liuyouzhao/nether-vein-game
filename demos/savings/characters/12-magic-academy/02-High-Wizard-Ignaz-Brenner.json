@@ -1,0 +1,49 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ignaz Brenner",
+  "title": "High Wizard",
+  "type": "male",
+  "build": "strong",
+  "face": "face-1",
+  "hairstyle": "medium-hair",
+  "beard": "full-beard",
+  "skin": "#c98f67",
+  "hair": "#b5572f",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff-with-socket",
+  "offHand": "prism-crystal",
+  "worn": {
+    "mainHand-gem": "orb-gem",
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "pointed-hat",
+    "head-decoration": "high-wizard-pointed-hat-trim",
+    "back-cloak": "short-high-wizard-robe",
+    "neck-necklace": "gem-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "ornate-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#94713f",
+    "mainHand-gem": "#c8501c",
+    "offHand": "#c8501c",
+    "torso-plate": "#8a4a36",
+    "head-headgear": "#8a4a36",
+    "head-decoration": "#94713f",
+    "back-cloak": "#7a2a26",
+    "neck-necklace": "#c8501c",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#8a4a36",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "staff-with-socket-handle": "#4f3c2d",
+    "gem-necklace-setting": "#94713f",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#94713f"
+  }
+}

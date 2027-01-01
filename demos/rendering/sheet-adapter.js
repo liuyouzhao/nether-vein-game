@@ -25,7 +25,10 @@
   // The belt that a thing at the waist hangs on when no belt is worn.
   const HANGS_ON = { art: "thin-belt", tint: "#3a291c" };
   // Plate that sleeves can be in front of. Coats and the Samurai Armour cover them.
-  const BREASTPLATES = ["breastplate", "breastplate-front", "breastplate-skirt", "curved-breastplate", "chest-plate", "left-chest-plate", "rib-breastplate", "studded-leather-armour"];
+  const BREASTPLATES = ["breastplate", "breastplate-front", "breastplate-skirt", "curved-breastplate", "chest-plate", "left-chest-plate", "rib-breastplate", "studded-leather-armour", "alchemists-apron"];
+
+  // Something on the back that covers the body: a cloak or a robe, but not a backpack.
+  const covers = ({ slot, art }) => slot === "back" && EQUIPMENT[art]?.covers_body !== false;
 
   // The sheets of a figure from back to front: [{ name, tint, light, art, opacity, step }].
   // light says in which colour a sheet with a tint was painted: skin, hair, underwear or light.
@@ -37,7 +40,7 @@
     const skin = layer("body")[0]?.tint, [hair] = of("head", "hair"), [headgear] = of("head", "headgear"), decorations = of("head", "decoration"), [cloak] = layer("back"), [belt] = of("waist", "belt"), [thing] = of("waist", "hanging");
     // What the draw order has to know about this frame, and about the cloak and the hands.
     const held = Object.fromEntries(["mainHand", "offHand"].flatMap((slot) => layer(slot).filter(({ art }) => EQUIPMENT[art]).slice(0, 1).map(({ art }) => [slot, heldLike(art, slot)])));
-    const stance = { ...NV.SHEETS.animations[type][pose][frame].stance, animation: pose, frame, robe: Boolean(cloak?.art.endsWith("-robe")), held };
+    const stance = { ...NV.SHEETS.animations[type][pose][frame].stance, animation: pose, frame, robe: Boolean(cloak?.art.endsWith("-robe")), held, shape: EQUIPMENT[layer("offHand")[0]?.art]?.shape };
     const plates = of("torso", "plate"), shirts = layer("torso").filter((l) => !plates.includes(l)), hidden = hiddenParts(layers.map((l) => l.art), hair?.art);
     // All pictures of an item, each with its tint.
     const images = (item) => (item ? [{ ...item, art: EQUIPMENT[item.art].art ?? item.art }, ...(item.extra_images ?? [])] : []);
@@ -124,7 +127,7 @@
       mainHand: () => hold("held", "mainHand"),
       offHand: () => hold("held", "offHand"),
     };
-    for (step of drawOrder(facing, { ...stance, cloak: Boolean(cloak) })) steps[step]();
+    for (step of drawOrder(facing, { ...stance, cloak: Boolean(cloak && covers(cloak)) })) steps[step]();
     return list.filter(({ name }) => sheetOf(name));
   }
 
@@ -169,7 +172,7 @@
   }
   // The steps of a figure that need a hole, and how it is made.
   function holesOf({ facing, frame, animation, bodyType, layers }) {
-    if (!layers.some((l) => l.slot === "back")) return {};
+    if (!layers.some(covers)) return {};
     const { stance } = NV.SHEETS.animations[bodyType][animation][frame], held = heldHoleBehindCloak(facing, stance) && { mainHand: heldHole, offHand: heldHole };
     return { ...held, ...(waistInCloak(facing, stance) && { waist: waistHole }) };
   }
@@ -179,15 +182,27 @@
   // their files again. The one that was not wanted for the longest time goes first.
   const MAX_SHEETS = 160, loaded = new Map();
   const fileOf = (name) => NV.SHEETS_FOLDER + size + "/" + name + ".png?" + sheetOf(name).version;
-  async function load(file) {
+  // A file that could not be loaded is tried again after each of these times, in milliseconds.
+  const WAITS = [200, 800];
+  async function load(file, tries = 0) {
     const image = new Image();
     image.src = file;
-    await image.decode();
+    try {
+      await image.decode();
+    } catch (error) {
+      if (tries === WAITS.length) throw error;
+      await new Promise((done) => setTimeout(done, WAITS[tries]));
+      return load(file, tries + 1);
+    }
     return createImageBitmap(image);
   }
   function want(name) {
     const file = fileOf(name), sheet = loaded.get(file) ?? { bitmap: null };
-    sheet.ready ??= load(file).then((bitmap) => (sheet.bitmap = bitmap));
+    // A sheet that failed is loaded again when it is wanted the next time.
+    sheet.ready ??= load(file).then((bitmap) => (sheet.bitmap = bitmap)).catch((error) => {
+      sheet.ready = null;
+      throw error;
+    });
     loaded.delete(file);
     loaded.set(file, sheet);
     if (loaded.size > MAX_SHEETS) {

@@ -44,7 +44,35 @@
   const links = (k, at, a, b, size) => { const n = Math.max(2, Math.round((b - a) / (size * 1.5))); for (let i = 0; i < n; i++) { const v = a + ((b - a) * (i + 0.5)) / n; k.m.surface(16, 8, (t, q) => { const o = t * TAU, r = size * 0.26, p = Math.sin(o) * (size * 0.6 + Math.cos(q) * r), y = v + Math.cos(o) * (size + Math.cos(q) * r), z = Math.sin(q) * r; return { at: i % 2 ? at(p, y, z) : at(z, y, p), ...k.metal(o, i, { bright: 0.4 }) }; }); } };
 
   // ---- Weapons for one hand ----
+  // Claws stand on the knuckles, and the hand holds a bar behind them. list has [x, how far it leans along the hand, length] of each.
+  const claws = (list, { broad = 0.62, bend = 1.5 } = {}) => (k) => {
+    for (const [x0, lean, long] of list) k.m.surface(46, 16, (t, a) => {
+      // Broad from its back to its edge, and bent to the palm like the claw of an animal.
+      const c = Math.cos(a), w = (1 - t ** 1.7) * ends(t, 30, 9) + 0.02, e = Math.sign(c) * Math.abs(c) ** 0.8;
+      return { at: k.at(x0 + lean * t + Math.sin(a) * 0.36 * w, 1.9 + long * t, -0.75 + 0.9 * step(0, 0.25, t) * 0 + bend * t * t + e * broad * w), ...k.metal(t * long, c * 2 + x0, { bright: step(0.6, 0.95, c), dark: 0.55 * line(c, -0.25, 0.2) * step(0.9, 0.7, t) }) };
+    });
+    // A plate over the back of the hand, and a bar over the knuckles.
+    k.m.surface(20, 28, (t, a) => { const c = Math.cos(a), y = -2.6 + 5.2 * t, h = (1.75 + 0.55 * t) * ends(t, 12); return { at: k.at(Math.sign(c) * Math.abs(c) ** 0.7 * h, y, -1.75 + 0.25 * c * c + Math.sin(a) * 0.24), ...k.metal(y, c * 2, { bright: 0.5 * step(0.85, 1, Math.abs(c)), dark: Math.max(0.5 * line(Math.abs(c), 0.62, 0.1), line(Math.hypot(c * 2.3 - Math.sign(c) * 1.45, y + 1.5), 0, 0.3)) }) }; });
+    k.across(0, 1.55, 2.55, () => [2.75, 1.15], k.metal, { rings: 8, power: 0.5, sharp: 8 });
+  };
+  // The bar in the fist, and a strap behind it.
+  const clawGrip = (k) => { k.bar(-2.7, 2.7, (x) => 0.45 + 0.03 * Math.sin(x * 7), k.wrap, { rings: 24 }); k.across(0, -1.9, -1.2, () => [1.7, 1.25], k.wrap, { rings: 6, power: 0.7, sharp: 8 }); };
   const ARMS = {
+    "long-claws": { handle: clawGrip, metal: claws([[-2.1, -1.3, 13], [-0.75, -0.45, 15.5], [0.75, 0.45, 15.5], [2.1, 1.3, 13]]) },
+    "short-claws": { handle: clawGrip, metal: claws([[-2.1, -1.7, 6.2], [-0.75, -0.6, 7.4], [0.75, 0.6, 7.4], [2.1, 1.7, 6.2]], { broad: 0.85, bend: 2.3 }) },
+    // One long spike on the fist, between two bars.
+    "fist-spike": { handle: clawGrip, metal: (k) => {
+      claws([])(k);
+      k.m.surface(60, 20, (t, a) => { const c = Math.cos(a), w = t < 0.1 ? 1.35 : 1.35 * (1 - ((t - 0.1) / 0.9) ** 1.25), e = ends(t, 30, 12); return { at: k.at(pow(c, 0.8) * (w + 0.03) * e, 2 + 16.5 * t, -0.2 + Math.sin(a) * 0.62 * (0.25 + 0.75 * w / 1.35) * e), ...k.metal(t * 16, c * 2, { bright: step(0.6, 0.95, Math.abs(c)), dark: 0.6 * line(c, 0, 0.13) * step(0.85, 0.6, t) }) }; });
+      for (const s of [1, -1]) k.wire(through([[2.5 * s, -2.4, -1.2], [2.9 * s, 0.4, -0.5], [2.3 * s, 2.3, -0.2]]), () => 0.36, k.metal, { rings: 24, sides: 9 });
+    } },
+    // A light sword for duels: a narrow blade that is only broad at its foot, two shells, and a thin bow over the knuckles.
+    "duelling-sword": { handle: grip(-3.4, 2.1, "wrap", 0.38), metal: (k) => {
+      k.blade(straight(2.5, 30.5), (t) => (0.34 + 0.34 * step(0.34, 0.2, t)) * Math.max(0, 1 - Math.max(0, (t - 0.8) / 0.2) ** 1.4) + 0.004, (t) => (0.34 + 0.34 * step(0.34, 0.2, t)) * Math.max(0, 1 - Math.max(0, (t - 0.8) / 0.2) ** 1.4) + 0.004, { thick: 0.32, till: 0.3, rings: 90 });
+      k.m.surface(18, 48, (t, a) => { const r = 2.15 * Math.sin((t * Math.PI) / 2) * (0.78 + 0.22 * Math.abs(Math.cos(a))) * (t === 1 ? 0.9 : 1); return { at: k.at(2.75 - 0.75 * t * t + (t === 1 ? 0.25 : 0), Math.cos(a) * r, Math.sin(a) * r * 0.82), ...k.metal(r * 2, a * 2, { bright: 0.6 * step(0.85, 0.95, t), dark: 0.4 * line(t, 0.72, 0.07) + 0.25 * step(0.6, 1, Math.cos(a * 10)) * bump(t, 0.5, 0.2) }) }; });
+      k.wire(through([[2.1, 1.1, 0], [0.9, 2.5, 0], [-1.6, 2.6, 0], [-3.6, 1.3, 0], [-4, 0.3, 0]]), (t) => 0.24 + 0.1 * bump(t, 0.5, 0.06), k.metal, { rings: 50, sides: 9 });
+      k.wire(through([[2.1, -0.6, 0], [1.9, -1.9, 0], [1.3, -2.4, 0]]), (t) => 0.26 + 0.14 * bump(t, 0.9, 0.1), k.metal, { rings: 16, sides: 9 }); k.ball(-4.2, 0.72, 1.15); k.ball(-5.1, 0.26);
+    } },
     "flame-bladed-sword": { handle: grip(-3.8, 2.6, "wrap", 0.48), metal: (k) => {
       const wave = (t) => 1.35 * Math.sin(t * 4 * TAU) * step(0.08, 0.22, t) * (1 - 0.35 * t) * step(1, 0.8, t);
       k.blade((t) => [2.8 + 33.5 * t, wave(t)], pointed(2.05, 0.4, 0.9, 1.3), pointed(2.05, 0.4, 0.9, 1.3), { till: 0.84, rings: 190, broad: 0.12, thick: 0.5 });

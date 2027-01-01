@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Vesna Quick",
+  "title": "Thief",
+  "type": "female",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "pixie-cut",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "dagger",
+  "offHand": "spike",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "nightwalker-coat",
+    "face-mask": "cloth-mask",
+    "back-cloak": "nightwalker-robe",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#5b5e64",
+    "torso-shirt": "#77736c",
+    "torso-plate": "#4f3c2d",
+    "face-mask": "#7a2a26",
+    "back-cloak": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "dagger-handle": "#4f3c2d",
+    "spike-handle": "#4f3c2d"
+  }
+}

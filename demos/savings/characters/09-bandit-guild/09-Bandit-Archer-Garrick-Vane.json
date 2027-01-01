@@ -1,0 +1,35 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Garrick Vane",
+  "title": "Bandit Archer",
+  "type": "male",
+  "build": "slim",
+  "face": "face-2",
+  "hairstyle": "wild-hair",
+  "beard": "stubble",
+  "skin": "#c98f67",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "short-bow",
+  "worn": {
+    "torso-shirt": "shirt",
+    "head-headgear": "leather-helmet",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "quiver",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots"
+  },
+  "tints": {
+    "offHand": "#4f3c2d",
+    "torso-shirt": "#8a4a36",
+    "head-headgear": "#4f3c2d",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#7a5a40"
+  },
+  "partTints": {}
+}

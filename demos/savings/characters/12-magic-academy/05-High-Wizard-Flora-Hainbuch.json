@@ -1,0 +1,47 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Flora Hainbuch",
+  "title": "High Wizard",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "soft-waves",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "stoppered-spell-jar",
+  "worn": {
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "round-hat",
+    "head-decoration": "high-wizard-round-hat-trim",
+    "back-cloak": "short-high-wizard-robe",
+    "neck-necklace": "leaf-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "potions",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#5f6e42",
+    "torso-plate": "#5f6e42",
+    "head-headgear": "#5f6e42",
+    "head-decoration": "#94713f",
+    "back-cloak": "#3b4a2f",
+    "neck-necklace": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#5f6e42",
+    "legs-stockings": "#b8a888",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "stoppered-spell-jar-fittings": "#94713f",
+    "necklace-cord": "#7a5a40",
+    "small-buckle": "#94713f",
+    "potions-second": "#4f8fd0"
+  }
+}

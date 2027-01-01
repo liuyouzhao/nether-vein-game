@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Severin Gaudt",
+  "title": "Archbishop",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "none",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "archbishops-crown-staff",
+  "offHand": "reliquary-box",
+  "worn": {
+    "head-headgear": "bishop-mitre",
+    "torso-plate": "bishop-coat",
+    "back-cloak": "bishop-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "ornate-magic-book",
+    "feet-footwear": "knight-boots",
+    "legs-shorts": "trousers"
+  },
+  "tints": {
+    "mainHand": "#d0a040",
+    "offHand": "#5a3a30",
+    "head-headgear": "#fcfaf4",
+    "torso-plate": "#d8bc78",
+    "back-cloak": "#e8dcc0",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#fcfaf4",
+    "waist-hanging": "#8e1216",
+    "feet-footwear": "#fcfaf4",
+    "legs-shorts": "#fcfaf4"
+  },
+  "partTints": {
+    "archbishops-crown-staff-handle": "#e4e8ec",
+    "necklace-cord": "#d0a040",
+    "large-buckle": "#d0a040"
+  }
+}

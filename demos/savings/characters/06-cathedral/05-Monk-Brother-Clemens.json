@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Brother Clemens",
+  "title": "Monk",
+  "type": "male",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "short-hair",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "clerical-iron-staff",
+  "offHand": "mace",
+  "worn": {
+    "torso-plate": "priest-coat",
+    "back-cloak": "monastic-robe",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "ornate-magic-book",
+    "feet-footwear": "knight-boots",
+    "legs-shorts": "trousers"
+  },
+  "tints": {
+    "mainHand": "#e4e8ec",
+    "offHand": "#e4e8ec",
+    "torso-plate": "#dcd8d0",
+    "back-cloak": "#4a5f86",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#dcd8d0",
+    "waist-hanging": "#4a5f86",
+    "feet-footwear": "#a8a298",
+    "legs-shorts": "#dcd8d0"
+  },
+  "partTints": {
+    "clerical-iron-staff-handle": "#dcd8d0",
+    "mace-handle": "#dcd8d0",
+    "necklace-cord": "#dcd8d0",
+    "small-buckle": "#d0a040"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Dame Oda Wren",
+  "title": "Knight of Miracles",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "half-up",
+  "beard": "none",
+  "skin": "#c98f67",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "knight-sword",
+  "offHand": "censer",
+  "worn": {
+    "torso-plate": "breastplate-skirt",
+    "torso-mail": "mail-shirt",
+    "torso-shirt": "shirt",
+    "legs-shorts": "shorts",
+    "neck-necklace": "cross-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "solemn-magic-book",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "greaves",
+    "gauntlets-gauntlets": "half-plate-gauntlets",
+    "back-cloak": "pointed-cloak"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#5b5e64",
+    "torso-plate": "#8b8e94",
+    "torso-mail": "#8b8e94",
+    "torso-shirt": "#a8a298",
+    "legs-shorts": "#35323a",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-stockings": "#dcd8d0",
+    "feet-footwear": "#8b8e94",
+    "gauntlets-gauntlets": "#8b8e94",
+    "back-cloak": "#dcd8d0"
+  },
+  "partTints": {
+    "knight-sword-handle": "#4f3c2d",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#8b8e94"
+  }
+}

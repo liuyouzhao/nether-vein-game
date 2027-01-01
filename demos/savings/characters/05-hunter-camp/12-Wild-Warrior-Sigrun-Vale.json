@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Sigrun Vale",
+  "title": "Wild Warrior",
+  "type": "female",
+  "build": "athletic",
+  "face": "face-1",
+  "hairstyle": "wolf-cut",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#c9a05c",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "axe",
+  "offHand": "axe",
+  "worn": {
+    "torso-shirt": "cropped-shirt",
+    "torso-plate": "chest-plate",
+    "back-cloak": "fur-cloak",
+    "neck-necklace": "wolf-tooth-necklace",
+    "waist-belt": "wide-belt",
+    "legs-shorts": "shorts",
+    "feet-footwear": "hide-boots",
+    "gauntlets-gauntlets": "half-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#7a5a40",
+    "torso-plate": "#5b5e64",
+    "back-cloak": "#77736c",
+    "neck-necklace": "#cbbf9f",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#7a5a40",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "axe-handle": "#7a5a40",
+    "wolf-tooth-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

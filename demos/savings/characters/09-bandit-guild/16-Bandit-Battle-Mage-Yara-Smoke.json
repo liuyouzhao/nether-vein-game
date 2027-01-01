@@ -1,0 +1,39 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Yara Smoke",
+  "title": "Bandit Battle Mage",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-1",
+  "hairstyle": "soft-waves",
+  "beard": "none",
+  "skin": "#96603f",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "sword",
+  "worn": {
+    "torso-shirt": "slit-dress",
+    "head-headgear": "headscarf",
+    "neck-necklace": "ring-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "feet-footwear": "sandals"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#7a5a44",
+    "torso-shirt": "#8a4a36",
+    "head-headgear": "#5d4272",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "sword-handle": "#4f3c2d",
+    "necklace-cord": "#4f3c2d"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Azhmodai Crane",
+  "title": "Demon Mage",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "elven",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "pentagram-staff",
+  "offHand": "overflowing-chalice",
+  "worn": {
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "goat-skull-helmet",
+    "back-cloak": "long-head-wizard-robe",
+    "neck-necklace": "pentagram-necklace",
+    "waist-belt": "wide-belt-with-buckle",
+    "waist-hanging": "forbidden-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#3a3b42",
+    "offHand": "#3a3b42",
+    "torso-plate": "#8e1216",
+    "head-headgear": "#3a3b42",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#d0a040",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#8e1216",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "pentagram-staff-handle": "#8e1216",
+    "goat-skull-helmet-extra": "#8e1216",
+    "necklace-cord": "#35323a",
+    "large-buckle": "#d0a040"
+  }
+}

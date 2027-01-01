@@ -1,0 +1,32 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Peter Hale",
+  "title": "Commoner",
+  "type": "male",
+  "build": "standard",
+  "face": "face-2",
+  "hairstyle": "short-hair",
+  "beard": "stubble",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "none",
+  "worn": {
+    "torso-shirt": "shirt",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "pouch",
+    "legs-shorts": "trousers",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "torso-shirt": "#b8a888",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#7a5a40",
+    "legs-shorts": "#7a5a40",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {}
+}

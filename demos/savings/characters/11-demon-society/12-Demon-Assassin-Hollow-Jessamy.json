@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Hollow Jessamy",
+  "title": "Demon Assassin",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "bob",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "ritual-dagger",
+  "offHand": "fractured-phase-blade",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "nightwalker-coat",
+    "head-headgear": "wanderer-hood",
+    "back-cloak": "pointed-cloak",
+    "neck-necklace": "bat-necklace",
+    "waist-belt": "thin-belt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#5b5e64",
+    "offHand": "#77736c",
+    "torso-shirt": "#35323a",
+    "torso-plate": "#8e1216",
+    "head-headgear": "#35323a",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#5b5e64",
+    "waist-belt": "#35323a",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "ritual-dagger-handle": "#35323a",
+    "fractured-phase-blade-handle": "#8e1216",
+    "necklace-cord": "#35323a"
+  }
+}

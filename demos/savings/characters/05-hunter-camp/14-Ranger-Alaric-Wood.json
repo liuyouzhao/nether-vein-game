@@ -1,0 +1,45 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Alaric Wood",
+  "title": "Ranger",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "elven",
+  "beard": "none",
+  "skin": "#f0c8a2",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "ranger-sword",
+  "offHand": "dagger",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "ranger-coat",
+    "back-cloak": "ranger-robe",
+    "neck-necklace": "eagle-necklace",
+    "waist-belt": "thin-belt-with-buckle",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots",
+    "gauntlets-gauntlets": "full-leather-gauntlets"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#8b8e94",
+    "torso-shirt": "#a8a298",
+    "torso-plate": "#5f6e42",
+    "back-cloak": "#3b4a2f",
+    "neck-necklace": "#8b8e94",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d",
+    "gauntlets-gauntlets": "#4f3c2d"
+  },
+  "partTints": {
+    "ranger-sword-handle": "#4f3c2d",
+    "dagger-handle": "#4f3c2d",
+    "necklace-cord": "#35323a",
+    "small-buckle": "#8b8e94"
+  }
+}

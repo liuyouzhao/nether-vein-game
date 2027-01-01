@@ -1,0 +1,43 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Mathilde Kern",
+  "title": "Wizard",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "low-ponytail",
+  "beard": "none",
+  "skin": "#d3a277",
+  "hair": "#3b271d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff",
+  "offHand": "handbell",
+  "worn": {
+    "torso-plate": "wizard-coat",
+    "head-headgear": "round-hat",
+    "head-decoration": "wizard-round-hat-trim",
+    "back-cloak": "long-wizard-robe",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "simple-magic-book",
+    "legs-stockings": "long-socks",
+    "feet-footwear": "shoes"
+  },
+  "tints": {
+    "mainHand": "#4f3c2d",
+    "offHand": "#94713f",
+    "torso-plate": "#8a4a36",
+    "head-headgear": "#8a4a36",
+    "head-decoration": "#94713f",
+    "back-cloak": "#8a4a36",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#8a4a36",
+    "legs-stockings": "#b8a888",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "handbell-handle": "#4f3c2d",
+    "small-buckle": "#94713f"
+  }
+}

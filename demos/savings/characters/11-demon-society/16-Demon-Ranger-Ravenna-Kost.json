@@ -1,0 +1,40 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Ravenna Kost",
+  "title": "Demon Ranger",
+  "type": "female",
+  "build": "attractive",
+  "face": "face-2",
+  "hairstyle": "twin-tails",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#1f1b1d",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "none",
+  "offHand": "metal-long-bow",
+  "worn": {
+    "torso-shirt": "slit-dress",
+    "neck-necklace": "bat-necklace",
+    "back-cloak": "vampire-robe",
+    "waist-belt": "thin-belt-with-buckle",
+    "waist-hanging": "quiver",
+    "legs-stockings": "sheer-stockings",
+    "feet-footwear": "knight-boots"
+  },
+  "tints": {
+    "offHand": "#8e1216",
+    "torso-shirt": "#35323a",
+    "neck-necklace": "#5b5e64",
+    "back-cloak": "#8e1216",
+    "waist-belt": "#8e1216",
+    "waist-hanging": "#35323a",
+    "legs-stockings": "#8e1216",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "necklace-cord": "#35323a",
+    "small-buckle": "#5b5e64"
+  }
+}

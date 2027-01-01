@@ -1,0 +1,41 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Corvin Ashdown",
+  "title": "Exiled Wizard",
+  "type": "male",
+  "build": "slim",
+  "face": "face-1",
+  "hairstyle": "elven",
+  "beard": "full-beard",
+  "skin": "#f0c8a2",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "twisted-root-staff",
+  "offHand": "chain-crystal",
+  "worn": {
+    "torso-plate": "leather-coat",
+    "back-cloak": "cloak",
+    "neck-necklace": "crystal-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "solemn-magic-book",
+    "legs-shorts": "trousers",
+    "feet-footwear": "short-boots"
+  },
+  "tints": {
+    "mainHand": "#7a5a40",
+    "offHand": "#9db4dc",
+    "torso-plate": "#35323a",
+    "back-cloak": "#2c3c58",
+    "neck-necklace": "#4a5f86",
+    "waist-belt": "#4f3c2d",
+    "waist-hanging": "#4f3c2d",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "crystal-necklace-setting": "#5b5e64",
+    "necklace-cord": "#35323a"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Wynne Aster",
+  "title": "Ranger",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "side-part-waves",
+  "beard": "none",
+  "skin": "#e8b991",
+  "hair": "#5b3a26",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "ranger-sword",
+  "offHand": "small-round-metal-shield",
+  "worn": {
+    "torso-shirt": "shirt",
+    "torso-plate": "ranger-coat",
+    "head-headgear": "wanderer-hood",
+    "back-cloak": "ranger-robe",
+    "neck-necklace": "leaf-necklace",
+    "waist-belt": "thin-belt",
+    "legs-shorts": "trousers",
+    "feet-footwear": "ranger-boots"
+  },
+  "tints": {
+    "mainHand": "#8b8e94",
+    "offHand": "#5b5e64",
+    "torso-shirt": "#b8a888",
+    "torso-plate": "#4f3c2d",
+    "head-headgear": "#5f6e42",
+    "back-cloak": "#5f6e42",
+    "neck-necklace": "#5f6e42",
+    "waist-belt": "#4f3c2d",
+    "legs-shorts": "#4f3c2d",
+    "feet-footwear": "#4f3c2d"
+  },
+  "partTints": {
+    "ranger-sword-handle": "#4f3c2d",
+    "small-round-metal-shield-fittings": "#8b8e94",
+    "necklace-cord": "#35323a"
+  }
+}

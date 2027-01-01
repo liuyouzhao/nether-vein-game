@@ -1,0 +1,48 @@
+{
+  "file": "nether-vein-paper-doll",
+  "version": 1,
+  "name": "Lenore Grave",
+  "title": "Necromancer",
+  "type": "female",
+  "build": "standard",
+  "face": "face-1",
+  "hairstyle": "long-hair",
+  "beard": "none",
+  "skin": "#f3d9c4",
+  "hair": "#d9d5cf",
+  "underwear": "#2e2b31",
+  "emblem": "none",
+  "mainHand": "staff-with-socket",
+  "offHand": "reliquary-finger-cage",
+  "worn": {
+    "mainHand-gem": "skull-gem",
+    "torso-plate": "high-wizard-coat",
+    "head-headgear": "pointed-hat",
+    "back-cloak": "shroud-robe",
+    "neck-necklace": "pentagram-necklace",
+    "waist-belt": "thin-belt",
+    "waist-hanging": "urn",
+    "legs-stockings": "long-socks",
+    "legs-shorts": "trousers",
+    "feet-footwear": "wizard-boots"
+  },
+  "tints": {
+    "mainHand": "#3a3b42",
+    "mainHand-gem": "#cbbf9f",
+    "offHand": "#3a3b42",
+    "torso-plate": "#35323a",
+    "head-headgear": "#35323a",
+    "back-cloak": "#35323a",
+    "neck-necklace": "#e4e8ec",
+    "waist-belt": "#35323a",
+    "waist-hanging": "#77736c",
+    "legs-stockings": "#35323a",
+    "legs-shorts": "#35323a",
+    "feet-footwear": "#35323a"
+  },
+  "partTints": {
+    "staff-with-socket-handle": "#35323a",
+    "reliquary-finger-cage-finger": "#a08468",
+    "necklace-cord": "#35323a"
+  }
+}
