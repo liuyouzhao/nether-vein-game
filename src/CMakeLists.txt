@@ -30,9 +30,30 @@ add_library(nv_figure STATIC
   rendering-layer/equipment.cpp
   rendering-layer/paper-doll.cpp
   rendering-layer/test-characters.cpp
-  rendering-layer/render-system.cpp
   rendering-layer/greybox/poses.cpp)
 target_link_libraries(nv_figure PUBLIC nv_combat)
+
+# The Paper Doll with finished sheets, up to the finished picture of a figure. It needs no window either.
+add_library(nv_paper_doll STATIC
+  rendering-layer/paper-doll/json.cpp
+  rendering-layer/paper-doll/tint.cpp
+  rendering-layer/paper-doll/animations.cpp
+  rendering-layer/paper-doll/equipment.cpp
+  rendering-layer/paper-doll/hidden-parts.cpp
+  rendering-layer/paper-doll/draw-order.cpp
+  rendering-layer/paper-doll/choices.cpp
+  rendering-layer/paper-doll/figure.cpp
+  rendering-layer/paper-doll/paper-doll.cpp
+  rendering-layer/paper-doll/character.cpp
+  rendering-layer/paper-doll/character-editor.cpp
+  rendering-layer/paper-doll/sheet-index.cpp
+  rendering-layer/paper-doll/sheet-list.cpp
+  rendering-layer/paper-doll/picture.cpp
+  rendering-layer/paper-doll/holes.cpp
+  rendering-layer/paper-doll/sheet-store.cpp
+  rendering-layer/paper-doll/figure-assembler.cpp)
+find_package(Threads REQUIRED)
+target_link_libraries(nv_paper_doll PUBLIC nv_combat Threads::Threads)
 
 add_library(nv_render STATIC
   game-loop/input.cpp
@@ -44,9 +65,10 @@ add_library(nv_render STATIC
   rendering-layer/greybox/art.cpp
   rendering-layer/greybox/figure-pictures.cpp
   rendering-layer/greybox/greybox-adapter.cpp
+  rendering-layer/paper-doll/sheet-adapter.cpp
   rendering-layer/ui.cpp
   rendering-layer/vfx.cpp)
-target_link_libraries(nv_render PUBLIC nv_figure raylib)
+target_link_libraries(nv_render PUBLIC nv_figure nv_paper_doll raylib)
 
 add_library(nv_demo STATIC demos/demo-window.cpp)
 target_link_libraries(nv_demo PUBLIC nv_render)
@@ -56,6 +78,15 @@ foreach(demo dfs-dungeon-generator spatial-hash line-of-sight
   add_executable(${demo} demos/${demo}/main.cpp)
   target_link_libraries(${demo} PRIVATE nv_demo)
 endforeach()
+
+add_executable(paper-doll-viewer
+  demos/paper-doll-viewer/main.cpp
+  demos/paper-doll-viewer/picker.cpp
+  demos/paper-doll-viewer/character-panel.cpp
+  demos/paper-doll-viewer/stage.cpp
+  demos/paper-doll-viewer/viewer.cpp)
+target_link_libraries(paper-doll-viewer PRIVATE nv_render)
+target_compile_definitions(paper-doll-viewer PRIVATE NV_PROJECT_DIR="${PROJECT_SOURCE_DIR}")
 
 # The simulation is separate from the window, so the tests can run it.
 add_library(nv_vault STATIC

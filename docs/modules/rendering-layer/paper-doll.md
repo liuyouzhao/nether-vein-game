@@ -6,7 +6,7 @@ Source: [rendering-system](../../rendering-system.md) §1, §7 and §8
 
 HTML: `demos/paper-doll/`, test page `demos/paper-doll-viewer.html`
 
-C++: `paper-doll`, `equipment` and `animations` in `src/rendering-layer/`, test program `paper-doll`
+C++: `src/rendering-layer/paper-doll/`, test program `paper-doll-viewer`. The older Greybox version is `paper-doll`, `equipment` and `animations` in `src/rendering-layer/`, test program `paper-doll`
 
 The Paper Doll decides which Layers of a character are visible, in which order they are drawn, and which Animation, Facing and frame they show. It never draws anything itself. The result is a figure for the [Render System](render-system.md).
 
@@ -202,9 +202,36 @@ All times of all frames are in `demos/paper-doll/animations.js`.
 
 `demos/dusk-vault.html` still shows the Greybox figure with the first Animations. They are in `demos/rendering/greybox-animations.js`.
 
+## C++ version
+
+The C++ version shows the same characters, from the same sheets and the same files, as the HTML version.
+
+- **The rules are data.** `demos/paper-doll/` stays the source of all rules: equipment, Animations, draw order, hidden parts and the choices of the viewer. `demos/tools/export-paper-doll.mjs` writes them to `data/paper-doll/` as JSON, and C++ reads these files. New equipment needs no C++ code.
+- **The art is not painted in C++.** It uses the finished sheets and `demos/sheets/index.bin`, a small list of all sheets that `make-sheets.mjs` writes.
+
+| Part | Files in `src/rendering-layer/paper-doll/` |
+| --- | --- |
+| Rules | `animations`, `equipment`, `draw-order`, `hidden-parts`, `choices`, together in `rules` |
+| A character: its file, and what can be worn together | `character`, `character-editor` |
+| From a character to a figure | `paper-doll`, `figure` |
+| From a figure to a list of sheets in their draw order | `sheet-list`, `sheet-index` |
+| From sheets to one picture | `sheet-store`, `picture`, `holes`, `figure-assembler` |
+| From a picture to the screen | `sheet-adapter`, see [Render System](render-system.md) |
+
+Only `sheet-adapter` uses raylib. All other parts work without a window, and the tests use them like this.
+
+After a change of the rules or the sheets:
+
+1. `node demos/tools/export-paper-doll.mjs` writes the rules for C++.
+2. `node tests/golden/paper-doll-sheets.mjs` writes what the HTML version answers: lists of sheets, timing and weapons.
+3. `node tests/golden/paper-doll-pictures.mjs` makes reference pictures with the HTML version and Chrome, in about a minute.
+4. The tests `paper-doll-rules`, `paper-doll-sheets` and `paper-doll-pictures` compare C++ with them. The last one compares every pixel. A colour can differ by 4 of 255, because a browser rounds in another way. Without the sheets or the pictures, a test is skipped.
+
+`paper-doll-viewer [file] [animation]` opens a saved character. With `NV_SCREENSHOT=<file.png>` it saves a picture of its window and ends.
+
 ## Who uses it
 
-The player character and the followers, in the world and in UI portraits. Enemies do not use it. `enemy-figure` draws them.
+In the game, the older Greybox version: the player character and the followers, in the world and in UI portraits. Enemies do not use it. `enemy-figure` draws them.
 
 The equipment in `test-characters` is hard-coded and only changes how a character looks. The Paper Doll Test panel in the demo is temporary. It shows or hides each Layer.
 

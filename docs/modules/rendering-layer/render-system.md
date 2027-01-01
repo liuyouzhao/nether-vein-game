@@ -4,7 +4,7 @@ Module: Rendering Layer (Raylib)
 
 HTML: `demos/rendering/`
 
-C++: `render-system` and `greybox/` in `src/rendering-layer/`
+C++: `render-system`, `greybox/` and `paper-doll/sheet-adapter` in `src/rendering-layer/`
 
 The render system separates what is drawn from how it looks. Art can be replaced without changes to the game or to the [Paper Doll](paper-doll.md).
 
@@ -50,8 +50,21 @@ Drawing all Layers of every character in every frame is slow. The adapter draws 
 
 The Paper Doll and the render system do not know about these textures.
 
+## Sheet adapter
+
+It draws figures from the finished [sheets](paper-doll.md#sheets). HTML: `sheet-adapter`.
+
+- It takes the picture of every sheet of a figure, gives it its tint, and puts all of them on each other in their draw order.
+- It draws a soft shadow on the ground. The shadow follows a body that falls.
+
+In C++:
+
+- The pictures of one figure are put together once and kept as one texture. A change of equipment needs no extra step. The textures use 256 MB at most, and the loaded sheets 768 MB.
+- Sheets are loaded in the background. A figure is not shown until all its sheets are loaded. `prepare` loads them before they are needed.
+- The render system is the same code for both kinds of figures. An adapter says which kind it draws.
+
 ## Now and later
 
 Only the player character and the followers use the render system now. Map tiles, props, enemies and effects are still drawn directly.
 
-An adapter for real art does not exist yet. The Asset specification is not defined.
+The game still uses the Greybox adapter. Only the two Paper Doll viewers use the Sheet adapter. The Asset specification is not defined.

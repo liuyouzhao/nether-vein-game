@@ -38,6 +38,8 @@ class Ui {
  public:
   explicit Ui(Canvas& canvas) : canvas_(canvas) {}
   void beginFrame();  // Call once per frame, before the widgets.
+  // While it is not active, widgets are drawn but do not react. This is for everything below an open window.
+  void setActive(bool active) { active_ = active; }
 
   bool button(const Rect& r, const std::string& label, bool selected = false);
   // True when the value changed. The label and value are drawn above the bar.
@@ -63,7 +65,7 @@ class Ui {
  private:
   Canvas& canvas_;
   Vec2 mouse_;
-  bool pressed_ = false, down_ = false;
+  bool pressed_ = false, down_ = false, active_ = true;
   double wheel_ = 0;
   std::string activeSlider_;
 };

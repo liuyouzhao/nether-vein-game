@@ -1,0 +1,244 @@
+{
+  "standing": {
+    "steps": [
+      ["behind","waist","body","torso","belt","necklace","cloak","head","offHand","mainHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","mainHand","offHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","mainHand","offHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","mainHand","offHand"],
+      ["behind","necklace","body","torso","belt","waist","cloak","head","mainHand","offHand"],
+      ["behind","waist","necklace","body","torso","belt","cloak","head","offHand","mainHand"],
+      ["behind","waist","necklace","body","torso","belt","cloak","head","offHand","mainHand"],
+      ["behind","waist","body","torso","belt","necklace","cloak","head","offHand","mainHand"]
+    ],
+    "behind": [
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["cloak","headgear","hair"]
+    ],
+    "onlyHairBehind": [0,1,2],
+    "hiddenByCloak": [5,6],
+    "waistInCloak": [1,2,3,4],
+    "heldHoleBehindCloak": [0,1,2,3,4,5,6,7]
+  },
+  "onItsBack": {
+    "steps": [
+      ["behind","waist","body","torso","belt","necklace","cloak","head","offHand","mainHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","offHand","mainHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","mainHand","offHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","mainHand","offHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","mainHand","offHand"],
+      ["behind","body","torso","belt","waist","necklace","cloak","head","mainHand","offHand"],
+      ["behind","waist","body","torso","belt","necklace","cloak","head","offHand","mainHand"],
+      ["behind","waist","body","torso","belt","necklace","cloak","head","offHand","mainHand"]
+    ],
+    "behind": [
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"],
+      ["cloak","headgear","hair"]
+    ],
+    "onlyHairBehind": [0,1,2],
+    "hiddenByCloak": [],
+    "waistInCloak": [],
+    "heldHoleBehindCloak": [0,1,2,3,4,5,6,7]
+  },
+  "onItsFront": {
+    "steps": [
+      ["behind","waist","necklace","body","torso","belt","cloak","head","offHand","mainHand"],
+      ["behind","waist","necklace","body","torso","belt","cloak","head","offHand","mainHand"],
+      ["behind","necklace","body","torso","belt","waist","cloak","head","mainHand","offHand"],
+      ["behind","necklace","body","torso","belt","waist","cloak","head","mainHand","offHand"],
+      ["behind","necklace","body","torso","belt","waist","cloak","head","mainHand","offHand"],
+      ["behind","waist","necklace","body","torso","belt","cloak","head","mainHand","offHand"],
+      ["behind","waist","necklace","body","torso","belt","cloak","head","offHand","mainHand"],
+      ["behind","waist","necklace","body","torso","belt","cloak","head","offHand","mainHand"]
+    ],
+    "behind": [
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"],
+      ["headgear","hair","cloak"]
+    ],
+    "onlyHairBehind": [],
+    "hiddenByCloak": [0,1,5,6,7],
+    "waistInCloak": [],
+    "heldHoleBehindCloak": [0,1,2,3,4,5,6,7]
+  },
+  "heldBelowCloak": {"mainHand":[3,4,5],"offHand":[5,6,7]},
+  "heldBeforeWaist": {"mainHand":[1],"offHand":[1,2,3,4]},
+  "heldBackBeforeWaist": {
+    "death": {"south-east":"-h------"},
+    "dodge": {"south-east":"-hh---h-","west":"---hhh--","north-west":"---hh---","east":"-hh---hh"},
+    "falldown": {"south-east":"h-------","north-west":"------h-","north":"------h-"},
+    "getUp": {"south-east":"------hh"},
+    "idlePeace": {"north-west":"all"},
+    "kicking": {"south-east":"-hhhhhh-","east":"h-----hh"},
+    "magicShoot": {"south-east":"------------hh--"},
+    "mainHandAttack": {"south-east":"--hhhhhhhh--------------","south":"-----------hh---------hh","east":"------hh----------------"},
+    "run": {"south-east":"hhhhhhhh--------","north-west":"all","north":"---------hhhhhhh","north-east":"h--------h----hh","east":"hh-------------h"},
+    "walkPeace": {"north-west":"-hhhhhhhh-------","north":"---h------------"}
+  },
+  "heldInAnimation": {
+    "mainHand": {
+      "death": {"south-west":"abbbbbbb","north-east":"bbbbbbaa"},
+      "dodge": {"north-east":"below"},
+      "dodgeTwoHanded": {"north-east":"below"},
+      "doubleHandParry": {"north-east":"below"},
+      "falldown": {"south-west":"below","north":"bbbaaaaa","north-east":"bbbaaaaa"},
+      "getUp": {"south-west":"bbbbaaaa","north-east":"below"},
+      "hurt": {"north-east":"below"},
+      "hurtTwoHanded": {"north-east":"below"},
+      "idleBattle": {"north-east":"below"},
+      "idleBattleTwoHanded": {"north-east":"below"},
+      "kicking": {"north-east":"below"},
+      "magicShoot": {"south-west":"aaaaaaaaaabbbbba","north-east":"bbbbbbbbbbaaaabb","east":"baaaaaaaabbbbbbb"},
+      "mainHandAttack": {"south-west":"aaaaaaaaaaaaaabbbbbbbbba","north-east":"bbbbbaaaaaaabbbbaaaabbbb","east":"aaaaaaaaaaaabbbbbbbbaaaa"},
+      "offHandAttack": {"north-east":"below"},
+      "offHandParry": {"north-east":"below"},
+      "shieldBlock": {"north-east":"below"},
+      "twoHandedAttack": {"north-east":"baaaaaaaaaaaaaabbbbbbbbb"},
+      "walkBattle": {"north-east":"below"},
+      "walkBattleTwoHanded": {"north-east":"below"}
+    },
+    "offHand": {
+      "death": {"south-east":"aaabbbaa","north":"bbbbbbaa","east":"abbbbbbb"},
+      "dodge": {"east":"aaaabaaa"},
+      "falldown": {"north":"bbbaaaaa"},
+      "getUp": {"north-west":"abbbbbbb"},
+      "hurt": {"north-west":"below","east":"above"},
+      "idleBattle": {"north-west":"below","east":"above"},
+      "kicking": {"north-west":"below","east":"aabbbbaa"},
+      "magicShoot": {"north-west":"below","east":"aaaaaaaaaabbbbaa"},
+      "mainHandAttack": {
+        "south-east": "aaaaaaaaaaaabbbbbbbbbbba",
+        "west": "aaaaaaaabbaaaaaaaaaaaaaa",
+        "north-west": "bbbbbbabbbbaaaaaaaaaaaab",
+        "east": "aaaaaaaaaabbbbbbbbbbbbbb"
+      },
+      "offHandAttack": {"north-west":"bbbbbbaaaaaaaaabbbbbbbbb","east":"above"},
+      "walkBattle": {"north-west":"below","east":"above"}
+    }
+  },
+  "heldInRobe": {
+    "mainHand": {
+      "sword": {
+        "death": {"south":"-----c--","north-east":"-c--c---"},
+        "dodge": {"north-east":"--cc----"},
+        "idlePeace": {"north-east":"all","east":"all"},
+        "run": {"south-east":"--cccc----------","south":"----cc----------","north-east":"all","east":"ccccccccc-------"},
+        "walkPeace": {"south-east":"---ccccc--ccccc-","north-east":"all","east":"all"}
+      },
+      "staff": {
+        "death": {"south-east":"----c-c-","south":"--cc-cc-","north-east":"ccccc-cc","east":"c---c-c-"},
+        "dodge": {"south-east":"-c-----c","north-east":"cccc-ccc","east":"cc-----c"},
+        "falldown": {"south":"--cc----","north-east":"ccc-----"},
+        "getUp": {"south-east":"-cc-----","north-east":"ccc----c","east":"cc-----c"},
+        "hurt": {"north-east":"all"},
+        "idleBattle": {"north-east":"all","east":"cccc-ccc"},
+        "idlePeace": {"south":"all","east":"all"},
+        "kicking": {"north-east":"cc----cc","east":"-------c"},
+        "magicShoot": {"south-east":"----------cc---c","north-east":"ccccc----c---ccc","east":"c--------ccccccc"},
+        "mainHandAttack": {
+          "south-east": "--------------ccccc-----",
+          "south": "----------------cccc----",
+          "north-east": "cc----------cccc-cc-cccc",
+          "east": "c------------ccccccc----"
+        },
+        "offHandAttack": {"north-east":"ccc-------cc------------","east":"c-----------------------"},
+        "offHandParry": {"north-east":"all","east":"all"},
+        "run": {"south-east":"--cccc--cc------","south":"----cc----------","north-east":"-------cc-ccccc-","east":"----ccccc-c-ccc-"},
+        "shieldBlock": {"south-east":"c-c","north-east":"all","east":"all"},
+        "walkBattle": {"north-east":"all","east":"cccc--------cc-c"},
+        "walkPeace": {"south-east":"---ccccc--ccccc-","south":"----cc----------","east":"ccccc-----ccccc-"}
+      },
+      "two-handed-sword": {
+        "death": {"south-east":"c---c---","south":"----ccc-","north-east":"cc--c---","east":"---cc---"},
+        "dodgeTwoHanded": {"south-east":"--c--c--","north-east":"all","east":"---c-c--"},
+        "doubleHandParry": {"north-east":"all"},
+        "hurtTwoHanded": {"south-east":"c---","north-east":"cc--"},
+        "idleBattleTwoHanded": {"north-east":"all"},
+        "idlePeace": {"south-east":"all","north-east":"all","east":"all"},
+        "kickingTwoHanded": {"north-east":"c------c"},
+        "run": {"south-east":"-cccccccc-------","south":"-cccccccc-------","north-east":"all","east":"ccccccccc-------"},
+        "twoHandedAttack": {"north-east":"c---------------c-cc----"},
+        "walkBattleTwoHanded": {"north-east":"all"},
+        "walkPeace": {"south-east":"---ccccccccccccc","north-east":"all","east":"ccccccc-cccccccc"}
+      }
+    },
+    "offHand": {
+      "sword": {
+        "death": {"north-west":"--c-c---"},
+        "dodge": {"west":"--c---c-","north-west":"-c----c-"},
+        "getUp": {"south":"c-------","south-west":"c-------","west":"c-------","north-west":"cc------"},
+        "hurt": {"north-west":"c-c-"},
+        "idlePeace": {"west":"all","north-west":"all"},
+        "kicking": {"north-west":"--c--c--"},
+        "mainHandAttack": {"west":"------cccc--------------","north-west":"----cccccc--------------"},
+        "offHandAttack": {"west":"-c----------------------","north-west":"-c----------------------"},
+        "run": {"south":"------------cc--","south-west":"----------ccccc-","west":"c-------cccccccc","north-west":"all"},
+        "walkPeace": {"south-west":"--cccc-----ccccc","west":"all","north-west":"all"}
+      },
+      "censer": {
+        "death": {"north-west":"--ccc---"},
+        "dodge": {"south":"--c-----","south-west":"--cc-c--","west":"--c--c--","north-west":"-c-c--c-"},
+        "getUp": {"south-east":"all","south":"c-------","south-west":"c-------","west":"c-------","north-west":"cc------"},
+        "hurt": {"north-west":"ccc-"},
+        "idlePeace": {"west":"all","north-west":"all"},
+        "kicking": {"west":"------c-","north-west":"--cccc--"},
+        "magicShoot": {"west":"--------c-------"},
+        "mainHandAttack": {"south-west":"------ccccc-------------","west":"--ccccccccc-------------","north-west":"----ccccccc-------------"},
+        "run": {"south":"cc-----c--cccc--","west":"cccccccccc---ccc","north-west":"all"},
+        "walkBattle": {"west":"-----ccccccc----"},
+        "walkPeace": {"south-west":"ccccccc--------c","west":"cccccccc-cc---cc","north-west":"all"}
+      },
+      "bow": {
+        "death": {"south":"----c---","south-west":"c---c---","west":"ccc-c---","north-west":"ccccc---"},
+        "dodge": {"south":"---c----","south-west":"all","west":"all","north-west":"all"},
+        "falldown": {"south":"----c--c","west":"cc------","north-west":"ccc-----"},
+        "getUp": {"south":"cc------","south-west":"cc------","west":"-cc-----","north-west":"cccc----"},
+        "hurt": {"south-west":"-c--","west":"cc-c","north-west":"all"},
+        "idleBattle": {"south-west":"all","west":"all","north-west":"all"},
+        "idlePeace": {"south":"all","west":"all"},
+        "kicking": {"south-west":"cc----cc","west":"-ccc-ccc","north-west":"c-cccccc"},
+        "run": {"south":"-------cccc-ccc-","south-west":"ccc--c-cc-ccccc-","west":"cccccc-----ccccc","north-west":"cccccc---------c"},
+        "walkBattle": {"south-west":"cccccccccccc--cc","west":"all","north-west":"cccccc--c-cccccc"},
+        "walkPeace": {"south-west":"--cccc-----ccccc","west":"all"}
+      }
+    }
+  },
+  "shapeInRobe": {
+    "bow": {
+      "death": {"east":"aaaccccc","south-east":"none"},
+      "falldown": {"south-east":"all"},
+      "getUp": {"south-east":"ccaaaaaa"},
+      "hurt": {"south-west":"all"},
+      "kicking": {"east":"none"}
+    },
+    "upright": {
+      "dodge": {"south":"none","south-west":"none"},
+      "mainHandAttack": {"south-west":"none"},
+      "run": {"south":"caaaaaaacccccccc","south-west":"ccaaaaaacccccccc","west":"all"},
+      "walkPeace": {"south-west":"aacccccaaaaaaaaa"}
+    },
+    "wide": {
+      "dodge": {"south":"ccccaaaa"},
+      "getUp": {"south-east":"all"},
+      "idlePeace": {"south-west":"all"},
+      "magicShoot": {"east":"none"},
+      "run": {"south":"aaaaaaaaaacccaaa","south-west":"none","west":"cccccccccaaaaccc"}
+    }
+  }
+}

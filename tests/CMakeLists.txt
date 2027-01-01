@@ -2,7 +2,8 @@ function(nv_test name)
   add_executable(test-${name} ${name}-test.cpp)
   target_link_libraries(test-${name} PRIVATE nv_combat ${ARGN})
   target_compile_definitions(test-${name} PRIVATE
-    NV_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
+    NV_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
+    NV_PROJECT_DIR="${PROJECT_SOURCE_DIR}")
   add_test(NAME ${name} COMMAND test-${name})
 endfunction()
 
@@ -20,4 +21,10 @@ nv_test(death-loot)
 nv_test(npc-combat-ai)
 nv_test(tick-events)
 nv_test(paper-doll nv_figure)
+nv_test(paper-doll-rules nv_paper_doll)
+nv_test(paper-doll-sheets nv_paper_doll)
+nv_test(paper-doll-pictures nv_render)
 nv_test(dusk-vault nv_vault)
+
+# These need the finished sheets, which are not in the repository.
+set_tests_properties(paper-doll-sheets paper-doll-pictures PROPERTIES SKIP_RETURN_CODE 77)

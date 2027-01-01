@@ -3,7 +3,7 @@
 #pragma once
 #include "rendering-layer/canvas.h"
 #include "rendering-layer/figure.h"
-#include "rendering-layer/greybox/recent-cache.h"
+#include "rendering-layer/recent-cache.h"
 
 namespace nv::greybox {
 

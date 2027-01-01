@@ -22,6 +22,7 @@ void Ui::beginFrame() {
 }
 
 bool Ui::hovered(const Rect& r) const {
+  if (!active_) return false;
   if (canvas_.clip() && !contains(*canvas_.clip(), mouse_)) return false;
   return contains(r, mouse_);
 }

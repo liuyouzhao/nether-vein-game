@@ -1,0 +1,1648 @@
+{
+  "slots": {
+    "head": ["hair","beard","headgear","decoration"],
+    "face": ["mask"],
+    "neck": ["necklace"],
+    "torso": ["shirt","mail","plate","robe"],
+    "gauntlets": ["gauntlets"],
+    "waist": ["belt","hanging"],
+    "legs": ["stockings","shorts","mail","plate"],
+    "feet": ["footwear"],
+    "back": ["cloak"],
+    "mainHand": ["held","gem"],
+    "offHand": ["held"]
+  },
+  "equipment": [
+    {"id":"short-hair","name":"Short hair","slots":["head"],"layer":"hair"},
+    {"id":"long-hair","name":"Long hair","slots":["head"],"layer":"hair"},
+    {"id":"medium-hair","name":"Medium hair","slots":["head"],"layer":"hair"},
+    {"id":"wild-hair","name":"Wild hair","slots":["head"],"layer":"hair"},
+    {"id":"samurai-tail","name":"Samurai Tail","slots":["head"],"layer":"hair"},
+    {"id":"ranger","name":"Ranger","slots":["head"],"layer":"hair"},
+    {"id":"elven","name":"Elven","slots":["head"],"layer":"hair"},
+    {"id":"twin-tails","name":"Twin Tails","slots":["head"],"layer":"hair"},
+    {"id":"high-ponytail","name":"High Ponytail","slots":["head"],"layer":"hair"},
+    {"id":"low-ponytail","name":"Low Ponytail","slots":["head"],"layer":"hair"},
+    {"id":"soft-waves","name":"Soft Waves","slots":["head"],"layer":"hair"},
+    {"id":"half-up","name":"Half-Up","slots":["head"],"layer":"hair"},
+    {"id":"fringe-waves","name":"Fringe Waves","slots":["head"],"layer":"hair"},
+    {"id":"feather-cut","name":"Feather Cut","slots":["head"],"layer":"hair"},
+    {"id":"wolf-cut","name":"Wolf Cut","slots":["head"],"layer":"hair"},
+    {"id":"side-part-waves","name":"Side-Part Waves","slots":["head"],"layer":"hair"},
+    {"id":"bob","name":"Bob","slots":["head"],"layer":"hair"},
+    {"id":"hime-cut","name":"Hime cut","slots":["head"],"layer":"hair"},
+    {"id":"pixie-cut","name":"Pixie cut","slots":["head"],"layer":"hair"},
+    {"id":"stubble","name":"Stubble","slots":["head"],"layer":"beard"},
+    {"id":"side-whiskers","name":"Side whiskers","slots":["head"],"layer":"beard"},
+    {"id":"full-beard","name":"Full beard","slots":["head"],"layer":"beard"},
+    {"id":"full-helmet","name":"Full helmet","slots":["head"],"layer":"headgear"},
+    {"id":"open-helmet","name":"Open Helmet","slots":["head"],"layer":"headgear"},
+    {"id":"wizard-hat","name":"Wizard hat","slots":["head"],"layer":"headgear"},
+    {"id":"round-helmet","name":"Round Helmet","slots":["head"],"layer":"headgear"},
+    {"id":"nasal-helmet","name":"Nasal Helmet","slots":["head"],"layer":"headgear"},
+    {"id":"knight-helmet","name":"Knight Helmet","slots":["head"],"layer":"headgear"},
+    {"id":"great-helm","name":"Great Helm","slots":["head"],"layer":"headgear"},
+    {
+      "id": "greek-helmet",
+      "name": "Greek Helmet",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"greek-helmet-extra","name":"Crest","tint":"#7a2420"}]
+    },
+    {
+      "id": "samurai-helmet",
+      "name": "Samurai Helmet",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"samurai-helmet-extra","name":"Crescent","tint":"#b8a05a"}]
+    },
+    {
+      "id": "skull-helmet",
+      "name": "Skull Helmet",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"skull-helmet-extra","name":"Horns","tint":"#6b5a45"}]
+    },
+    {
+      "id": "goat-skull-helmet",
+      "name": "Goat Skull Helmet",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"goat-skull-helmet-extra","name":"Horns","tint":"#5a4c3c"}]
+    },
+    {
+      "id": "antler-headdress",
+      "name": "Antler Headdress",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"antler-headdress-extra","name":"Antlers","tint":"#a8987a"}]
+    },
+    {"id":"leather-helmet","name":"Leather Helmet","slots":["head"],"layer":"headgear"},
+    {"id":"bishop-crown","name":"Bishop's Crown","slots":["head"],"layer":"headgear"},
+    {"id":"bishop-mitre","name":"Bishop's Mitre","slots":["head"],"layer":"headgear"},
+    {"id":"straw-hat","name":"Conical Straw Hat","slots":["head"],"layer":"headgear"},
+    {"id":"inquisitor-hat","name":"Inquisitor's Hat","slots":["head"],"layer":"headgear"},
+    {"id":"headscarf","name":"Headscarf","slots":["head"],"layer":"headgear"},
+    {
+      "id": "plague-mask",
+      "name": "Plague Mask",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"plague-mask-extra","name":"Glasses","tint":"#8f9298"}]
+    },
+    {"id":"circlet","name":"Circlet","slots":["head"],"layer":"headgear","extra_images":[{"art":"circlet-extra","name":"Stone","tint":"#7a2430"}]},
+    {
+      "id": "winged-circlet",
+      "name": "Winged Circlet",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"winged-circlet-extra","name":"Wings","tint":"#8f9298"}]
+    },
+    {
+      "id": "wolf-head",
+      "name": "Wolf Head",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"wolf-head-extra","name":"Teeth","tint":"#cfc6b0"}]
+    },
+    {
+      "id": "bear-head",
+      "name": "Bear Head",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"bear-head-extra","name":"Teeth","tint":"#cfc6b0"}]
+    },
+    {"id":"pointed-hat","name":"Pointed Hat","slots":["head"],"layer":"headgear"},
+    {"id":"round-hat","name":"Round Hat","slots":["head"],"layer":"headgear"},
+    {"id":"wizard-hood","name":"Wizard Hood","slots":["head"],"layer":"headgear"},
+    {"id":"wanderer-hood","name":"Wanderer Hood","slots":["head"],"layer":"headgear"},
+    {"id":"mail-hood","name":"Mail Hood","slots":["head"],"layer":"headgear"},
+    {"id":"linen-coif","name":"Linen Coif","slots":["head"],"layer":"headgear"},
+    {"id":"felt-cap","name":"Felt Cap","slots":["head"],"layer":"headgear"},
+    {"id":"flat-cap","name":"Flat Cap","slots":["head"],"layer":"headgear"},
+    {"id":"farmers-straw-hat","name":"Farmer's Straw Hat","slots":["head"],"layer":"headgear"},
+    {"id":"liripipe-hood","name":"Liripipe Hood","slots":["head"],"layer":"headgear"},
+    {"id":"merchants-chaperon","name":"Merchant's Chaperon","slots":["head"],"layer":"headgear"},
+    {"id":"wimple","name":"Wimple","slots":["head"],"layer":"headgear","body_type":"female"},
+    {"id":"bonnet","name":"Bonnet","slots":["head"],"layer":"headgear","body_type":"female"},
+    {"id":"monk-hood","name":"Monk Hood","slots":["head"],"layer":"headgear","body_type":"male"},
+    {
+      "id": "nun-veil",
+      "name": "Nun Veil",
+      "slots": ["head"],
+      "layer": "headgear",
+      "body_type": "female",
+      "extra_images": [{"art":"nun-veil-cloth","name":"Cloth","tint":"#d8d2c6"}]
+    },
+    {
+      "id": "metal-horns",
+      "name": "Horns",
+      "slots": ["head"],
+      "layer": "decoration",
+      "fits": ["round-helmet","nasal-helmet","open-helmet","full-helmet","knight-helmet","great-helm"]
+    },
+    {
+      "id": "metal-wings",
+      "name": "Wings",
+      "slots": ["head"],
+      "layer": "decoration",
+      "fits": ["round-helmet","nasal-helmet","open-helmet","full-helmet","knight-helmet","great-helm"]
+    },
+    {"id":"knight-helmet-extra","name":"Plume","slots":["head"],"layer":"decoration","fits":["knight-helmet"]},
+    {"id":"great-helm-extra","name":"Cross","slots":["head"],"layer":"decoration","fits":["great-helm"]},
+    {"id":"apprentice-pointed-hat-trim","name":"Apprentice Decoration","slots":["head"],"layer":"decoration","fits":["pointed-hat"]},
+    {"id":"apprentice-round-hat-trim","name":"Apprentice Decoration","slots":["head"],"layer":"decoration","fits":["round-hat"]},
+    {"id":"apprentice-wizard-hood-trim","name":"Apprentice Decoration","slots":["head"],"layer":"decoration","fits":["wizard-hood"]},
+    {"id":"wizard-pointed-hat-trim","name":"Wizard Decoration","slots":["head"],"layer":"decoration","fits":["pointed-hat"]},
+    {"id":"wizard-round-hat-trim","name":"Wizard Decoration","slots":["head"],"layer":"decoration","fits":["round-hat"]},
+    {"id":"wizard-wizard-hood-trim","name":"Wizard Decoration","slots":["head"],"layer":"decoration","fits":["wizard-hood"]},
+    {"id":"high-wizard-pointed-hat-trim","name":"High Wizard Decoration","slots":["head"],"layer":"decoration","fits":["pointed-hat"]},
+    {"id":"high-wizard-round-hat-trim","name":"High Wizard Decoration","slots":["head"],"layer":"decoration","fits":["round-hat"]},
+    {"id":"high-wizard-wizard-hood-trim","name":"High Wizard Decoration","slots":["head"],"layer":"decoration","fits":["wizard-hood"]},
+    {"id":"head-wizard-pointed-hat-trim","name":"Head Wizard Decoration","slots":["head"],"layer":"decoration","fits":["pointed-hat"]},
+    {"id":"head-wizard-round-hat-trim","name":"Head Wizard Decoration","slots":["head"],"layer":"decoration","fits":["round-hat"]},
+    {"id":"head-wizard-wizard-hood-trim","name":"Head Wizard Decoration","slots":["head"],"layer":"decoration","fits":["wizard-hood"]},
+    {"id":"cloth-mask","name":"Cloth Mask","slots":["face"],"layer":"mask"},
+    {"id":"metal-mask","name":"Metal Mask","slots":["face"],"layer":"mask"},
+    {"id":"eye-patch","name":"Eye Patch","slots":["face"],"layer":"mask"},
+    {
+      "id": "demon-mask",
+      "name": "Demon Mask",
+      "slots": ["face"],
+      "layer": "mask",
+      "extra_images": [{"art":"demon-mask-teeth","name":"Teeth","tint":"#c8bc9c"},{"art":"demon-mask-horns","name":"Horns","tint":"#8a7a60","above_hair":true}]
+    },
+    {
+      "id": "crystal-necklace",
+      "name": "Crystal Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"crystal-necklace-setting","name":"Setting","tint":"#8f9298"},{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "gem-necklace",
+      "name": "Gem Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"gem-necklace-setting","name":"Setting","tint":"#8f9298"},{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "wolf-tooth-necklace",
+      "name": "Wolf Tooth Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"wolf-tooth-necklace-setting","name":"Setting","tint":"#8f9298"},{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "horn-necklace",
+      "name": "Horn Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"horn-necklace-setting","name":"Setting","tint":"#8f9298"},{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "cross-necklace",
+      "name": "Cross Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "skull-necklace",
+      "name": "Skull Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "leaf-necklace",
+      "name": "Leaf Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "pentagram-necklace",
+      "name": "Pentagram Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "sword-necklace",
+      "name": "Sword Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "crescent-necklace",
+      "name": "Crescent Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "triangle-necklace",
+      "name": "Triangle Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "eagle-necklace",
+      "name": "Eagle Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "rune-necklace",
+      "name": "Rune Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "ring-necklace",
+      "name": "Ring Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "hexagram-necklace",
+      "name": "Hexagram Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {
+      "id": "bat-necklace",
+      "name": "Bat Necklace",
+      "slots": ["neck"],
+      "layer": "necklace",
+      "extra_images": [{"art":"necklace-cord","name":"Cord","tint":"#4a3426"}]
+    },
+    {"id":"half-plate-gauntlets","name":"Half Plate Gauntlets","slots":["gauntlets"],"layer":"gauntlets"},
+    {"id":"full-plate-gauntlets","name":"Full Plate Gauntlets","slots":["gauntlets"],"layer":"gauntlets"},
+    {"id":"half-leather-gauntlets","name":"Half Leather Gauntlets","slots":["gauntlets"],"layer":"gauntlets"},
+    {"id":"full-leather-gauntlets","name":"Full Leather Gauntlets","slots":["gauntlets"],"layer":"gauntlets"},
+    {
+      "id": "samurai-gauntlets",
+      "name": "Samurai Gauntlets",
+      "slots": ["gauntlets"],
+      "layer": "gauntlets",
+      "extra_images": [{"art":"samurai-gauntlets-plates","name":"Plates","tint":"#3a3a40"}]
+    },
+    {"id":"thin-belt","name":"Thin Belt","slots":["waist"],"layer":"belt"},
+    {"id":"wide-belt","name":"Wide Belt","slots":["waist"],"layer":"belt"},
+    {
+      "id": "thin-belt-with-buckle",
+      "name": "Thin Belt with Buckle",
+      "slots": ["waist"],
+      "layer": "belt",
+      "art": "thin-belt",
+      "extra_images": [{"art":"small-buckle","name":"Buckle","tint":"#8f9298"}]
+    },
+    {
+      "id": "wide-belt-with-buckle",
+      "name": "Wide Belt with Buckle",
+      "slots": ["waist"],
+      "layer": "belt",
+      "art": "wide-belt",
+      "extra_images": [{"art":"large-buckle","name":"Buckle","tint":"#8f9298"}]
+    },
+    {
+      "id": "simple-magic-book",
+      "name": "Simple Magic Book",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"simple-magic-book-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "solemn-magic-book",
+      "name": "Solemn Magic Book",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"solemn-magic-book-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "ornate-magic-book",
+      "name": "Ornate Magic Book",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"ornate-magic-book-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "preserved-head-in-a-bottle",
+      "name": "Preserved Head in a Bottle",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"preserved-head-in-a-bottle-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "preserved-head",
+      "name": "Preserved Head",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"preserved-head-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "preserved-womans-head",
+      "name": "Preserved Woman's Head",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"preserved-womans-head-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "skull",
+      "name": "Skull",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"skull-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "urn",
+      "name": "Urn",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"urn-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "large-cross",
+      "name": "Cross",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"large-cross-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "holy-water",
+      "name": "Holy Water",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"holy-water-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "quiver",
+      "name": "Quiver",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"quiver-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "pouch",
+      "name": "Pouch",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"pouch-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"lantern-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "forbidden-magic-book",
+      "name": "Forbidden Magic Book",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [
+        {"art":"forbidden-magic-book-second","name":"Stars","fixed":true},
+        {"art":"forbidden-magic-book-fittings","name":"Fittings","tint":"#8f9298","fixed":true}
+      ]
+    },
+    {
+      "id": "potions",
+      "name": "Potions",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"potions-second","name":"Second potion","tint":"#4f7a4a"},{"art":"potions-fittings","name":"Fittings","tint":"#8f9298","fixed":true}]
+    },
+    {
+      "id": "gourd-bottle",
+      "name": "Gourd Bottle",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [{"art":"gourd-bottle-fittings","name":"Fittings","tint":"#3a291c","fixed":true}]
+    },
+    {
+      "id": "grappling-hook",
+      "name": "Grappling Hook",
+      "slots": ["waist"],
+      "layer": "hanging",
+      "extra_images": [
+        {"art":"grappling-hook-second","name":"Hook","tint":"#5b5e64"},
+        {"art":"grappling-hook-fittings","name":"Fittings","tint":"#3a291c","fixed":true}
+      ]
+    },
+    {"id":"shirt","name":"Long-Sleeved Shirt","slots":["torso"],"layer":"shirt"},
+    {"id":"short-sleeved-shirt","name":"Short-Sleeved Shirt","slots":["torso"],"layer":"shirt","body_type":"male"},
+    {"id":"cropped-shirt","name":"Cropped Shirt","slots":["torso"],"layer":"shirt"},
+    {"id":"short-shirt","name":"Short Shirt","slots":["torso"],"layer":"shirt","body_type":"female"},
+    {"id":"battle-dress","name":"Battle Dress","slots":["torso"],"layer":"shirt","body_type":"female"},
+    {"id":"strapped-bodysuit","name":"Strapped Bodysuit","slots":["torso"],"layer":"shirt","body_type":"female"},
+    {"id":"short-dress","name":"Short Dress","slots":["torso"],"layer":"shirt","body_type":"female"},
+    {"id":"slit-dress","name":"Slit Dress","slots":["torso"],"layer":"shirt","body_type":"female"},
+    {"id":"corset-dress","name":"Corset Dress","slots":["torso"],"layer":"shirt","body_type":"female"},
+    {"id":"peasant-tunic","name":"Peasant Tunic","slots":["torso"],"layer":"shirt"},
+    {"id":"patched-shirt","name":"Patched Shirt","slots":["torso"],"layer":"shirt"},
+    {"id":"laced-shirt","name":"Laced Shirt","slots":["torso"],"layer":"shirt"},
+    {"id":"ragged-tunic","name":"Ragged Tunic","slots":["torso"],"layer":"shirt"},
+    {
+      "id": "vest-and-shirt",
+      "name": "Vest and Shirt",
+      "slots": ["torso"],
+      "layer": "shirt",
+      "extra_images": [{"art":"vest-and-shirt-vest","name":"Vest","tint":"#5c4632"}]
+    },
+    {
+      "id": "work-apron",
+      "name": "Work Apron",
+      "slots": ["torso"],
+      "layer": "shirt",
+      "extra_images": [{"art":"work-apron-apron","name":"Apron","tint":"#a3957a"}]
+    },
+    {"id":"merchants-tunic","name":"Merchant's Tunic","slots":["torso"],"layer":"shirt","body_type":"male"},
+    {"id":"peasant-dress","name":"Peasant Dress","slots":["torso"],"layer":"shirt","body_type":"female"},
+    {
+      "id": "apron-dress",
+      "name": "Apron Dress",
+      "slots": ["torso"],
+      "layer": "shirt",
+      "body_type": "female",
+      "extra_images": [{"art":"apron-dress-apron","name":"Apron","tint":"#b8ad96"}]
+    },
+    {
+      "id": "tavern-dress",
+      "name": "Tavern Dress",
+      "slots": ["torso"],
+      "layer": "shirt",
+      "body_type": "female",
+      "extra_images": [{"art":"tavern-dress-dress","name":"Dress","tint":"#6a3a30"}]
+    },
+    {"id":"mail-shirt","name":"Mail Shirt","slots":["torso"],"layer":"mail"},
+    {
+      "id": "plate-armour",
+      "name": "Full Plate",
+      "slots": ["torso"],
+      "layer": "plate",
+      "extra_images": [{"art":"plate-shoulders","name":"Shoulders","above_cloak":true}]
+    },
+    {
+      "id": "plate-armour-front",
+      "name": "Full Plate with Front Skirt",
+      "slots": ["torso"],
+      "layer": "plate",
+      "body_type": "female",
+      "extra_images": [{"art":"plate-shoulders","name":"Shoulders","above_cloak":true}]
+    },
+    {
+      "id": "plate-armour-skirt",
+      "name": "Full Plate with Skirt",
+      "slots": ["torso"],
+      "layer": "plate",
+      "extra_images": [{"art":"plate-shoulders","name":"Shoulders","above_cloak":true}]
+    },
+    {"id":"breastplate","name":"Breastplate","slots":["torso"],"layer":"plate"},
+    {"id":"breastplate-front","name":"Breastplate with Front Skirt","slots":["torso"],"layer":"plate","body_type":"female"},
+    {"id":"breastplate-skirt","name":"Breastplate with Skirt","slots":["torso"],"layer":"plate"},
+    {"id":"curved-breastplate","name":"Curved Breastplate","slots":["torso"],"layer":"plate"},
+    {"id":"chest-plate","name":"Chest Plate","slots":["torso"],"layer":"plate"},
+    {"id":"left-chest-plate","name":"Left Chest Plate","slots":["torso"],"layer":"plate"},
+    {"id":"rib-breastplate","name":"Breastplate of Ribs","slots":["torso"],"layer":"plate"},
+    {
+      "id": "studded-leather-armour",
+      "name": "Studded Leather Armour",
+      "slots": ["torso"],
+      "layer": "plate",
+      "extra_images": [{"art":"studded-leather-armour-studs","name":"Studs","tint":"#8b8e94"}]
+    },
+    {
+      "id": "samurai-armour",
+      "name": "Samurai Armour",
+      "slots": ["torso"],
+      "layer": "plate",
+      "extra_images": [{"art":"samurai-armour-cords","name":"Cords","tint":"#8e2b22"}]
+    },
+    {"id":"apprentice-coat","name":"Apprentice Coat","slots":["torso"],"layer":"plate"},
+    {"id":"wizard-coat","name":"Wizard Coat","slots":["torso"],"layer":"plate"},
+    {"id":"high-wizard-coat","name":"High Wizard Coat","slots":["torso"],"layer":"plate"},
+    {"id":"head-wizard-coat","name":"Head Wizard Coat","slots":["torso"],"layer":"plate"},
+    {"id":"monastic-coat","name":"Monastic Coat","slots":["torso"],"layer":"plate"},
+    {"id":"nightwalker-coat","name":"Nightwalker Coat","slots":["torso"],"layer":"plate"},
+    {"id":"ranger-coat","name":"Ranger Coat","slots":["torso"],"layer":"plate"},
+    {"id":"knight-coat","name":"Knight Coat","slots":["torso"],"layer":"plate"},
+    {"id":"vampire-coat","name":"Vampire Coat","slots":["torso"],"layer":"plate"},
+    {"id":"vampire-count-coat","name":"Vampire Count Coat","slots":["torso"],"layer":"plate"},
+    {"id":"high-vampire-coat","name":"High Vampire Coat","slots":["torso"],"layer":"plate"},
+    {"id":"high-vampire-count-coat","name":"High Vampire Count Coat","slots":["torso"],"layer":"plate"},
+    {"id":"leather-coat","name":"Leather Coat","slots":["torso"],"layer":"plate"},
+    {"id":"priest-coat","name":"Priest's Coat","slots":["torso"],"layer":"plate"},
+    {"id":"bishop-coat","name":"Bishop's Coat","slots":["torso"],"layer":"plate"},
+    {
+      "id": "alchemists-apron",
+      "name": "Alchemist's Apron",
+      "slots": ["torso"],
+      "layer": "plate",
+      "extra_images": [{"art":"alchemists-apron-tools","name":"Tools","tint":"#8fa89a"}]
+    },
+    {"id":"robe","name":"Robe","slots":["torso"],"layer":"robe","hide_lower_layers":true},
+    {"id":"long-socks","name":"Long Socks","slots":["legs"],"layer":"stockings"},
+    {"id":"sheer-stockings","name":"Sheer Stockings","slots":["legs"],"layer":"stockings","body_type":"female","opacity":0.55},
+    {"id":"shorts","name":"Shorts","slots":["legs"],"layer":"shorts"},
+    {"id":"trousers","name":"Trousers","slots":["legs"],"layer":"shorts"},
+    {"id":"patched-trousers","name":"Patched Trousers","slots":["legs"],"layer":"shorts"},
+    {"id":"loose-breeches","name":"Loose Breeches","slots":["legs"],"layer":"shorts"},
+    {"id":"wrapped-trousers","name":"Wrapped Trousers","slots":["legs"],"layer":"shorts"},
+    {"id":"rolled-up-trousers","name":"Rolled-up Trousers","slots":["legs"],"layer":"shorts"},
+    {
+      "id": "two-coloured-hose",
+      "name": "Two-Coloured Hose",
+      "slots": ["legs"],
+      "layer": "shorts",
+      "extra_images": [{"art":"two-coloured-hose-left","name":"Left leg","tint":"#a08a50"}]
+    },
+    {"id":"mail-leggings","name":"Mail Leggings","slots":["legs"],"layer":"mail","hide_lower_layers":true},
+    {"id":"plate-leggings","name":"Plate Leggings","slots":["legs"],"layer":"plate","hide_lower_layers":true},
+    {"id":"knee-guards","name":"Knee Guards","slots":["legs"],"layer":"plate"},
+    {"id":"boots","name":"Boots","slots":["feet"],"layer":"footwear"},
+    {"id":"shoes","name":"Shoes","slots":["feet"],"layer":"footwear"},
+    {"id":"knight-boots","name":"Knight Boots","slots":["feet"],"layer":"footwear"},
+    {"id":"ranger-boots","name":"Ranger Boots","slots":["feet"],"layer":"footwear"},
+    {"id":"wizard-boots","name":"Wizard Boots","slots":["feet"],"layer":"footwear"},
+    {"id":"short-boots","name":"Short Boots","slots":["feet"],"layer":"footwear"},
+    {"id":"hide-boots","name":"Hide Boots","slots":["feet"],"layer":"footwear"},
+    {"id":"greaves","name":"Greaves","slots":["feet"],"layer":"footwear"},
+    {"id":"sandals","name":"Sandals","slots":["feet"],"layer":"footwear"},
+    {"id":"turnshoes","name":"Turnshoes","slots":["feet"],"layer":"footwear"},
+    {"id":"work-boots","name":"Work Boots","slots":["feet"],"layer":"footwear"},
+    {"id":"carved-clogs","name":"Carved Clogs","slots":["feet"],"layer":"footwear"},
+    {"id":"foot-wraps","name":"Foot Wraps","slots":["feet"],"layer":"footwear"},
+    {
+      "id": "wooden-clogs",
+      "name": "Wooden Clogs",
+      "slots": ["feet"],
+      "layer": "footwear",
+      "extra_images": [{"art":"wooden-clogs-straps","name":"Straps","tint":"#4a3426"}]
+    },
+    {
+      "id": "samurai-boots",
+      "name": "Samurai Boots",
+      "slots": ["feet"],
+      "layer": "footwear",
+      "extra_images": [{"art":"samurai-boots-plates","name":"Plates","tint":"#3a3a40"}]
+    },
+    {"id":"cloak","name":"Long Cloak","slots":["back"],"layer":"cloak","shows_emblem":true},
+    {"id":"short-cloak","name":"Short Cloak","slots":["back"],"layer":"cloak","shows_emblem":true},
+    {"id":"pointed-cloak","name":"Pointed Cloak","slots":["back"],"layer":"cloak","shows_emblem":true},
+    {"id":"bloodstained-cloak","name":"Bloodstained Cloak","slots":["back"],"layer":"cloak","shows_emblem":true},
+    {"id":"fur-cloak","name":"Fur Cloak","slots":["back"],"layer":"cloak","shoulder_plates":"below"},
+    {
+      "id": "samurai-cloak",
+      "name": "Samurai Cloak",
+      "slots": ["back"],
+      "layer": "cloak",
+      "shows_emblem": true,
+      "shoulder_plates": "below",
+      "extra_images": [{"art":"samurai-cloak-plates","name":"Plates","tint":"#3a3a40"},{"art":"samurai-cloak-cords","name":"Cords","tint":"#8e2b22"}]
+    },
+    {"id":"long-apprentice-robe","name":"Long Apprentice Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"short-apprentice-robe","name":"Short Apprentice Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"long-wizard-robe","name":"Long Wizard Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"short-wizard-robe","name":"Short Wizard Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"long-high-wizard-robe","name":"Long High Wizard Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"short-high-wizard-robe","name":"Short High Wizard Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"long-head-wizard-robe","name":"Long Head Wizard Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"short-head-wizard-robe","name":"Short Head Wizard Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"monastic-robe","name":"Monastic Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"nightwalker-robe","name":"Nightwalker Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"ranger-robe","name":"Ranger Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"knight-robe","name":"Knight Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"knight-order-robe","name":"Knight Order Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"vampire-robe","name":"Vampire Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"vampire-count-robe","name":"Vampire Count Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"high-vampire-robe","name":"High Vampire Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"high-vampire-count-robe","name":"High Vampire Count Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"bishop-robe","name":"Bishop's Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"shroud-robe","name":"Shroud Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"leaf-robe","name":"Leaf Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "slots": ["back"],
+      "layer": "cloak",
+      "covers_body": false,
+      "extra_images": [{"art":"backpack-blanket","name":"Blanket","tint":"#6a4038"}]
+    },
+    {
+      "id": "oil-lamp",
+      "name": "Oil Lamp",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"censer"},
+      "extra_images": [{"art":"oil-lamp-horn","name":"Horn","tint":"#b89a5c"}]
+    },
+    {
+      "id": "sword",
+      "name": "Short Sword",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "dagger",
+      "name": "Dagger",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"dagger-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "spike",
+      "name": "Spike",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"spike-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "hunting-knife",
+      "name": "Hunting Knife",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"hunting-knife-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "samurai-short-blade",
+      "name": "Samurai Short Blade",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"samurai-short-blade-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "knight-sword",
+      "name": "Knight Sword",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"knight-sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "ranger-sword",
+      "name": "Ranger Sword",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"ranger-sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "rapier",
+      "name": "Rapier",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"rapier-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "scimitar",
+      "name": "Scimitar",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"scimitar-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "broad-scimitar",
+      "name": "Broad Scimitar",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"broad-scimitar-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "sickle",
+      "name": "Sickle",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"sickle-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "samurai-second-blade",
+      "name": "Samurai Second Blade",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"samurai-second-blade-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "ninja-straight-blade",
+      "name": "Ninja Straight Blade",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"ninja-straight-blade-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "axe",
+      "name": "Axe",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"axe-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "double-axe",
+      "name": "Double Axe",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"double-axe-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "hammer",
+      "name": "Hammer",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"hammer-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "mace",
+      "name": "Mace",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"mace-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "torch",
+      "name": "Torch",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"torch-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "ritual-dagger",
+      "name": "Ritual Dagger",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"ritual-dagger-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "miners-pickaxe",
+      "name": "Miner's Pickaxe",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"miners-pickaxe-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "flame-bladed-sword",
+      "name": "Flame-Bladed Sword",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"flame-bladed-sword-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "spine-whip-sword",
+      "name": "Spine Whip-Sword",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"spine-whip-sword-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "heretics-fork-blade",
+      "name": "Heretic's Fork-Blade",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"heretics-fork-blade-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "fractured-phase-blade",
+      "name": "Fractured Phase-Blade",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"fractured-phase-blade-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "spine-and-skull-blade",
+      "name": "Spine and Skull Blade",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"spine-and-skull-blade-handle","name":"Handle","tint":"#33271f"}]
+    },
+    {
+      "id": "inquisitors-handaxe",
+      "name": "Inquisitor's Handaxe",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"inquisitors-handaxe-handle","name":"Handle","tint":"#5a4330"}]
+    },
+    {
+      "id": "censer-flail",
+      "name": "Censer Flail",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"censer-flail-handle","name":"Handle","tint":"#5a4330"}]
+    },
+    {
+      "id": "skull-heap-mace",
+      "name": "Skull-Heap Mace",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"skull-heap-mace-handle","name":"Handle","tint":"#3a3836"}]
+    },
+    {
+      "id": "holy-hammer",
+      "name": "Holy Hammer",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"holy-hammer-handle","name":"Handle","tint":"#5a4330"}]
+    },
+    {
+      "id": "iron-shod-cudgel",
+      "name": "Iron-Shod Cudgel",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"iron-shod-cudgel-handle","name":"Handle","tint":"#5d4632"}]
+    },
+    {
+      "id": "morning-star",
+      "name": "Morning Star",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"morning-star-handle","name":"Handle","tint":"#5a4330"}]
+    },
+    {
+      "id": "flail",
+      "name": "Flail",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"flail-handle","name":"Handle","tint":"#5a4330"}]
+    },
+    {
+      "id": "long-claws",
+      "name": "Long Claws",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"long-claws-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "short-claws",
+      "name": "Short Claws",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"short-claws-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "fist-spike",
+      "name": "Fist Spike",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"fist-spike-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "duelling-sword",
+      "name": "Duelling Sword",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"duelling-sword-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "metal-wand",
+      "name": "Metal Wand",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"wand","offHand":"sword"},
+      "extra_images": [{"art":"metal-wand-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "wooden-wand",
+      "name": "Wooden Wand",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"wand","offHand":"sword"},
+      "art": "wooden-wand-handle"
+    },
+    {"id":"staff","name":"Staff","slots":["mainHand"],"layer":"held","like":{"mainHand":"staff"}},
+    {
+      "id": "staff-with-socket",
+      "name": "Staff with a Socket",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"staff-with-socket-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "ring-staff",
+      "name": "Ring Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"ring-staff-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "cross-staff",
+      "name": "Cross Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"cross-staff-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "pentagram-staff",
+      "name": "Pentagram Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"pentagram-staff-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "great-cross-staff",
+      "name": "Great Cross Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"great-cross-staff-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "bone-hand-staff",
+      "name": "Bone Hand Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"bone-hand-staff-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "horned-skull-staff",
+      "name": "Horned Skull Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"horned-skull-staff-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "penitents-quarterstaff",
+      "name": "Penitent's Quarterstaff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"penitents-quarterstaff-handle","name":"Wood","tint":"#857a6a"}]
+    },
+    {
+      "id": "clerical-iron-staff",
+      "name": "Clerical Iron Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"clerical-iron-staff-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "bishops-serpent-cross-staff",
+      "name": "Bishop's Serpent Cross Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"bishops-serpent-cross-staff-handle","name":"Wood","tint":"#241f1e"}]
+    },
+    {
+      "id": "archbishops-crown-staff",
+      "name": "Archbishop's Crown Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"archbishops-crown-staff-handle","name":"Silver","tint":"#9b9da0"}]
+    },
+    {
+      "id": "twisted-root-staff",
+      "name": "Twisted Root Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "art": "twisted-root-staff-handle"
+    },
+    {"id":"crystal-gem","name":"Crystal","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"]},
+    {"id":"orb-gem","name":"Orb","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"]},
+    {"id":"skull-gem","name":"Skull","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"]},
+    {
+      "id": "two-handed-sword",
+      "name": "Two-Handed Sword",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"two-handed-sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "two-handed-knight-sword",
+      "name": "Two-Handed Knight Sword",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"two-handed-knight-sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "two-handed-ranger-sword",
+      "name": "Two-Handed Ranger Sword",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"two-handed-ranger-sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "giant-sword",
+      "name": "Giant Sword",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"giant-sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "two-handed-curved-sword",
+      "name": "Two-Handed Curved Sword",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"two-handed-curved-sword-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "heavy-blade",
+      "name": "Heavy Blade",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"heavy-blade-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "samurai-long-blade",
+      "name": "Samurai Long Blade",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"samurai-long-blade-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "two-handed-axe",
+      "name": "Two-Handed Axe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"two-handed-axe-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "giant-axe",
+      "name": "Giant Axe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"giant-axe-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "square-hammer",
+      "name": "Square Hammer",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"square-hammer-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "scythe",
+      "name": "Scythe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"scythe-handle","name":"Handle","tint":"#6a4a32"}]
+    },
+    {
+      "id": "swordbreaker",
+      "name": "Swordbreaker",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"swordbreaker-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "jawbone-greatsword",
+      "name": "Jawbone Greatsword",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"jawbone-greatsword-handle","name":"Handle","tint":"#33271f"}]
+    },
+    {
+      "id": "recurved-bone-blade",
+      "name": "Recurved Bone Blade",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"recurved-bone-blade-handle","name":"Handle","tint":"#2b2624"}]
+    },
+    {
+      "id": "executioners-crescent-axe",
+      "name": "Executioner's Crescent Axe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"executioners-crescent-axe-handle","name":"Handle","tint":"#4a3628"}]
+    },
+    {
+      "id": "closed-hook-axe",
+      "name": "Closed Hook Axe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"closed-hook-axe-handle","name":"Handle","tint":"#4a3628"}]
+    },
+    {
+      "id": "jawbone-double-axe",
+      "name": "Jawbone Double Axe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"jawbone-double-axe-handle","name":"Handle","tint":"#3a2c22"}]
+    },
+    {
+      "id": "branding-hammer",
+      "name": "Branding Hammer",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"branding-hammer-handle","name":"Handle","tint":"#3a2c22"}]
+    },
+    {
+      "id": "reapers-bone-scythe",
+      "name": "Reaper's Bone Scythe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"reapers-bone-scythe-handle","name":"Handle","tint":"#3a2f2a"}]
+    },
+    {
+      "id": "bow",
+      "name": "Long Bow",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"bow"},
+      "extra_images": [{"art":"bow-string","name":"String","fixed":true}]
+    },
+    {
+      "id": "short-bow",
+      "name": "Short Bow",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"bow"},
+      "extra_images": [{"art":"short-bow-string","name":"String","fixed":true}]
+    },
+    {
+      "id": "metal-long-bow",
+      "name": "Metal Long Bow",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"bow"},
+      "extra_images": [{"art":"metal-long-bow-string","name":"String","fixed":true}]
+    },
+    {
+      "id": "metal-short-bow",
+      "name": "Metal Short Bow",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"bow"},
+      "extra_images": [{"art":"metal-short-bow-string","name":"String","fixed":true}]
+    },
+    {
+      "id": "demon-hunters-bow",
+      "name": "Demon Hunter's Bow",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"bow"},
+      "extra_images": [{"art":"demon-hunters-bow-silver","name":"Silver","tint":"#d2d6dc"},{"art":"demon-hunters-bow-string","name":"String","fixed":true}]
+    },
+    {"id":"arrow","name":"Arrow","slots":["mainHand"],"layer":"held","fixed":true},
+    {
+      "id": "shield",
+      "name": "Large Wooden Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {
+      "id": "small-round-wooden-shield",
+      "name": "Small Round Wooden Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"small-round-wooden-shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {
+      "id": "large-round-wooden-shield",
+      "name": "Large Round Wooden Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"large-round-wooden-shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {
+      "id": "small-round-metal-shield",
+      "name": "Small Round Metal Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"small-round-metal-shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {
+      "id": "large-round-metal-shield",
+      "name": "Large Round Metal Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"large-round-metal-shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {
+      "id": "large-metal-shield",
+      "name": "Large Metal Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"large-metal-shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {
+      "id": "tower-shield",
+      "name": "Tower Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"tower-shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {
+      "id": "wall-shield",
+      "name": "Wall Shield",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"shield"},
+      "extra_images": [{"art":"wall-shield-fittings","name":"Fittings","tint":"#8f9298"}]
+    },
+    {"id":"censer","name":"Censer","slots":["offHand"],"layer":"held","like":{"offHand":"censer"},"extra_images":[]},
+    {
+      "id": "soul-lantern",
+      "name": "Soul Lantern",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"soul-lantern-glass","name":"Glass","tint":"#7fa39a"}]
+    },
+    {"id":"chalice","name":"Chalice","slots":["offHand"],"layer":"held","like":{"offHand":"censer"},"shape":"upright","extra_images":[]},
+    {
+      "id": "overflowing-chalice",
+      "name": "Overflowing Chalice",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": []
+    },
+    {
+      "id": "handbell",
+      "name": "Handbell",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"handbell-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "astrolabe",
+      "name": "Astrolabe",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"astrolabe-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "hourglass",
+      "name": "Hourglass",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"hourglass-sand","name":"Sand","tint":"#b39a5c"}]
+    },
+    {"id":"prism-crystal","name":"Prism Crystal","slots":["offHand"],"layer":"held","like":{"offHand":"censer"},"shape":"upright","extra_images":[]},
+    {
+      "id": "reliquary-finger-cage",
+      "name": "Reliquary Finger-Cage",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"reliquary-finger-cage-finger","name":"Finger","tint":"#c2a58a"}]
+    },
+    {
+      "id": "bound-twig-cross",
+      "name": "Bound Twig Cross",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"bound-twig-cross-rope","name":"Rope","tint":"#8a7452"}]
+    },
+    {
+      "id": "stoppered-spell-jar",
+      "name": "Stoppered Spell-Jar",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"stoppered-spell-jar-fittings","name":"Fittings","tint":"#9a7a52"}]
+    },
+    {
+      "id": "fang-and-bone-fetish",
+      "name": "Fang and Bone Fetish",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"fang-and-bone-fetish-herbs","name":"Herbs","tint":"#7a7048"}]
+    },
+    {
+      "id": "chain-crystal",
+      "name": "Chain Crystal",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"chain-crystal-chain","name":"Chain","tint":"#8f9298"}]
+    },
+    {
+      "id": "oil-bottle",
+      "name": "Oil Bottle",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"oil-bottle-cord","name":"Cord","tint":"#8a7a5c"}]
+    },
+    {
+      "id": "spell-essence-bottle",
+      "name": "Spell Essence Bottle",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"spell-essence-bottle-chain","name":"Chain","tint":"#8f9298"}]
+    },
+    {
+      "id": "ash-jar",
+      "name": "Ash Jar",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"ash-jar-cord","name":"Cord","tint":"#6a5238"}]
+    },
+    {
+      "id": "jobs-whirlwind",
+      "name": "Job's Whirlwind",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"jobs-whirlwind-man","name":"Man","tint":"#a08a72"}]
+    },
+    {
+      "id": "ice-bowl",
+      "name": "Ice Bowl",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"ice-bowl-frame","name":"Frame","tint":"#6c6e73"}]
+    },
+    {
+      "id": "brimstone-pendant",
+      "name": "Brimstone Pendant",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"brimstone-pendant-chain","name":"Chain","tint":"#5b5a5c"}]
+    },
+    {
+      "id": "bull-and-barrels-pendant",
+      "name": "Bull and Barrels Pendant",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"bull-and-barrels-pendant-barrels","name":"Barrels","tint":"#7a5838"}]
+    },
+    {
+      "id": "pentagram-pendant",
+      "name": "Pentagram Pendant",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"pentagram-pendant-chains","name":"Chains","tint":"#6c6e73"}]
+    },
+    {"id":"crow-feather","name":"Crow Feather","slots":["offHand"],"layer":"held","like":{"offHand":"censer"},"shape":"upright","extra_images":[]},
+    {
+      "id": "scrying-mirror",
+      "name": "Scrying Mirror",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"scrying-mirror-glass","name":"Glass","tint":"#3c3c44"}]
+    },
+    {
+      "id": "stuffed-owl",
+      "name": "Stuffed Owl",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"stuffed-owl-chain","name":"Chain","tint":"#6c6e73"}]
+    },
+    {
+      "id": "nailed-curse-doll",
+      "name": "Nailed Curse Doll",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"nailed-curse-doll-nails","name":"Nails","tint":"#77787c"}]
+    },
+    {
+      "id": "speared-curse-doll",
+      "name": "Speared Curse Doll",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"speared-curse-doll-spear","name":"Spear","tint":"#7d8086"}]
+    },
+    {
+      "id": "bound-curse-doll",
+      "name": "Bound Curse Doll",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"bound-curse-doll-strips","name":"Strips","tint":"#cfc8b8"}]
+    },
+    {
+      "id": "mass-lamp",
+      "name": "Mass Lamp",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"mass-lamp-glass","name":"Glass","tint":"#d2cab4"}]
+    },
+    {
+      "id": "reliquary-box",
+      "name": "Reliquary Box",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "wide",
+      "extra_images": [{"art":"reliquary-box-fittings","name":"Fittings","tint":"#a08a50"}]
+    },
+    {
+      "id": "scripture-scroll",
+      "name": "Scripture Scroll",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"scripture-scroll-rods","name":"Rods","tint":"#5a3c28"}]
+    },
+    {
+      "id": "shofar",
+      "name": "Shofar",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "wide",
+      "extra_images": [{"art":"shofar-chain","name":"Chain","tint":"#77787c"}]
+    },
+    {
+      "id": "portable-lyre",
+      "name": "Portable Lyre",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "wide",
+      "extra_images": [{"art":"portable-lyre-strings","name":"Strings","tint":"#c8bc9c"}]
+    },
+    {
+      "id": "prophecy-tablet",
+      "name": "Prophecy Tablet",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "wide",
+      "extra_images": [{"art":"prophecy-tablet-cord","name":"Cord","tint":"#6a5238"}]
+    },
+    {
+      "id": "blackthorn-branch",
+      "name": "Blackthorn Branch",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"blackthorn-branch-berries","name":"Berries","tint":"#3c4468"}]
+    },
+    {
+      "id": "oak-branch",
+      "name": "Oak Branch",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"oak-branch-leaves","name":"Leaves","tint":"#8a6a34"}]
+    },
+    {
+      "id": "rotten-branch",
+      "name": "Rotten Branch",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "shape": "upright",
+      "extra_images": [{"art":"rotten-branch-mushrooms","name":"Mushrooms","tint":"#a88a60"}]
+    },
+    {
+      "id": "poison-bottle",
+      "name": "Poison Bottle",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"poison-bottle-seal","name":"Seal","tint":"#6e2a24"}]
+    },
+    {
+      "id": "embalmed-head",
+      "name": "Embalmed Head",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"embalmed-head-hair","name":"Hair","tint":"#3a2c22"}]
+    },
+    {
+      "id": "carried-urn",
+      "name": "Carried Urn",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"carried-urn-cord","name":"Cord","tint":"#6a5238"}]
+    },
+    {
+      "id": "incorrupt-shin",
+      "name": "Incorrupt Shin",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"incorrupt-shin-veil","name":"Veil","tint":"#e8e4dc","sheer":0.42}]
+    },
+    {
+      "id": "bone-lantern",
+      "name": "Bone Lantern",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"bone-lantern-fittings","name":"Fittings","tint":"#6c6a68"}]
+    },
+    {
+      "id": "skull-pendant",
+      "name": "Skull Pendant",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"skull-pendant-chain","name":"Chain","tint":"#6c6e73"}]
+    },
+    {
+      "id": "void-box",
+      "name": "Void Box",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"void-box-pattern","name":"Pattern","tint":"#8a7ab0"}]
+    },
+    {
+      "id": "void-pyramid",
+      "name": "Void Pyramid",
+      "slots": ["offHand"],
+      "layer": "held",
+      "like": {"offHand":"censer"},
+      "extra_images": [{"art":"void-pyramid-pattern","name":"Pattern","tint":"#7a9ab0"}]
+    }
+  ]
+}

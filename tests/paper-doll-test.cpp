@@ -2,7 +2,7 @@
 
 #include "check.h"
 #include "rendering-layer/greybox/poses.h"
-#include "rendering-layer/greybox/recent-cache.h"
+#include "rendering-layer/recent-cache.h"
 #include "rendering-layer/render-system.h"
 #include "rendering-layer/test-characters.h"
 using namespace nv;
