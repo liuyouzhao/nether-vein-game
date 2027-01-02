@@ -22,6 +22,7 @@ A subsystem with no definition in the existing docs contains only its title. Val
 | Combat System | [Unit Attributes](combat-system/unit-attributes.md) | Defined |
 | | [Skill Execution](combat-system/skill-execution.md) | Partial |
 | | [Damage Resolution](combat-system/damage-resolution.md) | Defined |
+| | [Physical Combat](combat-system/physical-combat.md) | Defined |
 | | [Buff / Debuff](combat-system/buff-debuff.md) | Partial |
 | | [Death / Loot](combat-system/death-loot.md) | Death partial, loot undefined |
 | | [NPC Combat AI](combat-system/npc-combat-ai.md) | Partial |

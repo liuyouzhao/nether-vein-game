@@ -1,7 +1,6 @@
 // Damage Resolution. See docs/modules/combat-system/damage-resolution.md
 #pragma once
-#include <functional>
-
+#include "combat-system/random-source.h"
 #include "combat-system/unit-attributes.h"
 
 namespace nv {
@@ -21,9 +20,6 @@ struct HitResult {
   double hpAfter = 0;
   bool killed = false;  // True only for the hit that takes HP to 0.
 };
-
-// Returns a value in [0, 1). Passed in so tests can be repeated exactly.
-using RandomSource = std::function<double()>;
 
 inline constexpr double kCriticalMultiplier = 2;
 

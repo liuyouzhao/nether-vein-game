@@ -6,13 +6,13 @@
 #include <string_view>
 #include <vector>
 
+#include "combat-system/body-type.h"
 #include "combat-system/unit-attributes.h"
 #include "rendering-layer/animations.h"
 #include "world-system/geometry.h"
 
 namespace nv {
 
-enum class BodyType { Male, Female };
 
 // Where a held item is:
 //   Front   in front of the whole character

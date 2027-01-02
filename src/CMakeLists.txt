@@ -19,6 +19,11 @@ target_link_libraries(nv_world PUBLIC nv_options)
 add_library(nv_combat STATIC
   combat-system/unit-attributes.cpp
   combat-system/damage-resolution.cpp
+  combat-system/combatant.cpp
+  combat-system/hit-buffs.cpp
+  combat-system/deduction-stack.cpp
+  combat-system/physical-attack.cpp
+  combat-system/attack-cycle.cpp
   combat-system/buff-debuff.cpp
   combat-system/skill-execution.cpp
   combat-system/npc-combat-ai.cpp)
