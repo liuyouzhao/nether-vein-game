@@ -15,7 +15,7 @@
     feet: { name: "Feet", layers: ["footwear"] },
     // A figure wears a cloak or a robe.
     back: { name: "Back", layers: ["cloak"] },
-    // A gem sits in the socket of a staff.
+    // A gem sits in the socket of a staff or a wand.
     mainHand: { name: "Main hand", layers: ["held", "gem"] },
     offHand: { name: "Off hand", layers: ["held"] },
   };
@@ -100,6 +100,7 @@
     "antler-headdress": and(kind("Antler Headdress", ["head"], "headgear"), ["antler-headdress-extra", "Antlers", "#a8987a"]),
     ...all({ "leather-helmet": "Leather Helmet", "bishop-crown": "Bishop's Crown", "bishop-mitre": "Bishop's Mitre", "straw-hat": "Conical Straw Hat", "inquisitor-hat": "Inquisitor's Hat", headscarf: "Headscarf" }, (id, name) => kind(name, ["head"], "headgear")),
     "plague-mask": and(kind("Plague Mask", ["head"], "headgear"), ["plague-mask-extra", "Glasses", METAL]),
+    "grey-visitor-helmet": { ...kind("Grey Visitor Helmet", ["head"], "headgear"), extra_images: [{ art: "grey-visitor-helmet-extra", name: "Eyes", tint: "#1a1a20", stone: true }] },
     circlet: { ...kind("Circlet", ["head"], "headgear"), extra_images: [{ art: "circlet-extra", name: "Stone", tint: "#7a2430", stone: true }] },
     "winged-circlet": and(kind("Winged Circlet", ["head"], "headgear"), ["winged-circlet-extra", "Wings", METAL]),
     "wolf-head": and(kind("Wolf Head", ["head"], "headgear"), ["wolf-head-extra", "Teeth", "#cfc6b0"]),
@@ -176,10 +177,11 @@
     "left-chest-plate": kind("Left Chest Plate", ["torso"], "plate"),
     "rib-breastplate": kind("Breastplate of Ribs", ["torso"], "plate"),
     "studded-leather-armour": and(kind("Studded Leather Armour", ["torso"], "plate"), ["studded-leather-armour-studs", "Studs", "#8b8e94"]),
+    "guillotine-breastplate": and(kind("Guillotine Breastplate", ["torso"], "plate"), ["guillotine-breastplate-blade", "Blade", METAL]),
     "samurai-armour": and(kind("Samurai Armour", ["torso"], "plate"), ["samurai-armour-cords", "Cords", "#8e2b22"]),
     ...all({
       "apprentice-coat": "Apprentice Coat", "wizard-coat": "Wizard Coat", "high-wizard-coat": "High Wizard Coat", "head-wizard-coat": "Head Wizard Coat", "monastic-coat": "Monastic Coat", "nightwalker-coat": "Nightwalker Coat",
-      "ranger-coat": "Ranger Coat", "knight-coat": "Knight Coat", "vampire-coat": "Vampire Coat", "vampire-count-coat": "Vampire Count Coat", "high-vampire-coat": "High Vampire Coat", "high-vampire-count-coat": "High Vampire Count Coat", "leather-coat": "Leather Coat", "priest-coat": "Priest's Coat", "bishop-coat": "Bishop's Coat",
+      "ranger-coat": "Ranger Coat", "knight-coat": "Knight Coat", "vampire-coat": "Vampire Coat", "vampire-count-coat": "Vampire Count Coat", "high-vampire-coat": "High Vampire Coat", "high-vampire-count-coat": "High Vampire Count Coat", "leather-coat": "Leather Coat", "priest-coat": "Priest's Coat", "bishop-coat": "Bishop's Coat", "burial-shroud-coat": "Short Burial Shroud",
     }, (id, name) => kind(name, ["torso"], "plate")),
     // It only covers the front, so sleeves are in front of it, as with a breastplate.
     "alchemists-apron": and(kind("Alchemist's Apron", ["torso"], "plate"), ["alchemists-apron-tools", "Tools", "#8fa89a"]),
@@ -212,7 +214,7 @@
     ...all({
       "long-apprentice-robe": "Long Apprentice Robe", "short-apprentice-robe": "Short Apprentice Robe", "long-wizard-robe": "Long Wizard Robe", "short-wizard-robe": "Short Wizard Robe",
       "long-high-wizard-robe": "Long High Wizard Robe", "short-high-wizard-robe": "Short High Wizard Robe", "long-head-wizard-robe": "Long Head Wizard Robe", "short-head-wizard-robe": "Short Head Wizard Robe",
-      "monastic-robe": "Monastic Robe", "nightwalker-robe": "Nightwalker Robe", "ranger-robe": "Ranger Robe", "knight-robe": "Knight Robe", "knight-order-robe": "Knight Order Robe", "vampire-robe": "Vampire Robe", "vampire-count-robe": "Vampire Count Robe", "high-vampire-robe": "High Vampire Robe", "high-vampire-count-robe": "High Vampire Count Robe", "bishop-robe": "Bishop's Robe", "shroud-robe": "Shroud Robe", "leaf-robe": "Leaf Robe",
+      "monastic-robe": "Monastic Robe", "nightwalker-robe": "Nightwalker Robe", "ranger-robe": "Ranger Robe", "knight-robe": "Knight Robe", "knight-order-robe": "Knight Order Robe", "vampire-robe": "Vampire Robe", "vampire-count-robe": "Vampire Count Robe", "high-vampire-robe": "High Vampire Robe", "high-vampire-count-robe": "High Vampire Count Robe", "bishop-robe": "Bishop's Robe", "shroud-robe": "Shroud Robe", "leaf-robe": "Leaf Robe", "all-seeing-eye-robe": "Robe of the All-Seeing Eye",
     }, (id, name) => ({ ...kind(name, ["back"], "cloak"), shoulder_plates: "hidden" })),
     // It hangs on the back like a cloak, but it covers neither the hips nor the hands.
     backpack: { ...and(kind("Backpack", ["back"], "cloak"), ["backpack-blanket", "Blanket", "#6a4038"]), covers_body: false },
@@ -231,20 +233,32 @@
       "flame-bladed-sword": ["Flame-Bladed Sword", LEATHER], "spine-whip-sword": ["Spine Whip-Sword", LEATHER], "heretics-fork-blade": ["Heretic's Fork-Blade", LEATHER], "fractured-phase-blade": ["Fractured Phase-Blade", LEATHER],
       "spine-and-skull-blade": ["Spine and Skull Blade", "#33271f"], "inquisitors-handaxe": ["Inquisitor's Handaxe", "#5a4330"], "censer-flail": ["Censer Flail", "#5a4330"], "skull-heap-mace": ["Skull-Heap Mace", "#3a3836"],
       "holy-hammer": ["Holy Hammer", "#5a4330"], "iron-shod-cudgel": ["Iron-Shod Cudgel", "#5d4632"], "morning-star": ["Morning Star", "#5a4330"], flail: ["Flail", "#5a4330"],
-      "long-claws": ["Long Claws", LEATHER], "short-claws": ["Short Claws", LEATHER], "fist-spike": ["Fist Spike", LEATHER], "duelling-sword": ["Duelling Sword", LEATHER],
+      "long-claws": ["Long Claws", LEATHER], "short-claws": ["Short Claws", LEATHER], "fist-spike": ["Fist Spike", LEATHER], "jackal-hammer": ["Jackal Hammer", "#4a3426"], "duelling-sword": ["Duelling Sword", LEATHER],
     }),
     // Magic Shoot is for wands in the Main hand. In the Off hand, they strike like a sword.
     ...all({ "metal-wand": "Metal Wand" }, armed(HANDS, { mainHand: "wand", offHand: "sword" })),
     // It is all wood.
     "wooden-wand": { ...heldAs({ mainHand: "wand", offHand: "sword" }, kind("Wooden Wand", HANDS, "held")), art: "wooden-wand-handle" },
+    // Both have a seat for a gem at the lower end. A gem can only be in the Main hand.
+    ...armedIn(HANDS, { mainHand: "wand", offHand: "sword" }, { "wooden-wand-with-socket": ["Wooden Wand with a Socket", WOOD, "Wood"], "metal-wand-with-socket": ["Metal Wand with a Socket", LEATHER] }),
     staff: heldAs("staff", kind("Staff", ["mainHand"], "held")),
     ...all({ "staff-with-socket": "Staff with a Socket", "ring-staff": "Ring Staff", "cross-staff": "Cross Staff", "pentagram-staff": "Pentagram Staff", "great-cross-staff": "Great Cross Staff", "bone-hand-staff": "Bone Hand Staff", "horned-skull-staff": "Horned Skull Staff" }, armed(["mainHand"], "staff")),
     ...armedIn(["mainHand"], "staff", {
       "penitents-quarterstaff": ["Penitent's Quarterstaff", "#857a6a", "Wood"], "clerical-iron-staff": ["Clerical Iron Staff", LEATHER], "bishops-serpent-cross-staff": ["Bishop's Serpent Cross Staff", "#241f1e", "Wood"], "archbishops-crown-staff": ["Archbishop's Crown Staff", "#9b9da0", "Silver"],
     }),
+    ...armedIn(["mainHand"], "staff", { "metal-staff": ["Metal Staff", LEATHER], "metal-staff-with-socket": ["Metal Staff with a Socket", LEATHER] }),
+    // Staffs of necromancers, for curses, bones and souls.
+    "cursers-staff": heldAs("staff", and(kind("Curser's Staff", ["mainHand"], "held"), ["cursers-staff-nails", "Nails", "#77787c"], ["cursers-staff-handle", "Handle", "#4a3628"])),
+    "obsidian-staff": { ...heldAs("staff", and(kind("Obsidian Staff", ["mainHand"], "held"), ["obsidian-staff-handle", "Handle", "#5b5e64"])), stone: true },
+    ...armedIn(["mainHand"], "staff", { "hangmans-staff": ["Hangman's Staff", "#5a4330"], "foot-of-the-dead": ["Foot of the Dead", "#8a7c66", "Rags"], "soul-reaper": ["Soul Reaper", "#3a2f2a"], "hellgate-lock-staff": ["Hellgate Lock Staff", "#4c4c52"] }),
+    "legion-river-staff": { ...heldAs("staff", and(kind("Legion River Staff", ["mainHand"], "held"), ["legion-river-staff-cord", "Cord", "#8a7a5c"], ["legion-river-staff-handle", "Handle", "#5a4330"])), stone: true },
+    // Staffs of demons.
+    "dagon-staff": heldAs("staff", and(kind("Dagon Idol Staff", ["mainHand"], "held"), ["dagon-staff-tail", "Tail", "#5d7f68"], ["dagon-staff-handle", "Handle", "#4c4c52"])),
+    ...armedIn(["mainHand"], "staff", { "dragon-head-staff": ["Dragon Head Staff", "#4c4c52"] }),
     // It is all wood too.
     "twisted-root-staff": { ...heldAs("staff", kind("Twisted Root Staff", ["mainHand"], "held")), art: "twisted-root-staff-handle" },
-    ...all({ "crystal-gem": "Crystal", "orb-gem": "Orb", "skull-gem": "Skull" }, (id, name) => ({ ...heldAs("staff", kind(name, ["mainHand"], "gem")), fits: ["staff-with-socket"], ...(id !== "skull-gem" && { stone: true }) })),
+    ...all({ "crystal-gem": "Crystal", "orb-gem": "Orb", "skull-gem": "Skull" }, (id, name) => ({ ...heldAs("staff", kind(name, ["mainHand"], "gem")), fits: ["staff-with-socket", "metal-staff-with-socket"], ...(id !== "skull-gem" && { stone: true }) })),
+    ...all({ "wand-crystal-gem": "Crystal for a Wand", "wand-orb-gem": "Orb for a Wand", "wand-skull-gem": "Skull for a Wand" }, (id, name) => ({ ...heldAs("wand", kind(name, ["mainHand"], "gem")), fits: ["wooden-wand-with-socket", "metal-wand-with-socket"], ...(id !== "wand-skull-gem" && { stone: true }) })),
     // The Off hand helps with these while they strike.
     ...all({
       "two-handed-sword": "Two-Handed Sword", "two-handed-knight-sword": "Two-Handed Knight Sword", "two-handed-ranger-sword": "Two-Handed Ranger Sword",
@@ -255,6 +269,8 @@
       swordbreaker: ["Swordbreaker", LEATHER], "jawbone-greatsword": ["Jawbone Greatsword", "#33271f"], "recurved-bone-blade": ["Recurved Bone Blade", "#2b2624"], "executioners-crescent-axe": ["Executioner's Crescent Axe", "#4a3628"], "closed-hook-axe": ["Closed Hook Axe", "#4a3628"],
       "jawbone-double-axe": ["Jawbone Double Axe", "#3a2c22"], "branding-hammer": ["Branding Hammer", "#3a2c22"], "reapers-bone-scythe": ["Reaper's Bone Scythe", "#3a2f2a"],
     }),
+    "demon-great-axe": heldAs("two-handed-sword", { ...kind("Demon Great Axe", ["mainHand"], "held"), extra_images: [{ art: "demon-great-axe-void", name: "Void", tint: "#9a4ae0", stone: true }, { art: "demon-great-axe-handle", name: "Handle", tint: "#33271f" }] }),
+    "astaroth-greatsword": heldAs("two-handed-sword", and(kind("Astaroth Greatsword", ["mainHand"], "held"), ["astaroth-greatsword-goddess", "Goddess", "#a8843c"], ["astaroth-greatsword-handle", "Handle", LEATHER])),
     // The Main hand draws the bow.
     ...all({ bow: "Long Bow", "short-bow": "Short Bow", "metal-long-bow": "Metal Long Bow", "metal-short-bow": "Metal Short Bow" }, (id, name) => heldAs("bow", and(kind(name, ["offHand"], "held"), [`${id}-string`, "String", null, true]))),
     "demon-hunters-bow": heldAs("bow", and(kind("Demon Hunter's Bow", ["offHand"], "held"), ["demon-hunters-bow-silver", "Silver", "#d2d6dc"], ["demon-hunters-bow-string", "String", null, true])),

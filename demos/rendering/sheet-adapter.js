@@ -25,7 +25,7 @@
   // The belt that a thing at the waist hangs on when no belt is worn.
   const HANGS_ON = { art: "thin-belt", tint: "#3a291c" };
   // Plate that sleeves can be in front of. Coats and the Samurai Armour cover them.
-  const BREASTPLATES = ["breastplate", "breastplate-front", "breastplate-skirt", "curved-breastplate", "chest-plate", "left-chest-plate", "rib-breastplate", "studded-leather-armour", "alchemists-apron"];
+  const BREASTPLATES = ["breastplate", "breastplate-front", "breastplate-skirt", "curved-breastplate", "chest-plate", "left-chest-plate", "rib-breastplate", "studded-leather-armour", "alchemists-apron", "guillotine-breastplate"];
 
   // Something on the back that covers the body: a cloak or a robe, but not a backpack.
   const covers = ({ slot, art }) => slot === "back" && EQUIPMENT[art]?.covers_body !== false;

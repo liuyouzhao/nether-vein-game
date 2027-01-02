@@ -15,6 +15,8 @@
   // Teeth in a row along a path of [x, y]: each one with a size and a direction of its own.
   const teeth = (k, path, N, out, look, { long = 3, r = 0.75, from = 0.05, to = 0.95, seed = 0 } = {}) => { for (let i = 0; i < N; i++) { const t = from + ((to - from) * (i + 0.5)) / N, [x, y] = path(t), l = long * (0.55 + 0.75 * chance(i, seed)), [dx, dy] = out(t), lean = 0.5 * (chance(i, seed + 3) - 0.3); k.wire(through([[x - dx * 0.5, y - dy * 0.5, 0], [x + dx * l * 0.55 + lean * 0.3, y + dy * l * 0.55, 0.12], [x + dx * l + lean, y + dy * l, 0]]), (q) => r * (0.75 + 0.5 * chance(i, seed + 5)) * (1 - q) ** 0.62 + 0.03, look, { rings: 18, sides: 12 }); } };
 
+  Object.assign(NV.fellArms, { slab, wound, strap });
+
   const ARMS = {
     // One edge. Its back has deep, square teeth like the saw of a woodcutter.
     swordbreaker: { handle: grip(-8.4, 2.8, "wrap", 0.52), metal: (k) => {

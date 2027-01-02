@@ -74,7 +74,7 @@ import { packIndex } from "./sheet-index.mjs";
 
 const DEMOS = join(dirname(fileURLToPath(import.meta.url)), "..");
 const load = createRequire(import.meta.url);
-for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-school-items", "real-work-wear", "real-common-clothes", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
+for (const file of ["paper-doll/animations", "paper-doll/equipment", "paper-doll/emblems", "paper-doll/draw-order", "paper-doll/hidden-parts", ...["greybox-poses", "real-bodies", "real-poses", "real-figure", "real-art", "real-weapons", "real-cloth", "real-clothes", "real-garments", "real-skirts", "real-dresses", "real-armour", "real-chest-plates", "real-helmets", "real-headgear", "real-more-headgear", "real-hats", "real-boots", "real-gauntlets", "real-arms", "real-shields", "real-robe-cloth", "real-robes", "real-waist", "real-necklaces", "real-samurai", "real-censer", "real-off-hand", "real-fell-arms", "real-fell-great-arms", "real-school-items", "real-work-wear", "real-common-clothes", "real-dark-arms", "real-dark-clothes", "real-painter"].map((name) => "rendering/" + name)]) load(join(DEMOS, file + ".js"));
 const { ANIMATIONS, BEARDS, BUILDS, EQUIPMENT, FACES, FACINGS, FIXED, STONES, HAIRSTYLES, ROBE_ROOM, framesOf, heldLike, heldRoom, RealFigure, REAL_ART, REAL_PARTS, TRIM, UNDERWEAR, realPainter, realPlate, waistInCloak, waistPlate } = globalThis.NV;
 
 // ---- What is made ----
@@ -269,7 +269,7 @@ function itemsOf({ type, build, pose }) {
   for (const art of LONG_PLATES.filter((art) => type === "female" || art !== "breastplate-front")) items[art] = plate(own, art);
   // Coats and the Samurai Armour are on the Layer of plate too, but no sleeve is ever in front of them. The Studded Leather
   // Armour has no sleeves, so those of a shirt are in front of it, as with a breastplate.
-  each(wornOn("torso", "plate").filter(({ id }) => id.endsWith("-coat") || ["samurai-armour", "studded-leather-armour", "alchemists-apron"].includes(id)), (c, { images }) => images.forEach((art, i) => c.sheet(`torso/${own}-${c.art(art, "torso")}`, art, before(...BODY, ...images.slice(0, i)))));
+  each(wornOn("torso", "plate").filter(({ id }) => id.endsWith("-coat") || ["samurai-armour", "studded-leather-armour", "alchemists-apron", "guillotine-breastplate"].includes(id)), (c, { images }) => images.forEach((art, i) => c.sheet(`torso/${own}-${c.art(art, "torso")}`, art, before(...BODY, ...images.slice(0, i)))));
   if (hasUpper) {
     for (const art of SHIRTS.filter(fitting)) items[art] = shirt(upper, art);
     for (const art of PLATES.filter(fitting)) items[art] = plate(upper, art);

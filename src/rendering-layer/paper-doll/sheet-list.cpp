@@ -9,9 +9,10 @@ namespace {
 const TintedArt kHangsOn{"thin-belt", Tint{0x3a, 0x29, 0x1c}};
 
 // Plate that sleeves can be in front of. Coats and the Samurai Armour cover them.
-constexpr std::array<std::string_view, 9> kBreastplates{
+constexpr std::array<std::string_view, 10> kBreastplates{
     "breastplate", "breastplate-front", "breastplate-skirt", "curved-breastplate", "chest-plate",
-    "left-chest-plate", "rib-breastplate", "studded-leather-armour", "alchemists-apron"};
+    "left-chest-plate", "rib-breastplate", "studded-leather-armour", "alchemists-apron",
+    "guillotine-breastplate"};
 bool isBreastplate(std::string_view art) { return std::find(kBreastplates.begin(), kBreastplates.end(), art) != kBreastplates.end(); }
 
 // Full Plate is a breastplate, plates on the arms, and round plates on the shoulders.

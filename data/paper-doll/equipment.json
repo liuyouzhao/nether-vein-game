@@ -91,6 +91,13 @@
       "extra_images": [{"art":"plague-mask-extra","name":"Glasses","tint":"#8f9298"}]
     },
     {
+      "id": "grey-visitor-helmet",
+      "name": "Grey Visitor Helmet",
+      "slots": ["head"],
+      "layer": "headgear",
+      "extra_images": [{"art":"grey-visitor-helmet-extra","name":"Eyes","tint":"#1a1a20","stone":true}]
+    },
+    {
       "id": "circlet",
       "name": "Circlet",
       "slots": ["head"],
@@ -535,6 +542,13 @@
       "extra_images": [{"art":"studded-leather-armour-studs","name":"Studs","tint":"#8b8e94"}]
     },
     {
+      "id": "guillotine-breastplate",
+      "name": "Guillotine Breastplate",
+      "slots": ["torso"],
+      "layer": "plate",
+      "extra_images": [{"art":"guillotine-breastplate-blade","name":"Blade","tint":"#8f9298"}]
+    },
+    {
       "id": "samurai-armour",
       "name": "Samurai Armour",
       "slots": ["torso"],
@@ -556,6 +570,7 @@
     {"id":"leather-coat","name":"Leather Coat","slots":["torso"],"layer":"plate"},
     {"id":"priest-coat","name":"Priest's Coat","slots":["torso"],"layer":"plate"},
     {"id":"bishop-coat","name":"Bishop's Coat","slots":["torso"],"layer":"plate"},
+    {"id":"burial-shroud-coat","name":"Short Burial Shroud","slots":["torso"],"layer":"plate"},
     {
       "id": "alchemists-apron",
       "name": "Alchemist's Apron",
@@ -643,6 +658,7 @@
     {"id":"bishop-robe","name":"Bishop's Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
     {"id":"shroud-robe","name":"Shroud Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
     {"id":"leaf-robe","name":"Leaf Robe","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
+    {"id":"all-seeing-eye-robe","name":"Robe of the All-Seeing Eye","slots":["back"],"layer":"cloak","shoulder_plates":"hidden"},
     {
       "id": "backpack",
       "name": "Backpack",
@@ -940,6 +956,14 @@
       "extra_images": [{"art":"fist-spike-handle","name":"Handle","tint":"#4a3426"}]
     },
     {
+      "id": "jackal-hammer",
+      "name": "Jackal Hammer",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"sword","offHand":"sword"},
+      "extra_images": [{"art":"jackal-hammer-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
       "id": "duelling-sword",
       "name": "Duelling Sword",
       "slots": ["mainHand","offHand"],
@@ -962,6 +986,22 @@
       "layer": "held",
       "like": {"mainHand":"wand","offHand":"sword"},
       "art": "wooden-wand-handle"
+    },
+    {
+      "id": "wooden-wand-with-socket",
+      "name": "Wooden Wand with a Socket",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"wand","offHand":"sword"},
+      "extra_images": [{"art":"wooden-wand-with-socket-handle","name":"Wood","tint":"#6a4a32"}]
+    },
+    {
+      "id": "metal-wand-with-socket",
+      "name": "Metal Wand with a Socket",
+      "slots": ["mainHand","offHand"],
+      "layer": "held",
+      "like": {"mainHand":"wand","offHand":"sword"},
+      "extra_images": [{"art":"metal-wand-with-socket-handle","name":"Handle","tint":"#4a3426"}]
     },
     {"id":"staff","name":"Staff","slots":["mainHand"],"layer":"held","like":{"mainHand":"staff"}},
     {
@@ -1053,6 +1093,96 @@
       "extra_images": [{"art":"archbishops-crown-staff-handle","name":"Silver","tint":"#9b9da0"}]
     },
     {
+      "id": "metal-staff",
+      "name": "Metal Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"metal-staff-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "metal-staff-with-socket",
+      "name": "Metal Staff with a Socket",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"metal-staff-with-socket-handle","name":"Handle","tint":"#4a3426"}]
+    },
+    {
+      "id": "cursers-staff",
+      "name": "Curser's Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"cursers-staff-nails","name":"Nails","tint":"#77787c"},{"art":"cursers-staff-handle","name":"Handle","tint":"#4a3628"}]
+    },
+    {
+      "id": "obsidian-staff",
+      "name": "Obsidian Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "stone": true,
+      "extra_images": [{"art":"obsidian-staff-handle","name":"Handle","tint":"#5b5e64"}]
+    },
+    {
+      "id": "hangmans-staff",
+      "name": "Hangman's Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"hangmans-staff-handle","name":"Handle","tint":"#5a4330"}]
+    },
+    {
+      "id": "foot-of-the-dead",
+      "name": "Foot of the Dead",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"foot-of-the-dead-handle","name":"Rags","tint":"#8a7c66"}]
+    },
+    {
+      "id": "soul-reaper",
+      "name": "Soul Reaper",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"soul-reaper-handle","name":"Handle","tint":"#3a2f2a"}]
+    },
+    {
+      "id": "hellgate-lock-staff",
+      "name": "Hellgate Lock Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"hellgate-lock-staff-handle","name":"Handle","tint":"#4c4c52"}]
+    },
+    {
+      "id": "legion-river-staff",
+      "name": "Legion River Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "stone": true,
+      "extra_images": [{"art":"legion-river-staff-cord","name":"Cord","tint":"#8a7a5c"},{"art":"legion-river-staff-handle","name":"Handle","tint":"#5a4330"}]
+    },
+    {
+      "id": "dagon-staff",
+      "name": "Dagon Idol Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"dagon-staff-tail","name":"Tail","tint":"#5d7f68"},{"art":"dagon-staff-handle","name":"Handle","tint":"#4c4c52"}]
+    },
+    {
+      "id": "dragon-head-staff",
+      "name": "Dragon Head Staff",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"staff"},
+      "extra_images": [{"art":"dragon-head-staff-handle","name":"Handle","tint":"#4c4c52"}]
+    },
+    {
       "id": "twisted-root-staff",
       "name": "Twisted Root Staff",
       "slots": ["mainHand"],
@@ -1060,9 +1190,58 @@
       "like": {"mainHand":"staff"},
       "art": "twisted-root-staff-handle"
     },
-    {"id":"crystal-gem","name":"Crystal","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"],"stone":true},
-    {"id":"orb-gem","name":"Orb","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"],"stone":true},
-    {"id":"skull-gem","name":"Skull","slots":["mainHand"],"layer":"gem","like":{"mainHand":"staff"},"fits":["staff-with-socket"]},
+    {
+      "id": "crystal-gem",
+      "name": "Crystal",
+      "slots": ["mainHand"],
+      "layer": "gem",
+      "like": {"mainHand":"staff"},
+      "fits": ["staff-with-socket","metal-staff-with-socket"],
+      "stone": true
+    },
+    {
+      "id": "orb-gem",
+      "name": "Orb",
+      "slots": ["mainHand"],
+      "layer": "gem",
+      "like": {"mainHand":"staff"},
+      "fits": ["staff-with-socket","metal-staff-with-socket"],
+      "stone": true
+    },
+    {
+      "id": "skull-gem",
+      "name": "Skull",
+      "slots": ["mainHand"],
+      "layer": "gem",
+      "like": {"mainHand":"staff"},
+      "fits": ["staff-with-socket","metal-staff-with-socket"]
+    },
+    {
+      "id": "wand-crystal-gem",
+      "name": "Crystal for a Wand",
+      "slots": ["mainHand"],
+      "layer": "gem",
+      "like": {"mainHand":"wand"},
+      "fits": ["wooden-wand-with-socket","metal-wand-with-socket"],
+      "stone": true
+    },
+    {
+      "id": "wand-orb-gem",
+      "name": "Orb for a Wand",
+      "slots": ["mainHand"],
+      "layer": "gem",
+      "like": {"mainHand":"wand"},
+      "fits": ["wooden-wand-with-socket","metal-wand-with-socket"],
+      "stone": true
+    },
+    {
+      "id": "wand-skull-gem",
+      "name": "Skull for a Wand",
+      "slots": ["mainHand"],
+      "layer": "gem",
+      "like": {"mainHand":"wand"},
+      "fits": ["wooden-wand-with-socket","metal-wand-with-socket"]
+    },
     {
       "id": "two-handed-sword",
       "name": "Two-Handed Sword",
@@ -1214,6 +1393,22 @@
       "layer": "held",
       "like": {"mainHand":"two-handed-sword"},
       "extra_images": [{"art":"reapers-bone-scythe-handle","name":"Handle","tint":"#3a2f2a"}]
+    },
+    {
+      "id": "demon-great-axe",
+      "name": "Demon Great Axe",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"demon-great-axe-void","name":"Void","tint":"#9a4ae0","stone":true},{"art":"demon-great-axe-handle","name":"Handle","tint":"#33271f"}]
+    },
+    {
+      "id": "astaroth-greatsword",
+      "name": "Astaroth Greatsword",
+      "slots": ["mainHand"],
+      "layer": "held",
+      "like": {"mainHand":"two-handed-sword"},
+      "extra_images": [{"art":"astaroth-greatsword-goddess","name":"Goddess","tint":"#a8843c"},{"art":"astaroth-greatsword-handle","name":"Handle","tint":"#4a3426"}]
     },
     {
       "id": "bow",

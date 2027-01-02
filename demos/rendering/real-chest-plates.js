@@ -172,6 +172,7 @@
     }
   }
 
+  NV.chestShapes = { torso, overShoulder, aroundBack, upper };
   const make = (draw) => (m, tint) => forged(m, () => draw(m, rgb(tint ?? IRON)));
   Object.assign(NV.REAL_ART, { "curved-breastplate": make(curved), "chest-plate": make(chest), "left-chest-plate": make(left), "rib-breastplate": (m, tint) => { m.fine = true; ribs(m, rgb(tint ?? "#cbbf9f")); m.fine = false; } });
 })((globalThis.NV ??= {}));

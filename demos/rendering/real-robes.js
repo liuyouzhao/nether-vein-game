@@ -442,7 +442,7 @@
     });
     m.fine = false;
   }
-  NV.coatShapes = { painted, coat, belt, cord, collar, line, every, signed, dark };
+  NV.coatShapes = { painted, drape, coat, belt, cord, collar, line, every, signed, dark };
   Object.assign(NV.REAL_ART, { "studded-leather-armour": studdedLeather, "studded-leather-armour-studs": studs, "corset-dress": corsetDress });
   // ---- Bloodstained cloak ----
   // A long cloak that is torn at its lower edge. The old blood is a part of the picture, so it gets darker with the tint.

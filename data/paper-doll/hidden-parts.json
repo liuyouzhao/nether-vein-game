@@ -1,6 +1,6 @@
 {
   "rules": [
-    {"worn":["knight-helmet","great-helm","plague-mask","goat-skull-helmet"],"hair":"all","beard":true,"mask":true},
+    {"worn":["knight-helmet","great-helm","plague-mask","goat-skull-helmet","grey-visitor-helmet"],"hair":"all","beard":true,"mask":true},
     {"worn":["greek-helmet"],"hair":"front"},
     {"worn":["mail-hood"],"hair":"all"},
     {"worn":["metal-mask","demon-mask"],"beard":true},
@@ -17,6 +17,7 @@
         "skull-helmet",
         "goat-skull-helmet",
         "leather-helmet",
+        "grey-visitor-helmet",
         "round-hat",
         "pointed-hat",
         "wizard-hat",
@@ -58,6 +59,7 @@
         "skull-helmet",
         "goat-skull-helmet",
         "leather-helmet",
+        "grey-visitor-helmet",
         "round-hat",
         "pointed-hat",
         "wizard-hat",

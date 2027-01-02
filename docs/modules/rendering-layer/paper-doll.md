@@ -46,7 +46,7 @@ The Paper Doll decides which Layers of a character are visible, in which order t
 - A Backpack is on the Layer of cloaks, but it has `covers_body: false`: it covers neither the thing at the waist nor what the hands hold, and makes no holes in them.
 - Some equipment has more than one picture, and each one has its own colour. These are its `extra_images`. The round shoulder plates of Full Plate are one of them, because they lie on the cloak. `shoulder_plates` says what a cloak does with them: they are below the Fur Cloak and the Samurai Cloak, and a robe hides them.
 - A thing at the waist hangs on the belt that is worn, or on a thin belt when there is none.
-- A decoration of headgear only `fits` some headgear, and is not drawn with any other. In the same way, a gem only `fits` the Staff with a Socket. It is chosen on its own and has its own tint.
+- A decoration of headgear only `fits` some headgear, and is not drawn with any other. In the same way, a gem only `fits` a staff or a wand with a socket. It is chosen on its own and has its own tint.
 - The clothes of the High Vampires are black with a pattern, an edge and a lining in the tint. This is one picture: its ground is so dark that every tint leaves it black.
 - A weapon is held `like` another one: a Dagger like the Short Sword, for example. It has the same Animations.
 - Some things are only for the Off hand and are held like the Censer. They have the Animations of a shield, except Shield Block.

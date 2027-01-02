@@ -263,6 +263,7 @@
     // A small skull. It looks to where the knuckles look, and a little up.
     "skull-gem": (k) => NV.hangingShapes.skull(k.m, (u, v, w) => { const T = 0.4, x = v - 2.3; return k.at(27.5 - x * Math.cos(T) + w * Math.sin(T), w * Math.cos(T) + x * Math.sin(T), u); }, 0, "#" + k.color.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join(""), 0.74),
   };
+  NV.GEMS = GEMS;
   for (const [name, gem] of Object.entries(GEMS)) NV.REAL_ART[name] = (m, tint, slot) => { const s = slot === "offHand" ? -1 : 1; if (!m.palms[s].way) return; m.fine = true; gem(tools(m, s, tint)); m.fine = false; };
 
   const draw = (name, part) => (m, tint, slot) => {

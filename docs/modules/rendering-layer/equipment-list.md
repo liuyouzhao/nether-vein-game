@@ -106,7 +106,7 @@ All one-handed weapons except the long staffs can also be held in the Off hand. 
 | One-handed axes and blunt weapons | Axe, Double Axe, Hammer, Mace | painted |
 | Magic | Staff, Staff with a Socket, Wooden Wand, Metal Wand, Ring Staff, Cross Staff | painted |
 | More staffs | Pentagram Staff, Great Cross Staff, Bone Hand Staff, Horned Skull Staff, Twisted Root Staff | painted |
-| Gems | Crystal, Orb, Skull. Only for the Staff with a Socket: they sit between its thorns, are chosen on their own, and have their own tint. The Skull looks forward and a little up | painted |
+| Gems | Crystal, Orb, Skull. Only for the Staff with a Socket and the Metal Staff with a Socket: they sit between its thorns, are chosen on their own, and have their own tint. The Skull looks forward and a little up | painted |
 | Two-handed blades | Two-Handed Sword, Knight, Ranger, Giant, Curved, Heavy Blade, Samurai Long Blade | painted |
 | Two-handed others | Axe, Giant Axe, Square Hammer, Scythe | painted |
 | Bows | Two of wood and two of metal, short and long. The string is a picture of its own | painted |
@@ -350,7 +350,31 @@ Cheap cloth and leather: faded, patched, and never ornate. These clothes do not 
 
 The cloth of the long tunic and the long dresses hangs from a lifted knee, so that the knee never comes through it. The robes and the older dresses do not have this yet.
 
-## 14. Not made
+## 14. Necromancers and demons
+
+| Equipment | Notes | State |
+| --- | --- | --- |
+| Wooden Wand with a Socket, Metal Wand with a Socket | As long as the older wands, and held the same way. The seat for a gem is at the lower end, behind the hand | painted |
+| Crystal, Orb and Skull for a Wand | Smaller than those of the staffs. Only in the Main hand | painted |
+| Metal Staff, Metal Staff with a Socket | A shaft with threads and rings. The second one takes the gems of the staffs | painted |
+| Curser's Staff | A large doll of straw with nails. Its limbs are bent, so that it never looks like a cross | painted |
+| Obsidian Staff | A smooth head that weeps, with a face on both sides. A shaft of metal with threads | painted |
+| Hangman's Staff | A noose hangs from its end, with old blood | painted |
+| Foot of the Dead | The bones of a whole leg, held by the thigh with rags around it. Toes to the back, heel to the front | painted |
+| Soul Reaper | A scythe as long as a staff, with a smaller blade on a mount of bones. For one hand | painted |
+| Legion River Staff | A bottle hangs from a branch by a cord. Its glass is clean, and its water is dirty | painted |
+| Hellgate Lock Staff | A large padlock with horns, fangs and flames | painted |
+| Guillotine Breastplate | A frame of wood with a blade and a hole. There is blood below the hole, and none on the blade | painted |
+| Short Burial Shroud | A coat of wound strips of linen, with old blood | painted |
+| Demon Great Axe | Two-handed. The void in its blade has its own tint, and does not move | painted |
+| Dagon Idol Staff | A man with the tail of a fish, which has its own tint | painted |
+| Dragon Head Staff | | painted |
+| Jackal Hammer | For one hand. It strikes with the flat end, and the head of the jackal is the other end | painted |
+| Astaroth Greatsword | Two-handed. The goddess of fertility in a long gown. Her wings are the guard | painted |
+| Grey Visitor Helmet | Covers the whole head. Its eyes are black gems, and those of the wearer are not seen | painted |
+| Robe of the All-Seeing Eye | An eye in a pyramid with rays on the back | painted |
+
+## 15. Not made
 
 | Equipment | Reason |
 | --- | --- |

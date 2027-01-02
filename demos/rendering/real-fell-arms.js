@@ -26,7 +26,7 @@
   const FLIGHT = { 10: [-0.9, 0.45], 11: [-0.55, 0.85], 12: [0.15, 1], 13: [0.75, 0.66], 14: [0.98, 0.2], 15: [0.95, -0.3], 16: [0.8, -0.6], 17: [0.5, -0.87], 18: [0.25, -0.97], 19: [0.05, -1], 20: [-0.12, -1] };
   const strikes = (k) => { const { animation, frame } = k.m.figure; return (animation === "mainHandAttack" && k.s === 1) || (animation === "offHandAttack" && k.s === -1) ? frame : -1; };
   function onChain(k, end, long, radius) {
-    const { m } = k, from = m.fall(k.at(end)), way = unit(sub(from, m.fall(k.at(end - 5)))), { animation, frame } = m.figure, turn = (frame / NV.framesOf(animation)) * TAU, blow = FLIGHT[strikes(k)];
+    const { m } = k, [x, y = 0, z = 0] = [end].flat(), from = m.fall(k.at(x, y, z)), way = unit(sub(from, m.fall(k.at(x - 5, y, z)))), { animation, frame } = m.figure, turn = (frame / NV.framesOf(animation)) * TAU, blow = FLIGHT[strikes(k)];
     let d = [0, 0, -1];
     if (blow) d = unit([blow[0], 0, blow[1]]);
     else {
@@ -197,8 +197,8 @@
   const clubAt = (x) => 0.6 + 1.05 * step(1, 16.5, x) ** 1.2 + 0.12 * bump(x, -5, 0.8), clubMid = (x) => [0.35 * Math.sin(x * 0.33) * step(3, 8, x), 0.22 * Math.sin(x * 0.45 + 1) * step(3, 8, x)];
   function thorns(k, c, R, long, r, N) { for (let i = 0; i < N; i++) { const h = 1 - (2 * (i + 0.5)) / N, q = Math.sqrt(1 - h * h), a = i * 2.39996, o = [h, Math.cos(a) * q, Math.sin(a) * q]; cone(k, add(c, o, R - 0.25), add(c, o, R + long), r, (d, b) => k.metal(d, b + i, { bright: 0.5 }), 8); } }
 
-  const held = (draw, down) => (m, tint, slot) => { const s = slot === "offHand" ? -1 : 1; if (!m.palms[s].way) return; m.fine = true; draw({ ...NV.handTools(m, s, tint, down, down === false), s }); m.fine = false; };
-  NV.fellArms = { mix, share, line, every, chance, ivory, bloody, orb, cone, skullAt, script, BLOOD, STRAP, RUST, IRON, held };
+  const held = (draw, down, twist = 0) => (m, tint, slot) => { const s = slot === "offHand" ? -1 : 1; if (!m.palms[s].way) return; m.fine = true; draw({ ...NV.handTools(m, s, tint, down, down === false, twist), s }); m.fine = false; };
+  NV.fellArms = { mix, share, line, every, chance, ivory, bloody, orb, cone, skullAt, script, BLOOD, STRAP, RUST, IRON, held, onChain };
   for (const name in ARMS) { NV.REAL_ART[name] = held(ARMS[name].metal, false); NV.REAL_ART[`${name}-handle`] = held(ARMS[name].handle, false); }
 
   // ---- Off hand ----
