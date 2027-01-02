@@ -6,6 +6,10 @@ Sources: [unit-data-model](../../unit-data-model.md), `attributes.md` and `profi
 
 There is no standalone demo. The prototype is in `demos/dusk-vault.html` as `derive()`, `spawn()` and `control()`.
 
+## The design has changed
+
+Armour is not an attribute of a unit any more. Every item has its own: see `items_and_equipment/armour/armour.md` in `nether-vein-design`. Weapon penetration and "critical ignores armour" are gone too. The attribute bonus of a weapon is now a share of its damage and has a limit for each Internal Attribute, and so has the bonus to attack speed. An attack is a blow of fixed length and a pause. The code and the rules below are still the old ones.
+
 ## Principles
 
 - The game is single-player, so attributes need no network synchronisation.

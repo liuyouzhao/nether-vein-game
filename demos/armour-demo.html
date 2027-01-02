@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Armour Demo</title>
+    <style>
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; background: #15131d; color: #ece4d6; font: 13px/1.4 Arial, sans-serif; }
+      main { display: grid; grid-template-columns: 270px minmax(520px, 1.25fr) minmax(440px, 1fr); gap: 14px; padding: 14px; align-items: start; }
+      h1 { font: 22px Georgia, serif; color: #edc891; margin: 0 0 6px; }
+      h2 { font: 15px Georgia, serif; color: #edc891; margin: 16px 0 6px; }
+      h2:first-child { margin-top: 0; }
+      section { background: #1f1c29; border: 1px solid #3d3747; padding: 14px; min-width: 0; }
+      .all { grid-column: 1 / -1; overflow-x: auto; }
+      button, select, input { font: inherit; color: inherit; background: #2c2838; border: 1px solid #51495f; padding: 5px 9px; }
+      button { cursor: pointer; }
+      button:hover:enabled, select:hover { background: #3a3549; }
+      button.on { background: #6b4d2a; border-color: #edc891; }
+      button:disabled { color: #6f687a; cursor: not-allowed; }
+      button.big { padding: 9px 22px; font-size: 15px; background: #6b4d2a; border-color: #edc891; }
+      :focus-visible { outline: 2px solid #edc891; }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+      .choice { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px; align-items: center; margin-top: 5px; }
+      .choice input { width: 100%; }
+      canvas { display: block; width: 100%; height: 420px; background: #666677; margin: 8px 0; }
+      .bar { position: relative; height: 20px; background: #2c2838; border: 1px solid #51495f; text-align: center; }
+      .bar i { position: absolute; inset: 0 auto 0 0; background: #7d2b27; }
+      .bar.armour { height: 16px; font-size: 11px; line-height: 15px; }
+      .bar.armour i { background: #56647a; }
+      .bar.sp { height: 14px; font-size: 11px; line-height: 13px; margin-top: 3px; }
+      .bar.sp i { background: #6b6a35; }
+      .bar span { position: relative; }
+      #debuffs { min-height: 24px; }
+      #debuffs span { background: #2c2838; border: 1px solid #51495f; padding: 1px 8px; }
+      #scene { position: relative; overflow: hidden; cursor: pointer; user-select: none; touch-action: none; }
+      #pops { position: absolute; inset: 0; pointer-events: none; }
+      .pop { position: absolute; line-height: 1; font: 900 30px Georgia, serif; text-shadow: 0 2px 0 #000, 0 0 5px #000; animation: pop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+      .pop.hp { color: #ff5a3c; }
+      .pop.armour { color: #a9c4e6; font-size: 27px; }
+      .pop.none { color: #ddd6c8; font-size: 20px; }
+      .pop.critical { font-size: 54px; }
+      @keyframes pop { 0% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(0.9); opacity: 1; } 22% { transform: translate(-50%, -50%) scale(1); } 70% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -120%) scale(1); opacity: 0; } }
+      table.narrow { width: auto; }
+      table { border-collapse: collapse; width: 100%; margin-top: 6px; font-variant-numeric: tabular-nums; }
+      th, td { text-align: right; padding: 4px 7px; border-bottom: 1px solid #3d3747; }
+      th { color: #a89d8f; font-weight: normal; }
+      th:first-child, td:first-child { text-align: left; }
+      td input { width: 62px; padding: 2px 4px; text-align: right; }
+      .broken { color: #f08a72; }
+      .good { color: #a9c98a; }
+      .note { color: #a89d8f; margin: 6px 0 0; }
+      #stacks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      #stacks div { border: 1px solid #3d3747; padding: 6px; min-height: 92px; }
+      #stacks b { color: #edc891; }
+      #stacks .hit { border-color: #f08a72; }
+      #stacks ol { margin: 4px 0 0; padding-left: 18px; }
+      #log { max-height: 190px; overflow: auto; margin: 0; padding-left: 0; list-style: none; }
+      @media (max-width: 1150px) { main { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Armour Demo</h1>
+        <p class="note">All numbers are only a start for the balance. Every one can be changed.</p>
+        <h2>Left: attacker</h2>
+        <div id="attacker"></div>
+        <h2>Right: target</h2>
+        <div class="row" id="presets"></div>
+        <div id="worn"></div>
+      </section>
+      <section>
+        <div class="bar" id="hp"></div>
+        <div class="bar sp" id="sp"></div>
+        <div class="row" id="debuffs"></div>
+        <div id="scene"><canvas id="stage"></canvas><div id="pops"></div></div>
+        <div class="bar sp" id="my-sp"></div>
+        <div class="bar sp" id="swing"></div>
+        <p class="note">Left: you. Click the picture or hold the space bar to attack.</p>
+        <div class="choice"><span>Body part</span><div class="row" id="aims" style="margin: 0"></div></div>
+        <div class="choice"><span>Attack from</span><div class="row" id="sides" style="margin: 0"></div></div>
+        <div class="choice"><span>Target</span><div class="row" id="holds" style="margin: 0"></div></div>
+        <div class="choice"><span>Result</span><div class="row" id="results" style="margin: 0"></div></div>
+        <div class="row">
+          <button class="big" id="attack">Attack</button>
+          <button id="fight"></button>
+          <button id="ten">10 attacks</button>
+          <button id="potion">Blood potion</button>
+          <button id="reset">Heal and repair</button>
+          <button id="defaults">Default values</button>
+        </div>
+        <h2>1000 fights to the death</h2>
+        <div class="row"><button id="simulate">Calculate</button></div>
+        <div id="fights" role="status"></div>
+      </section>
+      <section>
+        <h2>Last attack</h2>
+        <div id="last" role="status"></div>
+        <h2>Deduction stacks, from the outside to the inside</h2>
+        <div id="stacks"></div>
+        <h2>Attacks</h2>
+        <ul id="log"></ul>
+      </section>
+      <section class="all">
+        <h2>Worn items</h2>
+        <table id="items"></table>
+        <table id="shield" class="narrow"></table>
+        <h2>Weapon</h2>
+        <table id="weapon"></table>
+        <table id="quiver" class="narrow"></table>
+        <table id="bonus" class="narrow"></table>
+        <table id="bonus-off" class="narrow"></table>
+        <h2>Chances</h2>
+        <table id="chances"></table>
+        <h2>Constants</h2>
+        <table id="constants" class="narrow"></table>
+      </section>
+    </main>
+
+    <!-- The rules. They know nothing about the page or the pictures. -->
+    <script id="rules">
+      ((NV) => {
+        const PARTS = ["head", "chest", "arms", "legs"];
+        // All kinds of equipment that protect, from the outermost to the innermost.
+        const ORDER = ["mask", "headgear", "gauntlets", "plate", "mail", "shirt", "legPlate", "legMail", "trousers", "stockings"];
+        // The stack of a Body part: every item that covers it. It does not matter where the item is worn.
+        const stackOf = (items, part) => items.filter((item) => item.armour > 0 && item.covers.includes(part)).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+
+        // The Body part that a kind of equipment is made for. A hit on another one that it covers costs it less Armour.
+        const MAIN_PARTS = { mask: "head", headgear: "head", gauntlets: "arms", plate: "chest", mail: "chest", shirt: "chest", legPlate: "legs", legMail: "legs", trousers: "legs", stockings: "legs" };
+        const lossFactorOf = (item, part, type) => (MAIN_PARTS[item.kind] && MAIN_PARTS[item.kind] !== part ? CONSTANTS[type].armourLossOutsideMainBodyPart : 1);
+
+        // Sends the damage of one hit through a stack. The items lose their Armour. Gives what every item did, and the HP that is lost.
+        function deduct(stack, { cutting, blunt, breaking = 0 }, critical, factorOf = () => 1) {
+          const steps = [];
+          let cut = cutting, hit = blunt;
+          for (const item of stack) {
+            const values = critical ? item.critical : item.normal, wouldStop = [cut * values.cutting, hit * values.blunt], cost = (wouldStop[0] * item.loss.cutting + wouldStop[1] * item.loss.blunt) * factorOf(item);
+            // An item only stops what its Armour can pay for.
+            const share = cost > item.armour ? item.armour / cost : 1, stopped = wouldStop.map((v) => v * share), lost = Math.min(item.armour, cost);
+            steps.push({ item, cutting: cut, blunt: hit, stopped, lost, broke: false, breaking: 0 });
+            item.armour -= lost;
+            cut -= stopped[0]; hit -= stopped[1];
+          }
+          // Armour-breaking damage goes from item to item, and never to HP.
+          let left = breaking;
+          for (const step of steps) { const factor = factorOf(step.item); step.breaking = Math.min(left * factor, step.item.armour); step.item.armour -= step.breaking; left = factor ? left - step.breaking / factor : 0; }
+          for (const step of steps) if (step.item.armour < 1e-9) { step.item.armour = 0; step.broke = true; }
+          return { steps, cutting: cut, blunt: hit, hp: cut + hit };
+        }
+
+        // Picks a key by its weight.
+        function pick(weights, random) {
+          const entries = Object.entries(weights);
+          let left = random() * entries.reduce((sum, [, w]) => sum + w, 0);
+          for (const [key, w] of entries) if ((left -= w) < 0) return key;
+          return entries.at(-1)[0];
+        }
+        const between = ([low, high], random) => low + (high - low) * random();
+
+        // Constants of the whole game. Their meaning is in combat.md of the design. Men and women have a set of their own, and the
+        // two are never mixed: what a character does uses the set of its body type, and what happens to it too.
+        const START = {
+          hpWithoutStrength: 360, hpPerStrength: 3, spPerStrength: 10, carryCapacityPerStrength: 10, spRecoveredPerSecond: 4, hpRecoveredPerSecond: 2,
+          hitRateWithoutDexterity: 0.5, hitRatePerDexterity: 0.5 / 180, criticalRatePerDexterity: 0.0025, highestCriticalRate: 0.45,
+          dodgeRateAtDexterity10: 0.04, dodgeRateAtDexterity180: 0.47, highestDodgeRate: 0.47, parryRateAtDexterity10: 0.02, parryRateAtDexterity180: 0.47, shareOfParryRateLostPerWeaponWeight: 0.01, loadWithoutDodge: 0.5, dodgeLoadCurveExponent: 2, shareOfParryRateLostAtFullLoad: 0.9, heavilyWeightedHighestDodgeAndParryRate: 0.025,
+          attackAnimationSpeed: 0.5, weaponWeightHandledPerStrength: 0.5, longestAttackPauseSeconds: 2.5, shortestAttackPauseSeconds: 0.25, attackPauseStepSeconds: 0.25, twoWeaponsPauseDivisor: 4,
+          blockSpCostSavedPerStrength: 0.005,
+          armourLossOutsideMainBodyPart: 0.5,
+          bleedingPeriodSeconds: 1, bleedingStopsByItselfHpShare: 0.01, bleedingStopsByItselfSeconds: 3, staminaLossPerBluntDamage: 0.3,
+          knockdownChancePerHpShare: 3, stunnedChancePerHpShare: 3, slowedChancePerHpShare: 4, certainKnockdownHpShare: 0.5, stunnedSeconds: 4, slowedSeconds: 5,
+          knockdownFallSeconds: 0.6, lyingSecondsUpTo10PercentHp: 0.5, lyingSecondsAbove10PercentHp: 1.5, lyingSecondsAbove20PercentHp: 2.5, lyingSecondsAbove30PercentHp: 4, lyingSecondsAbove40PercentHp: 5.5, lyingSecondsAbove50PercentHp: 7,
+          getUpFastestSeconds: 0.5, getUpSlowestSeconds: 1.5, getUpLoadCurveExponent: 1.5,
+        };
+        const CONSTANTS = { male: { ...START }, female: { ...START } };
+        function lyingSeconds(share, type) { const step = [50, 40, 30, 20, 10].find((n) => share > n / 100); return CONSTANTS[type][step ? `lyingSecondsAbove${step}PercentHp` : "lyingSecondsUpTo10PercentHp"]; }
+        function getUpSeconds(load, type) { const c = CONSTANTS[type]; return c.getUpFastestSeconds + (c.getUpSlowestSeconds - c.getUpFastestSeconds) * Math.min(1, Math.max(0, load)) ** c.getUpLoadCurveExponent; }
+
+        // More of an attribute adds damage only up to the limit of the weapon. All are shares: 0.5 is 50%.
+        const ATTRIBUTES = ["strength", "dexterity", "intelligence"];
+        const attributeBonus = (weapon, attributes) => ATTRIBUTES.reduce((sum, a) => sum + Math.min(weapon.weights[a] * attributes[a], weapon.limits[a]), 0);
+
+        // A weapon has two blows: { easy, hard }, each with a name and its seconds. Who is strong enough for its weight uses the easy one.
+        // attacker: { type, weapon, attributes }
+        const strengthForEasyBlow = ({ type, weapon }) => weapon.weight / CONSTANTS[type].weaponWeightHandledPerStrength;
+        const blowOfAttacker = (attacker) => (attacker.attributes.strength >= strengthForEasyBlow(attacker) ? attacker.weapon.blows.easy : attacker.weapon.blows.hard);
+        // The time from one attack to the next. The Animation always plays at the same speed, so a weapon is fast or slow by its
+        // blow (light, medium or heavy) and by the pause after it. Attributes make the pause shorter, up to a limit of the weapon.
+        // With a weapon in each hand, the hands take turns, and the pause of the weapon that has just hit is divided.
+        function attackTimes(attacker) {
+          const { type, weapon, attributes } = attacker, c = CONSTANTS[type], less = ATTRIBUTES.reduce((sum, a) => sum + Math.min(weapon.speedWeights[a] * attributes[a], weapon.speedLimits[a]), 0), step = c.attackPauseStepSeconds;
+          const pause = Math.min(c.longestAttackPauseSeconds, Math.max(c.shortestAttackPauseSeconds, Math.round((weapon.pause * (1 - less)) / step) * step)) / (attacker.twoWeapons ? c.twoWeaponsPauseDivisor : 1), blow = blowOfAttacker(attacker).seconds / (weapon.arrows ? 1 : c.attackAnimationSpeed);
+          return { blow, pause, all: blow + pause };
+        }
+        // Rates that come from Dexterity. bonus comes from the weapon.
+        const hitRateOf = ({ dexterity }, type) => Math.min(1, CONSTANTS[type].hitRateWithoutDexterity + dexterity * CONSTANTS[type].hitRatePerDexterity);
+        const criticalRateOf = ({ dexterity }, type, bonus) => Math.min(CONSTANTS[type].highestCriticalRate, dexterity * CONSTANTS[type].criticalRatePerDexterity + bonus);
+        // Dodge rate and Parry rate with a load: Heavily Weighted is above 100%, and Overweighted above 150%.
+        function rateWithLoad(rate, load, type, lost) {
+          const c = CONSTANTS[type];
+          if (load > 1.5) return 0;
+          const left = Math.max(0, rate) * Math.max(0, 1 - lost);
+          return load > 1 ? Math.min(left, c.heavilyWeightedHighestDodgeAndParryRate) : left;
+        }
+        // The Dodge rate loses little with a small load, and then more and more. The Parry rate loses evenly.
+        // A straight line through the rates at DEX 10 and at DEX 180.
+        const lineOf = (at10, at180, dexterity) => Math.max(0, at10 + ((at180 - at10) * (dexterity - 10)) / 170);
+        const dodgeRateOf = ({ dexterity }, load, type) => { const c = CONSTANTS[type]; return rateWithLoad(Math.min(c.highestDodgeRate, lineOf(c.dodgeRateAtDexterity10, c.dodgeRateAtDexterity180, dexterity)), load, type, (load / Math.max(0.01, c.loadWithoutDodge)) ** c.dodgeLoadCurveExponent); };
+        const parryRateOf = ({ dexterity }, weaponWeight, load, type) => { const c = CONSTANTS[type]; return rateWithLoad(lineOf(c.parryRateAtDexterity10, c.parryRateAtDexterity180, dexterity) * Math.max(0, 1 - weaponWeight * c.shareOfParryRateLostPerWeaponWeight), load, type, c.shareOfParryRateLostAtFullLoad * load); };
+        // Every shield has its own Block rate, and its own weights and limits for what Strength and Dexterity add.
+        const blockRateOf = ({ block }, attributes) => Math.min(1, block.rate + ["strength", "dexterity"].reduce((sum, a) => sum + Math.min(block.weights[a] * attributes[a], block.limits[a]), 0));
+
+        // A block costs SP. Every shield has its own cost, and Strength makes it lower.
+        const blockSpCostOf = ({ block }, { strength }, type) => block.spCost * Math.max(0, 1 - strength * CONSTANTS[type].blockSpCostSavedPerStrength);
+
+        // What changes in a fight, beside the Armour of the items. down: { phase, left, lying, getUp }
+        const freshState = ({ mostHp, mostSp }) => ({ hp: mostHp, sp: mostSp, bleeding: 0, sinceBleeding: 0, period: 0, bled: 0, stunned: 0, slowed: 0, down: null });
+
+        // Lets time pass. recovery is in HP per second.
+        function advance(state, target, seconds) {
+          const c = CONSTANTS[target.type];
+          for (let left = seconds; left > 1e-9 && state.hp > 0; ) {
+            // Never more than one period of Bleeding or one phase at a time.
+            const dt = Math.min(left, state.bleeding ? Math.max(1e-6, c.bleedingPeriodSeconds - state.period) : left, state.down ? state.down.left : left);
+            left -= dt;
+            state.hp = Math.min(target.mostHp, state.hp + target.recovery * dt);
+            state.sp = Math.min(target.mostSp, state.sp + c.spRecoveredPerSecond * dt);
+            state.stunned = Math.max(0, state.stunned - dt); state.slowed = Math.max(0, state.slowed - dt);
+            if (state.bleeding) {
+              state.period += dt; state.sinceBleeding += dt;
+              if (state.period >= c.bleedingPeriodSeconds - 1e-6) { state.period = 0; const lost = Math.min(state.hp, state.bleeding); state.hp -= lost; state.bled += lost; if (state.hp < 1e-9) state.hp = 0; }
+              if (state.bleeding <= c.bleedingStopsByItselfHpShare * target.mostHp && state.sinceBleeding >= c.bleedingStopsByItselfSeconds) state.bleeding = state.period = 0;
+            }
+            const { down } = state;
+            if (down && (down.left -= dt) < 1e-9) {
+              if (down.phase === "falling") Object.assign(down, { phase: "lying", left: down.lying });
+              else if (down.phase === "lying") Object.assign(down, { phase: "gettingUp", left: down.getUp });
+              else state.down = null;
+            }
+          }
+        }
+
+        // One attack. target: { items, offHand, dodgeRate, blockRate, parryRate, partChances, mostHp, recovery, load }, state: see freshState,
+        // attacker: { weapon, attributes, hitRate, criticalRate, behind }. Nobody can block or parry what comes from behind, and a melee hit from there is always a critical strike. force can set part, and result: normal, critical or blocked.
+        // A Knockdown turns the target to the attacker, so nobody is behind it until it stands. Who is Immobilised cannot dodge.
+        function attack(attacker, target, state, random = Math.random, force = {}) {
+          const { weapon } = attacker, { result } = force, down = !!state.down, behind = !!attacker.behind && !down, c = CONSTANTS[target.type];
+          if (!result && random() >= attacker.hitRate) return { outcome: "miss" };
+          if (!result && !down && !target.immobilised && !weapon.arrows && random() < target.dodgeRate) return { outcome: "dodge" };
+          const part = force.part ?? pick(target.partChances, random), guard = target.offHand?.armour > 0 && !down && !behind ? target.offHand : null;
+          // Nobody can dodge or parry an arrow. Only a shield stops it.
+          const caught = !!guard && !(guard.parries && weapon.arrows) && (result ? result === "blocked" : random() < (guard.parries ? target.parryRate : target.blockRate));
+          // Who cannot pay the SP for a block does not block.
+          const tired = caught && !guard.parries && state.sp < (target.blockSpCost ?? 0), stopped = caught && !tired;
+          if (stopped && !guard.parries) state.sp -= target.blockSpCost ?? 0;
+          // A parry is like a dodge: nothing is lost. A block only puts the shield into the stack.
+          if (stopped && guard.parries) return { outcome: "parried" };
+          // What is blocked can never be a critical strike.
+          const critical = !stopped && (result ? result === "critical" : (behind && !weapon.arrows) || random() < attacker.criticalRate), more = 1 + attributeBonus(weapon, attacker.attributes);
+          const damage = { cutting: between(weapon.cutting, random) * more, blunt: between(weapon.blunt, random) * more, breaking: weapon.breaking };
+          // A critical strike ignores the armour of somebody on the ground.
+          const stack = critical && down ? [] : [...(stopped ? [guard] : []), ...stackOf(target.items, part)], got = deduct(stack, damage, critical, (item) => lossFactorOf(item, part, target.type)), effects = [];
+          const share = got.hp / target.mostHp, bluntShare = got.blunt / target.mostHp, wasStunned = state.stunned > 0;
+          state.hp = Math.max(0, state.hp - got.hp); if (state.hp < 1e-9) state.hp = 0;
+          state.sp = Math.max(0, state.sp - damage.blunt * c.staminaLossPerBluntDamage);
+          const bleeding = got.hp * weapon.bleedingRate;
+          if (bleeding > 0) { state.bleeding += bleeding; state.sinceBleeding = 0; }
+          if (got.hp > 0 && state.hp > 0 && !down) {
+            const chance = (perShare) => random() < weapon.knockdownRate * bluntShare * c[perShare];
+            if (wasStunned || share > c.certainKnockdownHpShare || (["head", "chest"].includes(part) && chance("knockdownChancePerHpShare"))) {
+              state.stunned = 0; state.down = { phase: "falling", left: c.knockdownFallSeconds, lying: lyingSeconds(share, target.type), getUp: getUpSeconds(target.load, target.type) }; effects.push("Knockdown");
+            } else if (part === "head" && weapon.knockdownRate > 0 && ((critical && got.blunt > 0) || chance("stunnedChancePerHpShare"))) { state.stunned = c.stunnedSeconds; effects.push("Stunned"); }
+            else if (part === "legs" && chance("slowedChancePerHpShare")) { state.slowed = c.slowedSeconds; effects.push("Slowed"); }
+          }
+          // The one number that is shown: HP damage when attacks like this make the target lose HP for good, or else the damage to armour.
+          const armourLost = got.steps.reduce((sum, s) => sum + s.lost + s.breaking, 0), forGood = got.hp / attackTimes(attacker).all > target.recovery;
+          const number = forGood || !armourLost ? { of: "hp", value: got.hp } : { of: "armour", value: armourLost };
+          return { outcome: stopped ? "blocked" : critical ? "critical" : "normal", part, damage, ...got, bleeding, effects, armourLost, number, ignoredArmour: critical && down, tired };
+        }
+        Object.assign(NV, { armour: { PARTS, ORDER, CONSTANTS, ATTRIBUTES, stackOf, deduct, attributeBonus, attackTimes, blowOfAttacker, strengthForEasyBlow, hitRateOf, criticalRateOf, rateWithLoad, dodgeRateOf, parryRateOf, blockRateOf, blockSpCostOf, freshState, advance, attack, lyingSeconds, getUpSeconds } });
+      })((globalThis.NV ??= {}));
+    </script>
+
+    <script src="paper-doll/animations.js"></script>
+    <script src="paper-doll/equipment.js"></script>
+    <script src="paper-doll/draw-order.js"></script>
+    <script src="paper-doll/hidden-parts.js"></script>
+    <script src="paper-doll/paper-doll.js"></script>
+    <script src="paper-doll/choices.js"></script>
+    <script src="paper-doll/character.js"></script>
+    <script src="rendering/render-system.js"></script>
+    <script src="rendering/sheet-adapter.js"></script>
+    <script>document.write(`<script src="sheets/index.js?${Date.now()}"><\/script>`);</script>
+    <script>
+      const { PARTS, ORDER, CONSTANTS, ATTRIBUTES, stackOf, attributeBonus, attackTimes, blowOfAttacker, strengthForEasyBlow, hitRateOf, criticalRateOf, dodgeRateOf, parryRateOf, blockRateOf, blockSpCostOf, freshState, advance, attack } = NV.armour, $ = (id) => document.getElementById(id);
+      const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+      const one = (v) => (Math.round(v * 10) / 10).toLocaleString("en", { maximumFractionDigits: 1 }), HEAD = ["head"], CHEST = ["chest"], ARMS = ["arms"], LEGS = ["legs"];
+
+      // ---- Trial values ----
+      // kind: [name, place in the paper doll, { id: [Coverage, Armour, normal cutting and blunt reduction, the same for critical strikes, Armour loss rate for cutting and blunt] }]
+      const PARRIES = "parries";
+      const KINDS = {
+        mask: ["Mask", "face-mask", { "cloth-mask": [HEAD, 40, 5, 0, 2, 0, 60, 100], "metal-mask": [HEAD, 400, 50, 20, 20, 10, 30, 100], "demon-mask": [HEAD, 450, 50, 22, 20, 12, 30, 100] }],
+        headgear: ["Headgear", "head-headgear", { "linen-coif": [HEAD, 50, 6, 1, 3, 0, 60, 100], "leather-helmet": [HEAD, 300, 30, 15, 15, 8, 45, 90], "mail-hood": [HEAD, 600, 55, 8, 25, 4, 30, 100], "nasal-helmet": [HEAD, 800, 65, 30, 30, 15, 25, 100], "knight-helmet": [HEAD, 1000, 72, 35, 38, 18, 25, 100], "great-helm": [HEAD, 1300, 78, 40, 45, 22, 25, 100], "samurai-helmet": [HEAD, 950, 70, 32, 36, 17, 25, 100] }],
+        gauntlets: ["Gauntlets", "gauntlets-gauntlets", { "half-leather-gauntlets": [ARMS, 220, 25, 8, 12, 4, 45, 90], "full-leather-gauntlets": [ARMS, 280, 28, 10, 14, 5, 45, 90], "half-plate-gauntlets": [ARMS, 600, 62, 28, 30, 14, 25, 100], "full-plate-gauntlets": [ARMS, 800, 70, 32, 36, 16, 25, 100], "samurai-gauntlets": [ARMS, 600, 60, 25, 30, 12, 28, 100] }],
+        plate: ["Plate, coat", "torso-plate", { "plate-armour": [["chest", "arms"], 1400, 75, 35, 40, 18, 25, 100], "plate-armour-skirt": [["chest", "arms", "legs"], 1600, 75, 35, 40, 18, 25, 100], breastplate: [CHEST, 1200, 73, 34, 40, 18, 25, 100], "breastplate-skirt": [["chest", "legs"], 1350, 73, 34, 40, 18, 25, 100], "studded-leather-armour": [CHEST, 500, 38, 16, 18, 8, 40, 90], "samurai-armour": [["chest", "arms", "legs"], 1200, 66, 28, 34, 14, 28, 100], "leather-coat": [["chest", "arms", "legs"], 350, 24, 5, 12, 2, 50, 90], "wizard-coat": [["chest", "arms", "legs"], 160, 10, 2, 4, 1, 60, 100], "burial-shroud-coat": [["chest", "arms", "legs"], 120, 8, 1, 3, 0, 65, 100] }],
+        mail: ["Mail", "torso-mail", { "mail-shirt": [["chest", "arms"], 900, 55, 8, 22, 3, 30, 100] }],
+        shirt: ["Shirt, dress", "torso-shirt", { shirt: [["chest", "arms", "legs"], 90, 9, 0, 4, 0, 60, 100], "short-sleeved-shirt": [["chest", "legs"], 80, 9, 0, 4, 0, 60, 100], "cropped-shirt": [CHEST, 50, 8, 0, 3, 0, 60, 100], "peasant-dress": [["chest", "arms", "legs"], 110, 10, 1, 4, 0, 60, 100], "battle-dress": [["chest", "legs"], 200, 16, 2, 7, 1, 55, 100] }],
+        legPlate: ["Leg plate", "legs-plate", { "knee-guards": [LEGS, 400, 30, 18, 12, 8, 25, 100], "plate-leggings": [LEGS, 1000, 72, 34, 38, 17, 25, 100] }],
+        legMail: ["Leg mail", "legs-mail", { "mail-leggings": [LEGS, 700, 54, 8, 22, 3, 30, 100] }],
+        trousers: ["Trousers", "legs-shorts", { shorts: [LEGS, 40, 5, 0, 2, 0, 60, 100], trousers: [LEGS, 90, 9, 1, 4, 0, 60, 100], "wrapped-trousers": [LEGS, 110, 11, 1, 5, 0, 60, 100] }],
+        stockings: ["Stockings", "legs-stockings", { "long-socks": [LEGS, 30, 3, 0, 1, 0, 65, 100] }],
+        offHand: ["Off hand", "offHand", { "small-round-wooden-shield": [PARTS, 400, 60, 45, 60, 45, 60, 80], "large-round-wooden-shield": [PARTS, 600, 68, 50, 68, 50, 60, 80], "large-metal-shield": [PARTS, 1200, 82, 60, 82, 60, 25, 70], "tower-shield": [PARTS, 1600, 88, 68, 88, 68, 25, 70], "samurai-short-blade": PARRIES, "knight-sword": PARRIES, rapier: PARRIES, axe: PARRIES, mace: PARRIES, hammer: PARRIES }],
+      };
+      // The Block rate of a shield in %, what each point of STR and DEX adds, the limits of both, and the SP for one block.
+      const BLOCKS = { "small-round-wooden-shield": [12, [0.02, 0.12], [3, 18], 10], "large-round-wooden-shield": [18, [0.06, 0.08], [8, 10], 16], "large-metal-shield": [24, [0.1, 0.05], [14, 6], 24], "tower-shield": [30, [0.14, 0.02], [20, 3], 32] };
+      const blockOf = (id) => { const [rate, weights, limits, spCost] = BLOCKS[id], both = ([s, d]) => ({ strength: s / 100, dexterity: d / 100 }); return { rate: rate / 100, weights: both(weights), limits: both(limits), spCost }; };
+      // What never protects. It only belongs to the picture.
+      const PRIDE = { cloak: ["Cloak, robe", "back-cloak", ["cloak", "bloodstained-cloak", "fur-cloak", "knight-robe", "long-wizard-robe", "samurai-cloak"]], footwear: ["Footwear", "feet-footwear", ["shoes", "knight-boots", "ranger-boots", "greaves", "turnshoes", "samurai-boots"]], belt: ["Belt", "waist-belt", ["thin-belt", "wide-belt-with-buckle"]] };
+      // id: [cutting range, blunt range, Armour-breaking damage, bonus to the Critical strike rate, Bleeding rate, Knockdown rate, damage bonus in % for each point of STR, DEX and INT, their limits,
+      //      weight, pause after the blow in seconds, how much shorter the pause gets in % for each point of STR, DEX and INT, and their limits, SP for one attack]
+      // With STR and DEX at 180, every weapon has the shortest pause: the limits for the pause are 100% together.
+      const WEAPONS = {
+        dagger: [[30, 50], [0, 4], 5, 20, 1.5, 0, [0.1, 0.5, 0], [8, 35, 0], 4, 0.75, [0, 0.8, 0], [0, 100, 0], 4], rapier: [[45, 75], [0, 3], 0, 20, 1, 0, [0.1, 0.5, 0], [10, 50, 0], 10, 1, [0, 0.7, 0], [0, 100, 0], 6],
+        "samurai-short-blade": [[50, 75], [2, 6], 0, 12, 2, 0, [0.2, 0.4, 0], [25, 40, 0], 9, 0.75, [0.1, 0.6, 0], [15, 85, 0], 6],
+        "knight-sword": [[65, 95], [10, 20], 0, 5, 2, 5, [0.35, 0.25, 0], [45, 30, 0], 15, 0.75, [0.25, 0.5, 0], [35, 65, 0], 8], axe: [[68, 92], [34, 46], 0, 3, 2.5, 15, [0.5, 0.1, 0], [60, 10, 0], 20, 1, [0.4, 0.25, 0], [65, 35, 0], 10],
+        mace: [[2, 10], [65, 95], 20, 0, 0.3, 40, [0.5, 0.05, 0], [45, 5, 0], 22, 1.25, [0.45, 0.2, 0], [70, 30, 0], 10], hammer: [[0, 0], [85, 125], 45, 0, 0, 70, [0.6, 0, 0], [80, 0, 0], 30, 1.25, [0.5, 0.12, 0], [80, 20, 0], 14],
+        "samurai-long-blade": [[235, 305], [13, 25], 0, 12, 3, 5, [0.3, 0.45, 0], [40, 60, 0], 20, 1.5, [0.2, 0.45, 0], [30, 70, 0], 14], "two-handed-sword": [[185, 265], [48, 80], 10, 4, 2, 25, [0.5, 0.2, 0], [90, 25, 0], 35, 1.5, [0.4, 0.2, 0], [70, 30, 0], 18],
+        scythe: [[215, 300], [20, 35], 0, 8, 3, 10, [0.35, 0.3, 0], [50, 35, 0], 30, 1.75, [0.25, 0.35, 0], [40, 60, 0], 18], "two-handed-axe": [[163, 225], [75, 113], 15, 3, 2.5, 35, [0.6, 0.05, 0], [110, 5, 0], 45, 1.75, [0.48, 0.09, 0], [85, 15, 0], 24],
+        "square-hammer": [[0, 0], [140, 200], 90, 0, 0, 100, [0.7, 0, 0], [150, 0, 0], 70, 2.5, [0.56, 0, 0], [100, 0, 0], 30], kick: [[0, 0], [14, 24], 0, 0, 0, 0, [0.3, 0.1, 0], [40, 10, 0], 0, 0.5, [0.2, 0.4, 0], [30, 70, 0], 3], bow: [[35, 60], [0, 2], 0, 5, 0.5, 0, [0.15, 0.5, 0], [15, 60, 0], 10, 1, [0, 0.6, 0], [0, 100, 0], 8],
+      };
+      // Without a weapon, the character kicks. This is no equipment and only needs a name here.
+      NV.EQUIPMENT.kick = { name: "None, kick" };
+      // Trial weights. A weapon in the Off hand has the weight of its own list.
+      const WEIGHTS = {
+        "samurai-short-blade": 9,
+        "cloth-mask": 0.5, "metal-mask": 8, "demon-mask": 9, "linen-coif": 0.5, "leather-helmet": 4, "mail-hood": 18, "nasal-helmet": 20, "knight-helmet": 28, "great-helm": 36, "samurai-helmet": 26,
+        "half-leather-gauntlets": 2, "full-leather-gauntlets": 3, "half-plate-gauntlets": 14, "full-plate-gauntlets": 20, "samurai-gauntlets": 13,
+        "plate-armour": 130, "plate-armour-skirt": 155, breastplate: 90, "breastplate-skirt": 115, "studded-leather-armour": 22.5, "samurai-armour": 105, "leather-coat": 15, "wizard-coat": 6, "burial-shroud-coat": 4,
+        "mail-shirt": 90, shirt: 2, "short-sleeved-shirt": 1.5, "cropped-shirt": 1, "peasant-dress": 3, "battle-dress": 6, "knee-guards": 15, "plate-leggings": 60, "mail-leggings": 45, shorts: 1, trousers: 2, "wrapped-trousers": 2.5, "long-socks": 0.5,
+        "small-round-wooden-shield": 25, "large-round-wooden-shield": 40, "large-metal-shield": 70, "tower-shield": 95,
+        cloak: 5, "bloodstained-cloak": 5, "fur-cloak": 11, "knight-robe": 7, "long-wizard-robe": 6, "samurai-cloak": 4.5, shoes: 2.5, "knight-boots": 12, "ranger-boots": 4, greaves: 25, turnshoes: 1.5, "samurai-boots": 3.5, "thin-belt": 0.5, "wide-belt-with-buckle": 2,
+      };
+      const weightOf = (id) => WEIGHTS[id] ?? WEAPONS[id]?.[8] ?? 0;
+      const PRESETS = {
+        Naked: {}, Peasant: { shirt: "shirt", trousers: "trousers", headgear: "linen-coif", footwear: "turnshoes" },
+        Ranger: { shirt: "shirt", trousers: "trousers", plate: "leather-coat", gauntlets: "full-leather-gauntlets", headgear: "leather-helmet" },
+        Soldier: { shirt: "shirt", trousers: "trousers", mail: "mail-shirt", headgear: "nasal-helmet", offHand: "large-round-wooden-shield" },
+        Knight: { shirt: "shirt", trousers: "trousers", mail: "mail-shirt", plate: "plate-armour-skirt", gauntlets: "full-plate-gauntlets", legPlate: "plate-leggings", legMail: "mail-leggings", headgear: "great-helm", offHand: "large-metal-shield", cloak: "knight-robe", footwear: "knight-boots", belt: "wide-belt-with-buckle" },
+        Samurai: { shirt: "shirt", trousers: "trousers", plate: "samurai-armour", gauntlets: "samurai-gauntlets", headgear: "samurai-helmet", mask: "demon-mask", footwear: "samurai-boots", cloak: "samurai-cloak", offHand: "samurai-short-blade" },
+        Wizard: { shirt: "shirt", trousers: "trousers", plate: "wizard-coat", cloak: "long-wizard-robe" },
+      };
+      const PART_CHANCES = { male: { head: 10, chest: 50, arms: 20, legs: 20 }, female: { head: 10, chest: 30, arms: 20, legs: 40 } };
+
+      // ---- State ----
+      const fits = (id, type) => id in NV.EQUIPMENT && (!NV.EQUIPMENT[id].body_type || NV.EQUIPMENT[id].body_type === type);
+      const makeItem = (kind, id) => { if (KINDS[kind][2][id] === PARRIES) return { kind, id, name: NV.EQUIPMENT[id].name, covers: [], weight: weightOf(id), most: 1, armour: 1, parries: true }; const [covers, armour, a, b, c, d, e, f] = KINDS[kind][2][id]; return { kind, id, name: NV.EQUIPMENT[id].name, covers: [...covers], weight: weightOf(id), ...(kind === "offHand" && { block: blockOf(id) }), most: armour, armour, normal: { cutting: a / 100, blunt: b / 100 }, critical: { cutting: c / 100, blunt: d / 100 }, loss: { cutting: e / 100, blunt: f / 100 } }; };
+      const named = (list) => Object.fromEntries(ATTRIBUTES.map((a, i) => [a, list[i] / 100]));
+      // What a weapon does in the hands, and how long its blow takes at the normal speed.
+      const handsOf = (id, off) => (id === "kick" ? { mainHand: NV.NONE, offHand: NV.NONE } : id === "bow" ? { mainHand: "arrow", offHand: "bow" } : { mainHand: id, offHand: off ?? NV.NONE });
+      const blowOf = (id) => (id === "kick" ? "kicking" : id === "bow" ? "bowShoot" : NV.EQUIPMENT[id].like?.mainHand === "two-handed-sword" || id === "two-handed-sword" ? "twoHandedAttack" : "mainHandAttack");
+      // One hand: light or medium. Two hands: medium or heavy. A bow has its own time and is not slowed down.
+      const BLOWS = { mainHandAttack: ["Light", "Medium"], twoHandedAttack: ["Medium", "Heavy"], bowShoot: ["Shoot", "Shoot"], kicking: ["Kick", "Kick"] };
+      // The frame, counted from 1, in which the blow lands.
+      const HIT_FRAMES = { bowShoot: 7, kicking: 5 };
+      const blowsOf = (id) => { const [easy, hard] = BLOWS[blowOf(id)].map((name) => ({ name, seconds: NV.secondsOf(blowOf(id), name) })); return { easy, hard }; };
+      const makeWeapon = (id) => { const [cutting, blunt, breaking, critical, bleeding, knockdown, weights, limits, weight, pause, speedWeights, speedLimits, spCost] = WEAPONS[id]; return { id, weapon: { cutting: [...cutting], blunt: [...blunt], breaking, critical: critical / 100, bleedingRate: bleeding / 100, knockdownRate: knockdown / 100, weights: named(weights), limits: named(limits), weight, spCost, blows: blowsOf(id), pause, speedWeights: named(speedWeights), speedLimits: named(speedLimits), arrows: id === "bow" } }; };
+      const target = { type: "male", attributes: { strength: 50, dexterity: 30, intelligence: 10 }, extraHp: 0, extraWeight: 0, immobilised: false, chances: structuredClone(PART_CHANCES), items: {}, pride: {} };
+      const attacker = { ...makeWeapon("axe"), type: "male", clothes: "Ranger", attributes: { strength: 30, dexterity: 30, intelligence: 10 } };
+      // A second weapon: { id, weapon }, or null. Only weapons for one hand can be together.
+      attacker.off = null;
+      // A quiver adds its own values to those of the bow.
+      const makeQuiver = () => ({ cutting: [20, 30], critical: 0.05, bleedingRate: 0.005 });
+      attacker.quiver = makeQuiver();
+      let behind = false;
+      // Whether the right one shows its back now. It falls and gets up with its face to the attacker. Death falls forward, so it does not turn.
+      const backShown = () => behind && !state.down;
+      const withQuiver = (w, q) => (w.arrows ? { ...w, cutting: w.cutting.map((v, i) => v + q.cutting[i]), critical: w.critical + q.critical, bleedingRate: w.bleedingRate + q.bleedingRate } : w);
+      const oneHanded = (id) => blowOf(id) === "mainHandAttack";
+      const handsUsed = () => (attacker.off ? ["mainHand", "offHand"] : ["mainHand"]);
+      const withHand = (hand) => ({ ...attacker, ...(hand === "offHand" && attacker.off), twoWeapons: !!attacker.off });
+      // Dexterity sets these two rates.
+      const asAttacker = (hand) => { const held = withHand(hand), who = { ...held, weapon: withQuiver(held.weapon, attacker.quiver), behind }; return { ...who, hitRate: hitRateOf(who.attributes, who.type), criticalRate: criticalRateOf(who.attributes, who.type, who.weapon.critical) }; };
+      // HP, SP, Carry capacity and the rates come from the attributes. What is broken lies in the inventory and still has its weight.
+      function derive() {
+        const { strength } = target.attributes, c = CONSTANTS[target.type], off = target.items.offHand, weight = Object.values(target.items).reduce((sum, i) => sum + i.weight, 0) + Object.values(target.pride).reduce((sum, id) => sum + weightOf(id), 0) + target.extraWeight, capacity = Math.max(1, strength * c.carryCapacityPerStrength), load = weight / capacity;
+        Object.assign(target, { mostHp: Math.max(1, c.hpWithoutStrength + strength * c.hpPerStrength + target.extraHp), mostSp: strength * c.spPerStrength, weight, capacity, load, dodgeRate: dodgeRateOf(target.attributes, load, target.type), parryRate: off?.parries ? parryRateOf(target.attributes, off.weight, load, target.type) : 0, blockRate: off?.block ? blockRateOf(off, target.attributes) : 0, recovery: c.hpRecoveredPerSecond, blockSpCost: off?.block ? blockSpCostOf(off, target.attributes, target.type) : 0 });
+        attacker.mostSp = attacker.attributes.strength * CONSTANTS[attacker.type].spPerStrength;
+      }
+      derive();
+      attacker.sp = attacker.mostSp;
+      let state = freshState(target), aim = null, result = null, last = null, count = 0, lines = [], pose = { id: "idleBattle", since: 0 }, fighting = false;
+      // The attacker: idle, in a blow, or in the pause after it. wanted is an attack that was asked for and waits.
+      const swing = { hand: "mainHand", next: "mainHand", phase: "idle", time: 0, landed: false, wanted: false, held: false, times: null };
+      const asTarget = (items = target.items) => ({ ...target, items: Object.values(items).filter((i) => i.kind !== "offHand"), offHand: items.offHand, partChances: target.chances[target.type] });
+      // The browser keeps the chosen values. Only what differs from the defaults is saved, so a new default still arrives.
+      const SAVED = "nether-vein-armour-demo", plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+      function changes(now, usual) {
+        const list = Object.entries(now).filter(([k]) => k in usual && k !== "armour").map(([k, v]) => [k, plain(v) && plain(usual[k]) ? changes(v, usual[k]) : JSON.stringify(v) === JSON.stringify(usual[k]) ? undefined : v]).filter(([, v]) => v !== undefined);
+        return list.length ? Object.fromEntries(list) : undefined;
+      }
+      // Takes only names and kinds of values that still exist.
+      function change(now, changed = {}) { for (const [k, v] of Object.entries(changed)) if (k in now) { if (plain(now[k]) && plain(v)) change(now[k], v); else if (typeof now[k] === typeof v && Array.isArray(now[k]) === Array.isArray(v)) now[k] = v; } return now; }
+      const settings = () => ({ constants: CONSTANTS, target: Object.fromEntries(["type", "attributes", "extraHp", "extraWeight", "immobilised", "chances"].map((k) => [k, target[k]])), attacker: Object.fromEntries(["type", "clothes", "attributes"].map((k) => [k, attacker[k]])) });
+      const USUAL = structuredClone(settings());
+      function save() {
+        const hand = ({ id, weapon }) => ({ id, changed: changes(weapon, makeWeapon(id).weapon) });
+        const items = Object.fromEntries(Object.entries(target.items).map(([kind, i]) => [kind, { id: i.id, changed: changes(i, makeItem(kind, i.id)) }]));
+        try { localStorage.setItem(SAVED, JSON.stringify({ settings: changes(settings(), USUAL), items, pride: target.pride, mainHand: hand(attacker), offHand: attacker.off && hand(attacker.off), quiver: changes(attacker.quiver, makeQuiver()), aim, result, behind })); } catch { /* Without storage, the demo only forgets the values. */ }
+      }
+      // False when nothing is saved.
+      function load() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(SAVED)); } catch { /* The defaults are used. */ }
+        if (!saved) return false;
+        const { constants, target: who, attacker: me } = saved.settings ?? {}, hand = ({ id, changed }) => { const made = makeWeapon(id); change(made.weapon, changed); return made; };
+        change(CONSTANTS, constants); change(target, who); change(attacker, me);
+        target.items = {}; target.pride = {};
+        for (const [kind, { id, changed }] of Object.entries(saved.items ?? {})) if (KINDS[kind]?.[2][id] && fits(id, target.type)) target.items[kind] = change(makeItem(kind, id), changed);
+        for (const [kind, id] of Object.entries(saved.pride ?? {})) if (id && PRIDE[kind]?.[2].includes(id) && fits(id, target.type)) target.pride[kind] = id;
+        if (WEAPONS[saved.mainHand?.id]) Object.assign(attacker, hand(saved.mainHand));
+        attacker.off = WEAPONS[saved.offHand?.id] && oneHanded(attacker.id) && oneHanded(saved.offHand.id) ? hand(saved.offHand) : null;
+        change(attacker.quiver, saved.quiver); behind = saved.behind === true;
+        aim = PARTS.includes(saved.aim) ? saved.aim : null; result = ["normal", "critical", "blocked"].includes(saved.result) ? saved.result : null;
+        heal();
+        return true;
+      }
+      function dress(preset) {
+        target.items = {}; target.pride = { cloak: "cloak", footwear: "shoes", belt: "thin-belt" };
+        for (const [kind, id] of Object.entries(PRESETS[preset])) if (fits(id, target.type)) kind in PRIDE ? (target.pride[kind] = id) : (target.items[kind] = makeItem(kind, id));
+        heal();
+      }
+      function heal() { derive(); attacker.sp = attacker.mostSp; state = freshState(target); for (const i of Object.values(target.items)) i.armour = i.most; last = null; count = 0; lines = []; fighting = false; Object.assign(swing, { next: "mainHand", phase: "idle", time: 0, wanted: false, held: false }); play("idleBattle"); show(); }
+      const play = (id) => { pose = { id, since: performance.now() }; };
+
+      // ---- The fight ----
+      const SAID = { miss: "Missed", dodge: "Dodged", parried: "Parried", blocked: "Blocked", critical: "Critical strike", normal: "Hit" };
+      const diedText = () => "Dead" + (!Object.values(target.items).some((i) => i.armour > 0 && !i.parries) && target.pride.cloak ? ". Only the last pride is left" : "");
+      const afterHand = (hand) => (attacker.off && hand === "mainHand" ? "offHand" : "mainHand");
+      function strike(hand) {
+        if (state.hp <= 0) return;
+        const got = attack(asAttacker(hand), asTarget(), state, Math.random, { part: aim ?? undefined, result: result ?? undefined });
+        count++; last = { ...got, word: SAID[got.outcome] };
+        // The items change later, and the table of this attack must not.
+        for (const step of got.steps ?? []) step.left = step.item.armour;
+        let text = `${count}. ${attacker.off ? `${hand === "offHand" ? "Off" : "Main"} hand: ` : ""}${last.word}`;
+        if (got.part) {
+          const broke = got.steps.filter((x) => x.broke).map((x) => x.item.name);
+          text += `, ${got.part}: ${one(got.hp)} HP lost, ${one(got.armourLost)} Armour lost` + (got.tired ? ". Not enough SP to block" : "") + (got.ignoredArmour ? ". On the ground, so all armour was ignored" : "") + (got.effects.length ? `. ${got.effects.join(", ")}` : "") + (broke.length ? `. Broken: ${broke.join(", ")}` : "") + (state.hp <= 0 ? `. ${diedText()}` : "");
+          if (state.hp <= 0) play("death"); else if (!state.down || state.down.phase === "gettingUp") play(got.outcome === "blocked" ? "shieldBlock" : "hurt");
+          pop(String(Math.max(1, Math.round(got.number.value))), got.number.of, got.outcome === "critical", got.part); if (got.outcome !== "blocked") shaken = performance.now();
+        } else { pop(last.word, "none", false); if (got.outcome === "dodge") play("dodge"); if (got.outcome === "parried") play("offHandParry"); }
+        lines.unshift(text); lines.length = Math.min(lines.length, 200);
+      }
+      // The number jumps out of the character, falls a little and fades.
+      let shaken = -1000;
+      // Hurt is slower here than in the paper doll viewer, so that a hit looks painful and not like a block: [frame, milliseconds].
+      // The body stays longest in the frame where it is thrown back.
+      const HURT_TIMES = [[1, 50], [2, 260], [3, 150], [4, 140]];
+      const isHurt = (animation) => animation.startsWith("hurt");
+      const poseSeconds = (animation) => (isHurt(animation) ? HURT_TIMES.reduce((sum, [, time]) => sum + time, 0) / 1000 : NV.secondsOf(animation));
+      function poseFrame(animation, seconds) {
+        if (!isHurt(animation)) return NV.frameAt(animation, seconds);
+        let left = seconds * 1000;
+        return (HURT_TIMES.find(([, time]) => (left -= time) < 0) ?? HURT_TIMES.at(-1))[0] - 1;
+      }
+      // Where the Body parts of the right one are, in pixels from the place between its feet: standing, and on the ground.
+      const PLACES = { head: [[-4, -250], [112, -62]], chest: [[-6, -185], [66, -52]], arms: [[-48, -165], [40, -34]], legs: [[-14, -70], [-52, -22]] };
+      function pop(text, of, critical, part) {
+        const e = el("b", { className: `pop ${of}${critical ? " critical" : ""}` }, text);
+        const { clientWidth: w, clientHeight: h } = $("scene"), [x, y] = part ? PLACES[part][state.down?.phase === "lying" ? 1 : 0] : [0, -285];
+        e.style.left = `${w * 0.6 + (backShown() ? -x : x)}px`; e.style.top = `${h * 0.82 + y}px`; e.onanimationend = () => e.remove(); $("pops").append(e);
+      }
+      function simulate() {
+        const N = 1000, MOST = 600, fighters = handsUsed().map((hand) => { const who = asAttacker(hand); return { who, every: attackTimes(who).all, spCost: who.weapon.spCost }; }), comesBack = CONSTANTS[attacker.type].spRecoveredPerSecond, kills = [], seconds = [], breaks = []; let falls = 0, bled = 0, lost = 0, waited = 0, passed = 0;
+        for (let n = 0; n < N; n++) {
+          const t = asTarget(Object.fromEntries(Object.entries(target.items).map(([k, i]) => [k, { ...i, armour: i.most }]))), st = freshState(target);
+          let first = 0, k = 0, fell = false, time = 0, sp = attacker.mostSp;
+          while (st.hp > 0 && k < MOST) {
+            const { who, every, spCost } = fighters[k % fighters.length];
+            // Without enough SP it has to wait.
+            if (sp < spCost) { if (attacker.mostSp < spCost || !comesBack) break; const wait = (spCost - sp) / comesBack; advance(st, t, wait); time += wait; waited += wait; sp = spCost; if (st.hp <= 0) break; }
+            sp -= spCost; k++; const got = attack(who, t, st, Math.random, { part: aim ?? undefined, result: result ?? undefined });
+            if (got.part) { lost += got.hp; fell ||= got.effects.includes("Knockdown"); if (!first && got.steps.some((x) => x.broke)) first = k; }
+            if (st.hp > 0) { advance(st, t, every); time += every; sp = Math.min(attacker.mostSp, sp + comesBack * every); }
+          }
+          kills.push(st.hp > 0 ? Infinity : k); seconds.push(st.hp > 0 ? Infinity : time); if (first) breaks.push(first); falls += fell; bled += st.bled; passed += time;
+        }
+        const at = (list, share) => { const v = list.sort((a, b) => a - b)[Math.floor((list.length - 1) * share)]; return v === Infinity ? "never" : one(v); }, row = (name, list) => el("tr", {}, ...[name, at(list, 0.1), at(list, 0.5), at(list, 0.9)].map((c) => el("td", {}, c)));
+        $("fights").replaceChildren(el("table", {}, el("tr", {}, ...["", "Lowest 10%", "Middle", "Highest 10%"].map((t) => el("th", {}, t))), row("Attacks until death", kills), row("Seconds until death", seconds), ...(breaks.length ? [row("Attacks until an item breaks", breaks)] : [])),
+          el("p", { className: "note" }, `An item broke in ${Math.round((breaks.length / N) * 100)}% of the fights, and the target fell in ${Math.round((falls / N) * 100)}%. Bleeding was ${Math.round((bled / (bled + lost || 1)) * 100)}% of the lost HP. The attacker waited for SP in ${Math.round((waited / (passed || 1)) * 100)}% of the time. "Never" means more than ${MOST} attacks. The chosen Body part and result count here too.`));
+      }
+
+      // ---- The page ----
+      const select = (label, list, value, change) => { const s = el("select", { onchange: () => change(s.value) }, ...list.map(([v, t]) => el("option", { value: v, selected: v === (value ?? "") }, t))); s.setAttribute("aria-label", label); return el("div", { className: "choice" }, el("span", {}, label), s); };
+      const number = (label, get, set, { share = false, digits = 2, most = share ? 100 : 1e6 } = {}) => { const i = el("input", { type: "number", min: 0, max: most, value: Number((get() * (share ? 100 : 1)).toFixed(digits)) }); i.setAttribute("aria-label", label); i.onchange = () => { const v = Math.min(most, Math.max(0, Number(i.value) || 0)); set(share ? v / 100 : v); show(); }; return i; };
+      const field = (label, get, set, options) => el("div", { className: "choice" }, el("span", {}, label), number(label, get, set, options));
+      const names = (ids) => ids.filter((id) => fits(id, target.type)).map((id) => [id, NV.EQUIPMENT[id].name]);
+      const bar = (box, share, text) => { const fill = el("i"); fill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`; box.replaceChildren(fill, el("span", {}, text)); return box; };
+      const table = (id, head, ...rows) => $(id).replaceChildren(el("tr", {}, ...head.map((t) => el("th", {}, t))), ...rows.map((cells) => el("tr", {}, ...cells.map((c) => (c instanceof HTMLTableCellElement ? c : el("td", {}, c))))));
+      const toggles = (id, list, now, set) => $(id).replaceChildren(...list.map(([v, t, off]) => el("button", { className: now === v ? "on" : "", disabled: !!off, onclick: () => { set(v); show(); } }, t)));
+
+      function show() {
+        derive(); save();
+        state.hp = Math.min(state.hp, target.mostHp); state.sp = Math.min(state.sp, target.mostSp); attacker.sp = Math.min(attacker.sp, attacker.mostSp);
+        const items = Object.values(target.items), off = target.items.offHand, guard = !behind && off?.armour > 0 && !(off.parries && attacker.weapon.arrows);
+        if (result === "blocked" && !guard) result = null;
+        $("presets").replaceChildren(...Object.keys(PRESETS).map((p) => el("button", { onclick: () => dress(p) }, p)));
+        $("worn").replaceChildren(
+          select("Body type", [["male", "Male"], ["female", "Female"]], target.type, (v) => { target.type = v; for (const [k, i] of Object.entries(target.items)) if (!fits(i.id, v)) delete target.items[k]; show(); }),
+          ...Object.entries(KINDS).map(([kind, [label, , ids]]) => select(label, [["", "None"], ...names(Object.keys(ids))], target.items[kind]?.id, (v) => { v ? (target.items[kind] = makeItem(kind, v)) : delete target.items[kind]; show(); })),
+          ...Object.entries(PRIDE).map(([kind, [label, , ids]]) => select(label, [["", "None"], ...names(ids)], target.pride[kind], (v) => { target.pride[kind] = v; show(); })),
+          ...ATTRIBUTES.slice(0, 2).map((a) => field(a[0].toUpperCase() + a.slice(1), () => target.attributes[a], (v) => { target.attributes[a] = v; heal(); })), field("Extra HP", () => target.extraHp, (v) => { target.extraHp = v; heal(); }), field("Extra weight", () => target.extraWeight, (v) => (target.extraWeight = v)),
+          el("p", { className: "note" }, ...[`Weight ${one(target.weight)} of ${one(target.capacity)}: load ${one(target.load * 100)}%${target.load > 1.5 ? ", Overweighted" : target.load > 1 ? ", Heavily Weighted" : ""}`, `Dodge rate ${target.immobilised ? "0% while Immobilised, or " : ""}${one(target.dodgeRate * 100)}% (without load ${one(dodgeRateOf(target.attributes, 0, target.type) * 100)}%)`, target.items.offHand?.parries ? `Parry rate ${one(target.parryRate * 100)}% (without load ${one(parryRateOf(target.attributes, target.items.offHand.weight, 0, target.type) * 100)}%)` : target.items.offHand ? `Block rate ${one(target.blockRate * 100)}%, ${one(target.blockSpCost)} SP for a block` : "Nothing to block or parry with"].flatMap((x) => [x, el("br")])));
+        $("attacker").replaceChildren(
+          select("Main hand", names(Object.keys(WEAPONS)), attacker.id, (v) => { Object.assign(attacker, makeWeapon(v)); if (!oneHanded(v)) attacker.off = null; swing.next = "mainHand"; show(); }),
+          ...(oneHanded(attacker.id) ? [select("Off hand", [["", "None"], ...names(Object.keys(WEAPONS).filter(oneHanded))], attacker.off?.id ?? "", (v) => { attacker.off = v ? makeWeapon(v) : null; swing.next = "mainHand"; show(); })] : []),
+          select("Body type", [["male", "Male"], ["female", "Female"]], attacker.type, (v) => { attacker.type = v; show(); }), select("Clothes", Object.keys(PRESETS).map((n) => [n, n]), attacker.clothes, (v) => { attacker.clothes = v; show(); }),
+          ...ATTRIBUTES.map((a) => field(a[0].toUpperCase() + a.slice(1), () => attacker.attributes[a], (v) => (attacker.attributes[a] = v))), ...handsUsed().map(attackerText));
+        status();
+        toggles("aims", [[null, "By chance"], ...PARTS.map((p) => [p, p])], aim, (v) => (aim = v));
+        toggles("sides", [[false, "The front"], [true, "Behind"]], behind, (v) => (behind = v));
+        toggles("holds", [[false, "Free"], [true, "Immobilised"]], target.immobilised, (v) => (target.immobilised = v));
+        toggles("results", [[null, "By chance"], ["normal", "Normal hit"], ["critical", "Critical strike"], ["blocked", "Block or parry", !guard]], result, (v) => (result = v));
+        $("attack").disabled = $("ten").disabled = $("fight").disabled = state.hp <= 0; $("fight").textContent = fighting ? "Stop" : "Attack by itself";
+
+        $("stacks").replaceChildren(...PARTS.map((part) => { const stack = stackOf(items.filter((i) => i.kind !== "offHand"), part); return el("div", { className: last?.part === part ? "hit" : "" }, el("b", {}, part), stack.length ? el("ol", {}, ...stack.map((i) => el("li", {}, `${i.name} (${one(i.armour)})`))) : el("p", { className: "note" }, "Nothing protects it")); }));
+        if (!last) $("last").replaceChildren(el("p", { className: "note" }, "No attack yet."));
+        else if (!last.part) $("last").replaceChildren(el("p", {}, `${last.word}. Nothing is lost.`));
+        else {
+          const t = el("table", {}, el("tr", {}, ...["Item", "Cutting", "Blunt", "Stops cutting", "Stops blunt", "Armour lost", "Armour left"].map((h) => el("th", {}, h))));
+          for (const s of last.steps) t.append(el("tr", {}, el("td", {}, s.item.name), ...[one(s.cutting), one(s.blunt), one(s.stopped[0]), one(s.stopped[1]), one(s.lost) + (s.breaking ? ` + ${one(s.breaking)}` : "")].map((v) => el("td", {}, v)), el("td", { className: s.broke ? "broken" : "" }, s.broke ? "Broken" : one(s.left))));
+          t.append(el("tr", {}, el("td", {}, el("b", {}, "HP")), el("td", {}, one(last.cutting)), el("td", {}, one(last.blunt)), el("td", { colSpan: 4, className: "broken" }, `${one(last.hp)} HP lost`)));
+          $("last").replaceChildren(el("p", {}, `${last.word}, ${last.part}. Damage of the weapon: ${one(last.damage.cutting)} cutting, ${one(last.damage.blunt)} blunt` + (last.damage.breaking ? `, and ${one(last.damage.breaking)} more only against Armour` : "") + `. Result: ${one(last.hp)} HP and ${one(last.armourLost)} Armour lost` + (last.tired ? ". Not enough SP to block" : "") + (last.bleeding ? `. Bleeding +${one(last.bleeding)}` : "") + (last.effects.length ? `. ${last.effects.join(", ")}` : "") + (last.ignoredArmour ? ". On the ground, so all armour was ignored" : "")), t);
+        }
+        $("log").replaceChildren(...lines.map((l) => el("li", { className: /Broken|Dead/.test(l) ? "broken" : "" }, l)));
+
+        const pair = (i, key, k) => number(`${i.name} ${key} ${k}`, () => i[key][k], (v) => (i[key][k] = v), { share: true });
+        table("items", ["Item", "Coverage", "Weight", "Armour", "", "Cutting reduction %", "Blunt reduction %", "Critical: cutting %", "Critical: blunt %", "Loss rate, cutting %", "Loss rate, blunt %"],
+          ...items.filter((i) => !i.parries).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)).map((i) => [
+            i.name, i.kind === "offHand" ? "all, after a block" : el("span", {}, ...PARTS.map((p) => el("button", { className: i.covers.includes(p) ? "on" : "", onclick: () => { i.covers = i.covers.includes(p) ? i.covers.filter((q) => q !== p) : [...i.covers, p]; show(); } }, p))),
+            number(`${i.name} weight`, () => i.weight, (v) => (i.weight = v)), number(`${i.name} Armour`, () => i.most, (v) => { i.most = i.armour = v; }), bar(Object.assign(el("div", { className: "bar armour" }), { style: "width: 120px" }), i.most ? i.armour / i.most : 0, i.armour > 0 ? one(i.armour) : "Broken"),
+            pair(i, "normal", "cutting"), pair(i, "normal", "blunt"), ...(i.kind === "offHand" ? ["-", "-"] : [pair(i, "critical", "cutting"), pair(i, "critical", "blunt")]), pair(i, "loss", "cutting"), pair(i, "loss", "blunt")]));
+        const of = (label, get, set, options) => number(label, get, set, options);
+        const weaponRow = (hand) => { const who = withHand(hand), w = who.weapon, of = (label, ...rest) => number(`${hand} ${label}`, ...rest), end = (key, n) => of(`${key} ${n ? "most" : "least"}`, () => w[key][n], (v) => { w[key][n] = v; w[key].sort((a, b) => a - b); }); return [NV.EQUIPMENT[who.id].name, end("cutting", 0), end("cutting", 1), end("blunt", 0), end("blunt", 1), of("Armour-breaking", () => w.breaking, (v) => (w.breaking = v)), of("Critical bonus", () => w.critical, (v) => (w.critical = v), { share: true }), of("Bleeding rate", () => w.bleedingRate, (v) => (w.bleedingRate = v), { share: true }), of("Knockdown rate", () => w.knockdownRate, (v) => (w.knockdownRate = v), { share: true }), of("Weight", () => w.weight, (v) => (w.weight = v)), w.arrows ? "-" : one(strengthForEasyBlow(who)), blowOfAttacker(who).name, of("Pause", () => w.pause, (v) => (w.pause = v), { most: 2.5 }), of("SP for an attack", () => w.spCost, (v) => (w.spCost = v))]; };
+        table("weapon", ["Weapon", "Cutting, least", "most", "Blunt, least", "most", "Armour-breaking", "Critical +%", "Bleeding rate %", "Knockdown rate %", "Weight", "Strength for the faster blow", "Blow now", "Pause, s", "SP for an attack"], ...handsUsed().map(weaponRow));
+        const { quiver } = attacker, arrow = (n) => of(`Quiver cutting ${n ? "most" : "least"}`, () => quiver.cutting[n], (v) => { quiver.cutting[n] = v; quiver.cutting.sort((a, b) => a - b); });
+        $("quiver").hidden = !attacker.weapon.arrows;
+        table("quiver", ["Quiver, added to the bow", "Cutting, least", "most", "Critical +%", "Bleeding rate %"], ["", arrow(0), arrow(1), of("Quiver critical bonus", () => quiver.critical, (v) => (quiver.critical = v), { share: true }), of("Quiver bleeding rate", () => quiver.bleedingRate, (v) => (quiver.bleedingRate = v), { share: true })]);
+        const shield = target.items.offHand?.block ? target.items.offHand : null, { block } = shield ?? {};
+        $("shield").hidden = !shield;
+        if (shield) table("shield", [shield.name, "Block rate % of this shield", "Strength, % for each point", "limit %", "Dexterity, % for each point", "limit %", "Block rate now", "SP for a block", "SP now, with Strength"], ["", of("Block rate", () => block.rate, (v) => (block.rate = v), { share: true }), ...["strength", "dexterity"].flatMap((a) => [of(`${a} block weight`, () => block.weights[a], (v) => (block.weights[a] = v), { share: true }), of(`${a} block limit`, () => block.limits[a], (v) => (block.limits[a] = v), { share: true })]), `${one(target.blockRate * 100)}%`, of("SP for a block", () => block.spCost, (v) => (block.spCost = v)), one(target.blockSpCost)]);
+        const bonusRows = (name, weights, limits) => [[`${name}, % for each point`, ...ATTRIBUTES.map((a) => of(`${name} ${a} weight`, () => weights[a], (v) => (weights[a] = v), { share: true }))], [`${name}, limit %`, ...ATTRIBUTES.map((a) => of(`${name} ${a} limit`, () => limits[a], (v) => (limits[a] = v), { share: true, most: 1000 }))], [`${name}, now %`, ...ATTRIBUTES.map((a) => { const raw = weights[a] * attacker.attributes[a]; return `${one(Math.min(raw, limits[a]) * 100)}${limits[a] && raw >= limits[a] ? " (limit)" : ""}`; })]];
+        $("bonus-off").hidden = !attacker.off;
+        handsUsed().forEach((hand, n) => { const { id, weapon: w } = withHand(hand); table(n ? "bonus-off" : "bonus", [`What attributes do for the ${NV.EQUIPMENT[id].name}${attacker.off ? (n ? ", Off hand" : ", Main hand") : ""}`, "Strength", "Dexterity", "Intelligence"], ...bonusRows("More damage", w.weights, w.limits), ...bonusRows("Shorter pause", w.speedWeights, w.speedLimits)); });
+        table("chances", ["Chance to be hit, %", ...PARTS], ...["male", "female"].map((t) => [t === "male" ? "Men" : "Women", ...PARTS.map((p) => number(`${t} ${p}`, () => target.chances[t][p], (v) => (target.chances[t][p] = v), { most: 100 }))]));
+        table("constants", ["Constant of the whole game", "Men", "Women"], ...Object.keys(CONSTANTS.male).map((c) => [c, ...["male", "female"].map((t) => number(`${c}, ${t}`, () => CONSTANTS[t][c], (v) => (CONSTANTS[t][c] = /Period|Fall|getUp.*Seconds|Step|Speed|HandledPer/.test(c) ? Math.max(0.05, v) : v), { digits: 5 }))]));
+        dressPicture();
+      }
+      // What the attributes and the weapon give together.
+      function attackerText(hand) {
+        const who = asAttacker(hand), { weapon: w, attributes } = who, t = attackTimes(who), more = 1 + attributeBonus(w, attributes);
+        return el("p", { className: "note" }, ...[...(attacker.off ? [`${hand === "offHand" ? "Off" : "Main"} hand: ${NV.EQUIPMENT[who.id].name}`] : []), `Hit rate ${one(who.hitRate * 100)}%, Critical strike rate ${one(behind && !w.arrows ? 100 : who.criticalRate * 100)}%`, `Cutting ${one(w.cutting[0] * more)} to ${one(w.cutting[1] * more)}, blunt ${one(w.blunt[0] * more)} to ${one(w.blunt[1] * more)} (+${one((more - 1) * 100)}%)`, `${attacker.off ? "Next hand after" : "One attack every"} ${t.all.toFixed(2)} s: ${blowOfAttacker(who).name.toLowerCase()} blow ${t.blow.toFixed(2)} s, pause ${t.pause.toFixed(2)} s`, `That is ${(handsUsed().length / handsUsed().reduce((sum, h) => sum + attackTimes(withHand(h)).all, 0)).toFixed(2)} attacks per second${attacker.off ? " with both hands" : ""}`, `${one(w.spCost)} SP for an attack, ${one(CONSTANTS[attacker.type].spRecoveredPerSecond)} SP come back per second`].flatMap((x) => [x, el("br")]));
+      }
+      // What changes all the time: HP, SP and the debuffs.
+      function status() {
+        bar($("hp"), state.hp / target.mostHp, `HP ${one(state.hp)} / ${one(target.mostHp)}`);
+        bar($("my-sp"), attacker.mostSp ? attacker.sp / attacker.mostSp : 0, `Your SP ${one(attacker.sp)} / ${one(attacker.mostSp)}`);
+        bar($("sp"), target.mostSp ? state.sp / target.mostSp : 0, `SP ${one(state.sp)} / ${one(target.mostSp)}`);
+        const { down } = state, list = [state.bleeding && `Bleeding: ${one(state.bleeding)} HP every ${one(CONSTANTS[target.type].bleedingPeriodSeconds)} s, ${state.bleeding > CONSTANTS[target.type].bleedingStopsByItselfHpShare * target.mostHp ? "never stops by itself" : "stops by itself"}`, state.stunned && `Stunned: ${state.stunned.toFixed(1)} s`, state.slowed && `Slowed: ${state.slowed.toFixed(1)} s`, down && `Knockdown, ${{ falling: "falling", lying: "on the ground", gettingUp: "getting up" }[down.phase]}: ${down.left.toFixed(1)} s`].filter(Boolean);
+        $("debuffs").replaceChildren(...(state.hp > 0 ? (list.length ? list : ["No debuffs"]) : ["Dead"]).map((t) => el("span", {}, t)));
+      }
+      // Time passes all the time, like in the game.
+      let before = performance.now();
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.1, (now - before) / 1000); before = now;
+        if (state.hp <= 0) { if (swing.phase !== "idle") swingOn(dt); return; }
+        advance(state, asTarget(), dt);
+        if (state.hp <= 0) { lines.unshift(`Bled to death. ${diedText()}`); fighting = false; play("death"); show(); return; }
+        swingOn(dt); status();
+      }
+      // Moves the attacker on. The damage comes when the weapon hits, and not when the blow begins.
+      function swingOn(dt) {
+        swing.time += dt;
+        attacker.sp = Math.min(attacker.mostSp, attacker.sp + CONSTANTS[attacker.type].spRecoveredPerSecond * dt);
+        if (swing.phase === "blow") {
+          if (!swing.landed && swing.time >= swing.hitAt) { swing.landed = true; strike(swing.hand); if (state.hp <= 0) fighting = swing.held = swing.wanted = false; show(); }
+          if (swing.time >= swing.times.blow) Object.assign(swing, { phase: "pause", time: swing.time - swing.times.blow });
+        }
+        if (swing.phase === "pause" && swing.time >= swing.times.pause) Object.assign(swing, { phase: "idle", time: swing.time - swing.times.pause });
+        // The other hand is next, unless there is only one weapon.
+        if (!attacker.off) swing.next = "mainHand";
+        const needed = () => withHand(swing.next).weapon.spCost;
+        if (swing.phase === "idle" && state.hp > 0 && (fighting || swing.held || swing.wanted) && attacker.sp >= needed()) {
+          const hand = swing.next, who = withHand(hand), { weapon, id } = who, play = blowOfAttacker(who).name, animation = hand === "offHand" ? "offHandAttack" : blowOf(id), speed = weapon.arrows ? 1 : CONSTANTS[attacker.type].attackAnimationSpeed;
+          attacker.sp -= weapon.spCost; 
+          let before = 0;
+          for (const [frame, time] of NV.playOf(animation, play)) { if (frame >= (HIT_FRAMES[animation] ?? 14)) break; before += time; }
+          Object.assign(swing, { hand, next: afterHand(hand), phase: "blow", time: Math.min(dt, swing.time), landed: false, wanted: false, times: attackTimes(who), hitAt: before / 1000 / speed, play, speed, animation });
+        }
+        const ready = swing.phase === "idle", tired = attacker.sp < needed();
+        // One click must not attack much later, when the SP have come back.
+        if (ready && tired) swing.wanted = false;
+        bar($("swing"), ready ? 1 : swing.phase === "blow" ? swing.time / swing.times.blow : 1 - swing.time / (swing.times.pause || 1), ready ? (tired ? "Not enough SP" : "Ready") : swing.phase === "blow" ? "Blow" : `Pause ${(swing.times.pause - swing.time).toFixed(1)} s`);
+      }
+
+      // ---- The picture ----
+      // The two stand face to face.
+      const WEST = NV.FACINGS.indexOf("west"), EAST = NV.FACINGS.indexOf("east");
+      // Each one keeps its last picture until the sheets of the next one are there.
+      const right = { doll: null, held: {}, shown: null, asked: "" }, left = { doll: null, held: {}, shown: null, asked: "" };
+      const wear = (actor, type, hands, worn, animations, facing) => {
+        const look = { type, build: "standard", face: "face-1", hairstyle: type === "male" ? "short-hair" : "bob", beard: NV.NONE, skin: "#e8b991", hair: "#5b3a26", underwear: "#8a8478", emblem: NV.NONE, ...hands, worn, tints: {}, partTints: {} }, key = JSON.stringify([look, facing]);
+        if (key === actor.key) return;
+        Object.assign(actor, { key, doll: NV.dollOf(look), held: NV.heldKinds(look) });
+        // So that nothing waits in the fight.
+        for (const id of animations) if (NV.canPlay(id, actor.held)) for (const side of facing) NV.loadSheets(NV.compose(actor.doll, { facing: side, animation: NV.animationOf(id, actor.held), frame: 0 }));
+      };
+      function dressPicture() {
+        if (!NV.SHEETS) return;
+        const worn = {}, whole = (i) => i.armour > 0, off = target.items.offHand, clothes = { "feet-footwear": "shoes", "waist-belt": "thin-belt" };
+        for (const i of Object.values(target.items)) if (i.kind !== "offHand" && whole(i)) worn[KINDS[i.kind][1]] = i.id;
+        for (const [kind, id] of Object.entries(target.pride)) if (id) worn[PRIDE[kind][1]] = id;
+        wear(right, target.type, { mainHand: NV.NONE, offHand: off && whole(off) ? off.id : NV.NONE }, worn, ["idleBattle", "hurt", "dodge", "offHandParry", "shieldBlock", "falldown", "getUp", "death"], behind ? [EAST, WEST] : [WEST]);
+        for (const [kind, id] of Object.entries(PRESETS[attacker.clothes])) if (kind !== "offHand" && fits(id, attacker.type)) clothes[(KINDS[kind] ?? PRIDE[kind])[1]] = id;
+        if (attacker.weapon.arrows) clothes["waist-hanging"] = "quiver";
+        wear(left, attacker.type, handsOf(attacker.id, attacker.off?.id), clothes, ["idleBattle", blowOf(attacker.id), ...(attacker.off ? ["offHandAttack"] : [])], [EAST]);
+      }
+      // How far the two are from each other, in pixels.
+      const APART = { mainHandAttack: 130, twoHandedAttack: 160, kicking: 120 };
+      const canvas = $("stage"), adapter = new NV.SheetAdapter(canvas);
+      function figureOf(actor, facing, animation, frame) {
+        const figure = NV.compose(actor.doll, { facing, animation, frame }), key = NV.sheetsOf(figure).map((x) => x.name).join();
+        if (key === actor.ready) return (actor.shown = figure);
+        if (key !== actor.asked) { actor.asked = key; const done = () => key === actor.asked && (actor.ready = key); Promise.resolve(NV.loadSheets(figure)).then(done, done); }
+        return actor.shown;
+      }
+      function draw(now) {
+        requestAnimationFrame(draw);
+        if (!right.doll || !left.doll) return;
+        // A hit while getting up shows Hurt. The time of getting up goes on behind it.
+        const { down } = state, hurtNow = down?.phase === "gettingUp" && pose.id === "hurt" && (now - pose.since) / 1000 <= poseSeconds("hurt"), falling = state.hp > 0 && down && !hurtNow, id = falling ? (down.phase === "gettingUp" ? "getUp" : "falldown") : pose.id, { held } = right;
+        let animation = NV.animationOf(NV.canPlay(id, held) ? id : "idleBattle", held), seconds = (now - pose.since) / 1000;
+        if (!falling && ["hurt", "dodge", "offHandParry", "shieldBlock"].includes(pose.id) && seconds > poseSeconds(animation)) { play("idleBattle"); animation = NV.animationOf("idleBattle", held); seconds = 0; }
+        // Falling and getting up take as long as the rules say. On the ground, the last frame stays until there is an Animation for it.
+        if (falling) seconds = NV.secondsOf(animation) * (down.phase === "lying" ? 1 : 1 - down.left / (down.phase === "falling" ? CONSTANTS[target.type].knockdownFallSeconds : down.getUp)) - 0.001;
+        const victim = figureOf(right, backShown() ? EAST : WEST, animation, poseFrame(animation, Math.max(0, seconds)));
+        const blow = swing.phase === "blow", idle = NV.animationOf("idleBattle", left.held), at = swing.time * (swing.speed ?? 1);
+        const fighter = blow && NV.canPlay(swing.animation, left.held) ? figureOf(left, EAST, swing.animation, NV.frameAt(swing.animation, at, swing.play)) : figureOf(left, EAST, idle, NV.frameAt(idle, now / 1000));
+        const ratio = devicePixelRatio, { clientWidth: w, clientHeight: h } = canvas;
+        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) Object.assign(canvas, { width: Math.round(w * ratio), height: Math.round(h * ratio) });
+        const scale = NV.SHEETS.sizes[180].scale, zoom = scale * 1.6 * ratio, shake = Math.max(0, 1 - (now - shaken) / 160) * 5 * ratio * Math.sin(now / 12), y = canvas.height * 0.82, x = canvas.width * 0.6;
+        const tremble = blow ? NV.trembleAt(swing.animation, at, swing.play) * 1.6 * ratio : 0;
+        adapter.begin({ x: 0, y, zoom });
+        if (victim) adapter.drawFigure(victim, (x + shake) / zoom, 0);
+        if (fighter) adapter.drawFigure(fighter, (x - (attacker.weapon.arrows ? 280 : APART[blowOf(attacker.id)]) * ratio + tremble) / zoom, 0);
+        adapter.end();
+        // Bleeding has no numbers, only drops. More Bleeding gives more drops.
+        if (state.bleeding && state.hp > 0) {
+          const c = canvas.getContext("2d"), flat = !!falling, any = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); }, n = Math.min(26, 3 + Math.round(state.bleeding * 1.5)); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#7a100c";
+          for (let i = 0; i < n; i++) { const t = (now / 900 + any(i + 1)) % 1, side = any(i + 50) - 0.5, size = (2 + (i % 3)) * ratio; c.globalAlpha = 1 - t * 0.6; c.fillRect(x + (side * (flat ? 90 : 46) + (flat ? 60 : 0)) * ratio, y - (flat ? 20 - 35 * t : 90 + 60 * any(i + 90) - (90 + 60 * any(i + 90)) * t * t) * ratio, size, size * 1.6); }
+          c.restore();
+        }
+      }
+      if (NV.SHEETS) NV.useSheetSize(180); else canvas.replaceWith(el("p", { className: "note" }, "The sheets are missing, so there is no picture. The rules work without them."));
+
+      // A click asks for one attack, also while the last one still goes on. Who holds the button or the space bar attacks again and again.
+      const hold = (on) => { if (on && state.hp > 0) swing.wanted = true; swing.held = on && state.hp > 0; };
+      for (const e of [$("attack"), $("scene")]) e.onpointerdown = (event) => event.button === 0 && hold(true);
+      for (const name of ["pointerup", "pointercancel", "blur"]) addEventListener(name, () => hold(false));
+      addEventListener("keydown", (e) => { if (e.code === "Space" && !/INPUT|SELECT/.test(e.target.tagName)) { e.preventDefault(); if (!e.repeat) hold(true); } });
+      addEventListener("keyup", (e) => { if (e.code === "Space") { if (!/INPUT|SELECT/.test(e.target.tagName)) e.preventDefault(); hold(false); } });
+      // Time passes between them.
+      $("ten").onclick = () => { for (let i = 0, hand = "mainHand"; i < 10 && state.hp > 0; i++, hand = afterHand(hand)) { const who = withHand(hand), { all } = attackTimes(who); if (attacker.sp < who.weapon.spCost) break; attacker.sp -= who.weapon.spCost; strike(hand); advance(state, asTarget(), all); attacker.sp = Math.min(attacker.mostSp, attacker.sp + all * CONSTANTS[attacker.type].spRecoveredPerSecond); } if (state.hp <= 0 && pose.id !== "death") { lines.unshift(`Bled to death. ${diedText()}`); play("death"); } show(); };
+      $("fight").onclick = () => { fighting = !fighting; show(); };
+      $("potion").onclick = () => { if (state.hp > 0) Object.assign(state, { hp: Math.min(target.mostHp, state.hp + 150), bleeding: 0, period: 0 }); show(); };
+      $("reset").onclick = heal;
+      $("defaults").onclick = () => { if (confirm("Set all values back to the defaults?")) { localStorage.removeItem(SAVED); location.reload(); } };
+      $("simulate").onclick = simulate;
+      if (!load()) dress("Knight");
+      requestAnimationFrame(tick);
+      if (NV.SHEETS) requestAnimationFrame(draw);
+    </script>
+  </body>
+</html>

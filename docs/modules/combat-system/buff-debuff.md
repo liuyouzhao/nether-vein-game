@@ -18,6 +18,10 @@ The suggested structure stores several buffs separately, so that their lifetimes
 activeBuffs[]: { id, modifiers, remainingTime }
 ```
 
+## Decided in the design
+
+`combat/combat.md` in `nether-vein-design`: a unit has each kind of buff or debuff only once. The same kind again starts its time again, and the stronger one stays. Different kinds work at the same time. Bleeding is one debuff whose amount grows with every hit. The code does not do this yet.
+
 ## Demo behaviour
 
 - The potion replaces the whole temporary bonus object, which is cleared when it expires.
@@ -25,7 +29,6 @@ activeBuffs[]: { id, modifiers, remainingTime }
 
 ## Not defined
 
-- Stacking rules
 - Buff and debuff list
 - Dispelling and immunity
 

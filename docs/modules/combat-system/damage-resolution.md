@@ -6,6 +6,24 @@ Source: [combat-resolution](../../combat-resolution.md)
 
 There is no standalone demo. The prototype is in `demos/dusk-vault.html` as `strike()`, `magic()` and `damage()`.
 
+## The design has changed
+
+The rules for physical damage below are those of the prototype, and the code still follows them. `items_and_equipment/armour/armour.md` in `nether-vein-design` replaces them:
+
+- Physical damage is Cutting damage and Blunt damage.
+- Every item has its own Armour and its own reductions. The Deduction stack uses the items on the hit Body part, from the outside to the inside.
+- A critical strike does not double the damage. Items have lower reductions against it.
+- Penetration and IgnoreArmorOnCrit are gone. Some weapons have Armour-breaking damage instead.
+- The order is: hit rate, dodge rate, Body part, block or parry, and only without one of them critical strike rate, then the Deduction stack.
+
+`demos/armour-demo.html` shows these rules. Its numbers are only a start for the balance.
+
+- Nobody can dodge or parry an arrow. Only a shield blocks it.
+- There are two Magic resistances instead of one: Energy and Mental. Poison has its own. See `items_and_equipment/magic_resistance/magic_resistance.md`.
+- Bleeding, Stunned, Knockdown, Slowed and the damage numbers are new: see `combat/combat.md`.
+
+The formula for magic damage and the hit rate stay as they are.
+
 ## Principles
 
 - Resolution is pure data logic. It does not depend on particles, animation or sprites.
